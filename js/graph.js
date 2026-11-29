@@ -3,6 +3,7 @@
 
 import { haversine } from './geo.js';
 import { STOP, stopKind, isBikeRoute, sidewalkKind, litKind, markAlong } from './osm.js';
+import { PlaceNames } from './placenames.js';
 
 // Extra "virtual meters" for having to stop: a traffic light is worth a ~250 m
 // detour, a crosswalk ~50 m. Runners hate stopping more than running a bit more.
@@ -256,6 +257,11 @@ export class Graph {
     this.green = new Float32Array(m);
     this.water = new Float32Array(m);
     this.sea = new Float32Array(m); // by the sea (beach, seaside promenade): the best water there is
+    // The names a route can be called by (see placenames.js): per stretch, the named park
+    // it lies in and the named river or lake it runs along, as indexes into places.list.
+    this.places = grid && osm.named ? new PlaceNames(proj, grid.half, grid.cell).build(osm.named, grid, osm.sights || []) : null;
+    this.parkName = new Int16Array(m).fill(-1);
+    this.waterName = new Int16Array(m).fill(-1);
     // Smooth running: promenades, esplanades, boardwalks, boulevard walkways,
     // pedestrian streets, and car-free paths along the water or through parks.
     this.prom = Float32Array.from(eprom);
@@ -287,6 +293,12 @@ export class Graph {
         this.green[e] = g / 3;
         this.water[e] = Math.max(w, sea) / 3;
         this.sea[e] = sea / 3;
+        if (this.places) {
+          const mx = (this.x[a] + this.x[b]) / 2;
+          const my = (this.y[a] + this.y[b]) / 2;
+          if (this.green[e] >= 0.5) this.parkName[e] = this.places.parkAt(mx, my);
+          if (this.water[e] >= 0.5) this.waterName[e] = this.places.waterAt(mx, my);
+        }
         if (ehw[e] === HW.PATH && !erough[e]) {
           // A bike route along the water or through a park is the promenade / park path itself.
           const bike = ebike[e] && (this.water[e] >= 0.5 || this.green[e] >= 0.5) ? 1 : 0;

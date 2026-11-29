@@ -93,10 +93,13 @@ export function makeRun({ route, track, odometer, elapsed, startedAt, start, set
     pace: paceSecPerKm,
     finished, // reached the end of the route (else stopped early)
     name: route?.name || 'Run',
+    nameLocal: route?.nameLocal || null, // a route named for a place: the same name with the place as written locally
     type: route?.type || 'loop',
     planned: Math.round(route?.distance || 0),
     place: route?.place ? { kind: route.place.kind, name: route.place.name } : null,
     start: start ? { lat: start.lat, lon: start.lon, label: start.label } : null,
+    city: start?.town?.name || null, // the town of the start, as the map names it (English when it has it), for "towns run"
+    cityLocal: start?.town?.local || null, // and as it is written locally
     dest: route?.type === 'oneway' && route.dest ? { lat: route.dest[0], lon: route.dest[1], label: route.destName || '' } : null, // a one-way run's finish
     units: settings?.units || 'km',
     country,

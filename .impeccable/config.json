@@ -1,0 +1,33 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-27T08:09:49.443Z",
+        "reason": "Agent: both <img> (#runPic, #photoViewerImg) sit in hidden containers and get their src from js/app.js before they are shown; no broken image is ever displayed"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-27T08:09:49.460Z",
+        "reason": "Agent: the rule fires on MapLibre's vendored position marker (.maplibregl-user-location-dot), which shows the runner's live GPS position on the map"
+      }
+    ]
+  }
+}

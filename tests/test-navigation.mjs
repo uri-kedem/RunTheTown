@@ -316,6 +316,19 @@ check(!bad.offRoute && bad.odometer === 0, 'inaccurate fixes are ignored');
   check(said.some((x) => /^In (\d+ feet|a quarter mile), turn/.test(x)), 'turns announced in feet');
   nav.finish();
   check(said.some((x) => /Run finished\. \d+(\.\d)? miles? in/.test(x)) && !said.some((x) => /\.0 (mile|kilometer)/.test(x)) && nav.finished, 'finish in miles, on End run');
+  // "Take me back to the start" on the finish card: the same run goes on. A minute on the card
+  // is not run time, and the distance counts again from the next position.
+  {
+    const od = nav.odometer, el = nav.elapsed, words = said.length, end = r.latlngs[r.latlngs.length - 1];
+    t += 60;
+    nav.carryOn();
+    check(!nav.finished && nav.elapsed === el && said.length === words, 'an ended run goes on: not finished any more, the clock where it stopped, nothing said');
+    for (let i = 1; i <= 15; i++) { t += 2; nav.update({ lat: end[0] + (i * 6) / 110574, lon: end[1], accuracy: 5 }); }
+    check(nav.odometer > od + 60 && nav.odometer < od + 110, `the way back adds to the same run's distance (${Math.round(nav.odometer - od)} m more)`);
+    check(Math.abs(nav.elapsed - el - 30000) < 2500, `and to its time, without the minute on the card (${Math.round((nav.elapsed - el) / 1000)} s more)`);
+    nav.finish();
+    check(nav.finished && said[said.length - 1].startsWith('Run finished.'), 'and it is ended again like any run');
+  }
   const quiet = []; t = 0;
   const nq = new Navigator(r, { speak: (p) => quiet.push(p.map((x) => x.text).join('')), now: () => t * 1000, quiet: true });
   nq.start(); const s2 = new SimulatedRun(r, { speed: 3, noise: 0 }); steps = 0; while (!nq.routeDone && steps++ < 5000) { t += 2; nq.update(s2.step(2)); }

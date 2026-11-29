@@ -1,6 +1,8 @@
 // Offline engine test on a synthetic city. Run: node tests/test-planner.mjs
 import { RouteEngine } from '../js/engine.js';
-import { stopsText, LANDSCAPE_SHARE } from '../js/planner.js';
+import { stopsText, LANDSCAPE_SHARE, placeNameChoices } from '../js/planner.js';
+import { PlaceNames } from '../js/placenames.js';
+import { makeProjection } from '../js/geo.js';
 import { parseOverpass, fetchStops, fetchUnlit, gridBboxFor, litKind, STOP } from '../js/osm.js';
 import { LIT } from '../js/graph.js';
 import { sunAltitude, darkForRun } from '../js/geo.js';
@@ -510,6 +512,138 @@ for (const km of [4, 8, 12]) {
   check(rs.every((r) => stopsText(r.stats) === (r.stats.crossings + r.stats.signals === 0 ? 'No road crossings' : r.stats.crossings + r.stats.signals === 1 ? '1 road crossing' : `${r.stats.crossings + r.stats.signals} road crossings`)), 'a guessed light on the way counts as the road crossing it is');
   const known = await engine.plan({ lat: CENTER[0], lon: CENTER[1], distanceKm: 6, prefs: {}, terrain: 'any' });
   check(!known.stopsUnknown && engine.area.graph.stopsGuessed === false && known.every((r) => /traffic light/.test(stopsText(r.stats))), 'with the lights fetched nothing is guessed');
+}
+
+// Routes are named for a place a traveller can find on the map (Uri, Nov 27, 2026): the park
+// or river that carries the run, the place at its far end. The compass stays where the map
+// names nothing.
+{
+  const ky = 110574, kx = 111320 * Math.cos((CENTER[0] * Math.PI) / 180);
+  const at = (x, y) => ({ lat: CENTER[0] + y / ky, lon: CENTER[1] + x / kx });
+  const none = { green: false, water: false, quiet: false, sights: false };
+  const COMPASS = / to the (north|south|east|west)[a-z-]*( \(alt\))?$/;
+  const mk = (data) => new RouteEngine({ fetchImpl: makeMockMapBackend(data), fetchElevationImpl: fakeElev, useCache: false, scanPauseMs: 0 });
+  const show = (label, rs) => console.log(`\n${label}: ` + rs.map((r) => `${r.name}${r.nameLocal ? ` [${r.nameLocal}]` : ''}`).join(' | '));
+  // The river as a foreign map writes it: a local name, and an English one.
+  const named = syntheticOverpass();
+  for (const el of named.elements) if (el.tags?.waterway === 'river') el.tags = { ...el.tags, name: 'נחל האבן', 'name:en': 'Stone River' };
+  const eng = mk(named);
+
+  const river = await eng.plan({ ...at(1900, 0), distanceKm: 6, prefs: none, terrain: 'any' });
+  show('by the river 6 km', river);
+  const loopBy = river.find((r) => r.type === 'loop');
+  const backBy = river.find((r) => r.type === 'outback');
+  check(river.every((r) => r.stats.waterFrac >= 0.5 && /Stone River/.test(r.name) && !COMPASS.test(r.name)), 'every route along the river is named for the river, none for a compass direction');
+  check(loopBy?.name === 'Loop along the Stone River' && backBy?.name === 'Along the Stone River and back', `a loop and an out-and-back along it say so in their own way (${loopBy?.name} / ${backBy?.name})`);
+  check(loopBy.nameLocal === 'Loop along the נחל האבן' && backBy.nameLocal === 'Along the נחל האבן and back', 'each carries the same name with the river as it is written locally');
+  check(new Set(river.map((r) => r.name)).size === river.length, 'the names of one search are all different');
+  const second = river.filter((r) => r.type === 'loop')[1];
+  check(!second || /^Loop along the Stone River \((north|south|east|west)[a-z-]*\)$/.test(second.name), `a second loop along the same river keeps the river and adds where it heads (${second?.name})`);
+  check(river.every((r) => r.theme && !/Stone River/.test(r.theme) && Number.isFinite(r.heading)), 'the theme and the heading of a route are as before');
+
+  const park = await eng.plan({ ...at(-900, 700), distanceKm: 4, prefs: { ...none, green: true }, terrain: 'any' });
+  show('in the park 4 km', park);
+  check(park[0].name === 'Loop through Central Park' && park[0].nameLocal === undefined, 'a loop on the park\'s paths is named for the park (a name that is the same locally is not repeated)');
+  const west = await eng.plan({ ...at(-2300, 700), distanceKm: 3, prefs: none, terrain: 'any' });
+  show('west of the park 3 km', west);
+  check(west.some((r) => /^(Loop|Quiet streets loop|City loop) (to|past) Central Park$/.test(r.name)), 'a loop that only reaches the park is named for where it goes');
+  check(new Set(west.map((r) => r.name)).size === west.length && west.every((r) => !/^Park loop (to|past|through) Central Park/.test(r.name)), 'distinct names, and never "Park loop ... Central Park"');
+  const tour = await eng.plan({ ...at(0, 0), distanceKm: 6, prefs: { ...none, sights: true }, terrain: 'any' });
+  show('tour 6 km', tour);
+  check(tour.filter((r) => r.theme.startsWith('Sightseeing')).every((r) => r.name.startsWith('Sightseeing')), 'a tour is still called a sightseeing route, with or without a place');
+
+  // With the map tiles down, the backup map names the same river (it gives the name on the river itself).
+  const backup = new RouteEngine({ fetchImpl: makeMockMapBackend(named, { vtDown: true }), fetchElevationImpl: fakeElev, useCache: false, scanPauseMs: 0 });
+  const viaBackup = await backup.plan({ ...at(1900, 0), distanceKm: 6, prefs: none, terrain: 'any' });
+  show('by the river 6 km, backup map', viaBackup);
+  check(backup.area.source === 'overpass' && viaBackup.some((r) => /Stone River/.test(r.name) && /נחל האבן/.test(r.nameLocal || '')), 'the backup map names routes by place too');
+
+  // The same city with nothing named but its streets: every route keeps its compass name.
+  const bare = syntheticOverpass();
+  for (const el of bare.elements) if (el.tags?.name && !el.tags.highway) { el.tags = { ...el.tags }; delete el.tags.name; }
+  const plain = mk(bare);
+  const bareRiver = await plain.plan({ ...at(1900, 0), distanceKm: 6, prefs: none, terrain: 'any' });
+  const barePark = await plain.plan({ ...at(-900, 700), distanceKm: 4, prefs: { ...none, green: true }, terrain: 'any' });
+  show('nothing named, by the river and in the park', [...bareRiver, ...barePark]);
+  check([...bareRiver, ...barePark].every((r) => COMPASS.test(r.name) && r.nameLocal === undefined), 'where the map names nothing the compass name stands');
+  check(bareRiver.some((r) => /^Waterfront loop to the /.test(r.name)) && bareRiver.some((r) => /^Out & back along the water to the /.test(r.name)) && /^Park loop to the /.test(barePark[0].name), 'and reads as it did before');
+  check(new Set(bareRiver.map((r) => r.name)).size === bareRiver.length, 'compass names stay distinct too');
+}
+
+// The wording, case by case, on a hand-made stretch of map: a straight way 2 km east from
+// the start (and a square loop), with places put where each case needs them.
+{
+  const proj = makeProjection(...CENTER);
+  const ll = (x, y) => { const [lat, lon] = proj.toLatLon(x, y); return { lat, lon }; };
+  const world = (points = [], waters = [], seaBody = null) => {
+    const P = new PlaceNames(proj, 3000, 25).build({ points: points.map(([kind, name, x, y, local]) => ({ kind, name, local: local || name, ...ll(x, y) })), waters: waters.map(([kind, name, pts, local]) => ({ kind, name, local: local || name, pts: pts.map(([x, y]) => proj.toLatLon(x, y)) })) }, { seaBody });
+    return P;
+  };
+  // Nodes every 50 m; `shape` gives their coordinates. Every edge may lie by one water or in one park.
+  const graph = (P, shape, { water = null, park = null } = {}) => {
+    const g = { places: P, x: shape.map((p) => p[0]), y: shape.map((p) => p[1]), len: [], parkName: [], waterName: [] };
+    for (let i = 0; i + 1 < shape.length; i++) {
+      g.len.push(Math.hypot(shape[i + 1][0] - shape[i][0], shape[i + 1][1] - shape[i][1]));
+      g.parkName.push(park ? P.byKey.get('park|' + park) ?? -1 : -1);
+      g.waterName.push(water ? P.byKey.get(water) ?? -1 : -1);
+    }
+    return g;
+  };
+  const straight = Array.from({ length: 41 }, (_, i) => [i * 50, 0]);
+  const outback = (g) => ({ type: 'outback', turnaround: 40, nodes: [...straight.keys(), ...[...straight.keys()].reverse().slice(1)], edges: [...Array(40).keys(), ...[...Array(40).keys()].reverse()] });
+  const first = (g, route, theme, type = route.type) => placeNameChoices(g, route, { type, theme }, 0)[0];
+  const all = (g, route, theme, type = route.type) => placeNameChoices(g, route, { type, theme }, 0).map((c) => c.name);
+
+  console.log('\nthe wording of a name by place');
+  let P = world([['harbour', 'Town Marina', 2060, 40, 'מרינה העיר']]);
+  let g = graph(P, straight);
+  let c = first(g, outback(g), 'Out & back along the sea');
+  check(c?.name === 'Along the sea to Town Marina and back' && c.local === 'Along the sea to מרינה העיר and back', `a place at the far end: the run goes "to" it (${c?.name})`);
+  check(first(g, outback(g), 'Out & back')?.name === 'Out & back to Town Marina' && first(g, outback(g), 'Out & back through the green')?.name === 'Through the green to Town Marina and back' && first(g, outback(g), 'Sightseeing out & back')?.name === 'Sightseeing out & back to Town Marina', 'each kind of out-and-back says it in its own words');
+  P = world([['harbour', 'Town Marina', 1600, 60]]);
+  g = graph(P, straight);
+  check(first(g, outback(g), 'Out & back along the sea')?.name === 'Along the sea past Town Marina and back', 'a place 400 m before the far end: the run goes "past" it');
+  P = world([['harbour', 'Town Marina', 900, 60], ['harbour', 'Home Marina', 60, 40], ['district', 'Far Quarter', 2500, 0]]);
+  g = graph(P, straight);
+  check(all(g, outback(g), 'Out & back along the sea').length === 0, 'a place half way, a place at the start and a neighbourhood 500 m beyond the end name nothing');
+  P = world([['district', 'Far Quarter', 2200, 100], ['sight', 'Old Fort', 2000, 150]]);
+  g = graph(P, straight);
+  check(all(g, outback(g), 'Out & back').join(' | ') === 'Out & back to Old Fort | Out & back to Far Quarter', 'of two places at the far end the sight comes before the neighbourhood');
+  const short = { type: 'outback', turnaround: 6, nodes: [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0], edges: [0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 0] };
+  P = world([['harbour', 'Town Marina', 320, 30]]);
+  check(all(graph(P, straight), short, 'Out & back').length === 0, 'a run that turns 300 m from the start goes nowhere worth naming');
+
+  P = world([['harbour', 'Town Marina', 2060, 40]], [['river', 'Tagus River', [[0, -40], [2000, -40]], 'Rio Tejo']]);
+  g = graph(P, straight, { water: 'river|Tagus River' });
+  c = placeNameChoices(g, outback(g), { type: 'outback', theme: 'Out & back along the sea' }, 0);
+  check(c[0].name === 'Along the Tagus River to Town Marina and back' && c[0].local === 'Along the Rio Tejo to Town Marina and back' && c[1].name === 'Along the Tagus River and back', 'by a named river the name says which, also where the map calls the water sea');
+  check(all(g, outback(g), 'Out & back').every((n) => !/Tagus/.test(n)), 'a run that is not by the water by its theme is not named for the river');
+  P = world([], [['river', 'La Seine', [[0, -40], [2000, -40]]], ['lake', 'Lake Bled', [[1000, 400]], 'Blejsko jezero']]);
+  g = graph(P, straight, { water: 'river|La Seine' });
+  check(first(g, outback(g), 'Out & back along the water')?.name === 'Along La Seine and back', 'a river whose name brings its own article gets no second one');
+  g = graph(P, straight, { water: 'lake|Lake Bled' });
+  c = first(g, outback(g), 'Out & back along the water');
+  check(c?.name === 'Along Lake Bled and back' && c.local === 'Along Blejsko jezero and back', 'a lake takes no article');
+
+  // A square loop of 800 m sides, a lake in its middle, a park along its first side.
+  const square = [];
+  for (let i = 0; i < 16; i++) square.push([i * 50, 0]);
+  for (let i = 0; i < 16; i++) square.push([800, i * 50]);
+  for (let i = 0; i < 16; i++) square.push([800 - i * 50, 800]);
+  for (let i = 0; i <= 16; i++) square.push([0, 800 - i * 50]);
+  const loop = { type: 'loop', nodes: [...square.keys()], edges: [...Array(square.length - 1).keys()] };
+  P = world([], [['lake', 'Lake Bled', [[400, 400]]], ['river', 'Stone River', [[5000, 5000], [5001, 5000]]]]);
+  g = graph(P, square, { water: 'lake|Lake Bled' });
+  check(first(g, loop, 'Waterfront loop')?.name === 'Loop around Lake Bled' && first(g, loop, 'Hilly waterfront loop')?.name === 'Hilly loop around Lake Bled' && first(g, loop, 'City loop')?.name === 'City loop around Lake Bled', 'a loop with the lake inside it goes "around" the lake');
+  g = graph(P, square, { water: 'river|Stone River' });
+  check(first(g, loop, 'Seaside loop')?.name === 'Loop along the Stone River' && first(g, loop, 'Quiet streets loop')?.name === 'Quiet streets loop along the Stone River', 'a loop along a river says "along"');
+  P = world([['sight', 'Old Fort', 820, 830]]);
+  P.id('park', 'Central Park', 'הפארק המרכזי');
+  g = graph(P, square, { park: 'Central Park' });
+  c = placeNameChoices(g, loop, { type: 'loop', theme: 'Park loop' }, 0);
+  check(c[0].name === 'Loop through Central Park' && c[0].local === 'Loop through הפארק המרכזי' && c[1].name === 'Park loop to Old Fort', `a park loop is named for its park first, then for its far point (${c.map((x) => x.name).join(' | ')})`);
+  check(first(g, loop, 'Seaside loop')?.name === 'Seaside loop through Central Park' && first(g, loop, 'Sightseeing loop')?.name === 'Sightseeing loop to Old Fort', 'another theme keeps its own word; a tour is named for where it goes');
+  check(placeNameChoices(g, loop, { type: 'oneway', theme: 'Best way' }, 0).length === 0 && placeNameChoices({ ...g, places: null }, loop, { type: 'loop', theme: 'Park loop' }, 0).length === 0, 'a one-way run and a map with no names get no name by place');
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');

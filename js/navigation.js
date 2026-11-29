@@ -574,6 +574,19 @@ export class Navigator {
     this.speak(msg(`Run finished. ${ran} in ${mins} minute${mins === 1 ? '' : 's'}.${pace}`), { priority: 3 });
   }
 
+  /**
+   * The runner ended the run and then asked for the way back to the start: the same run goes
+   * on. The clock picks up from here (the moment on the finish card is not run time), and the
+   * distance from the next position, as after a pause. Nothing is said: the app says where to.
+   */
+  carryOn() {
+    if (!this.finished) return;
+    this.finished = false;
+    this.lastTick = this.now();
+    this.anchor = null;
+    this.still = null;
+  }
+
   /** Everything the screen needs. */
   view(fix = null) {
     const next = this.finished || this.routeDone ? null : this.nextCue();

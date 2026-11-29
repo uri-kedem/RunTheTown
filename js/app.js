@@ -13,7 +13,7 @@ import { glCreateMap, glMarker, glPolyline, glCircleMarker, glLayerGroup, glBoun
 import { fallbackLinks, findStory } from './details.js';
 import { searchUrl, nominatimUrl, PROXY } from './services.js';
 import { REPORT_TO } from './contact.js';
-import { tr, setLanguage, applyLanguage, watchLanguage, isHebrew } from './i18n.js';
+import { tr, setLanguage, applyLanguage, watchLanguage, isHebrew, teachLocalForm } from './i18n.js';
 
 const COLORS = ['#2563eb', '#ea580c', '#9333ea', '#0891b2', '#16a34a', '#db2777'];
 const DEFAULT_VIEW = { center: [32.0853, 34.7818], zoom: 13 }; // Tel Aviv until we know better
@@ -24,6 +24,13 @@ const settings = loadSettings();
 setLanguage(settings.language); // the interface language: English, or Hebrew (right to left)
 // The look of the app: bright, or dark when the runner chose so in Settings. The style
 // sheet does the rest (html[data-theme='dark']); the map goes dark with it (nightMap).
+// The name of a route, a downloaded route or a saved run, for the page. One named for a
+// place also carries the name with the place as written locally (nameLocal): the Hebrew
+// interface is told of it here, so the page's translator can show it.
+function nameOf(r) {
+  if (r?.nameLocal) teachLocalForm(r.name, r.nameLocal);
+  return r?.name || '';
+}
 function applyTheme() { document.documentElement.dataset.theme = settings.theme === 'dark' ? 'dark' : 'light'; }
 applyTheme();
 // Units on screen: numbers in km or miles, short lengths in m or ft.
@@ -102,8 +109,8 @@ function mapPadding() {
 map.on('click', (e) => {
   if (state.routes.length) return; // while viewing results, taps select routes instead
   // Planning a one-way run with the start known: a tap on the map drops the finish pin.
-  if (state.runStyle === 'oneway' && state.start) return setDest(e.latlng.lat, e.latlng.lng, 'Dropped pin');
-  setStart(e.latlng.lat, e.latlng.lng, 'Dropped pin');
+  if (state.runStyle === 'oneway' && state.start) return setDest(e.latlng.lat, e.latlng.lng, 'your pin on the map');
+  setStart(e.latlng.lat, e.latlng.lng, 'your pin on the map');
 });
 
 // ---------- Bottom sheet (peek / half / full) and the search bar ----------
@@ -168,12 +175,30 @@ function renderRouteStrip() {
     b.type = 'button';
     b.style.setProperty('--c', COLORS[i]);
     b.className = i === state.selected ? 'on' : '';
-    b.innerHTML = `<i></i>${escapeHtml(r.name)}`;
+    b.innerHTML = `<i></i>${escapeHtml(nameOf(r))}`;
     b.addEventListener('click', () => { lastTapped = i; selectRoute(i, { fit: true }); [...strip.children].forEach((c, k) => c.classList.toggle('on', k === i)); });
     strip.appendChild(b);
   });
 }
 
+// The map moves to the start and shows it in the middle of the part that can be seen (above the
+// sheet on a phone, beside the panel on a wide screen), not in the middle of the screen, which
+// the sheet half covers. While the cover is up the sheet has no size to go by (the phone's
+// location often arrives then): the start is shown again when the planner opens.
+let startToShow = false;
+function showStart({ animate = true } = {}) {
+  startToShow = document.body.dataset.view !== 'app';
+  const pad = mapPadding();
+  map.setView([state.start.lat, state.start.lon], Math.max(map.getZoom(), 14), { animate, offset: [(pad.paddingTopLeft[0] - pad.paddingBottomRight[0]) / 2, (pad.paddingTopLeft[1] - pad.paddingBottomRight[1]) / 2] });
+}
+// The town of the start, for the journal's "towns run": asked once the routes are found (the
+// phone is online then) of the map service the map itself comes from.
+function noteTown() {
+  const s = state.start;
+  if (!s || s.town !== undefined) return;
+  s.town = null;
+  engine.town(s.lat, s.lon).then((t) => { s.town = t; });
+}
 function setStart(lat, lon, label, { pan = true } = {}) {
   state.start = { lat, lon, label };
   showSearch(false);
@@ -187,12 +212,12 @@ function setStart(lat, lon, label, { pan = true } = {}) {
       const p = startMarker.getLatLng();
       if (nav.active || busy) { startMarker.setLatLng([state.start.lat, state.start.lon]); return; } // not while running or planning
       showPrefs();
-      setStart(p.lat, p.lng, 'Dropped pin', { pan: false });
+      setStart(p.lat, p.lng, 'your pin on the map', { pan: false });
     });
   } else {
     startMarker.setLatLng([lat, lon]);
   }
-  if (pan) map.setView([lat, lon], Math.max(map.getZoom(), 14));
+  if (pan) showStart();
   $('startLine').innerHTML = `Starting from <b>${escapeHtml(label)}</b>`;
   updateGoButton();
   previewSpots();
@@ -214,7 +239,7 @@ function setDest(lat, lon, label, { pan = true } = {}) {
       const p = destMarker.getLatLng();
       if (nav.active || busy) { destMarker.setLatLng([state.dest.lat, state.dest.lon]); return; } // not while running or planning
       showPrefs();
-      setDest(p.lat, p.lng, 'Dropped pin', { pan: false });
+      setDest(p.lat, p.lng, 'your pin on the map', { pan: false });
     });
   } else {
     destMarker.setLatLng([lat, lon]);
@@ -223,7 +248,7 @@ function setDest(lat, lon, label, { pan = true } = {}) {
   if (pan && state.start) map.fitBounds(glBounds([[state.start.lat, state.start.lon], [lat, lon]]), mapPadding());
   else if (pan) map.setView([lat, lon], Math.max(map.getZoom(), 14));
   $('destLine').innerHTML = `Finishing at <b>${escapeHtml(label)}</b>`;
-  $('destInput').value = label === 'Dropped pin' ? '' : label; // a pin dropped by hand is not a searched place
+  $('destInput').value = label === 'your pin on the map' ? '' : label; // a pin dropped by hand is not a searched place
   $('destClear').hidden = !$('destInput').value;
   updateGoButton();
 }
@@ -280,6 +305,8 @@ function previewSpots() {
 
 function updateGoButton() {
   $('goBtn').disabled = busy || !state.start || !state.distanceValid || (state.runStyle === 'oneway' && !state.dest);
+  // With no start yet the button names what is missing, instead of fading with no reason.
+  $('goBtn').textContent = !state.start ? 'Set a start point first' : $('goBtn').classList.contains('working') ? 'Finding your routes…' : state.mode === 'tour' ? 'Find my tour routes' : 'Find my routes';
   renderOffline();
 }
 
@@ -755,8 +782,7 @@ $('goBtn').addEventListener('click', async () => {
   if (!state.start || busy || !state.distanceValid) return;
   if (state.runStyle === 'oneway' && !state.dest) return toast('Pick where the run should end: search a place or tap the map.', 'error');
   busy = true;
-  $('goBtn').disabled = true;
-  status('Getting ready…');
+  planStatus('Getting ready…');
   try {
     const ask = {
       lat: state.start.lat,
@@ -764,7 +790,7 @@ $('goBtn').addEventListener('click', async () => {
       distanceKm: state.distanceKm,
       prefs: planPrefs(),
       terrain: state.terrain,
-      onStatus: status,
+      onStatus: planStatus,
     };
     // One way: the way from the start to the finish; otherwise loops from the start.
     const routes = state.runStyle === 'oneway'
@@ -772,6 +798,7 @@ $('goBtn').addEventListener('click', async () => {
       : await engine.plan(ask);
     state.routes = routes;
     showRoutes(routes);
+    noteTown();
     if (routes.partialMap) toast('A few edge pieces of the map didn\u2019t load, so routes stay within the part that did.', 'error');
     if (routes.country) toast('Country run: there is no paved network here, so unpaved lanes and tracks are included. Watch your footing.');
   } catch (err) {
@@ -781,12 +808,19 @@ $('goBtn').addEventListener('click', async () => {
     else toast(err.message || 'Something went wrong. Please try again.', 'error');
   } finally {
     busy = false;
-    updateGoButton();
-    status(null);
+    planStatus(null);
   }
 });
+// While routes are sought the button itself says so, and a line above it says what is being
+// done: no box in the middle of the map. A screen reader hears the same words.
+function planStatus(text) {
+  $('goStatus').textContent = text || '';
+  $('goBtn').classList.toggle('working', !!text);
+  updateGoButton();
+  if (text) sayAloud(text);
+}
 
-let lastTapped = -1; // the route the runner tapped last: a second tap on it opens the pop-up
+let lastTapped = -1; // the route whose line on the map the runner tapped last: a second tap on it opens the pop-up
 function showRoutes(routes, { keep = false } = {}) {
   const keepIdx = keep ? state.selected : 0;
   if (!keep) lastTapped = -1;
@@ -803,7 +837,7 @@ function showRoutes(routes, { keep = false } = {}) {
   $('resultsSub').textContent = `${bits.join(' · ')} · from ${state.start.label}${oneWay && state.dest ? ` to ${state.dest.label}` : ''}`;
   // Fewer than three: only the landscape runs are offered (park paths, boardwalks, promenades).
   const note = $('resultsNote');
-  if (note) note.textContent = (routes.length < 3 && !oneWay && !routes[0]?.savedId && routes.every((r) => (r.stats?.landFrac ?? r.stats?.promFrac) >= 0.6) ? 'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. ' : '') + 'Tap a route to see it on the map, tap it again to start.';
+  if (note) note.textContent = (routes.length < 3 && !oneWay && !routes[0]?.savedId && routes.every((r) => (r.stats?.landFrac ?? r.stats?.promFrac) >= 0.6) ? 'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. ' : '') + 'Tap a route to see it on the map, then choose it.';
 
   const cards = $('cards');
   cards.innerHTML = '';
@@ -815,12 +849,15 @@ function showRoutes(routes, { keep = false } = {}) {
     // The card: name, distance, then the facts (climb & descent, traffic lights & road crossings,
     // landmarks on a tour) and the elevation profile.
     card.innerHTML = `
-      <div class="card-top"><span class="swatch"></span><span class="card-name">${escapeHtml(r.name)}</span>${r.type === 'outback' ? '<span class="badge">Out &amp; back</span>' : r.type === 'laps' ? '<span class="badge laps">Laps</span>' : r.type === 'oneway' ? '<span class="badge oneway">One way</span>' : ''}</div>
+      <div class="card-top"><span class="swatch"></span><span class="card-name">${escapeHtml(nameOf(r))}</span>${r.type === 'outback' ? '<span class="badge">Out &amp; back</span>' : r.type === 'laps' ? '<span class="badge laps">Laps</span>' : r.type === 'oneway' ? '<span class="badge oneway">One way</span>' : ''}</div>
       <div class="card-dist">${U.num(r.distance, 2)}<small>${U.unit}</small></div>
       <ul>${r.highlights.map((h) => `<li>${escapeHtml(inUnits(h))}</li>`).join('')}</ul>
-      ${r.hasElevation ? profileSvg(r.profile) : ''}`;
-    // First tap picks the route (map and card light up); a second tap on it opens the pop-up.
-    card.addEventListener('click', () => { const again = lastTapped === i; lastTapped = i; selectRoute(i, { fit: true }); if (again) openRouteAsk(i); });
+      ${r.hasElevation ? profileSvg(r.profile) : ''}
+      <span class="card-go">Choose this route</span>`;
+    // A tap on the picked route, the one that shows "Choose this route", opens the pop-up: the
+    // first route is picked when the routes arrive, so one tap is enough for it. A tap on
+    // another route picks it (map and card light up).
+    card.addEventListener('click', () => { const again = state.selected === i; lastTapped = i; selectRoute(i, { fit: true }); if (again) openRouteAsk(i); });
     cards.appendChild(card);
   });
   drawRoutes();
@@ -1222,7 +1259,7 @@ function openRouteAsk(i) {
   const r = state.routes[i];
   if (!r) return;
   loadStories(r);
-  $('routeAskName').textContent = r.name;
+  $('routeAskName').textContent = nameOf(r);
   $('routeAskDist').textContent = U.num(r.distance, 2);
   $('routeAskUnit').textContent = U.unit;
   $('voiceBtn').textContent = voiceLabelText();
@@ -1239,7 +1276,32 @@ function closeRouteAsk() {
 }
 $('routeAskClose').addEventListener('click', closeRouteAsk);
 $('routeAsk').addEventListener('click', (e) => { if (e.target === $('routeAsk')) closeRouteAsk(); });
-$('startRunBtn').addEventListener('click', () => { closeRouteAsk(); startRun({ demo: false }); });
+// A real run starts on a count of three: a moment to pocket the phone, and the run begins on a
+// beat rather than on a tap. A tap on the count starts at once. The voice is unlocked inside
+// the tap that asked for the run, since the count's end is not a tap. (A demo starts at once.)
+let countTimer = null;
+function countdown(then) {
+  const box = $('countdown'), num = $('countNum');
+  let k = 3;
+  const go = () => { clearTimeout(countTimer); box.onclick = null; box.hidden = true; then(); };
+  const tick = () => {
+    num.textContent = String(k);
+    num.classList.remove('beat');
+    void num.offsetWidth; // so the beat plays again on the next number
+    num.classList.add('beat');
+    countTimer = setTimeout(() => { if (--k === 0) go(); else tick(); }, 1000);
+  };
+  box.hidden = false;
+  box.onclick = go;
+  tick();
+}
+$('startRunBtn').addEventListener('click', () => {
+  if (!state.routes[state.selected] || nav.active) return;
+  closeRouteAsk();
+  voice.unlock();
+  primeAudio();
+  countdown(() => startRun({ demo: false }));
+});
 $('demoRunBtn').addEventListener('click', () => { closeRouteAsk(); startRun({ demo: true }); });
 $('reportRouteBtn').addEventListener('click', () => { closeRouteAsk(); openReport(state.routes[state.selected], null); });
 
@@ -1254,9 +1316,9 @@ function renderSavedRoutes() {
   const list = savedRoutes();
   const line = (r) => `${U.num(r.distance)} ${U.unit} \u00b7 on this phone until ${untilDay(r.until)}`;
   $('savedRoutes').hidden = !list.length;
-  $('savedList').innerHTML = list.map((r) => `<button type="button" class="saved-row" data-id="${escapeHtml(r.id)}"><span class="ico">${DOWN_ICON}</span><span class="txt"><b>${escapeHtml(r.name)}</b><small>${escapeHtml(line(r))}</small></span></button>`).join('');
+  $('savedList').innerHTML = list.map((r) => `<button type="button" class="saved-row" data-id="${escapeHtml(r.id)}"><span class="ico">${DOWN_ICON}</span><span class="txt"><b>${escapeHtml(nameOf(r))}</b><small>${escapeHtml(line(r))}</small></span></button>`).join('');
   $('setRoutesNone').hidden = !!list.length;
-  $('setRoutes').innerHTML = list.map((r) => `<div class="set-row"><span><b>${escapeHtml(r.name)}</b><small>${escapeHtml(line(r))}</small></span><button type="button" class="delete" data-del="${escapeHtml(r.id)}">Delete</button></div>`).join('');
+  $('setRoutes').innerHTML = list.map((r) => `<div class="set-row"><span><b>${escapeHtml(nameOf(r))}</b><small>${escapeHtml(line(r))}</small></span><button type="button" class="delete" data-del="${escapeHtml(r.id)}">Delete</button></div>`).join('');
 }
 $('saveRouteBtn').addEventListener('click', async () => {
   const route = state.routes[state.selected];
@@ -1354,7 +1416,15 @@ function renderVoices() {
   const cur = currentVoiceUri();
   const list = $('voiceList');
   list.innerHTML = '';
-  const shown = voiceShowAll || houseMissing.length === rows.length ? [...rows, ...others] : rows;
+  // Only voices that can be used are listed: the house voices this phone has, else the first
+  // three of its own, and always the chosen one. The rest, and a house voice the phone lacks
+  // (the hint under the list says how to get it), wait behind "More voices".
+  const usable = [...rows.filter((r) => !r.missing), ...others];
+  const missing = rows.filter((r) => r.missing);
+  let shown = rows.some((r) => !r.missing) ? rows.filter((r) => !r.missing) : usable.slice(0, 3);
+  const chosen = usable.find((o) => o.uri === cur);
+  if (chosen && !shown.includes(chosen)) shown = [chosen, ...shown];
+  if (voiceShowAll) shown = [...usable, ...missing];
   for (const o of shown) {
     const row = document.createElement('div');
     const on = !!o.uri && o.uri === cur;
@@ -1380,7 +1450,7 @@ function renderVoices() {
       ? `${houseMissing.map((h) => h.name).join(' and ')} ${houseMissing.length > 1 ? 'are' : 'is'} not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.`
       : `${houseMissing.map((h) => h.name).join(' and ')} ${houseMissing.length > 1 ? 'are' : 'is'} not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → ${houseMissing.map((h) => `${h.name} (${h.id === 'zoe' ? 'Premium' : 'Enhanced'})`).join(', ')}.`;
   } else hint.hidden = true;
-  $('voiceMore').hidden = !others.length || houseMissing.length === rows.length;
+  $('voiceMore').hidden = !voiceShowAll && shown.length >= usable.length + missing.length;
   $('voiceMore').textContent = voiceShowAll ? 'Fewer voices' : 'More voices on this phone';
   $('voiceBtn').textContent = voiceLabelText();
 }
@@ -1513,7 +1583,7 @@ function openReport(route, at) {
   report.route = route;
   report.at = at; // the runner's position during a run, null from the route pop-up
   report.reason = null;
-  $('reportSub').textContent = at ? 'What is wrong here? Your position is included.' : `What went wrong with “${route.name}”?`;
+  $('reportSub').textContent = at ? 'What is wrong here? Your position is included.' : `What went wrong with “${nameOf(route)}”?`;
   for (const b of $('reportReasons').querySelectorAll('button')) b.classList.remove('on');
   $('reportNote').value = '';
   $('reportSend').disabled = true;
@@ -1663,17 +1733,21 @@ async function startRun({ demo }) {
   if (!voice.available) $('navNote').textContent = 'This browser can\u2019t speak, so directions are shown on screen only.';
 
   render(navigator_.start());
-  // The run on the Lock Screen (iPhone, iOS 16.1+): started here, updated by render(), ended with the run.
-  if (isNative() && settings.lockScreen && !demo) {
-    n.live = new NativeLiveActivity();
-    n.live.start(route.name, liveState(navigator_.view()));
-  }
-  // The run on a paired Apple Watch, with a tap on the wrist at each turn.
-  if (isNative() && settings.watch && !demo) {
-    n.watch = new NativeWatch();
-    n.wrist = {};
-    n.watch.start(route.name, liveState(navigator_.view()));
-  }
+  // The run on the Lock Screen (iPhone, iOS 16.1+) and on a paired Apple Watch (with a tap on the
+  // wrist at each turn): started here, updated by render(), ended with the run; started again
+  // when a run that was ended goes on with the way back to the start.
+  n.showOnDevices = () => {
+    if (isNative() && settings.lockScreen && !demo) {
+      n.live = new NativeLiveActivity();
+      n.live.start(n.route.name, liveState(navigator_.view()));
+    }
+    if (isNative() && settings.watch && !demo) {
+      n.watch = new NativeWatch();
+      n.wrist = {};
+      n.watch.start(n.route.name, liveState(navigator_.view()));
+    }
+  };
+  n.showOnDevices();
   const onFix = (fix) => {
     if (nav.active !== n || n.navigator.paused) return;
     n.lastFix = fix;
@@ -1687,16 +1761,21 @@ async function startRun({ demo }) {
     n.source.isPaused = () => n.navigator.paused;
     n.source.start(onFix);
   } else {
-    n.source = isNative() ? new NativeGps() : new GpsSource();
-    n.source.start(onFix, (err) => {
-      if (nav.active !== n) return;
-      if (err.code === 1) {
-        closeRun();
-        toast('Location access is needed for live directions. Allow it in your browser settings, or try the demo run.', 'error');
-      } else {
-        showAlert('Waiting for GPS\u2026 Go outside with a clear view of the sky.');
-      }
-    });
+    // Listening to the phone's position; called again when an ended run goes on (the finish
+    // card had stopped the listening).
+    n.listen = () => {
+      n.source = isNative() ? new NativeGps() : new GpsSource();
+      n.source.start(onFix, (err) => {
+        if (nav.active !== n) return;
+        if (err.code === 1) {
+          closeRun();
+          toast('Location access is needed for live directions. Allow it in your browser settings, or try the demo run.', 'error');
+        } else {
+          showAlert('Waiting for GPS\u2026 Go outside with a clear view of the sky.');
+        }
+      });
+    };
+    n.listen();
   }
   n.timer = setInterval(() => {
     if (nav.active !== n) return;
@@ -1758,11 +1837,24 @@ $('homeBtn').addEventListener('click', () => {
   clearTimeout(homeArmed);
   homeArmed = null;
   btn.textContent = 'Take me back to the start';
-  const area = engine.area;
-  if (!n.lastFix || !area) { toast('Waiting for your position…'); return; }
-  let fresh = null;
-  try { fresh = homeRoute(area.graph, area.proj, { lat: n.lastFix.lat, lon: n.lastFix.lon }, n.route, { start: n.origin }); } catch (err) { console.warn('Take me back failed:', err); }
+  if (!n.lastFix || !engine.area) { toast('Waiting for your position…'); return; }
+  const fresh = wayHome(n);
   if (!fresh) { toast('No way back was found from here. Keep following the route, or end the run.', 'error'); return; }
+  takeWayHome(n, fresh);
+});
+// The shortest safe way from where the runner is back to where the run began, or null.
+function wayHome(n) {
+  const area = engine.area;
+  if (!n.lastFix || !area) return null;
+  try {
+    return homeRoute(area.graph, area.proj, { lat: n.lastFix.lat, lon: n.lastFix.lon }, n.route, { start: n.origin });
+  } catch (err) {
+    console.warn('Take me back failed:', err);
+    return null;
+  }
+}
+// The rest of the run follows the way home: the line, the directions and what is said.
+function takeWayHome(n, fresh) {
   n.route = fresh;
   render(n.navigator.reroute(fresh, { say: false }));
   followNewLine(n, fresh);
@@ -1770,6 +1862,24 @@ $('homeBtn').addEventListener('click', () => {
   const d = fresh.cues?.[0];
   say([{ text: `Taking you back to the start: ${spokenLength(fresh.distance, settings.units)} to go.${d?.compass ? ` Head ${d.compass}${d.street ? ' on ' + d.street : ''}.` : ''}` }], { priority: 3 });
   toast('The route now leads back to the start by the shortest safe way.');
+}
+// "Take me back to the start" on the finish card. A runner who ended the run away from the
+// start (a tired traveller, a one-way run) is offered the way back, and it is part of the same
+// run (Uri's decision, Nov 27, 2026): the card closes and the run goes on from where it
+// stopped, with its clock, its track, the Lock Screen and the Watch, now leading home. It is
+// ended and saved like any run. Offered only when a way home was found (showFinish), never
+// for a demo, and not once the run is saved.
+const FAR_FROM_START_M = 150;
+$('finishHome').addEventListener('click', () => {
+  const n = nav.active;
+  if (!n || !n.navigator.finished || n.saved || n.demo || !n.homeFresh) return;
+  const fresh = n.homeFresh;
+  n.homeFresh = null;
+  $('navFinish').hidden = true;
+  n.navigator.carryOn();
+  n.listen();
+  n.showOnDevices();
+  takeWayHome(n, fresh);
 });
 
 // The runner turned around on a loop (no return leg to switch to): the rest of the run is
@@ -1872,6 +1982,18 @@ function render(v) {
   if (v.routeDone && n.demo && !n.done) { n.done = true; setTimeout(endRun, 1200); } // a demo ends itself
 }
 
+// A track as a small drawing: the line, a ring where it began and a dot where it ended.
+function trackSvg(pts, color) {
+  const k = Math.cos((pts[0][0] * Math.PI) / 180);
+  const xy = pts.map((p) => [p[1] * k, -p[0]]);
+  const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1e-6, h = Math.max(...ys) - y0 || 1e-6;
+  const W = 300, H = 120, pad = 14, s = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+  const ox = (W - w * s) / 2, oy = (H - h * s) / 2;
+  const q = xy.map((p) => [(ox + (p[0] - x0) * s).toFixed(1), (oy + (p[1] - y0) * s).toFixed(1)]);
+  const a = q[0], b = q[q.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><polyline points="${q.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="${a[0]}" cy="${a[1]}" r="5.5" fill="var(--bg)" stroke="${color}" stroke-width="3" /><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="${color}" /></svg>`;
+}
 // The runner pressed End run: the clock stops, the summary is said, and the card asks
 // whether to keep the run in the journal or drop it.
 function showFinish() {
@@ -1880,14 +2002,21 @@ function showFinish() {
   n.source?.stop();
   resetEnd();
   const v = n.navigator.view();
+  // Where the run went comes first: the line that was run (for a demo, the planned line as far
+  // as it was followed), then the distance, large, then time and pace.
+  const ran = n.track?.length > 1 ? n.track : n.route.latlngs.slice(0, Math.max(2, Math.round(n.route.latlngs.length * Math.min(1, v.odometer / Math.max(1, n.route.distance)))));
+  $('finishTrack').innerHTML = trackSvg(ran, n.color);
+  $('finishHero').innerHTML = `<b>${U.num(v.odometer, 2)}</b><span>${U.unit}</span>`;
   $('finishStats').innerHTML = `
-    <div><b>${U.num(v.odometer, 2)}</b><span>${U.unit}</span></div>
     <div><b>${fmtTime(v.elapsed)}</b><span>time</span></div>
     <div><b>${U.pace(v.pace)}</b><span>${U.paceLabel()}</span></div>`;
   $('finishTitle').textContent = n.navigator.routeDone ? 'Run complete' : 'Run ended';
   $('finishSub').textContent = n.demo ? 'Demo runs are not kept.' : 'Keep this run in your journal?';
   $('finishSave').hidden = n.demo;
   $('finishDelete').hidden = n.demo;
+  // Away from the start, with a way back to it: the card offers it (see #finishHome).
+  n.homeFresh = !n.demo && n.lastFix && haversine(n.lastFix.lat, n.lastFix.lon, n.origin.lat, n.origin.lon) > FAR_FROM_START_M ? wayHome(n) : null;
+  $('finishHome').hidden = !n.homeFresh;
   $('finishShare').hidden = true;
   $('finishDone').hidden = !n.demo;
   $('navFinish').hidden = false;
@@ -1899,6 +2028,7 @@ $('finishSave').addEventListener('click', async () => {
   await saveRun(n, { finished: n.navigator.routeDone });
   $('finishSave').disabled = false;
   $('finishSave').hidden = true;
+  $('finishHome').hidden = true;
   $('finishDelete').hidden = true;
   $('finishSub').textContent = n.savedRun ? 'Saved to My runs.' : 'The run could not be saved.';
   $('finishShare').hidden = !n.savedRun;
@@ -1962,6 +2092,8 @@ async function saveRun(n, { finished }) {
   if (!n || n.saved || n.demo) return;
   const nv = n.navigator;
   n.saved = true;
+  // The town is usually known since the routes were found; else one short try now.
+  if (state.start && !state.start.town) state.start.town = await Promise.race([engine.town(state.start.lat, state.start.lon), pause(2000).then(() => null)]);
   const run = makeRun({
     route: n.route, track: n.track, odometer: nv.odometer, elapsed: nv.elapsed, startedAt: n.startedAt, start: state.start, settings,
     country: !!state.routes.country, rerouted: !!(nv.rerouted || nv.turnarounds), finished,
@@ -2118,7 +2250,7 @@ function openDrawer(open) {
 }
 function setView(v) {
   document.body.dataset.view = v;
-  if (v === 'app') setTimeout(() => map.invalidateSize?.(), 60);
+  if (v === 'app') setTimeout(() => { map.invalidateSize?.(); if (startToShow && state.start && !state.routes.length) showStart({ animate: false }); }, 60);
 }
 // Running mode offers the landscape options (parks, waterfront, quiet streets) and never sightseeing;
 // the Sightseeing tour is a mode of its own: sightseeing is on, the landscape options are put away.
@@ -2129,11 +2261,12 @@ function setMode(mode) {
   state.prefs.sights = tour;
   if (tour) for (const k of ['green', 'water', 'quiet']) state.prefs[k] = false;
   for (const b of $('landscape').querySelectorAll('[data-pref]')) b.setAttribute('aria-pressed', String(!!state.prefs[b.dataset.pref]));
-  $('landscapeLabel').textContent = tour ? 'Mode' : 'Landscape';
-  $('landscapeHint').textContent = tour ? 'landmarks on the way' : 'pick any';
+  // The tour is the mode already (the badge at the top says so): the sheet only says what it does.
+  $('landscapeLabel').textContent = tour ? 'Landmarks on the way' : 'Landscape';
+  $('landscapeHint').textContent = tour ? '' : 'pick any';
   $('tourNote').hidden = !tour;
   $('modeBadge').textContent = tour ? 'Explorer tour' : 'Free-flow run';
-  $('goBtn').textContent = tour ? 'Find my sightseeing routes' : 'Find my routes';
+  updateGoButton();
   highlightNav(mode);
 }
 // The menu marks whatever is on screen: a mode, a page, or nothing on the cover.
@@ -2151,7 +2284,7 @@ function highlightNav(target) {
 // is under the top layer is made inert (not reachable, not read) until that layer closes.
 // One function decides it from what is showing; it runs whenever a layer opens or closes
 // (an observer on their `hidden`), so no opening or closing code has to remember to call it.
-const LAYERS_OVER_ALL = ['photoViewer', 'cropAsk', 'photoAsk']; // above the pages
+const LAYERS_OVER_ALL = ['countdown', 'photoViewer', 'cropAsk', 'photoAsk']; // above the pages
 const LAYERS_PAGES = [...document.querySelectorAll('.page')].map((p) => p.id).reverse(); // two pages can be open at once (a run's map over the run); the later one in the page is drawn on top
 const LAYERS_ASKS = ['reportAsk', 'lapsAsk', 'routeAsk', 'navFinish']; // under a page, over everything else
 let topLayer = null;
@@ -2507,6 +2640,7 @@ function openWelcome({ first = false, mode = 'signup' } = {}) {
   welcomeFirst = first;
   openDrawer(false);
   for (const id of ['terms', 'install', 'settings', 'runs', 'runPage', 'profile']) $(id).hidden = true;
+  $('welcome').classList.toggle('first', first); // on a phone the first open wears the cover's picture (the stylesheet)
   $('welcomeBack').hidden = first;
   $('signGuest').hidden = !first;
   $('welcomeSmall').hidden = !first;
@@ -2555,7 +2689,9 @@ function loadGsi() {
   if (!gsiScript) {
     gsiScript = new Promise((resolve) => {
       const tag = document.createElement('script');
-      tag.src = 'https://accounts.google.com/gsi/client';
+      // Google words its button by this `hl`: the `locale` given to renderButton alone is not
+      // honoured (a Hebrew browser drew Hebrew words on the English page).
+      tag.src = `https://accounts.google.com/gsi/client?hl=${isHebrew() ? 'he' : 'en'}`;
       tag.async = true;
       tag.onload = () => resolve(!!globalThis.google?.accounts?.id);
       tag.onerror = () => { gsiScript = null; resolve(false); };
@@ -2643,7 +2779,17 @@ function submitSignCode() {
 $('signCodeForm').addEventListener('submit', (e) => { e.preventDefault(); submitSignCode(); });
 // The sixth digit is the last thing to type: no need to press the button as well.
 $('signCodeInput').addEventListener('input', () => { if (typedCode().length === 6) submitSignCode(); });
-$('signGuest').addEventListener('click', () => { $('welcome').hidden = true; openProfile({ first: true }); });
+// A guest goes straight on to the app. The name and the photo are not asked before the runner
+// has seen a route: the menu offers them ("Set up your profile"), and the choice is remembered
+// like a tap on Skip, so the first-open page does not come back. Not remembered when the
+// runner was never asked (the server had not said which ways of signing in are on): the page
+// is then offered at the next open.
+function goOnAsGuest({ remember = true } = {}) {
+  const guest = { name: '', photo: null, skipped: true };
+  profile = remember ? saveProfile(guest) : guest;
+  refreshRailUser();
+}
+$('signGuest').addEventListener('click', () => { $('welcome').hidden = true; goOnAsGuest(); highlightNav(null); });
 $('welcomeBack').addEventListener('click', () => { $('welcome').hidden = true; openProfile(); });
 
 // The account on the profile page: who is logged in, or the offer to sign up or log in;
@@ -2700,12 +2846,19 @@ async function openRuns() {
   let runs = [];
   try { runs = await journal.list(); } catch { runs = []; }
   $('runsEmpty').hidden = runs.length > 0;
-  $('runsSummary').textContent = runs.length ? `${runs.length} run${runs.length > 1 ? 's' : ''} · ${U.len(runs.reduce((a, r) => a + r.distance, 0))} · ${fmtTime(runs.reduce((a, r) => a + r.elapsed, 0))}` : '';
+  // How far in all, large; then in how many runs and how long.
+  $('runsSummary').innerHTML = runs.length ? `<b>${U.len(runs.reduce((a, r) => a + r.distance, 0))}</b><span>in ${runs.length} run${runs.length > 1 ? 's' : ''} · ${fmtTime(runs.reduce((a, r) => a + r.elapsed, 0))}</span>` : '';
+  // The towns run, most runs first: what a travelling runner collects. A run saved before
+  // towns were kept, or where the map named none, has none.
+  const towns = new Map();
+  for (const r of runs) { const t = (isHebrew() && r.cityLocal) || r.city; if (t) towns.set(t, (towns.get(t) || 0) + 1); }
+  $('runsTowns').hidden = towns.size === 0;
+  $('runsTowns').innerHTML = towns.size ? `<span>${towns.size === 1 ? 'Town run' : `${towns.size} towns run`}</span>` + [...towns].sort((a, b) => b[1] - a[1]).map(([t, k]) => `<b data-no-i18n>${escapeHtml(t)}${k > 1 ? `<i>${k}</i>` : ''}</b>`).join('') : '';
   for (const r of runs) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'run-card';
-    card.innerHTML = `<div class="thumb" data-id="${r.id}"></div><div><b>${escapeHtml(r.name)}</b><small>${U.num(r.distance, 2)} ${U.unit} · ${fmtTime(r.elapsed)} · ${r.pace ? U.pace(r.pace) + ' ' + U.paceLabel() : ''}${r.finished ? '' : ' · stopped early'}</small><small class="when">${fmtWhen(r.time)}${r.start?.label ? ' · ' + escapeHtml(r.start.label) : ''}</small></div>`;
+    card.innerHTML = `<div class="thumb" data-id="${r.id}"></div><div><b>${escapeHtml(nameOf(r))}</b><small>${U.num(r.distance, 2)} ${U.unit} · ${fmtTime(r.elapsed)} · ${r.pace ? U.pace(r.pace) + ' ' + U.paceLabel() : ''}${r.finished ? '' : ' · stopped early'}</small><small class="when">${fmtWhen(r.time)}${r.start?.label ? ' · ' + escapeHtml(r.start.label) : ''}</small></div>`;
     card.addEventListener('click', () => openRun(r.id));
     list.appendChild(card);
     if (r.hasPicture) journal.get(r.id).then((full) => { if (full?.picture) card.querySelector('.thumb').style.backgroundImage = `url(${full.picture})`; }).catch(() => {});
@@ -2714,12 +2867,13 @@ async function openRuns() {
   $('runs').scrollTop = 0;
   highlightNav('runs');
 }
+$('runsPlan').addEventListener('click', () => navigate('run'));
 let openRunId = null;
 async function openRun(id) {
   const r = await journal.get(id).catch(() => null);
   if (!r) return;
   openRunId = id;
-  $('runTitle').textContent = r.name;
+  $('runTitle').textContent = nameOf(r);
   const pic = $('runPic');
   $('runPicBtn').hidden = !r.picture;
   if (r.picture) pic.src = r.picture;
@@ -2785,7 +2939,7 @@ $('runPicBtn').addEventListener('click', async () => {
   const r = await journal.get(openRunId).catch(() => null);
   const pts = r && (r.track?.length > 1 ? r.track : r.latlngs);
   if (!pts || pts.length < 2) return;
-  $('runMapTitle').textContent = r.name;
+  $('runMapTitle').textContent = nameOf(r);
   $('runMapFoot').textContent = `${U.num(r.distance, 2)} ${U.unit} · ${fmtTime(r.elapsed)} · ${fmtWhen(r.time)}${r.track?.length > 1 ? ' · orange: where you ran' : ' · grey: the planned route (no GPS track)'}`;
   $('runMapPage').hidden = false;
   if (!runMap) {
@@ -2818,13 +2972,13 @@ $('runsExport').addEventListener('click', async () => {
 });
 refreshRailUser();
 // First open of the app, once: the sign-in page when the server offers a way to sign in
-// (with "Continue as a guest"), else straight to the profile page as before there were
-// accounts (Skip is remembered too). The server is given a moment to say; a slow or absent
-// answer never holds the runner up.
+// (with "Continue as a guest"); with no way on offer, or no answer yet, the runner is a guest
+// for this visit and goes straight on (the next open asks again). The server is given a moment
+// to say; a slow or absent answer never holds the runner up.
 openFromLink();
 const waysAsked = account.ways().then((ways) => { signWays = ways; });
 Promise.all([Promise.race([waysAsked, pause(1500)]), pause(400)]).then(() => {
-  if (!profile && !account.signedIn) { if (anyWay()) openWelcome({ first: true }); else openProfile({ first: true }); }
+  if (!profile && !account.signedIn) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
 });
 // A late answer still counts for the profile page's offer to sign in.
 waysAsked.then(() => refreshAccountBox({ first: !$('profile').hidden && !$('profileSkip').hidden }));

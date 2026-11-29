@@ -12,3 +12,5 @@ tests/ui/vt/
 docs/
 .claude/
 server/.wrangler/
+.impeccable/config.local.json
+.impeccable/live/sessions/

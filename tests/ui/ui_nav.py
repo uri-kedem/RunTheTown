@@ -89,6 +89,11 @@ Object.defineProperty(navigator,'wakeLock',{value:{ request: async()=>{ window._
 '''
 logs=[]
 def spoken(pg): return pg.evaluate('window.__spoken')
+# Opens a route's pop-up: one tap when that route is the picked one (it shows "Choose this route"),
+# two when another was picked (the first tap picks it).
+def open_route(q, sel='.card:nth-child(1)'):
+    q.click(sel); q.wait_for_timeout(250)
+    if q.is_hidden('#routeAsk'): q.click(sel); q.wait_for_timeout(250)
 with sync_playwright() as p:
     b=p.chromium.launch()
     ctx=b.new_context(viewport={'width':390,'height':844}, geolocation={'latitude':lat0,'longitude':lon0}, permissions=['geolocation'], device_scale_factor=2)
@@ -96,8 +101,15 @@ with sync_playwright() as p:
     pg=ctx.new_page(); pg.route('**/*', route)
     pg.on('console', lambda m: m.type in ('error','warning') and logs.append(f'{m.type}: {m.text}'))
     pg.on('pageerror', lambda e: logs.append(f'PAGEERROR: {e}'))
-    pg.goto('http://127.0.0.1:8766/index.html'); pg.wait_for_timeout(600)
-    print('first open shows the profile page:', pg.is_visible('#profile'), '|', pg.text_content('#profileTitle'))
+    pg.goto('http://127.0.0.1:8766/index.html'); pg.wait_for_timeout(900)
+    # First open with no way of signing in on offer: straight to the cover, nothing asked, nothing remembered
+    # (so the sign-up page can be offered at a later open). The name and the photo are offered by the menu.
+    assert pg.is_hidden('#profile') and pg.is_hidden('#welcome') and pg.is_visible('.mode-card[data-nav="run"]') and pg.evaluate("localStorage.getItem('rtt-profile')") is None, 'the first open must go straight to the cover and ask for nothing'
+    pg.click('#homeMenu'); pg.wait_for_timeout(250)
+    print('first open goes straight to the cover | the menu offers:', pg.text_content('#railName'), '/', pg.text_content('#railRuns'))
+    assert pg.text_content('#railName')=='Set up your profile', 'the menu offers a guest the profile'
+    pg.click('#railUser'); pg.wait_for_timeout(300)
+    print('profile page from the menu:', pg.is_visible('#profile'), '|', pg.text_content('#profileTitle'), '| skip offered:', pg.is_visible('#profileSkip'))
     pg.click('#profileSave'); print('empty name refused:', pg.text_content('#profileMsg'))
     pg.fill('#profileName', 'Uri Kedem')
     print('no e-mail field:', pg.query_selector('#profileEmail') is None)
@@ -117,6 +129,11 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{S}/nav-0g-profile.png'); pg.click('#profileBack'); pg.wait_for_timeout(200)
     pg.click('.mode-card[data-nav="run"]'); pg.wait_for_timeout(200)
     pg.wait_for_function("document.getElementById('startLine').textContent.includes('Your location')", timeout=8000)
+    # DISTILL: the start is shown in the middle of the map that can be seen, above the sheet, also when the
+    # phone's location arrived while the cover was still up (the sheet had no size then).
+    pg.wait_for_timeout(250); ease=pg.evaluate("(() => { const e = window.__rtt.map._gl._lastEase || {}; return { offset: e.offset || null, want: (130 - (document.getElementById('sheet').offsetHeight + 24)) / 2 }; })()")
+    print('start from the location shown above the sheet: asked', ease['offset'], '| half the covered height:', ease['want'])
+    assert ease['offset'] and ease['offset'][0]==0 and abs(ease['offset'][1]-ease['want'])<=2 and ease['offset'][1] < -80, 'the start must be shown in the middle of the visible map when the planner opens'
     # Running spots appear before any search, as soon as the start is known.
     tile_hits=[]
     pg.on('request', lambda rq: tile_hits.append(rq.url) if rq.url.endswith('.pbf') else None)
@@ -151,10 +168,10 @@ with sync_playwright() as p:
     print('dialog closed:', pg.is_hidden('#lapsAsk'), '| distance field now:', pg.input_value('#distanceInput'))
     print('laps result:', pg.eval_on_selector_all('.card','els=>els.map(e=>e.innerText.replace(/\\n+/g," | "))'), '| results visible:', pg.is_visible('#resultsView'), '| cards:', pg.eval_on_selector_all('.card','e=>e.length'))
     pg.screenshot(path=f'{S}/nav-0b-laps-first.png')
-    # tapping the lap route opens the pop-up with the facts and the Start button
+    # The route is picked when it arrives and says what a tap does: one tap opens the pop-up with the facts and the Start button
+    assert pg.eval_on_selector_all('.card .card-go','e=>e.filter(x=>getComputedStyle(x).visibility==="visible").map(x=>x.textContent)')==['Choose this route'], 'the picked route must show "Choose this route"'
     pg.click('.card:nth-child(1)'); pg.wait_for_timeout(200)
-    print('first tap, pop-up closed:', pg.is_hidden('#routeAsk'))
-    pg.click('.card:nth-child(1)'); pg.wait_for_timeout(200)
+    assert pg.is_visible('#routeAsk'), 'one tap on the picked route must open its pop-up'
     print('route pop-up:', pg.is_visible('#routeAsk'), '|', pg.text_content('#routeAskName'), pg.text_content('#routeAskDist'), 'km |', pg.eval_on_selector_all('#routeAskFacts li','e=>e.map(x=>x.textContent)'))
     pg.screenshot(path=f'{S}/nav-0e-popup.png')
     print('voice link:', pg.text_content('#voiceBtn'))
@@ -194,7 +211,7 @@ with sync_playwright() as p:
     print('one-way cards:', len(ow), '| all one way:', all('One way' in c for c in ow), '| sub:', pg.text_content('#resultsSub'), '| finish label on map:', pg.eval_on_selector_all('.map-label','e=>e.filter(x=>x.textContent==="Finish").length'), '| ends at the stadium:', pg.evaluate("(() => { const r = window.__rtt.state.routes[0]; const p = r.latlngs[r.latlngs.length-1]; return Math.round(Math.hypot((p[0]-%s)*110574,(p[1]-%s)*94300)) + ' m from the stadium label (the street nearest it)'; })()" % (SCAN['stadium'][0]['lat'], SCAN['stadium'][0]['lon'])))
     pg.screenshot(path=f'{S}/nav-0e-oneway.png')
     # The demo run follows it like any route and ends at the finish, said as the destination.
-    pg.click('.card:nth-child(1)'); pg.wait_for_timeout(200); pg.click('.card:nth-child(1)'); pg.wait_for_timeout(200)
+    open_route(pg)
     print('one-way pop-up:', pg.text_content('#routeAskName'), '|', pg.eval_on_selector_all('#routeAskFacts li','e=>e.map(x=>x.textContent)'))
     pg.evaluate('window.__spoken.length=0')
     pg.click('#demoRunBtn'); pg.wait_for_timeout(300); pg.click('#navDemo')  # x6 -> x15
@@ -211,6 +228,7 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{S}/nav-0-prefs.png')
     # Sightseeing is a mode of its own: enter the tour from the menu, and only Sightseeing stays on display (locked on).
     pg.click('#appMenu'); pg.wait_for_timeout(250); pg.click('.rail-item[data-nav="tour"]'); pg.wait_for_timeout(300)
+    assert pg.is_hidden('#landscape') and pg.text_content('#landscapeLabel')=='Landmarks on the way' and pg.text_content('#goBtn')=='Find my tour routes' and pg.is_visible('#tourNote') and pg.text_content('#modeBadge')=='Explorer tour', 'inside the tour the sheet offers no single-choice "Mode": it says what the tour does, and the button names the tour'
     print('TOUR MODE chips:', vis(), '| label:', pg.text_content('#landscapeLabel'), '| hint:', pg.text_content('#landscapeHint'), '| note shown:', pg.is_visible('#tourNote'), '| prefs:', pg.evaluate('JSON.stringify(window.__rtt.state.prefs)'), '| badge:', pg.text_content('#modeBadge'), '| go:', pg.text_content('#goBtn'))
     pg.screenshot(path=f'{S}/nav-0d-tour-prefs.png')
     print('search hidden after start set:', pg.is_hidden('#searchForm'), '| start-point button:', pg.is_visible('#mapBack'))
@@ -231,7 +249,14 @@ with sync_playwright() as p:
     for c in pg.eval_on_selector_all('.card','els=>els.map(e=>e.innerText.replace(/\\n+/g," | "))'): print('CARD:', c)
     print('exactly 3 routes:', pg.eval_on_selector_all('.card','e=>e.length')==3, '| start buttons on the sheet:', pg.eval_on_selector_all('#resultsView .primary','e=>e.length'))
     print('sight pins on map:', pg.eval_on_selector_all('.sight-pin','e=>e.length'))
-    pg.click('.card:nth-child(1)'); pg.wait_for_timeout(200); pg.click('.card:nth-child(1)'); pg.wait_for_timeout(1500)
+    # Another route: the first tap picks it and moves "Choose this route" to it, the second opens its pop-up.
+    pg.click('.card:nth-child(2)'); pg.wait_for_timeout(250)
+    assert pg.is_hidden('#routeAsk') and pg.evaluate('window.__rtt.state.selected')==1 and pg.eval_on_selector_all('.card','els=>els.map(e=>getComputedStyle(e.querySelector(".card-go")).visibility)')==['hidden','visible','hidden'], 'a tap on another route picks it, and only the picked route shows the button'
+    pg.click('.card:nth-child(2)'); pg.wait_for_timeout(250)
+    assert pg.is_visible('#routeAsk') and pg.text_content('#routeAskName')==pg.text_content('.card:nth-child(2) .card-name'), 'the second tap opens the pop-up of that route'
+    pg.click('#routeAskClose'); pg.wait_for_timeout(200)
+    assert pg.text_content('#resultsNote').endswith('Tap a route to see it on the map, then choose it.'), 'the line under the routes says how to choose one'
+    open_route(pg); pg.wait_for_timeout(1300)
     print('STORIES on the tour route:', pg.evaluate("(() => { const r = window.__rtt.state.routes[window.__rtt.state.selected]; return (r.sights||[]).map(s => s.name + ': ' + (s.story ? s.story.slice(0, 40) + '…' : s.story)); })()"))
     pg.click('#routeAskClose'); pg.wait_for_timeout(200)
     print('places list:', pg.eval_on_selector_all('#places .place', 'els=>els.map(e=>e.innerText.replace(/\\n+/g," | "))'))
@@ -255,7 +280,7 @@ with sync_playwright() as p:
     print('laps card:', [c for c in cards if 'Laps' in c])
     pg.screenshot(path=f'{S}/nav-1c-laps.png')
     # back to the first route for the rest of the test: tap it -> pop-up -> demo
-    pg.click('.card:nth-child(1)'); pg.wait_for_timeout(300); pg.click('.card:nth-child(1)'); pg.wait_for_timeout(300)
+    open_route(pg)
     print('pop-up for route 1:', pg.is_visible('#routeAsk'), pg.text_content('#routeAskName'))
     # ---- demo run ----
     pg.click('#demoRunBtn'); pg.wait_for_timeout(300)
@@ -280,6 +305,7 @@ with sync_playwright() as p:
     pg.click('#endBtn'); print('end needs confirm:', pg.text_content('#endBtn').strip()); pg.click('#endBtn'); pg.wait_for_timeout(300)
     print('demo finish card:', pg.is_visible('#navFinish'), '|', pg.text_content('#finishTitle'), '|', pg.text_content('#finishSub'), '| save hidden:', pg.is_hidden('#finishSave'), '| done shown:', pg.is_visible('#finishDone'), '| said:', spoken(pg)[-1]['text'])
     pg.screenshot(path=f'{S}/nav-2b-demo-finish.png')
+    assert pg.is_hidden('#finishHome'), 'a demo run is not offered the way back'
     pg.click('#finishDone'); pg.wait_for_timeout(300)
     print('after end, nav hidden:', pg.is_hidden('#navView'), 'results shown:', pg.is_visible('#resultsView'))
     pg.click('#appMenu'); pg.wait_for_timeout(200); pg.click('.rail-item[data-nav="settings"]'); pg.wait_for_timeout(200)
@@ -289,7 +315,14 @@ with sync_playwright() as p:
     pg.evaluate('window.__spoken.length=0')
     pts=pg.evaluate('window.__rtt.state.routes[window.__rtt.state.selected].latlngs')
     ctx.set_geolocation({'latitude':pts[0][0],'longitude':pts[0][1],'accuracy':5})
-    pg.click('.card.on'); pg.wait_for_timeout(200); pg.click('#startRunBtn'); pg.wait_for_timeout(500)
+    pg.click('.card.on'); pg.wait_for_timeout(200); pg.click('#startRunBtn'); pg.wait_for_timeout(300)
+    # A real run starts on a count of three: the count covers the screen, nothing runs yet, and a tap on it starts at once.
+    count=pg.evaluate("({shown: !document.getElementById('countdown').hidden, n: document.getElementById('countNum').textContent, running: document.body.classList.contains('navigating'), popup: !document.getElementById('routeAsk').hidden, focus: document.activeElement.id, under: [...document.body.children].filter(e => !e.inert && !e.hidden && !['SCRIPT'].includes(e.tagName) && !['toast','status','liveSay','drawerBackdrop'].includes(e.id) && getComputedStyle(e).display !== 'none').map(e => e.id)})")
+    print('COUNT of three:', count)
+    assert count['shown'] and count['n']=='3' and not count['running'] and not count['popup'] and count['under']==['countdown'], 'the count of three must cover the screen before a real run, with nothing under it in reach'
+    pg.wait_for_timeout(1000); assert pg.text_content('#countNum')=='2' and not pg.evaluate("document.body.classList.contains('navigating')"), 'the count goes down a second at a time'
+    pg.click('#countdown'); pg.wait_for_timeout(500)
+    assert pg.is_hidden('#countdown') and pg.evaluate("document.body.classList.contains('navigating')"), 'a tap on the count starts the run at once'
     # walk ~2.2 km in 12 m steps
     def dist(a,b): return math.hypot((a[0]-b[0])*110574,(a[1]-b[1])*111320*math.cos(math.radians(a[0])))
     walked=0; i=0; cur=pts[0]; shots=0
@@ -301,6 +334,10 @@ with sync_playwright() as p:
         if shots==0 and pg.inner_text('#navDist') and 'Turn' in pg.inner_text('#navText') and walked>300: pg.screenshot(path=f'{S}/nav-3-gps.png'); shots=1
     pg.wait_for_timeout(600)
     print('GPS banner:', pg.inner_text('#navBanner').replace('\n',' | '), '| stats:', pg.inner_text('.nav-stats').replace('\n',' '))
+    hero=pg.evaluate("(async () => { await document.fonts.load('italic 700 40px \"Barlow Condensed\"'); const d = document.getElementById('statDist'), cs = getComputedStyle(d), small = getComputedStyle(document.getElementById('statTime')); return { hero: d.parentElement.className, size: parseFloat(cs.fontSize), others: parseFloat(small.fontSize), face: cs.fontFamily.split(',')[0], italic: cs.fontStyle, loaded: document.fonts.check('italic 700 40px \"Barlow Condensed\"'), small: document.querySelectorAll('.nav-stats > div').length, label: document.getElementById('statDistLabel').textContent }; })()")
+    print('RUN SCREEN big number:', hero)
+    assert hero['hero']=='nav-hero' and hero['size']>=2.5*hero['others'] and hero['small']==3 and hero['label'], 'the distance run is the one big number, with time, pace and what is left under it'
+    assert 'Barlow Condensed' in hero['face'] and hero['italic']=='italic' and hero['loaded'], 'the numbers are in their own face, kept in the app'
     print('GPS SPOKEN:'); [print('   ', s['lang'], s['text']) for s in spoken(pg)]
     # off route
     off=[cur[0]+0.0009, cur[1]+0.0009]
@@ -333,10 +370,31 @@ with sync_playwright() as p:
     pg.click('#endBtn'); pg.click('#endBtn'); pg.wait_for_timeout(500)
     print('finish card:', pg.is_visible('#navFinish'), '|', pg.text_content('#finishTitle'), '|', pg.text_content('#finishSub'), '| save/delete shown:', pg.is_visible('#finishSave'), pg.is_visible('#finishDelete'), '| clock stopped:', pg.evaluate('window.__rtt.nav.active.navigator.finished'))
     pg.screenshot(path=f'{S}/nav-5b-finish.png')
+    # TAKE ME BACK on the finish card: ended away from the start, the card offers the way back, and it is part of the
+    # same run (Uri, Nov 27, 2026): the card closes, the run goes on with its distance, its clock and its track, leading home.
+    run_now="(() => { const a = window.__rtt.nav.active; return { od: a.navigator.odometer, el: a.navigator.elapsed, track: a.track.length, finished: a.navigator.finished }; })()"
+    was=pg.evaluate(run_now)
+    assert was['finished'] and pg.is_visible('#finishHome') and pg.text_content('#finishHome')=='Take me back to the start', 'a run ended away from its start offers the way back on the finish card'
+    pg.evaluate('window.__spoken.length=0'); pg.click('#finishHome'); pg.wait_for_timeout(700)
+    on=pg.evaluate("({ card: document.getElementById('navFinish').hidden, running: document.body.classList.contains('navigating'), said: window.__spoken.map((x) => x.text).join(' | '), toGo: document.getElementById('statLeft').textContent, end: document.getElementById('endBtn').textContent.trim() })")
+    print('TAKE ME BACK from the finish card:', on)
+    assert on['card'] and on['running'] and not pg.evaluate(run_now)['finished'] and 'Taking you back to the start' in on['said'] and on['end']=='End run', 'the card closes and the same run goes on, with the way home said'
+    for q in pg.evaluate('window.__rtt.nav.active.route.latlngs')[1:14]:
+        ctx.set_geolocation({'latitude':q[0],'longitude':q[1],'accuracy':5}); pg.wait_for_timeout(220)
+    now=pg.evaluate(run_now)
+    print('TAKE ME BACK the run goes on:', {'metres more': round(now['od']-was['od']), 'points more': now['track']-was['track'], 'seconds more': round((now['el']-was['el'])/1000, 1)})
+    assert now['od'] > was['od'] + 5 and now['track'] > was['track'] and now['el'] > was['el'], 'the way back adds to the same run: its distance, its track and its time'
+    pg.click('#endBtn'); pg.click('#endBtn'); pg.wait_for_timeout(500)
+    assert pg.is_visible('#navFinish') and pg.evaluate(run_now)['finished'], 'and it is ended like any run'
+    fin=pg.evaluate("({ pts: (document.querySelector('#finishTrack polyline')?.getAttribute('points') || '').split(' ').length, marks: document.querySelectorAll('#finishTrack circle').length, hero: document.getElementById('finishHero').innerText.replace(/\\n/g, ' '), stats: document.querySelectorAll('#finishStats > div').length, order: [...document.querySelector('.finish-card').children].map(e => e.id).filter(Boolean).slice(0, 4) })")
+    print('FINISH card:', fin)
+    assert fin['pts']>10 and fin['marks']==2 and fin['stats']==2 and fin['order']==['finishTitle','finishTrack','finishHero','finishStats'] and fin['hero'].split(' ')[0]==pg.text_content('#statDist'), 'the finish card shows the line that was run, then the distance large, then time and pace'
     pg.click('#finishSave'); pg.wait_for_timeout(1500)
+    assert pg.is_hidden('#finishHome'), 'a saved run no longer offers the way back'
     print('after save:', pg.text_content('#finishSub'), '| share shown:', pg.is_visible('#finishShare'), '| done shown:', pg.is_visible('#finishDone'), '| toast:', pg.text_content('#toast'))
     pg.click('#finishDone'); pg.wait_for_timeout(300); print('nav hidden:', pg.is_hidden('#navView'))
     pg.click('#appMenu'); pg.wait_for_timeout(200); print('rail runs line:', pg.text_content('#railRuns')); pg.click('.rail-item[data-nav="runs"]'); pg.wait_for_timeout(600)
+    assert pg.is_hidden('#runsEmpty') and pg.is_hidden('#runsTowns') and pg.eval_on_selector('#runsSummary b','e=>e.textContent').endswith('km') and pg.eval_on_selector('#runsSummary span','e=>e.textContent').startswith('in 1 run · '), 'My runs leads with how far in all; a run without a town shows no towns'
     print('journal:', pg.text_content('#runsSummary'), '| cards:', pg.eval_on_selector_all('.run-card','e=>e.map(c=>c.innerText.replace(/\\n+/g," | "))'), '| thumb has picture:', pg.evaluate("!!document.querySelector('.run-card .thumb').style.backgroundImage"))
     pg.screenshot(path=f'{S}/nav-6-journal.png')
     pg.click('.run-card'); pg.wait_for_timeout(300)
@@ -387,7 +445,7 @@ with sync_playwright() as p:
     if pg.is_visible('#resultsView'): pg.click('#backBtn'); pg.wait_for_timeout(200)
     assert pg.is_hidden('#savedRoutes'), 'no route was downloaded yet, but the list shows'
     pg.click('#goBtn'); pg.wait_for_selector('#resultsView:not([hidden]) .card', timeout=40000); pg.wait_for_timeout(300)
-    pg.click('.card:nth-child(1)'); pg.wait_for_timeout(200); pg.click('.card:nth-child(1)'); pg.wait_for_timeout(300)
+    open_route(pg)
     name=pg.text_content('#routeAskName')
     assert pg.is_visible('#startRunBtn') and pg.is_visible('#saveRouteBtn') and pg.is_hidden('#saveRouteNote'), 'the route sheet must offer Start run and Download for later'
     pg.click('#saveRouteBtn'); pg.wait_for_selector('#saveRouteNote:not([hidden])', timeout=40000)
@@ -447,13 +505,21 @@ with sync_playwright() as p:
     pg.click('#settingsBack'); pg.wait_for_timeout(200); pg.evaluate("window.__rtt.navigate('run')"); pg.wait_for_timeout(600)
     pg.click('#goBtn'); pg.wait_for_selector('#resultsView:not([hidden]) .card', timeout=40000); pg.wait_for_timeout(400)
     print('HEBREW cards:', pg.eval_on_selector_all('.card .card-name','e=>e.map(x=>x.textContent)'), '| go:', pg.text_content('#resultsNote')[:30])
+    # Route names by place: the whole name is Hebrew, with the place as the map writes it locally (no English joining word left).
+    he_cards=pg.eval_on_selector_all('.card .card-name','e=>e.map(x=>x.textContent)')
+    he_local=pg.evaluate("window.__rtt.state.routes.map(r=>[r.name, r.nameLocal||null])")
+    print('HEBREW names by place (English, as written locally):', he_local)
+    assert all(re.search('[\u0590-\u05FF]', c) and not re.search(r'(and back|[Ll]oop|Along|Through|Out & back| past | to )', c) for c in he_cards), ('a route name is left half in English', he_cards)
+    assert all(not re.search('[\u0590-\u05FF]', n) for n,_ in he_local), ('the English name of a route must be readable without Hebrew', he_local)
     left = pg.evaluate("(() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || ['SCRIPT','STYLE'].includes(p.tagName) || p.closest('#terms,#install,.maplibregl-ctrl,#voiceList,#voiceDiagList')) continue; const v = n.nodeValue.replace(/\\s+/g,' ').trim(); if (/^[\\x00-\\x7F\u00a9\u00b7\u2013\u2019\u2026\u2192]*$/.test(v) && /[A-Za-z]{3,}/.test(v) && !/^(RunTheTown|English|DEMO.*|[0-9a-f]{8}|Your location|Oak Street.*|Elm Street.*|.*Avenue.*|Central .*|Riverside.*|Test Hotel|Uri Kedem)$/.test(v)) out.push(v.slice(0,60)); } return [...new Set(out)]; })()")
     print('HEBREW left in English:', left)
-    n_spoken = len(spoken(pg)); pg.click('.card:nth-child(1)'); pg.wait_for_timeout(200); pg.click('.card:nth-child(1)'); pg.wait_for_timeout(300); pg.click('#demoRunBtn'); pg.wait_for_timeout(2500)
+    n_spoken = len(spoken(pg)); open_route(pg); pg.click('#demoRunBtn'); pg.wait_for_timeout(2500)
     print('HEBREW run: banner:', pg.text_content('#navText'), '| stats label:', pg.text_content('#statLeftLabel'), '| said:', [s['text'] + '/' + s['lang'] for s in spoken(pg)[n_spoken:n_spoken+3]])
     pg.click('#endBtn'); pg.click('#endBtn'); pg.wait_for_timeout(400); print('HEBREW finish:', pg.text_content('#finishTitle'), '|', pg.text_content('#finishSub')); pg.click('#finishDone'); pg.wait_for_timeout(300)
     pg.evaluate("window.__rtt.navigate('settings')"); pg.wait_for_timeout(300); pg.click('#setLang [data-v="en"]'); pg.wait_for_timeout(300)
     print('BACK TO ENGLISH: dir:', pg.evaluate('document.documentElement.dir'), '| title:', pg.text_content('#settings .page-title'), '| splits:', pg.text_content('#setSplits >> xpath=.. >> b') if False else pg.evaluate("document.querySelector('#setSplits').closest('label').querySelector('b').textContent"), '| cards:', pg.eval_on_selector_all('.card .card-name','e=>e.map(x=>x.textContent)')[:1])
+    en_cards=pg.eval_on_selector_all('.card .card-name','e=>e.map(x=>x.textContent)')
+    assert en_cards==[n for n,_ in he_local], ('back in English every card shows its English name again', en_cards, he_local)
     pg.click('#settingsBack'); pg.wait_for_timeout(200)
     # desktop look
     pg.set_viewport_size({'width':1280,'height':800}); pg.wait_for_timeout(400); pg.screenshot(path=f'{S}/nav-5-desktop.png')
@@ -516,9 +582,28 @@ with sync_playwright() as p:
         print('ACCOUNT first open:', g.text_content('#welcomeTitle'), '| offered:', shown(g))
         assert shown(g)==['signEmail','signGuest'], 'the first open offers the ways the server has on (here e-mail) and "Continue as a guest", and no way that is not set up'
         g.screenshot(path=f'{S}/nav-9-welcome.png')
+        # On a phone's first open the page wears the cover: its picture, the logo, white writing, the choices low under the thumb.
+        w=g.evaluate("(() => { const el = document.getElementById('welcome'), box = (q) => document.querySelector(q).getBoundingClientRect(); return { first: el.classList.contains('first'), ground: getComputedStyle(el).backgroundColor, logo: Math.round(box('.welcome-logo').height), shot: Math.round(box('.welcome-shot').height), title: getComputedStyle(document.getElementById('welcomeTitle')).color, low: box('#signMode').top > innerHeight * 0.4, fits: box('#welcomeSmall').bottom <= innerHeight, guestTall: Math.round(box('#signGuest').height) }; })()")
+        print('ACCOUNT welcome on first open:', w)
+        assert w['first'] and w['ground']=='rgb(15, 23, 42)' and w['logo']>=40 and w['shot']>300 and w['title']=='rgb(255, 255, 255)' and w['low'] and w['fits'] and w['guestTall']>=44, 'the first open on a phone shows the logo over the cover picture, with the choices low and all of them on the screen'
         g.click('#signGuest'); g.wait_for_timeout(300)
-        assert g.is_visible('#profile') and g.is_visible('#profileSkip') and g.evaluate("document.getElementById('accountBox').hidden") and g.evaluate("localStorage.getItem('rtt-account')") is None, 'a guest goes on to the profile page as before, with no account'
-        g.click('#profileSkip'); g.wait_for_timeout(200); g.evaluate("window.__rtt.navigate('profile')"); g.wait_for_timeout(300)
+        assert g.is_hidden('#profile') and g.is_hidden('#welcome') and g.is_visible('.mode-card[data-nav="run"]') and g.evaluate("localStorage.getItem('rtt-account')") is None and g.evaluate("JSON.parse(localStorage.getItem('rtt-profile')).skipped")==True, 'a guest goes straight on to the cover: no name is asked, and there is no account'
+        g.reload(); g.wait_for_timeout(2300)
+        assert g.is_hidden('#welcome') and g.is_hidden('#profile') and g.is_visible('.mode-card[data-nav="run"]'), 'the guest\'s choice is remembered: the first-open page does not come back'
+        print('ACCOUNT guest goes straight to the cover, and stays a guest after a reload')
+        # Google's own button is asked for in the language of the app: its script is loaded with hl=en or hl=he.
+        for lang in ('en','he'):
+            gsi=[]
+            cq=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2)
+            cq.add_init_script(INIT + ("\nlocalStorage.setItem('rtt-settings', JSON.stringify({language:'he'}));" if lang=='he' else ''))
+            q=cq.new_page(); q.route('**/*', route); q.route(PROXY+'/account**', account_route)
+            q.route(PROXY+'/account/ways', lambda r: r.fulfill(status=200, headers={'content-type':'application/json','access-control-allow-origin':'*'}, body=json.dumps({'email':True,'google':{'web':'test-client','ios':None},'apple':None})))
+            q.route('https://accounts.google.com/gsi/client**', lambda r: (gsi.append(r.request.url), r.fulfill(body="window.google={accounts:{id:{initialize(){},renderButton(slot,o){slot.textContent='G '+o.locale;}}}};", content_type='application/javascript')))
+            q.goto('http://127.0.0.1:8766/index.html'); q.wait_for_selector('#welcome:not([hidden])', timeout=8000); q.wait_for_timeout(600)
+            print('ACCOUNT Google button, app in', lang+':', gsi, '|', q.text_content('#signGoogleWeb'), '| shown:', q.is_visible('#signGoogleWeb'))
+            assert len(gsi)==1 and gsi[0].endswith('/gsi/client?hl='+lang) and q.text_content('#signGoogleWeb')=='G '+lang and q.is_visible('#signGoogleWeb'), 'Google\'s button must be asked for in the language of the app'
+            cq.close()
+        g.evaluate("window.__rtt.navigate('profile')"); g.wait_for_timeout(300)
         assert g.text_content('#accountState')=='Not logged in' and g.is_visible('#accountSignUp') and g.is_visible('#accountSignIn') and not g.is_visible('#accountSignOut'), 'later, the profile page offers the guest to sign up or to log in'
         print('ACCOUNT guest:', g.text_content('#accountState'), '|', g.text_content('#accountNote')[:50])
         cg.close()
@@ -580,6 +665,7 @@ with sync_playwright() as p:
         # In Hebrew the sign-in page has no English left on it (the names of Apple and Google excepted).
         p1.click('#accountSignIn'); p1.wait_for_timeout(300)
         assert shown(p1)==['signEmail','welcomeBack'] and p1.text_content('#welcomeTitle')=='Log in' and p1.text_content('#signMode .on')=='Log in', 'from the profile page, Log in opens the page on Log in, with a way back and no guest button'
+        assert not p1.evaluate("document.getElementById('welcome').classList.contains('first')") and p1.is_hidden('.welcome-logo') and p1.is_hidden('.welcome-shot'), 'opened from the profile, the page is the plain page (no picture)'
         p1.evaluate("window.__rtt.setLanguage('he'); window.__rtt.applyLanguage()"); p1.wait_for_timeout(300)
         english=p1.evaluate("[...document.querySelectorAll('#welcome *')].filter(e => e.children.length === 0 && e.offsetParent && /[A-Za-z]{3,}/.test(e.textContent) && !/Apple|Google|RunTheTown/.test(e.textContent)).map(e => e.textContent.trim())")
         print('ACCOUNT Hebrew sign-in page, left in English:', english)
@@ -588,7 +674,7 @@ with sync_playwright() as p:
     finally:
         dev.terminate()
     # ACCESS: easy to read, easy to tap, and usable with a keyboard or a screen reader (Nov 25, 2026). A fresh phone,
-    # no account server: the first open is the profile page.
+    # no account server: the first open is the cover, and the profile page is opened from the menu.
     ca=b.new_context(viewport={'width':390,'height':844}, geolocation={'latitude':lat0,'longitude':lon0}, permissions=['geolocation'], device_scale_factor=2)
     ca.add_init_script(INIT); a=ca.new_page(); a.route('**/*', route); a.on('pageerror', lambda e: logs.append(f'PAGEERROR (access): {e}'))
     a.goto('http://127.0.0.1:8766/index.html'); a.wait_for_timeout(600)
@@ -608,9 +694,10 @@ with sync_playwright() as p:
     def tappable(sels, least, where):
         got=a.evaluate(SIZES, sels); print(f'ACCESS sizes, {where}:', got)
         for s,size in got: assert size is not None and size >= least, f'{where}: {s} is {size} points, too small for a thumb (at least {least})'
-    # Only the open layer can be reached: on first open that is the profile page, and its name has the focus.
+    # Only the open layer can be reached: with the profile page open that is the page, and its name has the focus.
+    a.wait_for_timeout(400); a.evaluate("window.__rtt.navigate('profile')"); a.wait_for_timeout(300)
     reach=lambda: a.evaluate("[...document.body.children].filter(e => !e.inert && !e.hidden && !['SCRIPT'].includes(e.tagName) && !['toast','status','liveSay','drawerBackdrop'].includes(e.id) && getComputedStyle(e).display !== 'none').map(e => e.id)")
-    print('ACCESS first open, in reach:', reach(), '| focus on:', a.evaluate("document.activeElement.id"))
+    print('ACCESS profile page, in reach:', reach(), '| focus on:', a.evaluate("document.activeElement.id"))
     assert reach()==['profile'] and a.evaluate("document.activeElement.id")=='profileTitle' and a.get_attribute('#profileTitle','role')=='heading', 'with the profile page open, nothing behind it can be reached, and a screen reader starts at its name'
     tappable(['#profileSave','#photoPick'], 44, 'profile'); readable(['.photo-row small','#profileSave'], 'profile')
     a.fill('#profileName','Dana'); a.click('#profileSave'); a.wait_for_timeout(400)
@@ -629,13 +716,21 @@ with sync_playwright() as p:
     readable(['#distanceHint','#landscapeHint','#goBtn','#startLine'], 'planner')
     tappable(['#appMenu','#mapBack','#landscape button','#terrain button','#goBtn','#runStyle button'], 44, 'planner'); tappable(['#planBy button'], 36, 'planner switch')
     assert a.get_attribute('#terrain','aria-labelledby')=='terrainLabel' and a.get_attribute('#runStyle','aria-labelledby')=='runStyleLabel', 'a group of choices carries its question for a screen reader'
+    # DISTILL: the three ways to run are one row, the chosen one's words under it; "Find my routes" stays at the foot of the sheet.
+    row=a.evaluate("(() => { const bs = [...document.querySelectorAll('#runStyle button')], box = document.getElementById('runStyle').getBoundingClientRect(), on = document.querySelector('#runStyle button.on small').getBoundingClientRect(); return { names: bs.map((b) => b.querySelector('b').textContent), tops: new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size, seen: bs.map((b) => getComputedStyle(b.querySelector('small')).opacity), wordsUnderRow: on.top >= box.bottom && on.height > 0, wordsInName: bs.every((b) => b.textContent.length > 20) }; })()")
+    print('DISTILL run styles:', row)
+    assert row['names']==['Streets','Laps','One way'] and row['tops']==1 and row['seen']==['1','0','0'] and row['wordsUnderRow'] and row['wordsInName'], 'the three ways to run are one row; only the chosen one shows its words, under the row, and each keeps its words for a screen reader'
+    foot=a.evaluate("(() => { const sh = document.getElementById('sheet'), go = document.getElementById('goBtn'), inView = () => { const g = go.getBoundingClientRect(), s = sh.getBoundingClientRect(); return g.top >= s.top && g.bottom <= Math.min(s.bottom, innerHeight) + 1; }; sh.scrollTop = 0; const res = { scrolls: sh.scrollHeight > sh.clientHeight + 60, atTop: inView() }; sh.scrollTop = sh.scrollHeight / 2; res.midway = inView(); sh.scrollTop = sh.scrollHeight; res.atEnd = inView(); const off = document.getElementById('offlineBtn').getBoundingClientRect(), g = go.getBoundingClientRect(); res.offlineAbove = off.height === 0 || off.bottom <= g.top; sh.scrollTop = 0; return res; })()")
+    print('DISTILL main button at the foot of the sheet:', foot)
+    assert foot['scrolls'] and foot['atTop'] and foot['midway'] and foot['atEnd'] and foot['offlineAbove'], 'the main button must be in view wherever the sheet is scrolled, with the offline link above it at the end'
     a.fill('#distanceInput','6'); a.click('#goBtn'); a.wait_for_selector('#resultsView:not([hidden]) .card', timeout=40000); a.wait_for_timeout(500)
     tappable(['#backBtn'], 44, 'results')
-    a.click('.card:nth-child(1)'); a.wait_for_timeout(200); a.click('.card:nth-child(1)'); a.wait_for_timeout(300)
+    readable(['.card.on .card-go'], 'chosen route'); tappable(['.card.on .card-go'], 44, 'chosen route')
+    open_route(a)
     assert reach()==['routeAsk'] and a.get_attribute('#routeAsk','role')=='dialog', 'a pop-up is announced as one, and what is under it is out of reach'
     readable(['#startRunBtn'], 'route pop-up'); a.click('#demoRunBtn'); a.wait_for_timeout(2500)
     # The run screen: the buttons a runner presses on the move.
-    tappable(['#muteBtn','#pauseBtn','#endBtn'], 50, 'run screen'); tappable(['#homeBtn','#reportRunBtn'], 44, 'run screen'); readable(['#navNote','.nav-stats span','#homeBtn','#reportRunBtn'], 'run screen')
+    tappable(['#muteBtn','#pauseBtn','#endBtn'], 50, 'run screen'); tappable(['#homeBtn','#reportRunBtn'], 44, 'run screen'); readable(['#navNote','.nav-stats span','.nav-hero span','#homeBtn','#reportRunBtn'], 'run screen')
     a.evaluate('window.__stubMap._drag()'); a.wait_for_timeout(100)
     over=a.evaluate("(() => { const r = document.getElementById('recenterBtn').getBoundingClientRect(), p = document.querySelector('.nav-bottom').getBoundingClientRect(); return { gap: Math.round(p.top - r.bottom), right: Math.round(innerWidth - r.right) }; })()")
     print('ACCESS re-center:', over); assert 0 <= over['gap'] <= 20 and over['right']==12, 'Re-center sits just above the bottom panel, at the right, and never on it'
@@ -661,16 +756,102 @@ with sync_playwright() as p:
     readable(['.set-row small','.set-hint','.set-sub'], 'settings'); tappable(['#settingsBack','.voice-row .play','#setUnits button','#setWarn button'], 44, 'settings')
     assert a.evaluate("document.getElementById('setSplits').closest('label').querySelector('small').textContent")=='Every kilometer or mile: the distance and your pace', 'Settings says what a split says: distance and pace, never what is left'
     off=a.evaluate("getComputedStyle(document.getElementById('setQuiet')).backgroundColor"); assert off=='rgb(148, 163, 184)', off
+    # The title bar stays on top of what scrolls under it: a switch used to show through it.
+    bar=a.evaluate("(() => { const p = document.getElementById('settings'), sw = document.getElementById('setQuiet'), b = p.querySelector('.page-bar').getBoundingClientRect(); p.scrollTop += sw.getBoundingClientRect().top - (b.top + 14); const r = sw.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const res = { switchUnderBar: r.top >= b.top && r.bottom <= b.bottom + 2, barOnTop: !!hit && !!hit.closest('.page-bar') }; p.scrollTop = 0; return res; })()")
+    print('ACCESS Settings title bar over a scrolled switch:', bar); assert bar['switchUnderBar'] and bar['barOnTop'], 'a switch scrolled under the title bar of a page must be hidden by it'
     # "Reduce Motion" on the phone: the menu and the sheet appear in place.
     a.emulate_media(reduced_motion='reduce'); calm=a.evaluate("[getComputedStyle(document.getElementById('rail')).transitionDuration, getComputedStyle(document.getElementById('sheet')).transitionDuration]"); a.emulate_media(reduced_motion='no-preference')
     print('ACCESS reduce motion:', calm); assert calm==['0s','0s'], calm
     # Hebrew: writing starts at the right inside a card, a number with its unit follows the page, and the list's heading is Hebrew.
     a.click('#setLang [data-v="he"]'); a.wait_for_timeout(300); a.click('#settingsBack'); a.wait_for_timeout(300)
-    he=a.evaluate("(() => { const c = document.querySelector('.card'), d = c.querySelector('.card-dist'), n = d.firstChild, u = d.querySelector('small'); const rg = document.createRange(); rg.selectNode(n); const nr = rg.getBoundingClientRect(), ur = u.getBoundingClientRect(), cr = c.getBoundingClientRect(), f = c.querySelector('ul li'); const fr = document.createRange(); fr.selectNodeContents(f); const lr = fr.getBoundingClientRect(); return { align: getComputedStyle(c).textAlign, numberRightOfUnit: nr.left >= ur.right - 1, numberAtRight: Math.round(cr.right - nr.right), lineAtRight: Math.round(cr.right - lr.right), heading: (document.querySelector('#places .places-title') || {}).textContent, style: getComputedStyle(document.querySelector('#runStyle button')).textAlign }; })()")
+    pill=a.evaluate("(() => { const r = document.getElementById('mapBack').getBoundingClientRect(), b = document.querySelector('.brand').getBoundingClientRect(); return { shown: r.width > 0, fromRight: Math.round(innerWidth - r.right), brandFromRight: Math.round(innerWidth - b.right) }; })()")
+    print('ACCESS Hebrew start-point pill:', pill); assert (not pill['shown']) or (pill['fromRight']==16 and pill['brandFromRight']<=20), 'in Hebrew the Start point pill sits on the right, under the brand pill'
+    he=a.evaluate("(() => { const c = document.querySelector('.card'), d = c.querySelector('.card-dist'), n = d.firstChild, u = d.querySelector('small'); const rg = document.createRange(); rg.selectNode(n); const nr = rg.getBoundingClientRect(), ur = u.getBoundingClientRect(), cr = c.getBoundingClientRect(), f = c.querySelector('ul li'); const fr = document.createRange(); fr.selectNodeContents(f); const lr = fr.getBoundingClientRect(); return { align: getComputedStyle(c).textAlign, numberRightOfUnit: nr.left >= ur.right - 1, numberAtRight: Math.round(cr.right - nr.right), lineAtRight: Math.round(cr.right - lr.right), heading: (document.querySelector('#places .places-title') || {}).textContent, style: getComputedStyle(document.querySelector('#runStyle button.on small')).textAlign }; })()")  # the words under the row of run styles (its three names are centred, like any three-way choice)
     print('ACCESS Hebrew card:', he)
     assert he['align'] in ('start','right') and he['style'] in ('start','right') and he['numberRightOfUnit'] and he['numberAtRight']<=20 and he['lineAtRight']<=20, 'in Hebrew a card reads from its right edge, with the number before its unit'
     assert he['heading']=='מקומות ריצה בסביבה', 'the heading of the running spots is Hebrew in Hebrew'
     ca.close()
+    # ---- CLARIFY: with no start point the main button names what is missing; a pin tapped on the map is named plainly ----
+    cn=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2); cn.add_init_script(INIT)
+    n=cn.new_page(); n.route('**/*', route); n.goto('http://127.0.0.1:8766/index.html'); n.wait_for_timeout(600)
+    if n.is_visible('#profileSkip'): n.click('#profileSkip'); n.wait_for_timeout(200)
+    n.click('.mode-card[data-nav="run"]'); n.wait_for_timeout(800)
+    print('CLARIFY no start: button:', n.text_content('#goBtn'), '| disabled:', n.is_disabled('#goBtn'), '| line:', n.text_content('#startLine'))
+    assert n.evaluate('window.__rtt.state.start')==None and n.text_content('#goBtn')=='Set a start point first' and n.is_disabled('#goBtn'), 'with no start the main button must say what is missing'
+    n.evaluate("document.querySelector('.rail-item[data-nav=\"tour\"]').click()"); n.wait_for_timeout(200)
+    assert n.text_content('#goBtn')=='Set a start point first', 'the tour says the same while it has no start'
+    n.evaluate("document.querySelector('.rail-item[data-nav=\"run\"]').click()"); n.wait_for_timeout(200)
+    n.wait_for_function('window.__rtt.map._ready === true', timeout=15000); n.wait_for_timeout(400)
+    # The tap is handed to the map itself (a mouse click on the test browser's map canvas is not always taken as one).
+    n.evaluate("(() => { const g = window.__rtt.map._gl, c = g.getCenter(); g.fire('click', { lngLat: c, point: g.project(c) }); })()"); n.wait_for_timeout(600)
+    print('CLARIFY pin tapped: line:', n.text_content('#startLine'), '| button:', n.text_content('#goBtn'), '| disabled:', n.is_disabled('#goBtn'))
+    assert n.text_content('#startLine')=='Starting from your pin on the map' and n.text_content('#goBtn')=='Find my routes' and not n.is_disabled('#goBtn'), 'a tapped pin is named plainly and the button offers the search'
+    # DISTILL: the map shows the pin in the middle of the part that can be seen, above the sheet (not under its edge).
+    pin=n.evaluate("(() => { const e = window.__rtt.map._gl._lastEase || {}; return { offset: e.offset || null, want: (130 - (document.getElementById('sheet').offsetHeight + 24)) / 2 }; })()")
+    print('DISTILL pin shown above the sheet: asked', pin['offset'], '| half the covered height:', pin['want'])
+    assert pin['offset'] and pin['offset'][0]==0 and abs(pin['offset'][1]-pin['want'])<=2 and pin['offset'][1] < -80, 'the tapped pin must be shown in the middle of the visible map, above the sheet'
+    assert n.eval_on_selector('#setQuiet','e=>e.closest("label").querySelector("small").textContent')=='Only turns and the off-route chime', 'Quiet mode names the chime, not a warning'
+    # ---- ROUND TWO (Nov 27): planning said at the button; the count of three running out; My runs; the menu; text boxes ----
+    n.evaluate(f"window.__rtt.setStart({lat0},{lon0},'your pin on the map')"); n.wait_for_timeout(300)
+    st=n.evaluate("(() => { document.getElementById('goBtn').click(); const g = document.getElementById('goBtn'); return { label: g.textContent, line: document.getElementById('goStatus').textContent, box: document.getElementById('status').hidden, working: g.classList.contains('working'), disabled: g.disabled, opacity: getComputedStyle(g).opacity }; })()")
+    print('PLANNING at the button:', st)
+    assert st=={'label':'Finding your routes…','line':'Getting ready…','box':True,'working':True,'disabled':True,'opacity':'1'}, 'while routes are sought the button says so in full colour, a line above it says what is done, and no box covers the map'
+    n.wait_for_selector('#resultsView:not([hidden]) .card', timeout=40000); n.wait_for_timeout(300)
+    assert n.text_content('#goStatus')=='' and n.text_content('#goBtn')=='Find my routes' and not n.evaluate("document.getElementById('goBtn').classList.contains('working')"), 'with the routes found the button is itself again'
+    cn.grant_permissions(['geolocation']); cn.set_geolocation({'latitude':lat0,'longitude':lon0,'accuracy':5})
+    open_route(n); n.click('#startRunBtn'); n.wait_for_timeout(400)
+    assert n.is_visible('#countdown') and n.text_content('#countNum')=='3' and n.text_content('#countdown span')=='Tap to start now', 'the count is up'
+    n.wait_for_timeout(3000)
+    assert n.is_hidden('#countdown') and n.evaluate("document.body.classList.contains('navigating')"), 'left alone, the count of three ends and the run starts by itself'
+    print('COUNT ran out and the run started:', n.evaluate("document.body.classList.contains('navigating')"))
+    n.click('#endBtn'); n.click('#endBtn'); n.wait_for_timeout(400); n.click('#finishDelete'); n.wait_for_timeout(400)
+    # My runs with nothing in it leads to the planner; with runs it leads with the distance and the towns run.
+    n.evaluate("window.__rtt.navigate('runs')"); n.wait_for_timeout(500)
+    empty=n.evaluate("({ shown: !document.getElementById('runsEmpty').hidden, words: document.querySelector('#runsEmpty b').textContent, art: Math.round(document.querySelector('.runs-empty-art').getBoundingClientRect().width), summary: document.getElementById('runsSummary').textContent, towns: document.getElementById('runsTowns').hidden })")
+    print('MY RUNS empty:', empty)
+    assert empty=={'shown':True,'words':'No runs yet','art':92,'summary':'','towns':True}, 'an empty journal says so, with its icon'
+    n.click('#runsPlan'); n.wait_for_timeout(400)
+    assert n.is_hidden('#runs') and n.evaluate("document.body.dataset.view")=='app', '"Plan a run" opens the planner'
+    n.evaluate("(async () => { const mk = (time, city, cityLocal, distance) => ({ id: time + '-t', time, endedAt: time, distance, elapsed: distance * 330, pace: 330, finished: true, name: 'Loop', type: 'loop', planned: distance, place: null, start: { lat: 32.08, lon: 34.78, label: 'Hotel' }, dest: null, units: 'km', country: false, rerouted: false, latlngs: [], track: [], onPlan: null, picture: null, city, cityLocal }); for (const r of [mk('2026-11-20T06:00:00Z', 'Lisbon', 'Lisboa', 5000), mk('2026-11-22T06:00:00Z', 'Tel Aviv-Yafo', 'תל אביב-יפו', 8000), mk('2026-11-24T06:00:00Z', 'Tel Aviv-Yafo', 'תל אביב-יפו', 6000), mk('2026-11-25T06:00:00Z', null, null, 3000)]) { if (r.city === 'Lisbon') { r.name = 'Along the Tagus River to Fado Museum and back'; r.nameLocal = 'Along the Rio Tejo to Museu do Fado and back'; } await window.__rtt.journal.save(r); } })()")
+    n.evaluate("window.__rtt.navigate('runs')"); n.wait_for_timeout(600)
+    full=n.evaluate("({ big: document.querySelector('#runsSummary b').textContent, rest: document.querySelector('#runsSummary span').textContent, label: document.querySelector('#runsTowns span').textContent, towns: [...document.querySelectorAll('#runsTowns b')].map(b => b.textContent), face: getComputedStyle(document.querySelector('#runsSummary b')).fontFamily.split(',')[0], empty: document.getElementById('runsEmpty').hidden, cards: document.querySelectorAll('.run-card').length })")
+    print('MY RUNS with runs:', full)
+    assert full['big']=='22.0 km' and full['rest'].startswith('in 4 runs · ') and full['label']=='2 towns run' and full['towns']==['Tel Aviv-Yafo2','Lisbon'] and 'Barlow Condensed' in full['face'] and full['empty'] and full['cards']==4, 'My runs leads with the distance in all, then the towns run, most runs first; a run with no town is not counted among them'
+    n.evaluate("window.__rtt.setLanguage('he'); window.__rtt.applyLanguage(); window.__rtt.navigate('runs')"); n.wait_for_timeout(600)
+    he=n.evaluate("({ label: document.querySelector('#runsTowns span').textContent, towns: [...document.querySelectorAll('#runsTowns b')].map(b => b.textContent), rest: document.querySelector('#runsSummary span').textContent })")
+    print('MY RUNS in Hebrew:', he)
+    # A run on a route named for a place: in Hebrew its name carries the place as written locally, and English gets its own name back.
+    he_names=n.eval_on_selector_all('.run-card b','e=>e.map(x=>x.textContent)')
+    assert 'לאורך Rio Tejo עד Museu do Fado וחזרה' in he_names and not any('Tagus' in x or 'and back' in x for x in he_names), ('a saved run named for a place must read in Hebrew with the local name', he_names)
+    n.evaluate("window.__rtt.setLanguage('en'); window.__rtt.applyLanguage()"); n.wait_for_timeout(300)
+    en_names=n.eval_on_selector_all('.run-card b','e=>e.map(x=>x.textContent)')
+    assert 'Along the Tagus River to Fado Museum and back' in en_names and not any(re.search('[\u0590-\u05FF]', x) for x in en_names), ('back in English the run has its English name', en_names)
+    print('MY RUNS a run named for a place:', [x for x in he_names if 'Rio' in x], '|', [x for x in en_names if 'Tagus' in x])
+    assert he['towns']==['תל אביב-יפו2','Lisboa'] and he['label']=='2 ערים שרצת בהן' and he['rest'].startswith('ב-4 ריצות · '), 'in Hebrew the towns are written as they are written locally'
+    n.evaluate("window.__rtt.setLanguage('en'); window.__rtt.applyLanguage(); window.__rtt.navigate('run')"); n.wait_for_timeout(400)
+    small=n.evaluate("({ stripe: getComputedStyle(document.querySelector('.rail-item.on')).boxShadow, tint: getComputedStyle(document.querySelector('.rail-item.on')).backgroundColor !== getComputedStyle(document.querySelector('.rail-item:not(.on)')).backgroundColor, finish: getComputedStyle(document.getElementById('destInput')).fontSize, note: getComputedStyle(document.getElementById('reportNote')).fontSize })")
+    print('SMALL things:', small)
+    assert small=={'stripe':'none','tint':True,'finish':'16px','note':'16px'}, 'the menu marks the current item with a tint and no stripe; text boxes are 16px so the iPhone does not zoom in'
+    # ---- POLISH: the links of the privacy and support pages can be read (4.5 to 1 at least) ----
+    for doc in ('privacy.html','support.html'):
+        n.goto('http://127.0.0.1:8766/'+doc); n.wait_for_timeout(200)
+        link=n.evaluate(CONTRAST, ['a']); print('POLISH link contrast,', doc+':', link)
+        assert link[0][1] is not None and link[0][1] >= 4.5, f'{doc}: a link is too faint to read: {link[0][1]} to 1'
+    cn.close()
+    # ---- DISTILL: a phone without the house voices lists three voices it can use, the chosen one among them ----
+    cv=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2)
+    cv.add_init_script(INIT + "\n(() => { const all = speechSynthesis.getVoices(); speechSynthesis.getVoices = () => all.filter((v) => !/Zoe|Tom/.test(v.name)); })();")
+    v=cv.new_page(); v.route('**/*', route); v.goto('http://127.0.0.1:8766/index.html'); v.wait_for_timeout(900)
+    v.evaluate("window.__rtt.navigate('settings')"); v.wait_for_timeout(400)
+    VR="e=>e.map(r=>({name:r.querySelector('b').textContent, on:r.classList.contains('on'), missing:r.classList.contains('missing'), play:!!r.querySelector('.play')}))"
+    rows=v.eval_on_selector_all('.voice-row', VR); print('DISTILL voices, no house voice:', [r['name']+('*' if r['on'] else '') for r in rows], '| more:', v.text_content('#voiceMore'), '| hint shown:', v.is_visible('#voiceHint'))
+    assert len(rows)==3 and all(r['play'] and not r['missing'] for r in rows) and sum(r['on'] for r in rows)==1 and v.is_visible('#voiceMore') and v.is_visible('#voiceHint'), 'three voices that can be used, one of them chosen; no greyed voice on top; the rest behind "More voices"'
+    v.click('#voiceMore'); v.wait_for_timeout(150); more=v.eval_on_selector_all('.voice-row', VR)
+    assert len(more)>4 and [r['name'] for r in more if r['missing']]==[r['name'] for r in more[-2:]]==['Zoe','Tom'] and v.text_content('#voiceMore')=='Fewer voices', 'all the voices, the two this phone lacks last'
+    pick=more[4]['name']; v.click(f'.voice-row:has(b:text-is("{pick}")) .who'); v.wait_for_timeout(150); v.click('#voiceMore'); v.wait_for_timeout(150)
+    few=v.eval_on_selector_all('.voice-row', VR); print('DISTILL voices after choosing', pick+':', [r['name']+('*' if r['on'] else '') for r in few])
+    assert len(few)==4 and few[0]['name']==pick and few[0]['on'], 'a voice chosen from the rest stays in the short list, first'
+    cv.close()
     b.close()
 srv.shutdown()
 print('\n'.join(logs) or 'no console errors')

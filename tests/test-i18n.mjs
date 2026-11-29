@@ -1,7 +1,7 @@
 // The Hebrew interface: the table, the templates, and that the page has no text left behind.
 // Run: node tests/test-i18n.mjs
 import { readFileSync } from 'node:fs';
-import { tr, setLanguage, currentLanguage, fillText, HE_TEXT } from '../js/i18n.js';
+import { tr, setLanguage, currentLanguage, fillText, HE_TEXT, teachLocalForm } from '../js/i18n.js';
 import { cueAction, distText, paceText } from '../js/navigation.js';
 
 let failures = 0;
@@ -25,6 +25,27 @@ check(tr('2 traffic lights · 1 road crossing') === '2 רמזורים · חצי�
 check(tr('Out & back through the green to the southwest') === 'הלוך ושוב דרך הירוק לכיוון דרום-מערב', 'a route name with its direction');
 check(tr('Hilly city loop to the north-northeast') === 'סיבוב עירוני הררי לכיוון צפון-צפון-מזרח', 'a hilly loop (lower-case theme) with a fine direction');
 check(tr('Laps at Central Stadium') === 'הקפות: Central Stadium', 'a place name in Latin letters is not glued to a Hebrew prefix');
+// Routes named for a place on the map: the place stays as the map writes it, and no Hebrew
+// prefix is glued to it ("to" is "עד", "past" is "על פני").
+check(tr('Along the sea to Tel-Aviv Marina and back') === 'לאורך הים עד Tel-Aviv Marina וחזרה', 'an out-and-back along the sea to a place');
+check(tr('Along the sea past Tel-Aviv Marina and back') === 'לאורך הים על פני Tel-Aviv Marina וחזרה', '... and past a place');
+check(tr('Along the Spree to Kleiner Tiergarten and back') === 'לאורך Spree עד Kleiner Tiergarten וחזרה' && tr('Along Lake Bled to Velika Zaka and back') === 'לאורך Lake Bled עד Velika Zaka וחזרה', 'along a river (the English article is dropped) and along a lake, to a place');
+check(tr('Along the Landwehrkanal and back') === 'לאורך Landwehrkanal וחזרה' && tr('Along La Seine and back') === 'לאורך La Seine וחזרה' && tr('Through Hyde Park and back') === 'דרך Hyde Park וחזרה', 'along a water or through a park, and back');
+check(tr('Through Yehushua Gardens to Hill Garden and back') === 'דרך Yehushua Gardens עד Hill Garden וחזרה' && tr('Through the green past Parque Florestal de Monsanto and back') === 'דרך הירוק על פני Parque Florestal de Monsanto וחזרה', 'through a park, or through the green, to and past a place');
+check(tr('Out & back to Old Mill') === 'הלוך ושוב עד Old Mill' && tr('Sightseeing out & back past City Museum') === 'הלוך ושוב עם סיור על פני City Museum', 'a plain out-and-back and a tour');
+check(tr('Loop through Hyde Park') === 'סיבוב דרך Hyde Park' && tr('Hilly loop along the Spree') === 'סיבוב הררי לאורך Spree' && tr('Loop around Lake Bled') === 'סיבוב סביב Lake Bled', 'a loop through a park, along a river, around a lake');
+check(tr('Seaside loop to Tel-Aviv Marina') === 'סיבוב לחוף הים עד Tel-Aviv Marina' && tr('Quiet streets loop past City Museum') === 'סיבוב ברחובות שקטים על פני City Museum' && tr('Hilly park loop along La Seine') === 'סיבוב הררי בפארק לאורך La Seine' && tr('Sightseeing loop to Old Bridge Monument') === 'סיבוב סיור עד Old Bridge Monument', 'a loop that keeps its theme and adds the place');
+check(tr('Loop along the Spree (north)') === 'סיבוב לאורך Spree (צפון)' && tr('Loop along the Spree (south-southwest)') === 'סיבוב לאורך Spree (דרום-דרום-מערב)' && tr('Park loop to the north (alt)') === 'סיבוב בפארק לכיוון צפון (חלופה)', 'a second route of the same name says where it heads, or that it is another way');
+check(tr('Seaside loop to the southwest') === 'סיבוב לחוף הים לכיוון דרום-מערב' && tr('Out & back along the sea to the north') === 'הלוך ושוב לאורך הים לכיוון צפון' && tr('Quiet streets loop to the north') === 'סיבוב ברחובות שקטים לכיוון צפון' && tr('Out & back to the west') === 'הלוך ושוב לכיוון מערב' && tr('Hilly quiet streets loop to the east-southeast') === 'סיבוב הררי ברחובות שקטים לכיוון מזרח-דרום-מזרח', 'the compass names read as before: "the north" is never taken for a place');
+// The place as it is written locally: the app tells the translator the second form of the name.
+check(tr('Along the sea to Charles Clore Park and back') === 'לאורך הים עד Charles Clore Park וחזרה', 'before it is told, the English place stands');
+teachLocalForm('Along the sea to Charles Clore Park and back', "Along the sea to פארק צ'ארלס קלור and back");
+teachLocalForm('Loop along the Nahal Yarkon (north)', 'Loop along the נחל ירקון (north)');
+check(tr('Along the sea to Charles Clore Park and back') === "לאורך הים עד פארק צ'ארלס קלור וחזרה" && tr('Loop along the Nahal Yarkon (north)') === 'סיבוב לאורך נחל ירקון (צפון)', 'once told, the Hebrew name carries the place as written locally');
+check(tr('What went wrong with “Along the sea to Charles Clore Park and back”?').includes("פארק צ'ארלס קלור"), 'also inside another sentence of the page');
+setLanguage('en');
+check(tr('Along the sea to Charles Clore Park and back') === 'Along the sea to Charles Clore Park and back', 'and in English the name is the English one');
+setLanguage('he');
 check(tr('4 laps of the 400 m track · 2.2 km to get there and back the same way · 6.2 km in total').startsWith('4 הקפות של מסלול 400 מ׳ · 2.2 ק"מ'), 'a long card line, piece by piece');
 check(tr('1–42.2 km') === '⁦1–42.2⁩ ק"מ', 'a range of numbers is kept left to right inside the Hebrew');
 check(tr('Run finished. 5.0 kilometers in 25 minutes. Average pace 5 minutes per kilometer.') === 'הריצה הסתיימה. 5.0 קילומטר ב-25 דקות. קצב ממוצע 5 דקות לקילומטר.', 'the end-of-run summary');

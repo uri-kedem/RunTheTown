@@ -107,13 +107,17 @@ export function makeMockMapBackend(dataset, { seaX = null, vtFailRate = 0, vtDow
       roads.push({ props, g });
     } else if (el.geometry) {
       const g = el.geometry.map((p) => globalPx(p.lat, p.lon, z).map(Math.round));
-      if (el.tags.leisure === 'park') polys.push({ layer: 'park', props: { class: 'park' }, g });
+      if (el.tags.leisure === 'park') {
+        polys.push({ layer: 'park', props: { class: 'park' }, g });
+        // A city park is drawn in 'landcover' with no name (its name is a label in 'poi').
+        polys.push({ layer: 'landcover', props: { class: 'grass', subclass: 'park' }, g });
+      }
       else if (el.tags.natural === 'wood') polys.push({ layer: 'landcover', props: { class: 'wood', subclass: 'wood' }, g });
       else if (el.tags.leisure === 'track') polys.push({ layer: 'landuse', props: { class: 'track' }, g });
       else if (/^(military|railway|quarry|industrial|garages)$/.test(el.tags.landuse || '')) polys.push({ layer: 'landuse', props: { class: el.tags.landuse }, g });
       else if (/^(hospital|school|college|university)$/.test(el.tags.amenity || '')) polys.push({ layer: 'landuse', props: { class: el.tags.amenity }, g });
       else if (el.tags.natural === 'water') polys.push({ layer: 'water', props: { class: 'lake' }, g });
-      else if (el.tags.waterway) lines.push({ layer: 'waterway', props: { class: el.tags.waterway }, g });
+      else if (el.tags.waterway) lines.push({ layer: 'waterway', props: { class: el.tags.waterway, ...(el.tags.name ? { name: el.tags.name, 'name:en': el.tags['name:en'] || el.tags.name } : {}), ...(el.tags.tunnel ? { brunnel: 'tunnel' } : {}) }, g });
       else if (el.tags.natural === 'coastline') {
         // The sea west of the coastline, as an ocean polygon (like OpenMapTiles' water layer).
         const xs = g.map((p) => p[0]);
@@ -133,8 +137,22 @@ export function makeMockMapBackend(dataset, { seaX = null, vtFailRate = 0, vtDow
     if (!sub) continue;
     const cls = { museum: 'museum', viewpoint: 'attraction', monument: 'monument', memorial: 'monument', castle: 'castle', fort: 'castle', ruins: 'monument', artwork: 'art_gallery', gallery: 'art_gallery', theatre: 'theatre', fountain: 'fountain', clock: 'attraction' }[sub] || sub;
     const props = { class: cls, subclass: sub === 'place_of_worship' ? 'jewish' : sub, name: t.name };
-    if (/[a-z]/i.test(t.name)) props['name:en'] = t.name;
+    if (t['name:en']) props['name:en'] = t['name:en'];
+    else if (/[a-z]/i.test(t.name)) props['name:en'] = t.name;
     pois.push({ props, g: [globalPx(n.lat, n.lon, z).map(Math.round)] });
+  }
+  // Neighbourhood names -> 'place' points; a named lake -> a 'water_name' point in it; a marina -> a 'poi' harbour.
+  const labels = [];
+  for (const n of nodes.values()) {
+    if (!n.tags?.place || !n.tags.name) continue;
+    labels.push({ layer: 'place', props: { class: n.tags.place, name: n.tags.name, 'name:en': n.tags['name:en'] || n.tags.name }, g: [globalPx(n.lat, n.lon, z).map(Math.round)] });
+  }
+  for (const el of dataset.elements) {
+    if (el.type !== 'way' || !el.geometry || el.tags?.natural !== 'water' || !el.tags.name) continue;
+    const g = el.geometry.map((p) => globalPx(p.lat, p.lon, z));
+    const mid = [Math.round(g.reduce((a, p) => a + p[0], 0) / g.length), Math.round(g.reduce((a, p) => a + p[1], 0) / g.length)];
+    if (el.tags.leisure === 'marina') pois.push({ props: { class: 'harbor', subclass: 'marina', name: el.tags.name, 'name:en': el.tags.name }, g: [mid] });
+    else labels.push({ layer: 'water_name', props: { class: 'lake', name: el.tags.name, 'name:en': el.tags['name:en'] || el.tags.name }, g: [mid] });
   }
   const named = [];
   for (const el of dataset.elements) {
@@ -143,7 +161,7 @@ export function makeMockMapBackend(dataset, { seaX = null, vtFailRate = 0, vtDow
     if (/[a-z]/i.test(el.tags.name)) props['name:en'] = el.tags.name;
     named.push({ props, g: el.nodes.map((id) => { const n = nodes.get(id); return globalPx(n.lat, n.lon, z).map(Math.round); }) });
   }
-  for (const r of [...roads, ...polys, ...lines, ...pois, ...named]) r.bb = bbox(r.g);
+  for (const r of [...roads, ...polys, ...lines, ...pois, ...named, ...labels]) r.bb = bbox(r.g);
 
   let s = seed;
   const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -201,12 +219,13 @@ export function makeMockMapBackend(dataset, { seaX = null, vtFailRate = 0, vtDow
       const x0 = tx * E - 64, y0 = ty * E - 64, x1 = (tx + 1) * E + 64, y1 = (ty + 1) * E + 64;
       const hit = (o) => o.bb[0] <= x1 && o.bb[2] >= x0 && o.bb[1] <= y1 && o.bb[3] >= y0;
       const local = (g) => g.map(([x, y]) => [x - tx * E, y - ty * E]);
-      const layers = { transportation: [], transportation_name: [], park: [], landcover: [], landuse: [], water: [], waterway: [], poi: [] };
+      const layers = { transportation: [], transportation_name: [], park: [], landcover: [], landuse: [], water: [], water_name: [], waterway: [], poi: [], place: [] };
       for (const p of pois) if (hit(p)) layers.poi.push({ type: 1, props: p.props, parts: [local(p.g)] });
       for (const nl of named) if (hit(nl)) layers.transportation_name.push({ type: 2, props: nl.props, parts: [local(nl.g)] });
       for (const r of roads) if (hit(r)) layers.transportation.push({ type: 2, props: r.props, parts: [local(r.g)] });
       for (const p of polys) if (hit(p)) layers[p.layer].push({ type: 3, props: p.props, parts: [local(p.g)] });
       for (const l of lines) if (hit(l)) layers.waterway.push({ type: 2, props: l.props, parts: [local(l.g)] });
+      for (const l of labels) if (hit(l)) layers[l.layer].push({ type: 1, props: l.props, parts: [local(l.g)] });
       const buf = encodeTile(layers);
       return { ok: true, status: 200, arrayBuffer: async () => buf };
     }

@@ -303,11 +303,15 @@ export function glCreateMap(id, { zoomControl = false, attributionControl = true
       mk._m.addTo(m._gl);
     },
     // ---- the Leaflet-like surface the app uses ----
-    setView(center, zoom, { animate = true } = {}) {
+    // `offset` [x, y] in pixels shows the centre that far from the middle of the map: the app
+    // uses it to put a point in the part of the map that its panels leave free.
+    setView(center, zoom, { animate = true, offset = null } = {}) {
       const o = { center: toLngLat(center), zoom: (zoom ?? m.getZoom()) - ZOOM_SHIFT };
       m._zoomTarget = o.zoom;
       m._animating = animate && m._ready;
-      if (m._animating) m._gl.easeTo({ ...o, duration: 350 }); else m._gl.jumpTo(o);
+      // An offset is a matter of easeTo alone (jumpTo has none): without animation it eases in no time.
+      if (offset) m._gl.easeTo({ ...o, offset, duration: m._animating ? 350 : 0 });
+      else if (m._animating) m._gl.easeTo({ ...o, duration: 350 }); else m._gl.jumpTo(o);
       return m;
     },
     /**

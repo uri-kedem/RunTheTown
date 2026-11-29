@@ -176,10 +176,18 @@ export const HE_TEXT = {
   'runs': 'ריצות',
   'time': 'זמן',
   'No runs yet': 'עדיין אין ריצות',
+  'Every run you finish, or stop after 500 m, is kept here with the route you ran.': 'כל ריצה שתסיים, או תעצור אחרי 500 מ׳, נשמרת כאן עם המסלול שרצת.',
+  'Plan a run': 'תכנן ריצה',
+  'in {n} run · {d}': 'בריצה אחת · {d}',
+  'in {n} runs · {d}': 'ב-{n} ריצות · {d}',
+  'Town run': 'עיר שרצת בה',
+  '{n} towns run': '{n} ערים שרצת בהן',
+  'Tap to start now': 'הקש כדי להתחיל עכשיו',
+  'Starting the run. Tap to start now': 'הריצה מתחילה. הקש כדי להתחיל עכשיו',
+  'Finding your routes…': 'מחפש לך מסלולים…',
   '{n} run · {d}': '{n} ריצה · {d}',
   '{n} runs · {d}': '{n} ריצות · {d}',
   'Export': 'ייצוא',
-  'No runs yet. Every run you finish (or stop after 500 m) is saved here with its route.': 'עדיין אין ריצות. כל ריצה שתסיים (או תעצור אחרי 500 מ׳) נשמרת כאן עם המסלול שלה.',
   'Run': 'ריצה',
   'Tap to explore the route': 'הקש כדי לחקור את המסלול',
   'See the route on the map': 'הצג את המסלול על המפה',
@@ -251,7 +259,6 @@ export const HE_TEXT = {
   'Landmarks': 'ציוני דרך',
   'Sights called out as you pass them on a tour, with a line or two about each from Wikipedia': 'אתרים מוכרזים כשעוברים לידם בסיור, עם שורה או שתיים על כל אחד מוויקיפדיה',
   'Quiet mode': 'מצב שקט',
-  'Only turns and off-route warnings': 'רק פניות ואזהרות סטייה מהמסלול',
   'Warn before a turn': 'התראה לפני פנייה',
   'How far ahead the next turn is announced': 'כמה מראש מוכרזת הפנייה הבאה',
   'Appearance': 'מראה',
@@ -291,7 +298,7 @@ export const HE_TEXT = {
   'Change the start point': 'שנה את נקודת ההתחלה',
   'Put north up': 'צפון למעלה',
   'Use GPS': 'השתמש ב-GPS',
-  'Dropped pin': 'סיכה שהונחה',
+  'Dropped pin': 'סיכה שהונחה', // the name a tapped pin had until Nov 2026: runs and routes saved then still carry it
   'Starting from': 'נקודת התחלה:',
   'Finishing at': 'נקודת סיום:',
   'Unnamed place': 'מקום ללא שם',
@@ -307,11 +314,9 @@ export const HE_TEXT = {
   'Location is not available in this browser.': 'מיקום לא זמין בדפדפן זה.',
   "Couldn't get your location. Search for a place or tap the map instead.": 'לא ניתן לקבל את מיקומך. חפש מקום או הקש על המפה במקום.',
   'How do you want to run?': 'איך תרצה לרוץ?',
-  'Run the streets': 'ריצה ברחובות',
+  'Streets': 'רחובות',
   'Loops from here on promenades, parks and quiet streets': 'סיבובים מכאן על טיילות, פארקים ורחובות שקטים',
-  'Run in laps': 'ריצה בהקפות',
   'A track, stadium or park loop nearby, with the way there and back': 'מסלול ריצה, אצטדיון או סיבוב בפארק קרוב, עם הדרך לשם וחזרה',
-  'Run one way': 'ריצה בכיוון אחד',
   'From here to a place you choose: a landmark, the beach, your hotel': 'מכאן למקום שתבחר: ציון דרך, הים, המלון שלך',
   'Where to?': 'לאן?',
   'the distance is only a wish': 'המרחק הוא רק משאלה',
@@ -365,9 +370,7 @@ export const HE_TEXT = {
   'Fast': 'מהיר',
   'My usual pace': 'הקצב הרגיל שלי',
   'Landscape': 'נוף',
-  'Mode': 'מצב',
   'pick any': 'בחר כרצונך',
-  'landmarks on the way': 'ציוני דרך בדרך',
   'Parks & green': 'פארקים וירוק',
   'Waterfront': 'חוף ומים',
   'Quiet streets': 'רחובות שקטים',
@@ -378,7 +381,6 @@ export const HE_TEXT = {
   'Any': 'כל',
   'Hilly': 'הררי',
   'Find my routes': 'מצא לי מסלולים',
-  'Find my sightseeing routes': 'מצא לי מסלולי סיור',
   'Getting ready…': 'מתכונן…',
   'Download this area for offline use': 'הורד את האזור לשימוש ללא חיבור',
   'Download this area again': 'הורד את האזור שוב',
@@ -442,8 +444,14 @@ export const HE_TEXT = {
   'hilly': 'הררי',
   '{a} · from {b}': '{a} · יציאה: {b}',
   '{a} · from {b} to {c}': '{a} · יציאה: {b} · יעד: {c}',
-  'Tap a route to see it on the map, tap it again to start.': 'הקש על מסלול כדי לראות אותו במפה, הקש שוב כדי להתחיל.',
-  'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. Tap a route to see it on the map, tap it again to start.': 'מוצגות רק ריצות הנוף: שבילי פארק, טיילות ורציפים לרוב הדרך. הקש על מסלול כדי לראות אותו במפה, הקש שוב כדי להתחיל.',
+  'Tap a route to see it on the map, then choose it.': 'הקש על מסלול כדי לראות אותו במפה, ואז בחר בו.',
+  'Choose this route': 'בחר במסלול הזה',
+  'Set a start point first': 'קודם קבע נקודת התחלה',
+  'Find my tour routes': 'מצא לי מסלולי סיור',
+  'Landmarks on the way': 'ציוני דרך בדרך',
+  'your pin on the map': 'הסיכה שלך במפה',
+  'Only turns and the off-route chime': 'רק פניות וצליל הסטייה מהמסלול',
+  'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. Tap a route to see it on the map, then choose it.': 'מוצגות רק ריצות הנוף: שבילי פארק, טיילות ורציפים לרוב הדרך. הקש על מסלול כדי לראות אותו במפה, ואז בחר בו.',
   'Out & back': 'הלוך ושוב',
   'Laps': 'הקפות',
   'Start run with voice guidance': 'התחל ריצה עם הנחיה קולית',
@@ -476,6 +484,30 @@ export const HE_TEXT = {
   'Hilly promenade loop': 'סיבוב הררי בטיילת',
   'Hilly quiet streets loop': 'סיבוב הררי ברחובות שקטים',
   'Hilly country loop': 'סיבוב כפרי הררי',
+  // Routes named for a place on the map ({a}, {b} = names as the map writes them; a name is
+  // never given a Hebrew prefix, so "past" is "על פני" and "to" is "עד"). The loop names
+  // that begin with a theme ("Seaside loop to {a}") are added below the table.
+  'Along the sea to {a} and back': 'לאורך הים עד {a} וחזרה',
+  'Along the sea past {a} and back': 'לאורך הים על פני {a} וחזרה',
+  'Along the water to {a} and back': 'לאורך המים עד {a} וחזרה',
+  'Along the water past {a} and back': 'לאורך המים על פני {a} וחזרה',
+  'Through the green to {a} and back': 'דרך הירוק עד {a} וחזרה',
+  'Through the green past {a} and back': 'דרך הירוק על פני {a} וחזרה',
+  'Along the {a} to {b} and back': 'לאורך {a} עד {b} וחזרה',
+  'Along the {a} past {b} and back': 'לאורך {a} על פני {b} וחזרה',
+  'Along the {a} and back': 'לאורך {a} וחזרה',
+  'Along {a} to {b} and back': 'לאורך {a} עד {b} וחזרה',
+  'Along {a} past {b} and back': 'לאורך {a} על פני {b} וחזרה',
+  'Along {a} and back': 'לאורך {a} וחזרה',
+  'Through {a} to {b} and back': 'דרך {a} עד {b} וחזרה',
+  'Through {a} past {b} and back': 'דרך {a} על פני {b} וחזרה',
+  'Through {a} and back': 'דרך {a} וחזרה',
+  'Out & back to {a}': 'הלוך ושוב עד {a}',
+  'Out & back past {a}': 'הלוך ושוב על פני {a}',
+  'Sightseeing out & back to {a}': 'הלוך ושוב עם סיור עד {a}',
+  'Sightseeing out & back past {a}': 'הלוך ושוב עם סיור על פני {a}',
+  'Loop': 'סיבוב',
+  'Hilly loop': 'סיבוב הררי',
   'Best way to {a}': 'הדרך הטובה ביותר אל {a}',
   'Shortest safe way to {a}': 'הדרך הבטוחה הקצרה ביותר אל {a}',
   'Scenic way to {a}': 'הדרך הנופית אל {a}',
@@ -740,6 +772,35 @@ export const HE_TEXT = {
   'Turned around? Heading back the way you came. {d} to the start.': 'סובבת פרסה? חוזרים בדרך שבה באת. {d} עד ההתחלה.',
 };
 
+// A loop named for a place keeps its theme and adds the place: "Seaside loop to {a}",
+// "Loop through {a}", "Hilly park loop along the {a}". One entry per theme and joining
+// word, built from the themes' own Hebrew, so that no wide template ("{a} to {b}") is
+// let loose on the rest of the app's texts.
+const ROUTE_LOOP_THEMES = ['Loop', 'Hilly loop', 'City loop', 'Seaside loop', 'Waterfront loop', 'Park loop', 'Promenade loop', 'Quiet streets loop', 'Country loop', 'Sightseeing loop',
+  'Hilly city loop', 'Hilly seaside loop', 'Hilly waterfront loop', 'Hilly park loop', 'Hilly promenade loop', 'Hilly quiet streets loop', 'Hilly country loop'];
+const ROUTE_BACK_THEMES = ['Out & back', 'Out & back along the sea', 'Out & back along the water', 'Out & back through the green', 'Sightseeing out & back'];
+const ROUTE_LOOP_JOINS = { 'to': 'עד', 'past': 'על פני', 'through': 'דרך', 'along the': 'לאורך', 'along': 'לאורך', 'around': 'סביב' };
+const ROUTE_HEADINGS = ['north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest',
+  'north-northeast', 'east-northeast', 'east-southeast', 'south-southeast', 'south-southwest', 'west-southwest', 'west-northwest', 'north-northwest'];
+for (const theme of ROUTE_LOOP_THEMES) {
+  for (const [en, he] of Object.entries(ROUTE_LOOP_JOINS)) HE_TEXT[`${theme} ${en} {a}`] = `${HE_TEXT[theme]} ${he} {a}`;
+}
+// The compass names, each written out whole: "Quiet streets loop to the north" must never
+// be read as the loop that goes to a place called "the north".
+for (const theme of [...ROUTE_LOOP_THEMES, ...ROUTE_BACK_THEMES]) {
+  for (const d of ROUTE_HEADINGS) HE_TEXT[`${theme} to the ${d}`] = `${HE_TEXT[theme]} לכיוון ${HE_TEXT[d]}`;
+}
+// Two routes of one search that would carry the same name: the later one says where it
+// heads, in brackets ("Loop along the Spree (north)"), or that it is another way ("(alt)").
+// The brackets close the whole name, so these templates are tried before every other.
+const ROUTE_BRACKETS = new Set();
+for (const d of ROUTE_HEADINGS) {
+  HE_TEXT[`{a} (${d})`] = `{a} (${HE_TEXT[d]})`;
+  ROUTE_BRACKETS.add(`{a} (${d})`);
+}
+HE_TEXT['{a} (alt)'] = '{a} (חלופה)';
+ROUTE_BRACKETS.add('{a} (alt)');
+
 // ---- Lookup ----
 let i18nTemplates = null; // [{ re, out, names }], built on first use
 const i18nEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -749,7 +810,7 @@ function i18nCompile() {
     if (!/\{[a-z]+\}/.test(en)) continue;
     const names = [];
     const re = new RegExp('^' + i18nEsc(en).replace(/\\\{([a-z]+)\\\}/g, (_, k) => { names.push(k); return /^[nms]$/.test(k) ? '(\\d[\\d.,]*)' : '(.+?)'; }) + '$', 's');
-    i18nTemplates.push({ re, out: he, names, fixed: en.replace(/\{[a-z]+\}/g, '').length });
+    i18nTemplates.push({ re, out: he, names, fixed: ROUTE_BRACKETS.has(en) ? Infinity : en.replace(/\{[a-z]+\}/g, '').length });
   }
   // The template with the most fixed text first: "{a} · {b} · {d} in total" before "{a} · {b}".
   i18nTemplates.sort((p, q) => q.fixed - p.fixed);
@@ -758,6 +819,15 @@ function i18nCompile() {
 /** Puts `vars` into the {name} placeholders of `text` (no translation). */
 export function fillText(text, vars) {
   return vars ? String(text).replace(/\{([a-z]+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : String(text);
+}
+
+// A route named for a place is written in English with the place as the map's English has
+// it ("Along the sea to Tel-Aviv Marina and back"). Its Hebrew is made from the same
+// sentence with the place as it is written locally ("... to מרינה תל-אביב and back"):
+// the app tells us that second form here, and tr() takes it from there.
+const i18nLocalForms = new Map();
+export function teachLocalForm(text, local) {
+  if (text && local && text !== local) i18nLocalForms.set(String(text), String(local));
 }
 
 /**
@@ -775,6 +845,7 @@ export function tr(text, depth = 0) {
   const keepEdges = (he) => s.replace(/^(\s*)[\s\S]*?(\s*)$/, (_, a, b) => a + he + b);
   if (Object.hasOwn(HE_TEXT, norm)) return keepEdges(HE_TEXT[norm]);
   if (depth > 6) return s;
+  if (i18nLocalForms.has(norm)) return keepEdges(tr(i18nLocalForms.get(norm), depth + 1));
   if (!i18nTemplates) i18nCompile();
   for (const { re, out, names } of i18nTemplates) {
     const m = norm.match(re);

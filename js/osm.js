@@ -383,6 +383,9 @@ export function parseOverpass(json) {
   const stops = new Map(); // node id -> STOP kind
   const roads = [];
   const features = [];
+  // What a route can be named for (see placenames.js). The backup map gives each park and
+  // river whole and with its own name, so nothing has to be joined or matched to a label.
+  const named = { areas: [], labels: [], waters: [], points: [] };
   for (const el of json.elements || []) {
     if (el.type !== 'node') continue;
     nodes.set(el.id, [el.lat, el.lon]);
@@ -412,12 +415,30 @@ export function parseOverpass(json) {
     }
     rings = rings.filter((r) => r.length >= 2);
     if (rings.length) {
+      const name = el.tags['name:en'] || el.tags.name;
+      if (name) {
+        const local = el.tags.name || name;
+        if (/^(park|garden|nature_reserve)$/.test(el.tags.leisure || '')) named.areas.push({ rings, name, local });
+        else if (/^(river|canal|stream)$/.test(el.tags.waterway || '') && el.tags.tunnel !== 'yes' && el.tags.tunnel !== 'culvert') for (const pts of rings) named.waters.push({ kind: 'river', name, local, pts });
+        else if (el.tags.natural === 'water' && el.tags.leisure !== 'marina') named.waters.push({ kind: 'lake', name, local, pts: [ringMiddle(rings[0])] });
+      }
       if (cls) features.push({ ...cls, rings, relation: el.type === 'relation' });
       if (wild) features.push({ ...wild, rings, relation: el.type === 'relation' });
       if (sea) features.push({ ...sea, rings, relation: el.type === 'relation' });
     }
   }
-  return { nodes, stops, roads, features };
+  return { nodes, stops, roads, features, named };
+}
+
+// The middle of a ring's corners: where a lake's name is put.
+function ringMiddle(ring) {
+  let lat = 0;
+  let lon = 0;
+  for (const p of ring) {
+    lat += p[0];
+    lon += p[1];
+  }
+  return [lat / ring.length, lon / ring.length];
 }
 
 // One small Overpass question, asked of the first server (our proxy, or the two main

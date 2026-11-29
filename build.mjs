@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ORDER = ['services', 'contact', 'i18n', 'geo', 'osm', 'vectortiles', 'landscape', 'elevation', 'landcover', 'graph', 'cues', 'planner', 'places', 'details', 'spots', 'cache', 'offline', 'engine', 'navigation', 'settings', 'journal', 'account', 'native', 'glmap', 'app'];
+const ORDER = ['services', 'contact', 'i18n', 'geo', 'osm', 'vectortiles', 'landscape', 'elevation', 'landcover', 'placenames', 'graph', 'cues', 'planner', 'places', 'details', 'spots', 'cache', 'offline', 'engine', 'navigation', 'settings', 'journal', 'account', 'native', 'glmap', 'app'];
 const root = dirname(fileURLToPath(import.meta.url));
 const at = (...p) => join(root, ...p);
 const read = (p) => readFileSync(at(p), 'utf8');
@@ -79,7 +79,7 @@ console.log('build', h, '| artwork:', [...fingerprint.values()].sort().join(', '
 // the styles, the artwork and the manifest, nothing else (no tests, no node_modules).
 const dist = at('dist');
 if (existsSync(dist)) rmSync(dist, { recursive: true });
-for (const d of ['js/vendor', 'css', 'img']) mkdirSync(join(dist, d), { recursive: true });
-for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'js/bundle.js', 'js/vendor/capacitor.js', 'js/vendor/maplibre-gl.js', 'js/vendor/maplibre-gl.css', 'js/vendor/mapbox-gl-rtl-text.js', 'css/style.css']) copyFileSync(at(f), join(dist, f));
+for (const d of ['js/vendor', 'css', 'img', 'fonts']) mkdirSync(join(dist, d), { recursive: true });
+for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'js/bundle.js', 'js/vendor/capacitor.js', 'js/vendor/maplibre-gl.js', 'js/vendor/maplibre-gl.css', 'js/vendor/mapbox-gl-rtl-text.js', 'css/style.css', 'fonts/barlow-condensed-700-italic.woff2']) copyFileSync(at(f), join(dist, f));
 for (const pub of fingerprint.values()) copyFileSync(at('img', pub), join(dist, 'img', pub));
 console.log('dist/ ready for the native shell');

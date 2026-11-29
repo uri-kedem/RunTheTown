@@ -234,7 +234,7 @@ export function syntheticOverpass({ size = 7000, spacing = 100, riverX = 2000, s
   }
   const river = [];
   for (let y = -half; y <= half; y += 200) river.push([riverX, y]);
-  geomWay(river, { waterway: 'river' });
+  geomWay(river, { waterway: 'river', name: 'Stone River' }); // named along its line, as the map names a river
 
   return { elements };
 }

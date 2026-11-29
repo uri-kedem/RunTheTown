@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0f172a" />
     <title>RunTheTown</title>
     <link rel="icon" type="image/png" href="img/favicon.e34a6874.png" />
-    <link rel="manifest" href="manifest.webmanifest?v=2c2749d0" />
+    <link rel="manifest" href="manifest.webmanifest?v=4e29fee2" />
     <!-- Installed-app (PWA) settings for iPhone: full screen, dark status bar, home-screen icon -->
     <link rel="apple-touch-icon" href="img/icon-180.1901e532.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="js/vendor/maplibre-gl.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/style.css?v=2c2749d0" />
+    <link rel="stylesheet" href="css/style.css?v=4e29fee2" />
   </head>
   <body data-view="home">
     <!-- Artwork lives in img/: logo.png / logo-white.png (the full logo), mark.png / mark-white.png (the R with the runner: Running mode),
@@ -47,7 +47,7 @@
       <button type="button" class="rail-item" data-nav="settings">
         <img class="ic mark" src="img/settings-outline.275165ab.png" alt="" /><span>Settings</span>
       </button>
-      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="2c2749d0">2c2749d0</span></div>
+      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="4e29fee2">4e29fee2</span></div>
     </nav>
 
     <!-- Cover page -->
@@ -179,6 +179,9 @@
          e-mail. Only the ways the server has switched on are shown; with none, this page
          never opens. -->
     <section class="page" id="welcome" hidden>
+      <!-- On a phone's first open the page wears the cover: its picture and the logo (see #welcome.first) -->
+      <img class="welcome-shot" src="img/cover-phone.54745695.jpg" alt="" />
+      <img class="welcome-logo" src="img/logo-white.0ef39459.png" alt="" />
       <div class="page-bar">
         <button type="button" class="back" id="welcomeBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
         <div class="page-title" role="heading" aria-level="1" tabindex="-1" id="welcomeTitle">Welcome to RunTheTown</div>
@@ -248,8 +251,9 @@
       </div>
       <div class="page-body runs">
         <div class="runs-summary" id="runsSummary"></div>
+        <div class="runs-towns" id="runsTowns" hidden></div>
         <div class="runs-list" id="runsList"></div>
-        <p class="page-note" id="runsEmpty" hidden>No runs yet. Every run you finish (or stop after 500 m) is saved here with its route.</p>
+        <div class="runs-empty" id="runsEmpty" hidden><div class="runs-empty-art" style="-webkit-mask-image: url(img/runs-outline.29121f1c.png); mask-image: url(img/runs-outline.29121f1c.png)"></div><b>No runs yet</b><p>Every run you finish, or stop after 500 m, is kept here with the route you ran.</p><button type="button" class="primary" id="runsPlan">Plan a run</button></div>
       </div>
     </section>
 
@@ -305,7 +309,7 @@
         <h2>Announcements</h2>
         <label class="set-row"><span><b>Splits</b><small>Every kilometer or mile: the distance and your pace</small></span><input type="checkbox" id="setSplits" class="switch" /></label>
         <label class="set-row"><span><b>Landmarks</b><small>Sights called out as you pass them on a tour, with a line or two about each from Wikipedia</small></span><input type="checkbox" id="setLandmarks" class="switch" /></label>
-        <label class="set-row"><span><b>Quiet mode</b><small>Only turns and off-route warnings</small></span><input type="checkbox" id="setQuiet" class="switch" /></label>
+        <label class="set-row"><span><b>Quiet mode</b><small>Only turns and the off-route chime</small></span><input type="checkbox" id="setQuiet" class="switch" /></label>
         <div class="set-row with-control"><span><b id="setWarnLabel">Warn before a turn</b><small>How far ahead the next turn is announced</small></span></div>
         <div class="segmented" id="setWarn" role="radiogroup" aria-labelledby="setWarnLabel">
           <button type="button" data-v="100" role="radio" aria-checked="false">100 m</button>
@@ -391,13 +395,13 @@
           <div class="field-head"><label id="runStyleLabel">How do you want to run?</label></div>
           <div class="run-styles" id="runStyle" role="radiogroup" aria-labelledby="runStyleLabel">
             <button type="button" data-style="streets" role="radio" aria-checked="true" class="on">
-              <b>Run the streets</b><small>Loops from here on promenades, parks and quiet streets</small>
+              <b>Streets</b><small>Loops from here on promenades, parks and quiet streets</small>
             </button>
             <button type="button" data-style="laps" role="radio" aria-checked="false">
-              <b>Run in laps</b><small>A track, stadium or park loop nearby, with the way there and back</small>
+              <b>Laps</b><small>A track, stadium or park loop nearby, with the way there and back</small>
             </button>
             <button type="button" data-style="oneway" role="radio" aria-checked="false">
-              <b>Run one way</b><small>From here to a place you choose: a landmark, the beach, your hotel</small>
+              <b>One way</b><small>From here to a place you choose: a landmark, the beach, your hotel</small>
             </button>
           </div>
         </div>
@@ -454,8 +458,9 @@
           </div>
         </div>
 
-        <button type="button" class="primary streets-only" id="goBtn" disabled>Find my routes</button>
         <div class="offline-row"><button type="button" class="link" id="offlineBtn" hidden>Download this area for offline use</button><span class="offline-note" id="offlineNote" hidden></span></div>
+        <!-- The one button that matters stays at the foot of the sheet, under the thumb, whatever is scrolled -->
+        <div class="go-bar streets-only"><div class="go-status" id="goStatus" aria-hidden="true"></div><button type="button" class="primary" id="goBtn" disabled>Set a start point first</button></div>
       </div>
 
       <!-- Results -->
@@ -470,7 +475,7 @@
           </div>
         </div>
         <div class="cards" id="cards"></div>
-        <div class="results-note" id="resultsNote">Tap a route to see it on the map, tap it again to start.</div>
+        <div class="results-note" id="resultsNote">Tap a route to see it on the map, then choose it.</div>
         <div class="places" id="places" hidden></div>
       </div>
     </section>
@@ -499,6 +504,8 @@
     </div>
 
     <!-- Live navigation -->
+    <!-- A real run starts on a count of three; a tap starts it at once -->
+    <div class="countdown" id="countdown" role="button" tabindex="-1" aria-label="Starting the run. Tap to start now" hidden><b id="countNum" aria-live="assertive">3</b><span>Tap to start now</span></div>
     <div class="nav" id="navView" hidden>
       <div class="nav-top">
         <div class="nav-banner" id="navBanner">
@@ -518,9 +525,10 @@
       </button>
       <div class="nav-bottom">
         <div class="nav-progress"><i id="navProgress"></i></div>
+        <!-- The distance run is the one big number: read at arm's length, on the move -->
+        <div class="nav-hero" role="text"><b id="statDist">0.00</b><span id="statDistLabel">km run</span></div>
         <div class="nav-stats">
           <div role="text"><b id="statTime">0:00</b><span>time</span></div>
-          <div role="text"><b id="statDist">0.00</b><span id="statDistLabel">km run</span></div>
           <div role="text"><b id="statPace">–:––</b><span id="statPaceLabel">min/km</span></div>
           <div role="text"><b id="statLeft">0.0</b><span id="statLeftLabel">km to go</span></div>
         </div>
@@ -539,9 +547,13 @@
       <div class="nav-finish" id="navFinish" role="dialog" aria-modal="true" aria-labelledby="finishTitle" tabindex="-1" hidden>
         <div class="finish-card">
           <div class="finish-title" id="finishTitle">Run complete</div>
+          <div class="finish-track" id="finishTrack" aria-hidden="true"></div>
+          <div class="finish-hero" id="finishHero" role="text"></div>
           <div class="finish-stats" id="finishStats"></div>
           <div class="finish-sub" id="finishSub">Keep this run in your journal?</div>
           <button type="button" class="primary" id="finishSave">Save run</button>
+          <!-- Ended away from the start: the way back, as part of the same run -->
+          <button type="button" class="secondary" id="finishHome" hidden>Take me back to the start</button>
           <button type="button" class="link danger" id="finishDelete">Delete run</button>
           <button type="button" class="primary" id="finishDone" hidden>Done</button>
           <button type="button" class="link" id="finishShare" hidden>Share this run</button>
@@ -629,6 +641,6 @@
 
     <script src="js/vendor/maplibre-gl.js"></script>
     <script src="js/vendor/capacitor.js"></script>
-    <script src="js/bundle.js?v=2c2749d0"></script>
+    <script src="js/bundle.js?v=4e29fee2"></script>
   </body>
 </html>

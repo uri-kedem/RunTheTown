@@ -24,6 +24,16 @@ check(simplifyTrack([[1, 1]]).length === 1 && simplifyTrack(null).length === 0, 
 
 const run = makeRun({ route: { name: 'Park loop to the west', type: 'loop', distance: 5000, latlngs: pts.filter((_, i) => i % 20 === 0) }, track: pts, odometer: 4980, elapsed: 1500000, startedAt: '2026-11-06T06:00:00.000Z', start: { lat: 32.08, lon: 34.78, label: 'Hotel' }, settings: { units: 'km' }, finished: true });
 check(run.id.startsWith('2026-11-06T06:00:00.000Z-') && run.distance === 4980 && run.elapsed === 1500000 && Math.abs(run.pace - 301.2) < 0.1 && run.name === 'Park loop to the west' && run.finished && run.start.label === 'Hotel' && run.track.length <= 600 && run.picture === null, 'run record from a live run');
+check(run.city === null && run.cityLocal === null, 'a run whose start has no town carries none');
+{
+  // A route named for a place: the run keeps the name both ways, so My runs can show it in Hebrew.
+  const byPlace = makeRun({ route: { name: 'Along the sea to Charles Clore Park and back', nameLocal: "Along the sea to פארק צ'ארלס קלור and back", type: 'outback', distance: 5000, latlngs: [] }, track: pts, odometer: 4980, elapsed: 1500000, startedAt: '2026-11-29T06:00:00.000Z', start: null, settings: { units: 'km' } });
+  check(byPlace.name === 'Along the sea to Charles Clore Park and back' && byPlace.nameLocal === "Along the sea to פארק צ'ארלס קלור and back" && run.nameLocal === null, 'a run on a route named for a place keeps the name with the place as written locally; any other run has none');
+}
+{
+  const inTown = makeRun({ route: { name: 'Loop', type: 'loop', distance: 5000, latlngs: [] }, track: pts, odometer: 4980, elapsed: 1500000, startedAt: '2026-11-27T06:00:00.000Z', start: { lat: 32.08, lon: 34.78, label: 'Hotel', town: { name: 'Tel Aviv-Yafo', local: 'תל אביב-יפו' } }, settings: { units: 'km' } });
+  check(inTown.city === 'Tel Aviv-Yafo' && inTown.cityLocal === 'תל אביב-יפו' && inTown.start.town === undefined, 'a run is filed under the town of its start, in English and as written locally');
+}
 check(makeRun({ route: null, track: [], odometer: 20, elapsed: 10000, startedAt: 'x', start: null, settings: null }).pace === null, 'no pace for a few metres');
 // On the planned line: a track along the line, then 100 m off for the second half.
 const line = pts.filter((_, i) => i % 20 === 0);

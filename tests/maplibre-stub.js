@@ -59,7 +59,7 @@
     getCenter() { const [lng, lat] = this._view.center; return { lng, lat }; }
     getBearing() { return this._view.bearing; }
     jumpTo(o) { if (o.center) this._view.center = toLngLat(o.center); if (o.zoom != null) this._view.zoom = o.zoom; if (o.bearing != null) this._view.bearing = o.bearing; this._render(); return this; }
-    easeTo(o) { return this.jumpTo(o); }
+    easeTo(o) { this._lastEase = o; return this.jumpTo(o); } // remembered, so a test can see what was asked (an offset, a duration)
     fitBounds(b, o = {}) {
       const pad = typeof o.padding === 'number' ? { top: o.padding, bottom: o.padding, left: o.padding, right: o.padding } : { top: 20, bottom: 20, left: 20, right: 20, ...(o.padding || {}) };
       const [[w, s], [e, n]] = b;

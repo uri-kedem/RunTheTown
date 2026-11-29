@@ -147,7 +147,8 @@ check(offlineKind(`${OFM}/styles/liberty`) === 'style' && offlineKind(`${OFM}/pl
   check(!('_layers' in recs.get(b.id).route) && !('_storiesLoading' in recs.get(b.id).route) && recs.get(b.id).route.latlngs.length === 41 && '_layers' in onScreen, 'a card taken from the screen is stored as the route alone, and the card on screen is left as it was');
   check(savedRoutes(storage, t0 + 3600000).map((r) => r.name).join('|') === 'Park loop|Out & back along the sea', 'a second route is listed above it, newest first');
   // A third route over the same coast: deleting the first must leave the pieces it shares.
-  const c = await saveRouteForLater({ route: { ...coast, name: 'Coast again' }, start: { lat: 32.08, lon: 34.767, label: 'Hotel' }, now: t0 + 7200000, ...opts });
+  const c = await saveRouteForLater({ route: { ...coast, name: 'Coast again', nameLocal: 'Coast again, שוב' }, start: { lat: 32.08, lon: 34.767, label: 'Hotel' }, now: t0 + 7200000, ...opts });
+  check(savedRoutes(storage, t0 + 7200000)[0].nameLocal === 'Coast again, שוב' && savedRoutes(storage, t0 + 7200000)[1].nameLocal === null && (await loadSavedRoute(c.id, { storage, store, now: t0 + 7200000 }))?.route.nameLocal === 'Coast again, שוב', 'a route named for a place is listed and kept with its name as written locally');
   const freedShared = await deleteSavedRoute(a.id, { cache, storage, store, now: t0 + 7200000 });
   check(freedShared === 0 && tilesA.every((t) => cache.m.has(t.key)) && !recs.has(a.id) && savedRoutes(storage, t0 + 7200000).length === 2, 'deleting a route whose map another route also uses removes the route and keeps the map');
   const freed = await deleteSavedRoute(c.id, { cache, storage, store, now: t0 + 7200000 });

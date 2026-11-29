@@ -216,10 +216,18 @@ const HE_TEXT = {
   'runs': 'ריצות',
   'time': 'זמן',
   'No runs yet': 'עדיין אין ריצות',
+  'Every run you finish, or stop after 500 m, is kept here with the route you ran.': 'כל ריצה שתסיים, או תעצור אחרי 500 מ׳, נשמרת כאן עם המסלול שרצת.',
+  'Plan a run': 'תכנן ריצה',
+  'in {n} run · {d}': 'בריצה אחת · {d}',
+  'in {n} runs · {d}': 'ב-{n} ריצות · {d}',
+  'Town run': 'עיר שרצת בה',
+  '{n} towns run': '{n} ערים שרצת בהן',
+  'Tap to start now': 'הקש כדי להתחיל עכשיו',
+  'Starting the run. Tap to start now': 'הריצה מתחילה. הקש כדי להתחיל עכשיו',
+  'Finding your routes…': 'מחפש לך מסלולים…',
   '{n} run · {d}': '{n} ריצה · {d}',
   '{n} runs · {d}': '{n} ריצות · {d}',
   'Export': 'ייצוא',
-  'No runs yet. Every run you finish (or stop after 500 m) is saved here with its route.': 'עדיין אין ריצות. כל ריצה שתסיים (או תעצור אחרי 500 מ׳) נשמרת כאן עם המסלול שלה.',
   'Run': 'ריצה',
   'Tap to explore the route': 'הקש כדי לחקור את המסלול',
   'See the route on the map': 'הצג את המסלול על המפה',
@@ -291,7 +299,6 @@ const HE_TEXT = {
   'Landmarks': 'ציוני דרך',
   'Sights called out as you pass them on a tour, with a line or two about each from Wikipedia': 'אתרים מוכרזים כשעוברים לידם בסיור, עם שורה או שתיים על כל אחד מוויקיפדיה',
   'Quiet mode': 'מצב שקט',
-  'Only turns and off-route warnings': 'רק פניות ואזהרות סטייה מהמסלול',
   'Warn before a turn': 'התראה לפני פנייה',
   'How far ahead the next turn is announced': 'כמה מראש מוכרזת הפנייה הבאה',
   'Appearance': 'מראה',
@@ -331,7 +338,7 @@ const HE_TEXT = {
   'Change the start point': 'שנה את נקודת ההתחלה',
   'Put north up': 'צפון למעלה',
   'Use GPS': 'השתמש ב-GPS',
-  'Dropped pin': 'סיכה שהונחה',
+  'Dropped pin': 'סיכה שהונחה', // the name a tapped pin had until Nov 2026: runs and routes saved then still carry it
   'Starting from': 'נקודת התחלה:',
   'Finishing at': 'נקודת סיום:',
   'Unnamed place': 'מקום ללא שם',
@@ -347,11 +354,9 @@ const HE_TEXT = {
   'Location is not available in this browser.': 'מיקום לא זמין בדפדפן זה.',
   "Couldn't get your location. Search for a place or tap the map instead.": 'לא ניתן לקבל את מיקומך. חפש מקום או הקש על המפה במקום.',
   'How do you want to run?': 'איך תרצה לרוץ?',
-  'Run the streets': 'ריצה ברחובות',
+  'Streets': 'רחובות',
   'Loops from here on promenades, parks and quiet streets': 'סיבובים מכאן על טיילות, פארקים ורחובות שקטים',
-  'Run in laps': 'ריצה בהקפות',
   'A track, stadium or park loop nearby, with the way there and back': 'מסלול ריצה, אצטדיון או סיבוב בפארק קרוב, עם הדרך לשם וחזרה',
-  'Run one way': 'ריצה בכיוון אחד',
   'From here to a place you choose: a landmark, the beach, your hotel': 'מכאן למקום שתבחר: ציון דרך, הים, המלון שלך',
   'Where to?': 'לאן?',
   'the distance is only a wish': 'המרחק הוא רק משאלה',
@@ -405,9 +410,7 @@ const HE_TEXT = {
   'Fast': 'מהיר',
   'My usual pace': 'הקצב הרגיל שלי',
   'Landscape': 'נוף',
-  'Mode': 'מצב',
   'pick any': 'בחר כרצונך',
-  'landmarks on the way': 'ציוני דרך בדרך',
   'Parks & green': 'פארקים וירוק',
   'Waterfront': 'חוף ומים',
   'Quiet streets': 'רחובות שקטים',
@@ -418,7 +421,6 @@ const HE_TEXT = {
   'Any': 'כל',
   'Hilly': 'הררי',
   'Find my routes': 'מצא לי מסלולים',
-  'Find my sightseeing routes': 'מצא לי מסלולי סיור',
   'Getting ready…': 'מתכונן…',
   'Download this area for offline use': 'הורד את האזור לשימוש ללא חיבור',
   'Download this area again': 'הורד את האזור שוב',
@@ -482,8 +484,14 @@ const HE_TEXT = {
   'hilly': 'הררי',
   '{a} · from {b}': '{a} · יציאה: {b}',
   '{a} · from {b} to {c}': '{a} · יציאה: {b} · יעד: {c}',
-  'Tap a route to see it on the map, tap it again to start.': 'הקש על מסלול כדי לראות אותו במפה, הקש שוב כדי להתחיל.',
-  'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. Tap a route to see it on the map, tap it again to start.': 'מוצגות רק ריצות הנוף: שבילי פארק, טיילות ורציפים לרוב הדרך. הקש על מסלול כדי לראות אותו במפה, הקש שוב כדי להתחיל.',
+  'Tap a route to see it on the map, then choose it.': 'הקש על מסלול כדי לראות אותו במפה, ואז בחר בו.',
+  'Choose this route': 'בחר במסלול הזה',
+  'Set a start point first': 'קודם קבע נקודת התחלה',
+  'Find my tour routes': 'מצא לי מסלולי סיור',
+  'Landmarks on the way': 'ציוני דרך בדרך',
+  'your pin on the map': 'הסיכה שלך במפה',
+  'Only turns and the off-route chime': 'רק פניות וצליל הסטייה מהמסלול',
+  'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. Tap a route to see it on the map, then choose it.': 'מוצגות רק ריצות הנוף: שבילי פארק, טיילות ורציפים לרוב הדרך. הקש על מסלול כדי לראות אותו במפה, ואז בחר בו.',
   'Out & back': 'הלוך ושוב',
   'Laps': 'הקפות',
   'Start run with voice guidance': 'התחל ריצה עם הנחיה קולית',
@@ -516,6 +524,30 @@ const HE_TEXT = {
   'Hilly promenade loop': 'סיבוב הררי בטיילת',
   'Hilly quiet streets loop': 'סיבוב הררי ברחובות שקטים',
   'Hilly country loop': 'סיבוב כפרי הררי',
+  // Routes named for a place on the map ({a}, {b} = names as the map writes them; a name is
+  // never given a Hebrew prefix, so "past" is "על פני" and "to" is "עד"). The loop names
+  // that begin with a theme ("Seaside loop to {a}") are added below the table.
+  'Along the sea to {a} and back': 'לאורך הים עד {a} וחזרה',
+  'Along the sea past {a} and back': 'לאורך הים על פני {a} וחזרה',
+  'Along the water to {a} and back': 'לאורך המים עד {a} וחזרה',
+  'Along the water past {a} and back': 'לאורך המים על פני {a} וחזרה',
+  'Through the green to {a} and back': 'דרך הירוק עד {a} וחזרה',
+  'Through the green past {a} and back': 'דרך הירוק על פני {a} וחזרה',
+  'Along the {a} to {b} and back': 'לאורך {a} עד {b} וחזרה',
+  'Along the {a} past {b} and back': 'לאורך {a} על פני {b} וחזרה',
+  'Along the {a} and back': 'לאורך {a} וחזרה',
+  'Along {a} to {b} and back': 'לאורך {a} עד {b} וחזרה',
+  'Along {a} past {b} and back': 'לאורך {a} על פני {b} וחזרה',
+  'Along {a} and back': 'לאורך {a} וחזרה',
+  'Through {a} to {b} and back': 'דרך {a} עד {b} וחזרה',
+  'Through {a} past {b} and back': 'דרך {a} על פני {b} וחזרה',
+  'Through {a} and back': 'דרך {a} וחזרה',
+  'Out & back to {a}': 'הלוך ושוב עד {a}',
+  'Out & back past {a}': 'הלוך ושוב על פני {a}',
+  'Sightseeing out & back to {a}': 'הלוך ושוב עם סיור עד {a}',
+  'Sightseeing out & back past {a}': 'הלוך ושוב עם סיור על פני {a}',
+  'Loop': 'סיבוב',
+  'Hilly loop': 'סיבוב הררי',
   'Best way to {a}': 'הדרך הטובה ביותר אל {a}',
   'Shortest safe way to {a}': 'הדרך הבטוחה הקצרה ביותר אל {a}',
   'Scenic way to {a}': 'הדרך הנופית אל {a}',
@@ -780,6 +812,35 @@ const HE_TEXT = {
   'Turned around? Heading back the way you came. {d} to the start.': 'סובבת פרסה? חוזרים בדרך שבה באת. {d} עד ההתחלה.',
 };
 
+// A loop named for a place keeps its theme and adds the place: "Seaside loop to {a}",
+// "Loop through {a}", "Hilly park loop along the {a}". One entry per theme and joining
+// word, built from the themes' own Hebrew, so that no wide template ("{a} to {b}") is
+// let loose on the rest of the app's texts.
+const ROUTE_LOOP_THEMES = ['Loop', 'Hilly loop', 'City loop', 'Seaside loop', 'Waterfront loop', 'Park loop', 'Promenade loop', 'Quiet streets loop', 'Country loop', 'Sightseeing loop',
+  'Hilly city loop', 'Hilly seaside loop', 'Hilly waterfront loop', 'Hilly park loop', 'Hilly promenade loop', 'Hilly quiet streets loop', 'Hilly country loop'];
+const ROUTE_BACK_THEMES = ['Out & back', 'Out & back along the sea', 'Out & back along the water', 'Out & back through the green', 'Sightseeing out & back'];
+const ROUTE_LOOP_JOINS = { 'to': 'עד', 'past': 'על פני', 'through': 'דרך', 'along the': 'לאורך', 'along': 'לאורך', 'around': 'סביב' };
+const ROUTE_HEADINGS = ['north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest',
+  'north-northeast', 'east-northeast', 'east-southeast', 'south-southeast', 'south-southwest', 'west-southwest', 'west-northwest', 'north-northwest'];
+for (const theme of ROUTE_LOOP_THEMES) {
+  for (const [en, he] of Object.entries(ROUTE_LOOP_JOINS)) HE_TEXT[`${theme} ${en} {a}`] = `${HE_TEXT[theme]} ${he} {a}`;
+}
+// The compass names, each written out whole: "Quiet streets loop to the north" must never
+// be read as the loop that goes to a place called "the north".
+for (const theme of [...ROUTE_LOOP_THEMES, ...ROUTE_BACK_THEMES]) {
+  for (const d of ROUTE_HEADINGS) HE_TEXT[`${theme} to the ${d}`] = `${HE_TEXT[theme]} לכיוון ${HE_TEXT[d]}`;
+}
+// Two routes of one search that would carry the same name: the later one says where it
+// heads, in brackets ("Loop along the Spree (north)"), or that it is another way ("(alt)").
+// The brackets close the whole name, so these templates are tried before every other.
+const ROUTE_BRACKETS = new Set();
+for (const d of ROUTE_HEADINGS) {
+  HE_TEXT[`{a} (${d})`] = `{a} (${HE_TEXT[d]})`;
+  ROUTE_BRACKETS.add(`{a} (${d})`);
+}
+HE_TEXT['{a} (alt)'] = '{a} (חלופה)';
+ROUTE_BRACKETS.add('{a} (alt)');
+
 // ---- Lookup ----
 let i18nTemplates = null; // [{ re, out, names }], built on first use
 const i18nEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -789,7 +850,7 @@ function i18nCompile() {
     if (!/\{[a-z]+\}/.test(en)) continue;
     const names = [];
     const re = new RegExp('^' + i18nEsc(en).replace(/\\\{([a-z]+)\\\}/g, (_, k) => { names.push(k); return /^[nms]$/.test(k) ? '(\\d[\\d.,]*)' : '(.+?)'; }) + '$', 's');
-    i18nTemplates.push({ re, out: he, names, fixed: en.replace(/\{[a-z]+\}/g, '').length });
+    i18nTemplates.push({ re, out: he, names, fixed: ROUTE_BRACKETS.has(en) ? Infinity : en.replace(/\{[a-z]+\}/g, '').length });
   }
   // The template with the most fixed text first: "{a} · {b} · {d} in total" before "{a} · {b}".
   i18nTemplates.sort((p, q) => q.fixed - p.fixed);
@@ -798,6 +859,15 @@ function i18nCompile() {
 /** Puts `vars` into the {name} placeholders of `text` (no translation). */
 function fillText(text, vars) {
   return vars ? String(text).replace(/\{([a-z]+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : String(text);
+}
+
+// A route named for a place is written in English with the place as the map's English has
+// it ("Along the sea to Tel-Aviv Marina and back"). Its Hebrew is made from the same
+// sentence with the place as it is written locally ("... to מרינה תל-אביב and back"):
+// the app tells us that second form here, and tr() takes it from there.
+const i18nLocalForms = new Map();
+function teachLocalForm(text, local) {
+  if (text && local && text !== local) i18nLocalForms.set(String(text), String(local));
 }
 
 /**
@@ -815,6 +885,7 @@ function tr(text, depth = 0) {
   const keepEdges = (he) => s.replace(/^(\s*)[\s\S]*?(\s*)$/, (_, a, b) => a + he + b);
   if (Object.hasOwn(HE_TEXT, norm)) return keepEdges(HE_TEXT[norm]);
   if (depth > 6) return s;
+  if (i18nLocalForms.has(norm)) return keepEdges(tr(i18nLocalForms.get(norm), depth + 1));
   if (!i18nTemplates) i18nCompile();
   for (const { re, out, names } of i18nTemplates) {
     const m = norm.match(re);
@@ -1367,6 +1438,9 @@ function parseOverpass(json) {
   const stops = new Map(); // node id -> STOP kind
   const roads = [];
   const features = [];
+  // What a route can be named for (see placenames.js). The backup map gives each park and
+  // river whole and with its own name, so nothing has to be joined or matched to a label.
+  const named = { areas: [], labels: [], waters: [], points: [] };
   for (const el of json.elements || []) {
     if (el.type !== 'node') continue;
     nodes.set(el.id, [el.lat, el.lon]);
@@ -1396,12 +1470,30 @@ function parseOverpass(json) {
     }
     rings = rings.filter((r) => r.length >= 2);
     if (rings.length) {
+      const name = el.tags['name:en'] || el.tags.name;
+      if (name) {
+        const local = el.tags.name || name;
+        if (/^(park|garden|nature_reserve)$/.test(el.tags.leisure || '')) named.areas.push({ rings, name, local });
+        else if (/^(river|canal|stream)$/.test(el.tags.waterway || '') && el.tags.tunnel !== 'yes' && el.tags.tunnel !== 'culvert') for (const pts of rings) named.waters.push({ kind: 'river', name, local, pts });
+        else if (el.tags.natural === 'water' && el.tags.leisure !== 'marina') named.waters.push({ kind: 'lake', name, local, pts: [ringMiddle(rings[0])] });
+      }
       if (cls) features.push({ ...cls, rings, relation: el.type === 'relation' });
       if (wild) features.push({ ...wild, rings, relation: el.type === 'relation' });
       if (sea) features.push({ ...sea, rings, relation: el.type === 'relation' });
     }
   }
-  return { nodes, stops, roads, features };
+  return { nodes, stops, roads, features, named };
+}
+
+// The middle of a ring's corners: where a lake's name is put.
+function ringMiddle(ring) {
+  let lat = 0;
+  let lon = 0;
+  for (const p of ring) {
+    lat += p[0];
+    lon += p[1];
+  }
+  return [lat / ring.length, lon / ring.length];
 }
 
 // One small Overpass question, asked of the first server (our proxy, or the two main
@@ -1507,7 +1599,7 @@ const VT_ZOOM = 14;
 const TILEJSON = 'https://tiles.openfreemap.org/planet';
 const VT_CONCURRENCY = 6;
 const VT_TIMEOUT_MS = 20000;
-const WANTED = new Set(['transportation', 'transportation_name', 'park', 'landcover', 'landuse', 'water', 'waterway', 'poi']);
+const WANTED = new Set(['transportation', 'transportation_name', 'park', 'landcover', 'landuse', 'water', 'water_name', 'waterway', 'poi', 'place']);
 
 // ---------- Minimal protobuf + MVT decoding ----------
 
@@ -1761,6 +1853,56 @@ async function fetchVectorTiles(tiles, { cache = null, onProgress = () => {}, fe
   return { buffers, failed };
 }
 
+// ---------- The town a point is in ----------
+
+// A run is filed under its town in the journal ("towns run"). The map carries labels, not
+// borders, so this is a best effort, in two steps:
+// 1. Inside the reach of a great city (the map ranks them: New York, London and Paris 1,
+//    Berlin 2, Lisbon and Tel Aviv 3, Jerusalem 4) the run belongs to that city, whatever
+//    borough or suburb town has its own label nearer by: a run in Greenwich is a London run.
+// 2. Elsewhere, the nearest label, a larger place reaching further: a village's own name
+//    beats the town down the road. Beyond one and a half times a place's reach, no town.
+const METRO_REACH_KM = { 1: 20, 2: 15, 3: 9, 4: 9 };
+const TOWN_REACH_KM = { city: 5, town: 5, village: 2.5 };
+function pickTown(places, lat, lon) {
+  const k = Math.cos((lat * Math.PI) / 180);
+  let metro = null, best = null;
+  for (const p of places) {
+    if (!p.name || !(p.class in TOWN_REACH_KM)) continue;
+    const km = Math.hypot((p.lat - lat) * 110.574, (p.lon - lon) * 111.32 * k);
+    const great = p.class === 'city' ? METRO_REACH_KM[p.rank] : 0;
+    if (great && km <= great && (!metro || p.rank < metro.rank || (p.rank === metro.rank && km < metro.km))) metro = { ...p, km };
+    const reach = great || (p.class === 'city' && p.rank <= 7 ? 7 : TOWN_REACH_KM[p.class]);
+    const score = km / reach;
+    if (score <= 1.5 && (!best || score < best.score)) best = { ...p, score };
+  }
+  const town = metro || best;
+  return town ? { name: town.name, local: town.local || town.name } : null;
+}
+// Cities and towns are labelled on the wide tiles (zoom 10), villages only on closer ones
+// (zoom 12): a few small tiles of the service the map is drawn from, kept like any tile (so a
+// downloaded area answers with no connection). Returns { name, local } or null.
+const TOWN_LAYERS = new Set(['place']);
+async function townAt(lat, lon, { cache = null, fetchImpl = fetch } = {}) {
+  const tiles = [...vtTilesFor(lat, lon, 20000, 10), ...vtTilesFor(lat, lon, 3500, 12)]; // as far as a great city reaches; close by for villages
+  const { buffers } = await fetchVectorTiles(tiles, { cache, fetchImpl });
+  const places = [];
+  for (const t of tiles) {
+    const buf = buffers.get(t.key);
+    const layer = buf && buf.byteLength ? decodeTile(buf, TOWN_LAYERS).place : null;
+    if (!layer) continue;
+    const world = layer.extent * 2 ** t.z;
+    for (const f of layer.features) {
+      const [x, y] = (f.type === 1 && f.geom[0]?.[0]) || [];
+      if (x === undefined) continue;
+      const [plat, plon] = pixelToLatLon(t.x * layer.extent + x, t.y * layer.extent + y, world);
+      const { name, local } = namesOf(f.props);
+      places.push({ class: f.props.class, rank: Number(f.props.rank) || 99, name, local, lat: plat, lon: plon });
+    }
+  }
+  return pickTown(places, lat, lon);
+}
+
 // ---------- Tiles -> roads and landscape ----------
 
 // OpenMapTiles transportation class/subclass -> OSM-style highway value (null = not runnable).
@@ -1857,6 +1999,46 @@ function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
   const sights = [];
   const namedLines = []; // street names: { name, local, pts: [[gx, gy]...] }
   const places = { tracks: [], parks: [], stadiums: [] }; // running spots: athletics tracks, named parks, stadium areas
+  // What a route can be named for (see placenames.js): park outlines and the labels that
+  // name them, named rivers and lakes, and named points a run can go to.
+  const named = { areas: [], labels: [], waters: [], points: [] };
+  // A park that crosses a tile's edge arrives as one piece per tile. Two pieces are the
+  // same park when they cover the same stretch of the line between their tiles: `cuts`
+  // remembers each stretch, `whole` joins the pieces (the garden inside a great park
+  // covers a different stretch, so it stays itself).
+  const whole = [];
+  const wholeOf = (i) => { while (whole[i] !== i) i = whole[i] = whole[whole[i]]; return i; };
+  const cuts = new Map();
+  const joinAcrossTiles = (k, geom, t, E, sort) => {
+    for (const [axis, at] of [[0, 0], [0, E], [1, 0], [1, E]]) {
+      const hits = [];
+      for (const ring of geom) {
+        for (let i = 0; i + 1 < ring.length; i++) {
+          const a = ring[i][axis];
+          const b = ring[i + 1][axis];
+          if ((a <= at && at < b) || (b <= at && at < a)) hits.push(ring[i][1 - axis] + ((at - a) / (b - a)) * (ring[i + 1][1 - axis] - ring[i][1 - axis]));
+        }
+      }
+      hits.sort((p, q) => p - q);
+      const line = (axis ? t.y : t.x) * E + at;
+      const off = (axis ? t.x : t.y) * E;
+      for (let h = 0; h + 1 < hits.length; h += 2) {
+        if (hits[h + 1] - hits[h] < 8) continue;
+        // Each tile simplifies its own copy: the ends agree to a few units (2 m), not exactly.
+        const a = Math.round((off + hits[h]) / 8);
+        const b = Math.round((off + hits[h + 1]) / 8);
+        let other;
+        for (const da of [0, -1, 1]) for (const db of [0, -1, 1]) other ??= cuts.get(`${sort}${axis}:${line}:${a + da}:${b + db}`);
+        if (other !== undefined) whole[wholeOf(k)] = wholeOf(other);
+        else cuts.set(`${sort}${axis}:${line}:${a}:${b}`, k);
+      }
+    }
+  };
+  const parkPiece = (f, t, E, toLatLon, sort, names = null) => {
+    whole.push(whole.length);
+    joinAcrossTiles(whole.length - 1, f.geom, t, E, sort);
+    named.areas.push({ rings: f.geom.map(toLatLon), ...names });
+  };
 
   for (const t of tiles) {
     const buf = buffers.get(t.key);
@@ -1937,7 +2119,12 @@ function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
 
     const toLatLon = (ring) => ring.map(([x, y]) => pixelToLatLon(ox + x, oy + y, world));
     for (const f of layers.park?.features || []) {
-      if (f.type === 3) features.push({ kind: 'green', shape: 'area', buffer: 15, rings: f.geom.map(toLatLon), relation: true });
+      if (f.type !== 3) continue;
+      features.push({ kind: 'green', shape: 'area', buffer: 15, rings: f.geom.map(toLatLon), relation: true });
+      // This layer holds reserves and protected land, each with its own name; listed
+      // buildings and housing estates are in it too, so only the kinds that are parks count.
+      const { name, local } = namesOf(f.props);
+      if (name && RESERVE_CLASS.test(String(f.props.class || '').toLowerCase().replace(/\s+/g, '_'))) parkPiece(f, t, E, toLatLon, 'r' + name, { name, local });
     }
     for (const f of layers.landcover?.features || []) {
       if (f.type !== 3) continue;
@@ -1950,6 +2137,7 @@ function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
       }
       else if (/^(wood|grass|wetland)$/.test(c) || /^(park|garden|meadow|forest|wood|scrub|heath|grassland|recreation_ground|village_green)$/.test(s || '')) {
         const rings = f.geom.map(toLatLon);
+        if (PARK_SUBCLASS.test(s || '')) parkPiece(f, t, E, toLatLon, 'c'); // a city park: drawn here without a name, named by a label in 'poi'
         features.push({ kind: 'green', shape: 'area', buffer: 0, rings, relation: true });
         // Open country (not a park): a path with no surface tag here is a dirt trail.
         if (c === 'wood' || c === 'wetland' || /^(forest|wood|scrub|heath|grassland)$/.test(s || '')) features.push({ kind: 'wild', shape: 'area', buffer: 20, rings, relation: true });
@@ -1969,6 +2157,13 @@ function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
       if (cls === 'park' || cls === 'stadium') {
         const { name, local } = namesOf(f.props);
         if (name) (cls === 'park' ? places.parks : places.stadiums).push({ name, local, lat, lon, rank: f.props.rank ?? 99 });
+      }
+      if (f.props.name || f.props['name:en']) {
+        const { name, local } = namesOf(f.props);
+        const sub = f.props.subclass;
+        if ((cls === 'park' && /^(park|nature_reserve|recreation_ground)$/.test(sub || 'park')) || cls === 'garden') named.labels.push({ name, local, lat, lon });
+        else if (cls === 'harbor' && sub === 'marina') named.points.push({ kind: 'harbour', name, local, lat, lon });
+        else if (cls === 'stadium') named.points.push({ kind: 'stadium', name, local, lat, lon });
       }
       const sight = sightFromPoi(f.props);
       if (!sight) continue;
@@ -2014,14 +2209,42 @@ function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
       if (f.type !== 2 || !/^(river|canal|stream)$/.test(f.props.class)) continue;
       const width = f.props.class === 'river' ? 40 : 10;
       features.push({ kind: 'water', shape: 'line', buffer: 60 + width / 2, rings: f.geom.map(toLatLon) });
+      // A river is named along its line. One that runs under the street (the Tyburn in
+      // London) names nothing a runner can see.
+      const { name, local } = namesOf(f.props);
+      if (name && f.props.brunnel !== 'tunnel') for (const line of f.geom) named.waters.push({ kind: 'river', name, local, pts: toLatLon(line) });
+    }
+    // Lakes and ponds are named by a label in the water (a line along a long lake).
+    for (const f of layers.water_name?.features || []) {
+      if (f.props.class !== 'lake') continue;
+      const { name, local } = namesOf(f.props);
+      if (!name) continue;
+      if (f.type === 1) {
+        const [x, y] = f.geom[0]?.[0] || [];
+        if (x !== undefined && x >= 0 && y >= 0 && x < E && y < E) named.waters.push({ kind: 'lake', name, local, pts: toLatLon([[x, y]]) });
+      } else if (f.type === 2) for (const line of f.geom) named.waters.push({ kind: 'lake', name, local, pts: toLatLon(line) });
+    }
+    // Neighbourhoods, quarters, villages: the names written across the map.
+    for (const f of layers.place?.features || []) {
+      const [x, y] = (f.type === 1 && f.geom[0]?.[0]) || [];
+      if (x === undefined || x < 0 || y < 0 || x >= E || y >= E || !DISTRICT_CLASS.test(f.props.class || '')) continue;
+      const { name, local } = namesOf(f.props);
+      if (name) { const [lat, lon] = pixelToLatLon(ox + x, oy + y, world); named.points.push({ kind: 'district', name, local, lat, lon }); }
     }
   }
   repairJunctions(nodes, roads);
   nameRoads(roads, namedLines);
-  return { nodes, roads, features, stops: new Map(), sights: dedupeSights(sights), places, audit };
+  named.areas.forEach((a, k) => { a.of = wholeOf(k); });
+  return { nodes, roads, features, stops: new Map(), sights: dedupeSights(sights), places, named, audit };
 }
 
 // ---------- Landmarks and street names ----------
+
+// The drawn green that is a park by name (the rest of the green layer is grass and woods),
+// the kinds of reserve that are parks, and the kinds of place label a run can go to.
+const PARK_SUBCLASS = /^(park|garden|recreation_ground|village_green)$/;
+const RESERVE_CLASS = /^(national_park|nature_reserve|conservation)$/;
+const DISTRICT_CLASS = /^(neighbourhood|quarter|suburb|village|hamlet|island)$/;
 
 // Landmarks worth a detour on a sightseeing run, by OSM tag value, with how
 // interesting each kind is (0..1). Only the guidebook stuff: museums, monuments
@@ -2251,6 +2474,7 @@ class LandscapeGrid {
     this.sea = new Uint8Array(this.n * this.n); // land by the sea: beaches and seaside promenades (the best of all water)
     this.seaBody = null; // the sea itself (ocean polygons), filled
     this.lakeBody = null; // lakes, ponds, harbour basins (every other water polygon), filled
+    this.greatLake = null; // the part of seaBody that is a great lake promoted to sea (see promoteBigWater)
   }
 
   col(x) {
@@ -2426,7 +2650,8 @@ class LandscapeGrid {
       }
       if (cells.length >= minCells || (edge && cells.length >= minEdgeCells)) {
         this.seaBody ||= new Uint8Array(n * n);
-        for (const i of cells) { this.seaBody[i] = 1; b[i] = 0; }
+        this.greatLake ||= new Uint8Array(n * n); // still a lake by name ("Along Lake Zurich")
+        for (const i of cells) { this.seaBody[i] = 1; this.greatLake[i] = 1; b[i] = 0; }
       }
     }
   }
@@ -2821,9 +3046,412 @@ async function fetchLandcoverGrid(proj, radius, cell, { signal, fetchImpl = fetc
   return new LandcoverGrid(proj, radius, cell, classes);
 }
 
+// ---- placenames.js ----
+// The names on the map that a route can be called by: the park it runs through, the river
+// or lake it runs along, the place at its far end. All of it comes from the map the planner
+// has already downloaded (see `named` in osmFromVectorTiles and parseOverpass): parks as
+// outlines and labels, waters as named lines and labels, and named points (marinas,
+// stadiums, neighbourhoods, the great sights). Kept as two grids of the landscape's own
+// size, one name per cell, so that asking "which park is this stretch in" costs nothing.
+
+// A name a traveller can read and find: Latin letters, not a number, not a sentence. A
+// garden named in Hebrew or Greek letters only is passed over (the map service adds no
+// transliteration), and so is "Edifício na Rua do Arco da Graça, esquina com a Calçada Nova".
+const PLACE_NAME_MAX = 32;
+function placeNameOk(s) {
+  return typeof s === 'string' && s.length >= 3 && s.length <= PLACE_NAME_MAX && /[A-Za-zÀ-ɏ]{2}/.test(s) && !/^\d+$/.test(s);
+}
+
+// The sights a guidebook's map shows by name. Statues, plaques and viewpoints are sights
+// on a tour, but "to Lying Horse and back" tells a runner nothing.
+const PLACE_SIGHTS = /^(museum|castle|palace|fort|city gate|monument|cathedral|lighthouse)$/;
+
+// How near the far end of a run a place must be for the run to go "to" it, in metres, and
+// how far down the list each kind stands: a marina or a great sight before a park, a park
+// before a small garden or the name of the neighbourhood (whose label marks the middle of
+// an area, not a spot).
+const PLACE_REACH = { harbour: 250, sight: 200, stadium: 250, lake: 150, garden: 120, district: 350 };
+const PLACE_BIAS = { harbour: 0, sight: 0.05, park: 0.1, lake: 0.1, stadium: 0.3, garden: 0.5, district: 0.5 };
+// A drawn park of a hectare (16 cells) is a park; a smaller one counts as a garden.
+const PARK_CELLS = 16;
+// Water takes its name across the water for 1.5 km at most (60 cells), and gives it to the
+// 100 m of bank beside it (4 cells, the landscape grid's own "by the water").
+const WATER_SPREAD = 60;
+const BANK_SPREAD = 4;
+// A river's name reaches into the sea only where the river's own line runs through it for
+// a kilometre (40 cells): the Tagus at Lisbon is sea in the map. The Yarkon merely ends there.
+const ESTUARY_CELLS = 40;
+
+class PlaceNames {
+  constructor(proj, radius, cell = 25) {
+    this.proj = proj;
+    this.cell = cell;
+    this.half = radius;
+    this.n = Math.ceil((2 * radius) / cell);
+    this.list = []; // [{ kind, name, local, cells }]: kind is park, river, lake, harbour, stadium, sight, district
+    this.byKey = new Map();
+    this.park = new Int16Array(this.n * this.n).fill(-1); // the named park a cell lies in
+    this.water = new Int16Array(this.n * this.n).fill(-1); // the named water a cell lies in or beside
+    this.points = []; // [{ id, x, y, kind }]: places a run can go to
+  }
+
+  col(x) {
+    return Math.floor((x + this.half) / this.cell);
+  }
+  row(y) {
+    return Math.floor((y + this.half) / this.cell);
+  }
+  center(i) {
+    return i * this.cell + this.cell / 2 - this.half;
+  }
+  idx(x, y) {
+    const c = this.col(x);
+    const r = this.row(y);
+    return c < 0 || r < 0 || c >= this.n || r >= this.n ? -1 : r * this.n + c;
+  }
+
+  // One entry per kind and name: a river comes in as many pieces as it crosses tiles.
+  id(kind, name, local) {
+    const key = kind + '|' + name;
+    let i = this.byKey.get(key);
+    if (i === undefined) {
+      i = this.list.length;
+      this.list.push({ kind, name, local: local || name, cells: 0 });
+      this.byKey.set(key, i);
+    }
+    return i;
+  }
+
+  /** The named park at (x, y), as an index into `list`, or -1. */
+  parkAt(x, y) {
+    const i = this.idx(x, y);
+    return i < 0 ? -1 : this.park[i];
+  }
+
+  /** The named river or lake at or beside (x, y), as an index into `list`, or -1. */
+  waterAt(x, y) {
+    const i = this.idx(x, y);
+    return i < 0 ? -1 : this.water[i];
+  }
+
+  // The cells whose centre lies inside the rings (even-odd, like LandscapeGrid.fillPolygon).
+  cellsOf(rings) {
+    const segs = [];
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const ring of rings) {
+      for (let i = 0; i + 1 < ring.length; i++) {
+        const [x1, y1] = ring[i];
+        const [x2, y2] = ring[i + 1];
+        if (y1 === y2) continue;
+        segs.push(x1, y1, x2, y2);
+        minY = Math.min(minY, y1, y2);
+        maxY = Math.max(maxY, y1, y2);
+      }
+    }
+    const out = [];
+    if (!segs.length) return out;
+    const n = this.n;
+    const xs = [];
+    for (let r = Math.max(0, this.row(minY)); r <= Math.min(n - 1, this.row(maxY)); r++) {
+      const y = this.center(r);
+      xs.length = 0;
+      for (let s = 0; s < segs.length; s += 4) {
+        const y1 = segs[s + 1];
+        const y2 = segs[s + 3];
+        if ((y1 <= y && y < y2) || (y2 <= y && y < y1)) xs.push(segs[s] + ((y - y1) / (y2 - y1)) * (segs[s + 2] - segs[s]));
+      }
+      xs.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < xs.length; k += 2) {
+        const c0 = Math.max(0, Math.ceil((xs[k] + this.half) / this.cell - 0.5));
+        const c1 = Math.min(n - 1, Math.floor((xs[k + 1] + this.half) / this.cell - 0.5));
+        for (let c = c0; c <= c1; c++) out.push(r * n + c);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Fills the grids from what the map names. `named` = { areas, labels, waters, points }
+   * (see osmFromVectorTiles), `grid` = the LandscapeGrid of the same area (for where the
+   * water is), `sights` = the landmarks the map reader found.
+   */
+  build(named, grid, sights = []) {
+    this.buildParks(named.areas || [], (named.labels || []).filter((l) => placeNameOk(l.name)));
+    this.buildWaters((named.waters || []).filter((w) => placeNameOk(w.name)), grid);
+    for (const p of named.points || []) {
+      if (!placeNameOk(p.name)) continue;
+      const [x, y] = this.proj.toXY(p.lat, p.lon);
+      this.points.push({ id: this.id(p.kind, p.name, p.local), x, y, kind: p.kind });
+    }
+    for (const s of sights) {
+      if (!placeNameOk(s.name) || !PLACE_SIGHTS.test(s.kind || '')) continue;
+      const [x, y] = this.proj.toXY(s.lat, s.lon);
+      this.points.push({ id: this.id('sight', s.name, s.local), x, y, kind: 'sight' });
+    }
+    return this;
+  }
+
+  // Parks. The map draws a city park as an outline with no name and writes the name at a
+  // point; a park that crosses tiles arrives in pieces, already told apart by `of` (pieces
+  // of one park share it). Each whole park gets the label that is its own.
+  buildParks(areas, labels) {
+    const n = this.n;
+    const toXY = ([lat, lon]) => this.proj.toXY(lat, lon);
+    const parks = new Map();
+    areas.forEach((a, k) => {
+      const piece = { rings: a.rings.map((r) => r.map(toXY)) };
+      piece.cells = this.cellsOf(piece.rings);
+      const key = a.of ?? `own${k}`;
+      let p = parks.get(key);
+      if (!p) parks.set(key, (p = { pieces: [], area: 0, sx: 0, sy: 0, name: null, local: null, own: null, box: [Infinity, Infinity, -Infinity, -Infinity] }));
+      p.pieces.push(piece);
+      for (const r of piece.rings) {
+        for (const [x, y] of r) {
+          if (x < p.box[0]) p.box[0] = x;
+          if (y < p.box[1]) p.box[1] = y;
+          if (x > p.box[2]) p.box[2] = x;
+          if (y > p.box[3]) p.box[3] = y;
+        }
+      }
+      p.area += piece.cells.length;
+      for (const i of piece.cells) {
+        p.sx += this.center(i % n);
+        p.sy += this.center((i / n) | 0);
+      }
+      // A reserve, or a park from the backup map, carries its own name.
+      if (a.name && !p.name && placeNameOk(a.name)) {
+        p.name = a.name;
+        p.local = a.local;
+      }
+    });
+    const inRings = (rings, x, y) => {
+      let inside = false;
+      for (const ring of rings) {
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [xi, yi] = ring[i];
+          const [xj, yj] = ring[j];
+          if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+        }
+      }
+      return inside;
+    };
+    // The stretch of a park's outline that (x, y) lies in, along the east-west line through it.
+    const stretch = (p, x, y) => {
+      const spans = [];
+      for (const piece of p.pieces) {
+        const xs = [];
+        for (const r of piece.rings) {
+          for (let i = 0; i + 1 < r.length; i++) {
+            const [x1, y1] = r[i];
+            const [x2, y2] = r[i + 1];
+            if ((y1 <= y && y < y2) || (y2 <= y && y < y1)) xs.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1));
+          }
+        }
+        xs.sort((a, b) => a - b);
+        for (let i = 0; i + 1 < xs.length; i += 2) spans.push([xs[i], xs[i + 1]]);
+      }
+      // Pieces overlap a little at the tile edges: stretches that touch are one.
+      spans.sort((a, b) => a[0] - b[0]);
+      let cur = null;
+      for (const s of spans) {
+        if (cur && s[0] <= cur[1] + 5) cur[1] = Math.max(cur[1], s[1]);
+        else {
+          if (cur && cur[0] <= x && x <= cur[1]) return cur;
+          cur = [s[0], s[1]];
+        }
+      }
+      return cur && cur[0] <= x && x <= cur[1] ? cur : null;
+    };
+    const spots = labels.map((l) => {
+      const [x, y] = this.proj.toXY(l.lat, l.lon);
+      return { name: l.name, local: l.local, x, y, span: null, taken: false };
+    });
+    // Which label is the park's own? The map service writes the name of a drawn park at the
+    // middle of the park's stretch on one east-west line, to the metre (Tiergarten, Hyde
+    // Park, Ganei Yehoshua); the labels of the gardens and lawns inside it sit anywhere.
+    // (The label nearest the park's middle, the first rule tried, named Yarkon Park after
+    // a corner of it.) A park with one label inside takes it as it is; with several and none
+    // at the middle of a stretch, the one nearest the park's middle.
+    for (const p of parks.values()) {
+      if (p.name || !p.area) continue;
+      // A city has thousands of parks and labels: only a label within the park's box is tried.
+      const inside = spots.filter((l) => l.x >= p.box[0] && l.x <= p.box[2] && l.y >= p.box[1] && l.y <= p.box[3] && p.pieces.some((piece) => inRings(piece.rings, l.x, l.y)));
+      if (!inside.length) continue;
+      let own = inside.filter((l) => {
+        l.span = stretch(p, l.x, l.y);
+        return l.span && Math.abs(l.x - (l.span[0] + l.span[1]) / 2) <= Math.max(6, 0.02 * (l.span[1] - l.span[0]));
+      });
+      if (!own.length && inside.length === 1) own = inside;
+      if (!own.length) {
+        const cx = p.sx / p.area;
+        const cy = p.sy / p.area;
+        own = [inside.reduce((a, b) => (Math.hypot(b.x - cx, b.y - cy) < Math.hypot(a.x - cx, a.y - cy) ? b : a))];
+      }
+      p.own = own;
+    }
+    // The largest park is written last: a run in the rose garden of a great park is a run
+    // in the park.
+    const order = [...parks.values()].sort((a, b) => a.area - b.area);
+    for (const p of order) {
+      if (p.name) {
+        const id = this.id('park', p.name, p.local);
+        for (const piece of p.pieces) for (const i of piece.cells) this.park[i] = id;
+        continue;
+      }
+      if (!p.own) continue;
+      const ids = p.own.map((l) => {
+        l.taken = true;
+        return this.id('park', l.name, l.local);
+      });
+      const width = (l) => (l.span ? l.span[1] - l.span[0] : 0);
+      // Parks that touch are one outline in the map (Yarkon Park and the Sportek beside
+      // it). Each own label then holds the ground about its own stretch, as wide and as
+      // tall as the stretch is wide, and the rest is the park with the widest stretch.
+      const widest = p.own.reduce((a, l, j) => (width(l) > width(p.own[a]) ? j : a), 0);
+      for (const piece of p.pieces) {
+        for (const i of piece.cells) {
+          let k = 0;
+          if (ids.length > 1) {
+            const x = this.center(i % n);
+            const y = this.center((i / n) | 0);
+            let best = Infinity;
+            k = widest;
+            p.own.forEach((l, j) => {
+              if (!l.span || x < l.span[0] || x > l.span[1] || Math.abs(y - l.y) > width(l) / 2) return;
+              const d = (l.x - x) ** 2 + (l.y - y) ** 2;
+              if (d < best) {
+                best = d;
+                k = j;
+              }
+            });
+          }
+          this.park[i] = ids[k];
+        }
+      }
+    }
+    for (let i = 0; i < n * n; i++) if (this.park[i] >= 0) this.list[this.park[i]].cells++;
+    // A label that names no drawn park (a garden inside one, a square with no outline)
+    // still marks a spot a run can turn at.
+    for (const l of spots) if (!l.taken) this.points.push({ id: this.id('park', l.name, l.local), x: l.x, y: l.y, kind: 'garden' });
+  }
+
+  // Waters. A river is a named line down its middle, a lake a named point (or a line) in
+  // it; the water itself carries no name. Every water cell takes the name of the nearest
+  // named line or label across the water, so a wide river names both banks and a canal
+  // 200 m from the river keeps its own name.
+  buildWaters(waters, grid) {
+    const n = this.n;
+    const wid = this.water;
+    const fresh = grid?.lakeBody || null;
+    const sea = grid?.seaBody || null;
+    const great = grid?.greatLake || null; // a great lake the landscape counts as sea (Lake Zurich)
+    const seeds = [];
+    const inSea = new Map(); // river id -> cells of its line that lie in the sea
+    for (const w of waters) {
+      const kind = w.kind === 'lake' ? 'lake' : 'river';
+      const id = this.id(kind, w.name, w.local);
+      const pts = w.pts.map(([lat, lon]) => this.proj.toXY(lat, lon));
+      const put = (x, y) => {
+        let i = this.idx(x, y);
+        if (i < 0) return;
+        if (kind === 'lake' && !(fresh?.[i] || sea?.[i])) {
+          // A label a little off its pond: the nearest water cell within two.
+          const r0 = (i / n) | 0;
+          const c0 = i % n;
+          i = -1;
+          for (let dr = -2; dr <= 2 && i < 0; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const r = r0 + dr;
+              const c = c0 + dc;
+              if (r >= 0 && c >= 0 && r < n && c < n && (fresh?.[r * n + c] || great?.[r * n + c])) {
+                i = r * n + c;
+                break;
+              }
+            }
+          }
+          if (i < 0) return;
+        }
+        if (wid[i] >= 0) return;
+        wid[i] = id;
+        seeds.push(i);
+        if (kind === 'river' && sea?.[i]) inSea.set(id, (inSea.get(id) || 0) + 1);
+      };
+      if (pts.length === 1) put(pts[0][0], pts[0][1]);
+      for (let k = 0; k + 1 < pts.length; k++) {
+        const [x1, y1] = pts[k];
+        const [x2, y2] = pts[k + 1];
+        const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (this.cell / 2)));
+        for (let s = 0; s <= steps; s++) put(x1 + ((x2 - x1) * s) / steps, y1 + ((y2 - y1) * s) / steps);
+      }
+      if (kind === 'lake') {
+        const [x, y] = pts[(pts.length / 2) | 0];
+        this.points.push({ id, x, y, kind: 'lake' });
+      }
+    }
+    const spread = (from, steps, ok) => {
+      let frontier = from;
+      for (let step = 0; step < steps && frontier.length; step++) {
+        const next = [];
+        for (const i of frontier) {
+          const r = (i / n) | 0;
+          const c = i - r * n;
+          for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const rr = r + dr;
+            const cc = c + dc;
+            if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+            const j = rr * n + cc;
+            if (wid[j] >= 0 || !ok(j, wid[i])) continue;
+            wid[j] = wid[i];
+            next.push(j);
+          }
+        }
+        frontier = next;
+      }
+    };
+    // Across rivers and lakes freely; into the sea only for an estuary's river, and for a
+    // lake's name over the great lake it stands in.
+    spread(seeds, WATER_SPREAD, (j, id) => {
+      if (fresh?.[j]) return true;
+      if (!sea?.[j]) return false;
+      return this.list[id].kind === 'lake' ? !!great?.[j] : (inSea.get(id) || 0) >= ESTUARY_CELLS;
+    });
+    const wet = [];
+    for (let i = 0; i < n * n; i++) if (wid[i] >= 0) wet.push(i);
+    spread(wet, BANK_SPREAD, () => true);
+  }
+
+  /**
+   * The named places a run reaches at (x, y), best first: [{ id, score }]. Each kind counts
+   * only so close (a place 400 m off is not where the run goes); `loose` widens or narrows
+   * that reach.
+   */
+  near(x, y, loose = 1) {
+    const best = new Map();
+    const offer = (id, score) => {
+      if (!best.has(id) || score < best.get(id)) best.set(id, score);
+    };
+    // In a drawn park, or within 50 m of it.
+    for (let dr = -2; dr <= 2; dr++) {
+      for (let dc = -2; dc <= 2; dc++) {
+        const id = this.parkAt(x + dc * this.cell, y + dr * this.cell);
+        if (id >= 0) offer(id, (this.list[id].cells >= PARK_CELLS ? PLACE_BIAS.park : PLACE_BIAS.garden) + (dr || dc ? 0.2 : 0));
+      }
+    }
+    const w = this.waterAt(x, y);
+    if (w >= 0 && this.list[w].kind === 'lake') offer(w, PLACE_BIAS.lake);
+    for (const q of this.points) {
+      const d = Math.hypot(q.x - x, q.y - y);
+      if (d <= PLACE_REACH[q.kind] * loose) offer(q.id, d / PLACE_REACH[q.kind] + PLACE_BIAS[q.kind]);
+    }
+    return [...best].sort((a, b) => a[1] - b[1]).map(([id, score]) => ({ id, score }));
+  }
+}
+
 // ---- graph.js ----
 // Path network: nodes/edges built from OSM ways, with per-edge landscape
 // attributes, a spatial index for snapping, and Dijkstra shortest paths.
+
 
 
 
@@ -3080,6 +3708,11 @@ class Graph {
     this.green = new Float32Array(m);
     this.water = new Float32Array(m);
     this.sea = new Float32Array(m); // by the sea (beach, seaside promenade): the best water there is
+    // The names a route can be called by (see placenames.js): per stretch, the named park
+    // it lies in and the named river or lake it runs along, as indexes into places.list.
+    this.places = grid && osm.named ? new PlaceNames(proj, grid.half, grid.cell).build(osm.named, grid, osm.sights || []) : null;
+    this.parkName = new Int16Array(m).fill(-1);
+    this.waterName = new Int16Array(m).fill(-1);
     // Smooth running: promenades, esplanades, boardwalks, boulevard walkways,
     // pedestrian streets, and car-free paths along the water or through parks.
     this.prom = Float32Array.from(eprom);
@@ -3111,6 +3744,12 @@ class Graph {
         this.green[e] = g / 3;
         this.water[e] = Math.max(w, sea) / 3;
         this.sea[e] = sea / 3;
+        if (this.places) {
+          const mx = (this.x[a] + this.x[b]) / 2;
+          const my = (this.y[a] + this.y[b]) / 2;
+          if (this.green[e] >= 0.5) this.parkName[e] = this.places.parkAt(mx, my);
+          if (this.water[e] >= 0.5) this.waterName[e] = this.places.waterAt(mx, my);
+        }
         if (ehw[e] === HW.PATH && !erough[e]) {
           // A bike route along the water or through a park is the promenade / park path itself.
           const bike = ebike[e] && (this.water[e] >= 0.5 || this.green[e] >= 0.5) ? 1 : 0;
@@ -3907,12 +4546,176 @@ const LANDSCAPE_SHARE = 0.6;
 
 function finish(g, chosen, start, prefs) {
   const out = chosen.map((c) => describe(g, c, start, prefs));
-  // Keep names distinct: fall back to a finer compass direction, then a suffix.
+  // A route is named for a place on the map when the map names one (see placeNameChoices):
+  // the first of its names that no earlier route of this search has taken; when all are
+  // taken (two loops along one river), its first name with the direction it heads in.
+  // Where the map names nothing, the compass name stands, kept distinct by a finer
+  // direction, then a suffix.
   const used = new Set();
-  for (const r of out) {
-    if (used.has(r.name)) r.name = `${r.theme} to the ${bearingNameFine(r.heading)}`;
-    if (used.has(r.name)) r.name += ' (alt)';
+  out.forEach((r, i) => {
+    const choices = placeNameChoices(g, chosen[i], r, start);
+    let pick = choices.find((c) => !used.has(c.name));
+    for (const heading of choices.length && !pick ? [bearingName(r.heading), bearingNameFine(r.heading)] : []) {
+      if (!pick && !used.has(`${choices[0].name} (${heading})`)) pick = { name: `${choices[0].name} (${heading})`, local: `${choices[0].local} (${heading})` };
+    }
+    if (pick) {
+      r.name = pick.name;
+      if (pick.local !== pick.name) r.nameLocal = pick.local; // the same name with the places as written locally (shown in Hebrew)
+    } else {
+      if (used.has(r.name)) r.name = `${r.theme} to the ${bearingNameFine(r.heading)}`;
+      if (used.has(r.name)) r.name += ' (alt)';
+    }
     used.add(r.name);
+  });
+  return out;
+}
+
+// ---- Names by place ----
+// A traveller cannot find "southwest" on the map, but can find the marina, the park and
+// the river (Uri, Nov 27, 2026). A park or a water names a route when it carries a
+// quarter of it, the same share the theme asks of park paths and waterfront.
+const NAME_SHARE = 0.25;
+// A place within 150 m of the far end is where the run goes "to"; one passed up to 600 m
+// before it (and never more than 30% of the way back) is a place the run goes "past".
+const NAME_TO_M = 150;
+const NAME_PAST_M = 600;
+// A run shorter than this from start to far end goes nowhere worth naming.
+const NAME_MIN_REACH_M = 400;
+
+// What a planned route does among the named places of the map: the park and the water
+// that carry most of it, the places at its far end (best first) and the places passed
+// shortly before it, and the lakes it goes round. null when the map names nothing.
+function routePlaces(g, route, start) {
+  const P = g.places;
+  if (!P || !P.list.length || !route.edges?.length) return null;
+  const L = P.list;
+  let total = 0;
+  const parks = new Map();
+  const waters = new Map();
+  for (const e of route.edges) {
+    total += g.len[e];
+    if (g.parkName[e] >= 0) parks.set(g.parkName[e], (parks.get(g.parkName[e]) || 0) + g.len[e]);
+    if (g.waterName[e] >= 0) waters.set(g.waterName[e], (waters.get(g.waterName[e]) || 0) + g.len[e]);
+  }
+  const top = (m) => {
+    let best = -1;
+    for (const [id, len] of m) if (len / total >= NAME_SHARE && (best < 0 || len > m.get(best))) best = id;
+    return best;
+  };
+  // The far end: the turnaround of an out-and-back, the point of a loop furthest from the start.
+  const sx = g.x[start];
+  const sy = g.y[start];
+  const from = (v) => Math.hypot(g.x[v] - sx, g.y[v] - sy);
+  let far = route.type === 'outback' && route.turnaround != null ? route.turnaround : start;
+  if (far === start) for (const v of route.nodes) if (from(v) > from(far)) far = v;
+  const reach = from(far);
+  const fx = g.x[far];
+  const fy = g.y[far];
+  // A place at the start as well is not where the run goes.
+  const atStart = new Set(P.near(sx, sy, 1.5).map((c) => c.id));
+  const ends = reach >= NAME_MIN_REACH_M ? P.near(fx, fy).filter((c) => !atStart.has(c.id)) : [];
+  // On the outer half of the way: a marina, a great sight, a stadium, a lake, or a park of
+  // some size (2.5 hectares). Not a garden, and not a neighbourhood, whose label is not a spot.
+  const passed = new Map();
+  if (reach >= NAME_MIN_REACH_M) {
+    for (const v of route.nodes) {
+      if (from(v) < Math.max(NAME_MIN_REACH_M, 0.5 * reach)) continue;
+      const toFar = Math.hypot(g.x[v] - fx, g.y[v] - fy);
+      if (toFar > NAME_PAST_M) continue;
+      for (const c of P.near(g.x[v], g.y[v], 0.6)) {
+        const k = L[c.id].kind;
+        if (k === 'district' || (k === 'park' && L[c.id].cells < 40) || atStart.has(c.id)) continue;
+        if (!passed.has(c.id) || toFar < passed.get(c.id)) passed.set(c.id, toFar);
+      }
+    }
+  }
+  const known = new Set(ends.map((c) => c.id));
+  const rest = [...passed].filter(([id]) => !known.has(id)).sort((a, b) => a[1] - b[1]);
+  for (const [id, d] of rest) if (d <= NAME_TO_M) ends.push({ id, score: 1 });
+  const past = rest.filter(([, d]) => d > NAME_TO_M && d <= Math.max(300, Math.min(NAME_PAST_M, 0.3 * reach))).map(([id]) => ({ id }));
+  // A lake whose label lies inside the line of a loop is a lake the loop goes round.
+  const around = new Set();
+  if (route.type !== 'outback') {
+    for (const q of P.points) {
+      if (q.kind !== 'lake') continue;
+      let inside = false;
+      for (let i = 0, j = route.nodes.length - 1; i < route.nodes.length; j = i++) {
+        const xi = g.x[route.nodes[i]], yi = g.y[route.nodes[i]], xj = g.x[route.nodes[j]], yj = g.y[route.nodes[j]];
+        if (yi > q.y !== yj > q.y && q.x < ((xj - xi) * (q.y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      if (inside) around.add(q.id);
+    }
+  }
+  return { park: top(parks), water: top(waters), ends, past, around };
+}
+
+// "Along the Spree", but "along La Seine" and "along Lake Bled": a river takes the article
+// unless its name brings one.
+const NAME_OWN_ARTICLE = /^(the|la|le|les|el|los|las|il|lo|der|die|das|de|het|rio|río)\s|^l'/i;
+
+/**
+ * The names a route could carry, best first, as [{ name, local }] (`local` = the same
+ * name with each place as it is written locally). Empty when the map names nothing the
+ * route does, and for one-way runs, which are named for their finish already.
+ *   out and back: "Along the sea to Tel-Aviv Marina and back", "Along the Spree to
+ *     Kleiner Tiergarten and back", "Through Hyde Park and back", "Out & back to Old Mill";
+ *     "past" for a place shortly before the far end.
+ *   loop: "Loop through Hyde Park", "Loop along the Spree", "Loop around Lake Bled",
+ *     else the theme and the place at its far point: "Seaside loop to Tel-Aviv Marina".
+ * finish() adds the direction in brackets when two routes would carry one name.
+ */
+function placeNameChoices(g, route, r, start) {
+  if (r.type !== 'outback' && r.type !== 'loop') return [];
+  const rp = routePlaces(g, route, start);
+  if (!rp) return [];
+  const L = g.places.list;
+  const out = [];
+  const add = (tpl, ...ids) => {
+    const fill = (key) => tpl.replace(/\{(\d)\}/g, (_, k) => L[ids[k]][key]);
+    out.push({ name: fill('name'), local: fill('local') });
+  };
+  const { park, water } = rp;
+  const along = water < 0 ? '' : L[water].kind === 'river' && !NAME_OWN_ARTICLE.test(L[water].name) ? 'along the {0}' : 'along {0}';
+  const Along = along && 'A' + along.slice(1);
+  const theme = r.theme;
+  const sights = /^Sightseeing/.test(theme);
+  if (r.type === 'outback') {
+    // By a named river or lake the name says which, also where the theme says "sea": the
+    // Tagus at Lisbon is sea to the map.
+    const sea = / along the sea$/.test(theme);
+    const wet = sea || / along the water$/.test(theme);
+    const green = / through the green$/.test(theme);
+    const carrier = wet && water >= 0 ? water : green && park >= 0 ? park : -1;
+    const how = (verb, id) => {
+      if (sights) add(`Sightseeing out & back ${verb} {0}`, id);
+      else if (wet && water >= 0) add(`${Along} ${verb} {1} and back`, water, id);
+      else if (wet) add(`Along the ${sea ? 'sea' : 'water'} ${verb} {0} and back`, id);
+      else if (green && park >= 0) add(`Through {0} ${verb} {1} and back`, park, id);
+      else if (green) add(`Through the green ${verb} {0} and back`, id);
+      else add(`Out & back ${verb} {0}`, id);
+    };
+    const others = (list) => list.filter((c) => c.id !== carrier).slice(0, 2);
+    for (const c of others(rp.ends)) how('to', c.id);
+    if (!sights && wet && water >= 0) add(`${Along} and back`, water);
+    if (!sights && green && park >= 0) add('Through {0} and back', park);
+    for (const c of others(rp.past)) how('past', c.id);
+  } else {
+    const plain = /^Hilly /.test(theme) ? 'Hilly loop' : 'Loop';
+    const isPark = /park loop$/i.test(theme);
+    const isWater = /(waterfront|seaside) loop$/i.test(theme);
+    const byPark = () => {
+      if (park >= 0 && !sights) add(`${isPark ? plain : theme} through {0}`, park);
+    };
+    const byWater = () => {
+      if (water < 0 || sights) return;
+      add(`${isWater ? plain : theme} ${rp.around.has(water) ? 'around {0}' : along}`, water);
+    };
+    // A waterfront loop is named for its water first, any other for its park first.
+    if (isWater) { byWater(); byPark(); } else { byPark(); byWater(); }
+    // "Park loop to Central Park" says park twice: "Loop to Central Park".
+    const lead = (id) => (isPark && L[id].kind === 'park' ? plain : theme);
+    for (const c of rp.ends.slice(0, 2)) add(`${lead(c.id)} to {0}`, c.id);
+    for (const c of rp.past.slice(0, 2)) add(`${lead(c.id)} past {0}`, c.id);
   }
   return out;
 }
@@ -6076,7 +6879,7 @@ async function saveRouteForLater({ route, start, dest = null, mode = 'run', engi
   const circle = routeCircle(route.latlngs);
   const pack = await downloadPack({ ...circle, label: route.name, engine, onStatus, fetchImpl, cache, storage, remember: false });
   const id = `${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const entry = { id, name: route.name, distance: route.distance, type: route.type, label: start?.label || '', time: now, ...circle };
+  const entry = { id, name: route.name, nameLocal: route.nameLocal || null, distance: route.distance, type: route.type, label: start?.label || '', time: now, ...circle };
   await store.put(id, { ...entry, mode, start, dest, route: routeData(route) });
   storage?.setItem(SAVED_ROUTES_KEY, JSON.stringify([entry, ...list]));
   return { ...entry, until: now + OFFLINE_DAYS * 86400000, missing: pack.missing };
@@ -6335,6 +7138,15 @@ class RouteEngine {
       return elev;
     } catch (err) {
       console.warn('Elevation unavailable:', err);
+      return null;
+    }
+  }
+
+  /** The town a point is in, for the journal ({ name, local }, or null when the map names none or cannot be reached). */
+  async town(lat, lon) {
+    try {
+      return await townAt(lat, lon, { cache: this.useCache ? tileCache : null, fetchImpl: this.fetchImpl });
+    } catch {
       return null;
     }
   }
@@ -7126,6 +7938,19 @@ class Navigator {
     this.speak(msg(`Run finished. ${ran} in ${mins} minute${mins === 1 ? '' : 's'}.${pace}`), { priority: 3 });
   }
 
+  /**
+   * The runner ended the run and then asked for the way back to the start: the same run goes
+   * on. The clock picks up from here (the moment on the finish card is not run time), and the
+   * distance from the next position, as after a pause. Nothing is said: the app says where to.
+   */
+  carryOn() {
+    if (!this.finished) return;
+    this.finished = false;
+    this.lastTick = this.now();
+    this.anchor = null;
+    this.still = null;
+  }
+
   /** Everything the screen needs. */
   view(fix = null) {
     const next = this.finished || this.routeDone ? null : this.nextCue();
@@ -7572,10 +8397,13 @@ function makeRun({ route, track, odometer, elapsed, startedAt, start, settings, 
     pace: paceSecPerKm,
     finished, // reached the end of the route (else stopped early)
     name: route?.name || 'Run',
+    nameLocal: route?.nameLocal || null, // a route named for a place: the same name with the place as written locally
     type: route?.type || 'loop',
     planned: Math.round(route?.distance || 0),
     place: route?.place ? { kind: route.place.kind, name: route.place.name } : null,
     start: start ? { lat: start.lat, lon: start.lon, label: start.label } : null,
+    city: start?.town?.name || null, // the town of the start, as the map names it (English when it has it), for "towns run"
+    cityLocal: start?.town?.local || null, // and as it is written locally
     dest: route?.type === 'oneway' && route.dest ? { lat: route.dest[0], lon: route.dest[1], label: route.destName || '' } : null, // a one-way run's finish
     units: settings?.units || 'km',
     country,
@@ -8702,11 +9530,15 @@ function glCreateMap(id, { zoomControl = false, attributionControl = true, dark 
       mk._m.addTo(m._gl);
     },
     // ---- the Leaflet-like surface the app uses ----
-    setView(center, zoom, { animate = true } = {}) {
+    // `offset` [x, y] in pixels shows the centre that far from the middle of the map: the app
+    // uses it to put a point in the part of the map that its panels leave free.
+    setView(center, zoom, { animate = true, offset = null } = {}) {
       const o = { center: toLngLat(center), zoom: (zoom ?? m.getZoom()) - ZOOM_SHIFT };
       m._zoomTarget = o.zoom;
       m._animating = animate && m._ready;
-      if (m._animating) m._gl.easeTo({ ...o, duration: 350 }); else m._gl.jumpTo(o);
+      // An offset is a matter of easeTo alone (jumpTo has none): without animation it eases in no time.
+      if (offset) m._gl.easeTo({ ...o, offset, duration: m._animating ? 350 : 0 });
+      else if (m._animating) m._gl.easeTo({ ...o, duration: 350 }); else m._gl.jumpTo(o);
       return m;
     },
     /**
@@ -8874,6 +9706,13 @@ const settings = loadSettings();
 setLanguage(settings.language); // the interface language: English, or Hebrew (right to left)
 // The look of the app: bright, or dark when the runner chose so in Settings. The style
 // sheet does the rest (html[data-theme='dark']); the map goes dark with it (nightMap).
+// The name of a route, a downloaded route or a saved run, for the page. One named for a
+// place also carries the name with the place as written locally (nameLocal): the Hebrew
+// interface is told of it here, so the page's translator can show it.
+function nameOf(r) {
+  if (r?.nameLocal) teachLocalForm(r.name, r.nameLocal);
+  return r?.name || '';
+}
 function applyTheme() { document.documentElement.dataset.theme = settings.theme === 'dark' ? 'dark' : 'light'; }
 applyTheme();
 // Units on screen: numbers in km or miles, short lengths in m or ft.
@@ -8952,8 +9791,8 @@ function mapPadding() {
 map.on('click', (e) => {
   if (state.routes.length) return; // while viewing results, taps select routes instead
   // Planning a one-way run with the start known: a tap on the map drops the finish pin.
-  if (state.runStyle === 'oneway' && state.start) return setDest(e.latlng.lat, e.latlng.lng, 'Dropped pin');
-  setStart(e.latlng.lat, e.latlng.lng, 'Dropped pin');
+  if (state.runStyle === 'oneway' && state.start) return setDest(e.latlng.lat, e.latlng.lng, 'your pin on the map');
+  setStart(e.latlng.lat, e.latlng.lng, 'your pin on the map');
 });
 
 // ---------- Bottom sheet (peek / half / full) and the search bar ----------
@@ -9018,12 +9857,30 @@ function renderRouteStrip() {
     b.type = 'button';
     b.style.setProperty('--c', COLORS[i]);
     b.className = i === state.selected ? 'on' : '';
-    b.innerHTML = `<i></i>${escapeHtml(r.name)}`;
+    b.innerHTML = `<i></i>${escapeHtml(nameOf(r))}`;
     b.addEventListener('click', () => { lastTapped = i; selectRoute(i, { fit: true }); [...strip.children].forEach((c, k) => c.classList.toggle('on', k === i)); });
     strip.appendChild(b);
   });
 }
 
+// The map moves to the start and shows it in the middle of the part that can be seen (above the
+// sheet on a phone, beside the panel on a wide screen), not in the middle of the screen, which
+// the sheet half covers. While the cover is up the sheet has no size to go by (the phone's
+// location often arrives then): the start is shown again when the planner opens.
+let startToShow = false;
+function showStart({ animate = true } = {}) {
+  startToShow = document.body.dataset.view !== 'app';
+  const pad = mapPadding();
+  map.setView([state.start.lat, state.start.lon], Math.max(map.getZoom(), 14), { animate, offset: [(pad.paddingTopLeft[0] - pad.paddingBottomRight[0]) / 2, (pad.paddingTopLeft[1] - pad.paddingBottomRight[1]) / 2] });
+}
+// The town of the start, for the journal's "towns run": asked once the routes are found (the
+// phone is online then) of the map service the map itself comes from.
+function noteTown() {
+  const s = state.start;
+  if (!s || s.town !== undefined) return;
+  s.town = null;
+  engine.town(s.lat, s.lon).then((t) => { s.town = t; });
+}
 function setStart(lat, lon, label, { pan = true } = {}) {
   state.start = { lat, lon, label };
   showSearch(false);
@@ -9037,12 +9894,12 @@ function setStart(lat, lon, label, { pan = true } = {}) {
       const p = startMarker.getLatLng();
       if (nav.active || busy) { startMarker.setLatLng([state.start.lat, state.start.lon]); return; } // not while running or planning
       showPrefs();
-      setStart(p.lat, p.lng, 'Dropped pin', { pan: false });
+      setStart(p.lat, p.lng, 'your pin on the map', { pan: false });
     });
   } else {
     startMarker.setLatLng([lat, lon]);
   }
-  if (pan) map.setView([lat, lon], Math.max(map.getZoom(), 14));
+  if (pan) showStart();
   $('startLine').innerHTML = `Starting from <b>${escapeHtml(label)}</b>`;
   updateGoButton();
   previewSpots();
@@ -9064,7 +9921,7 @@ function setDest(lat, lon, label, { pan = true } = {}) {
       const p = destMarker.getLatLng();
       if (nav.active || busy) { destMarker.setLatLng([state.dest.lat, state.dest.lon]); return; } // not while running or planning
       showPrefs();
-      setDest(p.lat, p.lng, 'Dropped pin', { pan: false });
+      setDest(p.lat, p.lng, 'your pin on the map', { pan: false });
     });
   } else {
     destMarker.setLatLng([lat, lon]);
@@ -9073,7 +9930,7 @@ function setDest(lat, lon, label, { pan = true } = {}) {
   if (pan && state.start) map.fitBounds(glBounds([[state.start.lat, state.start.lon], [lat, lon]]), mapPadding());
   else if (pan) map.setView([lat, lon], Math.max(map.getZoom(), 14));
   $('destLine').innerHTML = `Finishing at <b>${escapeHtml(label)}</b>`;
-  $('destInput').value = label === 'Dropped pin' ? '' : label; // a pin dropped by hand is not a searched place
+  $('destInput').value = label === 'your pin on the map' ? '' : label; // a pin dropped by hand is not a searched place
   $('destClear').hidden = !$('destInput').value;
   updateGoButton();
 }
@@ -9130,6 +9987,8 @@ function previewSpots() {
 
 function updateGoButton() {
   $('goBtn').disabled = busy || !state.start || !state.distanceValid || (state.runStyle === 'oneway' && !state.dest);
+  // With no start yet the button names what is missing, instead of fading with no reason.
+  $('goBtn').textContent = !state.start ? 'Set a start point first' : $('goBtn').classList.contains('working') ? 'Finding your routes…' : state.mode === 'tour' ? 'Find my tour routes' : 'Find my routes';
   renderOffline();
 }
 
@@ -9605,8 +10464,7 @@ $('goBtn').addEventListener('click', async () => {
   if (!state.start || busy || !state.distanceValid) return;
   if (state.runStyle === 'oneway' && !state.dest) return toast('Pick where the run should end: search a place or tap the map.', 'error');
   busy = true;
-  $('goBtn').disabled = true;
-  status('Getting ready…');
+  planStatus('Getting ready…');
   try {
     const ask = {
       lat: state.start.lat,
@@ -9614,7 +10472,7 @@ $('goBtn').addEventListener('click', async () => {
       distanceKm: state.distanceKm,
       prefs: planPrefs(),
       terrain: state.terrain,
-      onStatus: status,
+      onStatus: planStatus,
     };
     // One way: the way from the start to the finish; otherwise loops from the start.
     const routes = state.runStyle === 'oneway'
@@ -9622,6 +10480,7 @@ $('goBtn').addEventListener('click', async () => {
       : await engine.plan(ask);
     state.routes = routes;
     showRoutes(routes);
+    noteTown();
     if (routes.partialMap) toast('A few edge pieces of the map didn\u2019t load, so routes stay within the part that did.', 'error');
     if (routes.country) toast('Country run: there is no paved network here, so unpaved lanes and tracks are included. Watch your footing.');
   } catch (err) {
@@ -9631,12 +10490,19 @@ $('goBtn').addEventListener('click', async () => {
     else toast(err.message || 'Something went wrong. Please try again.', 'error');
   } finally {
     busy = false;
-    updateGoButton();
-    status(null);
+    planStatus(null);
   }
 });
+// While routes are sought the button itself says so, and a line above it says what is being
+// done: no box in the middle of the map. A screen reader hears the same words.
+function planStatus(text) {
+  $('goStatus').textContent = text || '';
+  $('goBtn').classList.toggle('working', !!text);
+  updateGoButton();
+  if (text) sayAloud(text);
+}
 
-let lastTapped = -1; // the route the runner tapped last: a second tap on it opens the pop-up
+let lastTapped = -1; // the route whose line on the map the runner tapped last: a second tap on it opens the pop-up
 function showRoutes(routes, { keep = false } = {}) {
   const keepIdx = keep ? state.selected : 0;
   if (!keep) lastTapped = -1;
@@ -9653,7 +10519,7 @@ function showRoutes(routes, { keep = false } = {}) {
   $('resultsSub').textContent = `${bits.join(' · ')} · from ${state.start.label}${oneWay && state.dest ? ` to ${state.dest.label}` : ''}`;
   // Fewer than three: only the landscape runs are offered (park paths, boardwalks, promenades).
   const note = $('resultsNote');
-  if (note) note.textContent = (routes.length < 3 && !oneWay && !routes[0]?.savedId && routes.every((r) => (r.stats?.landFrac ?? r.stats?.promFrac) >= 0.6) ? 'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. ' : '') + 'Tap a route to see it on the map, tap it again to start.';
+  if (note) note.textContent = (routes.length < 3 && !oneWay && !routes[0]?.savedId && routes.every((r) => (r.stats?.landFrac ?? r.stats?.promFrac) >= 0.6) ? 'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. ' : '') + 'Tap a route to see it on the map, then choose it.';
 
   const cards = $('cards');
   cards.innerHTML = '';
@@ -9665,12 +10531,15 @@ function showRoutes(routes, { keep = false } = {}) {
     // The card: name, distance, then the facts (climb & descent, traffic lights & road crossings,
     // landmarks on a tour) and the elevation profile.
     card.innerHTML = `
-      <div class="card-top"><span class="swatch"></span><span class="card-name">${escapeHtml(r.name)}</span>${r.type === 'outback' ? '<span class="badge">Out &amp; back</span>' : r.type === 'laps' ? '<span class="badge laps">Laps</span>' : r.type === 'oneway' ? '<span class="badge oneway">One way</span>' : ''}</div>
+      <div class="card-top"><span class="swatch"></span><span class="card-name">${escapeHtml(nameOf(r))}</span>${r.type === 'outback' ? '<span class="badge">Out &amp; back</span>' : r.type === 'laps' ? '<span class="badge laps">Laps</span>' : r.type === 'oneway' ? '<span class="badge oneway">One way</span>' : ''}</div>
       <div class="card-dist">${U.num(r.distance, 2)}<small>${U.unit}</small></div>
       <ul>${r.highlights.map((h) => `<li>${escapeHtml(inUnits(h))}</li>`).join('')}</ul>
-      ${r.hasElevation ? profileSvg(r.profile) : ''}`;
-    // First tap picks the route (map and card light up); a second tap on it opens the pop-up.
-    card.addEventListener('click', () => { const again = lastTapped === i; lastTapped = i; selectRoute(i, { fit: true }); if (again) openRouteAsk(i); });
+      ${r.hasElevation ? profileSvg(r.profile) : ''}
+      <span class="card-go">Choose this route</span>`;
+    // A tap on the picked route, the one that shows "Choose this route", opens the pop-up: the
+    // first route is picked when the routes arrive, so one tap is enough for it. A tap on
+    // another route picks it (map and card light up).
+    card.addEventListener('click', () => { const again = state.selected === i; lastTapped = i; selectRoute(i, { fit: true }); if (again) openRouteAsk(i); });
     cards.appendChild(card);
   });
   drawRoutes();
@@ -10072,7 +10941,7 @@ function openRouteAsk(i) {
   const r = state.routes[i];
   if (!r) return;
   loadStories(r);
-  $('routeAskName').textContent = r.name;
+  $('routeAskName').textContent = nameOf(r);
   $('routeAskDist').textContent = U.num(r.distance, 2);
   $('routeAskUnit').textContent = U.unit;
   $('voiceBtn').textContent = voiceLabelText();
@@ -10089,7 +10958,32 @@ function closeRouteAsk() {
 }
 $('routeAskClose').addEventListener('click', closeRouteAsk);
 $('routeAsk').addEventListener('click', (e) => { if (e.target === $('routeAsk')) closeRouteAsk(); });
-$('startRunBtn').addEventListener('click', () => { closeRouteAsk(); startRun({ demo: false }); });
+// A real run starts on a count of three: a moment to pocket the phone, and the run begins on a
+// beat rather than on a tap. A tap on the count starts at once. The voice is unlocked inside
+// the tap that asked for the run, since the count's end is not a tap. (A demo starts at once.)
+let countTimer = null;
+function countdown(then) {
+  const box = $('countdown'), num = $('countNum');
+  let k = 3;
+  const go = () => { clearTimeout(countTimer); box.onclick = null; box.hidden = true; then(); };
+  const tick = () => {
+    num.textContent = String(k);
+    num.classList.remove('beat');
+    void num.offsetWidth; // so the beat plays again on the next number
+    num.classList.add('beat');
+    countTimer = setTimeout(() => { if (--k === 0) go(); else tick(); }, 1000);
+  };
+  box.hidden = false;
+  box.onclick = go;
+  tick();
+}
+$('startRunBtn').addEventListener('click', () => {
+  if (!state.routes[state.selected] || nav.active) return;
+  closeRouteAsk();
+  voice.unlock();
+  primeAudio();
+  countdown(() => startRun({ demo: false }));
+});
 $('demoRunBtn').addEventListener('click', () => { closeRouteAsk(); startRun({ demo: true }); });
 $('reportRouteBtn').addEventListener('click', () => { closeRouteAsk(); openReport(state.routes[state.selected], null); });
 
@@ -10104,9 +10998,9 @@ function renderSavedRoutes() {
   const list = savedRoutes();
   const line = (r) => `${U.num(r.distance)} ${U.unit} \u00b7 on this phone until ${untilDay(r.until)}`;
   $('savedRoutes').hidden = !list.length;
-  $('savedList').innerHTML = list.map((r) => `<button type="button" class="saved-row" data-id="${escapeHtml(r.id)}"><span class="ico">${DOWN_ICON}</span><span class="txt"><b>${escapeHtml(r.name)}</b><small>${escapeHtml(line(r))}</small></span></button>`).join('');
+  $('savedList').innerHTML = list.map((r) => `<button type="button" class="saved-row" data-id="${escapeHtml(r.id)}"><span class="ico">${DOWN_ICON}</span><span class="txt"><b>${escapeHtml(nameOf(r))}</b><small>${escapeHtml(line(r))}</small></span></button>`).join('');
   $('setRoutesNone').hidden = !!list.length;
-  $('setRoutes').innerHTML = list.map((r) => `<div class="set-row"><span><b>${escapeHtml(r.name)}</b><small>${escapeHtml(line(r))}</small></span><button type="button" class="delete" data-del="${escapeHtml(r.id)}">Delete</button></div>`).join('');
+  $('setRoutes').innerHTML = list.map((r) => `<div class="set-row"><span><b>${escapeHtml(nameOf(r))}</b><small>${escapeHtml(line(r))}</small></span><button type="button" class="delete" data-del="${escapeHtml(r.id)}">Delete</button></div>`).join('');
 }
 $('saveRouteBtn').addEventListener('click', async () => {
   const route = state.routes[state.selected];
@@ -10204,7 +11098,15 @@ function renderVoices() {
   const cur = currentVoiceUri();
   const list = $('voiceList');
   list.innerHTML = '';
-  const shown = voiceShowAll || houseMissing.length === rows.length ? [...rows, ...others] : rows;
+  // Only voices that can be used are listed: the house voices this phone has, else the first
+  // three of its own, and always the chosen one. The rest, and a house voice the phone lacks
+  // (the hint under the list says how to get it), wait behind "More voices".
+  const usable = [...rows.filter((r) => !r.missing), ...others];
+  const missing = rows.filter((r) => r.missing);
+  let shown = rows.some((r) => !r.missing) ? rows.filter((r) => !r.missing) : usable.slice(0, 3);
+  const chosen = usable.find((o) => o.uri === cur);
+  if (chosen && !shown.includes(chosen)) shown = [chosen, ...shown];
+  if (voiceShowAll) shown = [...usable, ...missing];
   for (const o of shown) {
     const row = document.createElement('div');
     const on = !!o.uri && o.uri === cur;
@@ -10230,7 +11132,7 @@ function renderVoices() {
       ? `${houseMissing.map((h) => h.name).join(' and ')} ${houseMissing.length > 1 ? 'are' : 'is'} not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.`
       : `${houseMissing.map((h) => h.name).join(' and ')} ${houseMissing.length > 1 ? 'are' : 'is'} not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → ${houseMissing.map((h) => `${h.name} (${h.id === 'zoe' ? 'Premium' : 'Enhanced'})`).join(', ')}.`;
   } else hint.hidden = true;
-  $('voiceMore').hidden = !others.length || houseMissing.length === rows.length;
+  $('voiceMore').hidden = !voiceShowAll && shown.length >= usable.length + missing.length;
   $('voiceMore').textContent = voiceShowAll ? 'Fewer voices' : 'More voices on this phone';
   $('voiceBtn').textContent = voiceLabelText();
 }
@@ -10363,7 +11265,7 @@ function openReport(route, at) {
   report.route = route;
   report.at = at; // the runner's position during a run, null from the route pop-up
   report.reason = null;
-  $('reportSub').textContent = at ? 'What is wrong here? Your position is included.' : `What went wrong with “${route.name}”?`;
+  $('reportSub').textContent = at ? 'What is wrong here? Your position is included.' : `What went wrong with “${nameOf(route)}”?`;
   for (const b of $('reportReasons').querySelectorAll('button')) b.classList.remove('on');
   $('reportNote').value = '';
   $('reportSend').disabled = true;
@@ -10513,17 +11415,21 @@ async function startRun({ demo }) {
   if (!voice.available) $('navNote').textContent = 'This browser can\u2019t speak, so directions are shown on screen only.';
 
   render(navigator_.start());
-  // The run on the Lock Screen (iPhone, iOS 16.1+): started here, updated by render(), ended with the run.
-  if (isNative() && settings.lockScreen && !demo) {
-    n.live = new NativeLiveActivity();
-    n.live.start(route.name, liveState(navigator_.view()));
-  }
-  // The run on a paired Apple Watch, with a tap on the wrist at each turn.
-  if (isNative() && settings.watch && !demo) {
-    n.watch = new NativeWatch();
-    n.wrist = {};
-    n.watch.start(route.name, liveState(navigator_.view()));
-  }
+  // The run on the Lock Screen (iPhone, iOS 16.1+) and on a paired Apple Watch (with a tap on the
+  // wrist at each turn): started here, updated by render(), ended with the run; started again
+  // when a run that was ended goes on with the way back to the start.
+  n.showOnDevices = () => {
+    if (isNative() && settings.lockScreen && !demo) {
+      n.live = new NativeLiveActivity();
+      n.live.start(n.route.name, liveState(navigator_.view()));
+    }
+    if (isNative() && settings.watch && !demo) {
+      n.watch = new NativeWatch();
+      n.wrist = {};
+      n.watch.start(n.route.name, liveState(navigator_.view()));
+    }
+  };
+  n.showOnDevices();
   const onFix = (fix) => {
     if (nav.active !== n || n.navigator.paused) return;
     n.lastFix = fix;
@@ -10537,16 +11443,21 @@ async function startRun({ demo }) {
     n.source.isPaused = () => n.navigator.paused;
     n.source.start(onFix);
   } else {
-    n.source = isNative() ? new NativeGps() : new GpsSource();
-    n.source.start(onFix, (err) => {
-      if (nav.active !== n) return;
-      if (err.code === 1) {
-        closeRun();
-        toast('Location access is needed for live directions. Allow it in your browser settings, or try the demo run.', 'error');
-      } else {
-        showAlert('Waiting for GPS\u2026 Go outside with a clear view of the sky.');
-      }
-    });
+    // Listening to the phone's position; called again when an ended run goes on (the finish
+    // card had stopped the listening).
+    n.listen = () => {
+      n.source = isNative() ? new NativeGps() : new GpsSource();
+      n.source.start(onFix, (err) => {
+        if (nav.active !== n) return;
+        if (err.code === 1) {
+          closeRun();
+          toast('Location access is needed for live directions. Allow it in your browser settings, or try the demo run.', 'error');
+        } else {
+          showAlert('Waiting for GPS\u2026 Go outside with a clear view of the sky.');
+        }
+      });
+    };
+    n.listen();
   }
   n.timer = setInterval(() => {
     if (nav.active !== n) return;
@@ -10608,11 +11519,24 @@ $('homeBtn').addEventListener('click', () => {
   clearTimeout(homeArmed);
   homeArmed = null;
   btn.textContent = 'Take me back to the start';
-  const area = engine.area;
-  if (!n.lastFix || !area) { toast('Waiting for your position…'); return; }
-  let fresh = null;
-  try { fresh = homeRoute(area.graph, area.proj, { lat: n.lastFix.lat, lon: n.lastFix.lon }, n.route, { start: n.origin }); } catch (err) { console.warn('Take me back failed:', err); }
+  if (!n.lastFix || !engine.area) { toast('Waiting for your position…'); return; }
+  const fresh = wayHome(n);
   if (!fresh) { toast('No way back was found from here. Keep following the route, or end the run.', 'error'); return; }
+  takeWayHome(n, fresh);
+});
+// The shortest safe way from where the runner is back to where the run began, or null.
+function wayHome(n) {
+  const area = engine.area;
+  if (!n.lastFix || !area) return null;
+  try {
+    return homeRoute(area.graph, area.proj, { lat: n.lastFix.lat, lon: n.lastFix.lon }, n.route, { start: n.origin });
+  } catch (err) {
+    console.warn('Take me back failed:', err);
+    return null;
+  }
+}
+// The rest of the run follows the way home: the line, the directions and what is said.
+function takeWayHome(n, fresh) {
   n.route = fresh;
   render(n.navigator.reroute(fresh, { say: false }));
   followNewLine(n, fresh);
@@ -10620,6 +11544,24 @@ $('homeBtn').addEventListener('click', () => {
   const d = fresh.cues?.[0];
   say([{ text: `Taking you back to the start: ${spokenLength(fresh.distance, settings.units)} to go.${d?.compass ? ` Head ${d.compass}${d.street ? ' on ' + d.street : ''}.` : ''}` }], { priority: 3 });
   toast('The route now leads back to the start by the shortest safe way.');
+}
+// "Take me back to the start" on the finish card. A runner who ended the run away from the
+// start (a tired traveller, a one-way run) is offered the way back, and it is part of the same
+// run (Uri's decision, Nov 27, 2026): the card closes and the run goes on from where it
+// stopped, with its clock, its track, the Lock Screen and the Watch, now leading home. It is
+// ended and saved like any run. Offered only when a way home was found (showFinish), never
+// for a demo, and not once the run is saved.
+const FAR_FROM_START_M = 150;
+$('finishHome').addEventListener('click', () => {
+  const n = nav.active;
+  if (!n || !n.navigator.finished || n.saved || n.demo || !n.homeFresh) return;
+  const fresh = n.homeFresh;
+  n.homeFresh = null;
+  $('navFinish').hidden = true;
+  n.navigator.carryOn();
+  n.listen();
+  n.showOnDevices();
+  takeWayHome(n, fresh);
 });
 
 // The runner turned around on a loop (no return leg to switch to): the rest of the run is
@@ -10722,6 +11664,18 @@ function render(v) {
   if (v.routeDone && n.demo && !n.done) { n.done = true; setTimeout(endRun, 1200); } // a demo ends itself
 }
 
+// A track as a small drawing: the line, a ring where it began and a dot where it ended.
+function trackSvg(pts, color) {
+  const k = Math.cos((pts[0][0] * Math.PI) / 180);
+  const xy = pts.map((p) => [p[1] * k, -p[0]]);
+  const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1e-6, h = Math.max(...ys) - y0 || 1e-6;
+  const W = 300, H = 120, pad = 14, s = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+  const ox = (W - w * s) / 2, oy = (H - h * s) / 2;
+  const q = xy.map((p) => [(ox + (p[0] - x0) * s).toFixed(1), (oy + (p[1] - y0) * s).toFixed(1)]);
+  const a = q[0], b = q[q.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><polyline points="${q.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="${a[0]}" cy="${a[1]}" r="5.5" fill="var(--bg)" stroke="${color}" stroke-width="3" /><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="${color}" /></svg>`;
+}
 // The runner pressed End run: the clock stops, the summary is said, and the card asks
 // whether to keep the run in the journal or drop it.
 function showFinish() {
@@ -10730,14 +11684,21 @@ function showFinish() {
   n.source?.stop();
   resetEnd();
   const v = n.navigator.view();
+  // Where the run went comes first: the line that was run (for a demo, the planned line as far
+  // as it was followed), then the distance, large, then time and pace.
+  const ran = n.track?.length > 1 ? n.track : n.route.latlngs.slice(0, Math.max(2, Math.round(n.route.latlngs.length * Math.min(1, v.odometer / Math.max(1, n.route.distance)))));
+  $('finishTrack').innerHTML = trackSvg(ran, n.color);
+  $('finishHero').innerHTML = `<b>${U.num(v.odometer, 2)}</b><span>${U.unit}</span>`;
   $('finishStats').innerHTML = `
-    <div><b>${U.num(v.odometer, 2)}</b><span>${U.unit}</span></div>
     <div><b>${fmtTime(v.elapsed)}</b><span>time</span></div>
     <div><b>${U.pace(v.pace)}</b><span>${U.paceLabel()}</span></div>`;
   $('finishTitle').textContent = n.navigator.routeDone ? 'Run complete' : 'Run ended';
   $('finishSub').textContent = n.demo ? 'Demo runs are not kept.' : 'Keep this run in your journal?';
   $('finishSave').hidden = n.demo;
   $('finishDelete').hidden = n.demo;
+  // Away from the start, with a way back to it: the card offers it (see #finishHome).
+  n.homeFresh = !n.demo && n.lastFix && haversine(n.lastFix.lat, n.lastFix.lon, n.origin.lat, n.origin.lon) > FAR_FROM_START_M ? wayHome(n) : null;
+  $('finishHome').hidden = !n.homeFresh;
   $('finishShare').hidden = true;
   $('finishDone').hidden = !n.demo;
   $('navFinish').hidden = false;
@@ -10749,6 +11710,7 @@ $('finishSave').addEventListener('click', async () => {
   await saveRun(n, { finished: n.navigator.routeDone });
   $('finishSave').disabled = false;
   $('finishSave').hidden = true;
+  $('finishHome').hidden = true;
   $('finishDelete').hidden = true;
   $('finishSub').textContent = n.savedRun ? 'Saved to My runs.' : 'The run could not be saved.';
   $('finishShare').hidden = !n.savedRun;
@@ -10812,6 +11774,8 @@ async function saveRun(n, { finished }) {
   if (!n || n.saved || n.demo) return;
   const nv = n.navigator;
   n.saved = true;
+  // The town is usually known since the routes were found; else one short try now.
+  if (state.start && !state.start.town) state.start.town = await Promise.race([engine.town(state.start.lat, state.start.lon), pause(2000).then(() => null)]);
   const run = makeRun({
     route: n.route, track: n.track, odometer: nv.odometer, elapsed: nv.elapsed, startedAt: n.startedAt, start: state.start, settings,
     country: !!state.routes.country, rerouted: !!(nv.rerouted || nv.turnarounds), finished,
@@ -10968,7 +11932,7 @@ function openDrawer(open) {
 }
 function setView(v) {
   document.body.dataset.view = v;
-  if (v === 'app') setTimeout(() => map.invalidateSize?.(), 60);
+  if (v === 'app') setTimeout(() => { map.invalidateSize?.(); if (startToShow && state.start && !state.routes.length) showStart({ animate: false }); }, 60);
 }
 // Running mode offers the landscape options (parks, waterfront, quiet streets) and never sightseeing;
 // the Sightseeing tour is a mode of its own: sightseeing is on, the landscape options are put away.
@@ -10979,11 +11943,12 @@ function setMode(mode) {
   state.prefs.sights = tour;
   if (tour) for (const k of ['green', 'water', 'quiet']) state.prefs[k] = false;
   for (const b of $('landscape').querySelectorAll('[data-pref]')) b.setAttribute('aria-pressed', String(!!state.prefs[b.dataset.pref]));
-  $('landscapeLabel').textContent = tour ? 'Mode' : 'Landscape';
-  $('landscapeHint').textContent = tour ? 'landmarks on the way' : 'pick any';
+  // The tour is the mode already (the badge at the top says so): the sheet only says what it does.
+  $('landscapeLabel').textContent = tour ? 'Landmarks on the way' : 'Landscape';
+  $('landscapeHint').textContent = tour ? '' : 'pick any';
   $('tourNote').hidden = !tour;
   $('modeBadge').textContent = tour ? 'Explorer tour' : 'Free-flow run';
-  $('goBtn').textContent = tour ? 'Find my sightseeing routes' : 'Find my routes';
+  updateGoButton();
   highlightNav(mode);
 }
 // The menu marks whatever is on screen: a mode, a page, or nothing on the cover.
@@ -11001,7 +11966,7 @@ function highlightNav(target) {
 // is under the top layer is made inert (not reachable, not read) until that layer closes.
 // One function decides it from what is showing; it runs whenever a layer opens or closes
 // (an observer on their `hidden`), so no opening or closing code has to remember to call it.
-const LAYERS_OVER_ALL = ['photoViewer', 'cropAsk', 'photoAsk']; // above the pages
+const LAYERS_OVER_ALL = ['countdown', 'photoViewer', 'cropAsk', 'photoAsk']; // above the pages
 const LAYERS_PAGES = [...document.querySelectorAll('.page')].map((p) => p.id).reverse(); // two pages can be open at once (a run's map over the run); the later one in the page is drawn on top
 const LAYERS_ASKS = ['reportAsk', 'lapsAsk', 'routeAsk', 'navFinish']; // under a page, over everything else
 let topLayer = null;
@@ -11357,6 +12322,7 @@ function openWelcome({ first = false, mode = 'signup' } = {}) {
   welcomeFirst = first;
   openDrawer(false);
   for (const id of ['terms', 'install', 'settings', 'runs', 'runPage', 'profile']) $(id).hidden = true;
+  $('welcome').classList.toggle('first', first); // on a phone the first open wears the cover's picture (the stylesheet)
   $('welcomeBack').hidden = first;
   $('signGuest').hidden = !first;
   $('welcomeSmall').hidden = !first;
@@ -11405,7 +12371,9 @@ function loadGsi() {
   if (!gsiScript) {
     gsiScript = new Promise((resolve) => {
       const tag = document.createElement('script');
-      tag.src = 'https://accounts.google.com/gsi/client';
+      // Google words its button by this `hl`: the `locale` given to renderButton alone is not
+      // honoured (a Hebrew browser drew Hebrew words on the English page).
+      tag.src = `https://accounts.google.com/gsi/client?hl=${isHebrew() ? 'he' : 'en'}`;
       tag.async = true;
       tag.onload = () => resolve(!!globalThis.google?.accounts?.id);
       tag.onerror = () => { gsiScript = null; resolve(false); };
@@ -11493,7 +12461,17 @@ function submitSignCode() {
 $('signCodeForm').addEventListener('submit', (e) => { e.preventDefault(); submitSignCode(); });
 // The sixth digit is the last thing to type: no need to press the button as well.
 $('signCodeInput').addEventListener('input', () => { if (typedCode().length === 6) submitSignCode(); });
-$('signGuest').addEventListener('click', () => { $('welcome').hidden = true; openProfile({ first: true }); });
+// A guest goes straight on to the app. The name and the photo are not asked before the runner
+// has seen a route: the menu offers them ("Set up your profile"), and the choice is remembered
+// like a tap on Skip, so the first-open page does not come back. Not remembered when the
+// runner was never asked (the server had not said which ways of signing in are on): the page
+// is then offered at the next open.
+function goOnAsGuest({ remember = true } = {}) {
+  const guest = { name: '', photo: null, skipped: true };
+  profile = remember ? saveProfile(guest) : guest;
+  refreshRailUser();
+}
+$('signGuest').addEventListener('click', () => { $('welcome').hidden = true; goOnAsGuest(); highlightNav(null); });
 $('welcomeBack').addEventListener('click', () => { $('welcome').hidden = true; openProfile(); });
 
 // The account on the profile page: who is logged in, or the offer to sign up or log in;
@@ -11550,12 +12528,19 @@ async function openRuns() {
   let runs = [];
   try { runs = await journal.list(); } catch { runs = []; }
   $('runsEmpty').hidden = runs.length > 0;
-  $('runsSummary').textContent = runs.length ? `${runs.length} run${runs.length > 1 ? 's' : ''} · ${U.len(runs.reduce((a, r) => a + r.distance, 0))} · ${fmtTime(runs.reduce((a, r) => a + r.elapsed, 0))}` : '';
+  // How far in all, large; then in how many runs and how long.
+  $('runsSummary').innerHTML = runs.length ? `<b>${U.len(runs.reduce((a, r) => a + r.distance, 0))}</b><span>in ${runs.length} run${runs.length > 1 ? 's' : ''} · ${fmtTime(runs.reduce((a, r) => a + r.elapsed, 0))}</span>` : '';
+  // The towns run, most runs first: what a travelling runner collects. A run saved before
+  // towns were kept, or where the map named none, has none.
+  const towns = new Map();
+  for (const r of runs) { const t = (isHebrew() && r.cityLocal) || r.city; if (t) towns.set(t, (towns.get(t) || 0) + 1); }
+  $('runsTowns').hidden = towns.size === 0;
+  $('runsTowns').innerHTML = towns.size ? `<span>${towns.size === 1 ? 'Town run' : `${towns.size} towns run`}</span>` + [...towns].sort((a, b) => b[1] - a[1]).map(([t, k]) => `<b data-no-i18n>${escapeHtml(t)}${k > 1 ? `<i>${k}</i>` : ''}</b>`).join('') : '';
   for (const r of runs) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'run-card';
-    card.innerHTML = `<div class="thumb" data-id="${r.id}"></div><div><b>${escapeHtml(r.name)}</b><small>${U.num(r.distance, 2)} ${U.unit} · ${fmtTime(r.elapsed)} · ${r.pace ? U.pace(r.pace) + ' ' + U.paceLabel() : ''}${r.finished ? '' : ' · stopped early'}</small><small class="when">${fmtWhen(r.time)}${r.start?.label ? ' · ' + escapeHtml(r.start.label) : ''}</small></div>`;
+    card.innerHTML = `<div class="thumb" data-id="${r.id}"></div><div><b>${escapeHtml(nameOf(r))}</b><small>${U.num(r.distance, 2)} ${U.unit} · ${fmtTime(r.elapsed)} · ${r.pace ? U.pace(r.pace) + ' ' + U.paceLabel() : ''}${r.finished ? '' : ' · stopped early'}</small><small class="when">${fmtWhen(r.time)}${r.start?.label ? ' · ' + escapeHtml(r.start.label) : ''}</small></div>`;
     card.addEventListener('click', () => openRun(r.id));
     list.appendChild(card);
     if (r.hasPicture) journal.get(r.id).then((full) => { if (full?.picture) card.querySelector('.thumb').style.backgroundImage = `url(${full.picture})`; }).catch(() => {});
@@ -11564,12 +12549,13 @@ async function openRuns() {
   $('runs').scrollTop = 0;
   highlightNav('runs');
 }
+$('runsPlan').addEventListener('click', () => navigate('run'));
 let openRunId = null;
 async function openRun(id) {
   const r = await journal.get(id).catch(() => null);
   if (!r) return;
   openRunId = id;
-  $('runTitle').textContent = r.name;
+  $('runTitle').textContent = nameOf(r);
   const pic = $('runPic');
   $('runPicBtn').hidden = !r.picture;
   if (r.picture) pic.src = r.picture;
@@ -11635,7 +12621,7 @@ $('runPicBtn').addEventListener('click', async () => {
   const r = await journal.get(openRunId).catch(() => null);
   const pts = r && (r.track?.length > 1 ? r.track : r.latlngs);
   if (!pts || pts.length < 2) return;
-  $('runMapTitle').textContent = r.name;
+  $('runMapTitle').textContent = nameOf(r);
   $('runMapFoot').textContent = `${U.num(r.distance, 2)} ${U.unit} · ${fmtTime(r.elapsed)} · ${fmtWhen(r.time)}${r.track?.length > 1 ? ' · orange: where you ran' : ' · grey: the planned route (no GPS track)'}`;
   $('runMapPage').hidden = false;
   if (!runMap) {
@@ -11668,13 +12654,13 @@ $('runsExport').addEventListener('click', async () => {
 });
 refreshRailUser();
 // First open of the app, once: the sign-in page when the server offers a way to sign in
-// (with "Continue as a guest"), else straight to the profile page as before there were
-// accounts (Skip is remembered too). The server is given a moment to say; a slow or absent
-// answer never holds the runner up.
+// (with "Continue as a guest"); with no way on offer, or no answer yet, the runner is a guest
+// for this visit and goes straight on (the next open asks again). The server is given a moment
+// to say; a slow or absent answer never holds the runner up.
 openFromLink();
 const waysAsked = account.ways().then((ways) => { signWays = ways; });
 Promise.all([Promise.race([waysAsked, pause(1500)]), pause(400)]).then(() => {
-  if (!profile && !account.signedIn) { if (anyWay()) openWelcome({ first: true }); else openProfile({ first: true }); }
+  if (!profile && !account.signedIn) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
 });
 // A late answer still counts for the profile page's offer to sign in.
 waysAsked.then(() => refreshAccountBox({ first: !$('profile').hidden && !$('profileSkip').hidden }));

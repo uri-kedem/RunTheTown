@@ -244,7 +244,7 @@ export async function saveRouteForLater({ route, start, dest = null, mode = 'run
   const circle = routeCircle(route.latlngs);
   const pack = await downloadPack({ ...circle, label: route.name, engine, onStatus, fetchImpl, cache, storage, remember: false });
   const id = `${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const entry = { id, name: route.name, distance: route.distance, type: route.type, label: start?.label || '', time: now, ...circle };
+  const entry = { id, name: route.name, nameLocal: route.nameLocal || null, distance: route.distance, type: route.type, label: start?.label || '', time: now, ...circle };
   await store.put(id, { ...entry, mode, start, dest, route: routeData(route) });
   storage?.setItem(SAVED_ROUTES_KEY, JSON.stringify([entry, ...list]));
   return { ...entry, until: now + OFFLINE_DAYS * 86400000, missing: pack.missing };

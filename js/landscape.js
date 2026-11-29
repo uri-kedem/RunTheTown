@@ -17,6 +17,7 @@ export class LandscapeGrid {
     this.sea = new Uint8Array(this.n * this.n); // land by the sea: beaches and seaside promenades (the best of all water)
     this.seaBody = null; // the sea itself (ocean polygons), filled
     this.lakeBody = null; // lakes, ponds, harbour basins (every other water polygon), filled
+    this.greatLake = null; // the part of seaBody that is a great lake promoted to sea (see promoteBigWater)
   }
 
   col(x) {
@@ -192,7 +193,8 @@ export class LandscapeGrid {
       }
       if (cells.length >= minCells || (edge && cells.length >= minEdgeCells)) {
         this.seaBody ||= new Uint8Array(n * n);
-        for (const i of cells) { this.seaBody[i] = 1; b[i] = 0; }
+        this.greatLake ||= new Uint8Array(n * n); // still a lake by name ("Along Lake Zurich")
+        for (const i of cells) { this.seaBody[i] = 1; this.greatLake[i] = 1; b[i] = 0; }
       }
     }
   }

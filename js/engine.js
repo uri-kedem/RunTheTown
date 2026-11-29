@@ -6,7 +6,7 @@
 
 import { makeProjection, haversine } from './geo.js';
 import { fetchTiles, tilesFor, parseOverpass, fetchStops, fetchUnlit, applySidewalkTags, wayMarks } from './osm.js';
-import { vtTilesFor, fetchVectorTiles, osmFromVectorTiles } from './vectortiles.js';
+import { vtTilesFor, fetchVectorTiles, osmFromVectorTiles, townAt } from './vectortiles.js';
 import { fetchElevationGrid, ElevationGrid } from './elevation.js';
 import { fetchLandcoverGrid } from './landcover.js';
 import { LandscapeGrid } from './landscape.js';
@@ -219,6 +219,15 @@ export class RouteEngine {
       return elev;
     } catch (err) {
       console.warn('Elevation unavailable:', err);
+      return null;
+    }
+  }
+
+  /** The town a point is in, for the journal ({ name, local }, or null when the map names none or cannot be reached). */
+  async town(lat, lon) {
+    try {
+      return await townAt(lat, lon, { cache: this.useCache ? tileCache : null, fetchImpl: this.fetchImpl });
+    } catch {
       return null;
     }
   }

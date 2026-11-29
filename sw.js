@@ -4,12 +4,13 @@
 // IndexedDB), so they are passed straight through here.
 // CACHE_VERSION is stamped by build.py from the bundle's hash: a new build means a
 // new cache, and the old one is dropped on activation.
-const CACHE_VERSION = '2c2749d0';
+const CACHE_VERSION = '4e29fee2';
 const CACHE = `rtt-shell-${CACHE_VERSION}`;
 const SHELL = [
   './',
   './index.html',
   './css/style.css',
+  './fonts/barlow-condensed-700-italic.woff2',
   './js/bundle.js',
   './js/vendor/capacitor.js',
   './manifest.webmanifest',

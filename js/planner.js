@@ -248,12 +248,176 @@ export const LANDSCAPE_SHARE = 0.6;
 
 function finish(g, chosen, start, prefs) {
   const out = chosen.map((c) => describe(g, c, start, prefs));
-  // Keep names distinct: fall back to a finer compass direction, then a suffix.
+  // A route is named for a place on the map when the map names one (see placeNameChoices):
+  // the first of its names that no earlier route of this search has taken; when all are
+  // taken (two loops along one river), its first name with the direction it heads in.
+  // Where the map names nothing, the compass name stands, kept distinct by a finer
+  // direction, then a suffix.
   const used = new Set();
-  for (const r of out) {
-    if (used.has(r.name)) r.name = `${r.theme} to the ${bearingNameFine(r.heading)}`;
-    if (used.has(r.name)) r.name += ' (alt)';
+  out.forEach((r, i) => {
+    const choices = placeNameChoices(g, chosen[i], r, start);
+    let pick = choices.find((c) => !used.has(c.name));
+    for (const heading of choices.length && !pick ? [bearingName(r.heading), bearingNameFine(r.heading)] : []) {
+      if (!pick && !used.has(`${choices[0].name} (${heading})`)) pick = { name: `${choices[0].name} (${heading})`, local: `${choices[0].local} (${heading})` };
+    }
+    if (pick) {
+      r.name = pick.name;
+      if (pick.local !== pick.name) r.nameLocal = pick.local; // the same name with the places as written locally (shown in Hebrew)
+    } else {
+      if (used.has(r.name)) r.name = `${r.theme} to the ${bearingNameFine(r.heading)}`;
+      if (used.has(r.name)) r.name += ' (alt)';
+    }
     used.add(r.name);
+  });
+  return out;
+}
+
+// ---- Names by place ----
+// A traveller cannot find "southwest" on the map, but can find the marina, the park and
+// the river (Uri, Nov 27, 2026). A park or a water names a route when it carries a
+// quarter of it, the same share the theme asks of park paths and waterfront.
+const NAME_SHARE = 0.25;
+// A place within 150 m of the far end is where the run goes "to"; one passed up to 600 m
+// before it (and never more than 30% of the way back) is a place the run goes "past".
+const NAME_TO_M = 150;
+const NAME_PAST_M = 600;
+// A run shorter than this from start to far end goes nowhere worth naming.
+const NAME_MIN_REACH_M = 400;
+
+// What a planned route does among the named places of the map: the park and the water
+// that carry most of it, the places at its far end (best first) and the places passed
+// shortly before it, and the lakes it goes round. null when the map names nothing.
+function routePlaces(g, route, start) {
+  const P = g.places;
+  if (!P || !P.list.length || !route.edges?.length) return null;
+  const L = P.list;
+  let total = 0;
+  const parks = new Map();
+  const waters = new Map();
+  for (const e of route.edges) {
+    total += g.len[e];
+    if (g.parkName[e] >= 0) parks.set(g.parkName[e], (parks.get(g.parkName[e]) || 0) + g.len[e]);
+    if (g.waterName[e] >= 0) waters.set(g.waterName[e], (waters.get(g.waterName[e]) || 0) + g.len[e]);
+  }
+  const top = (m) => {
+    let best = -1;
+    for (const [id, len] of m) if (len / total >= NAME_SHARE && (best < 0 || len > m.get(best))) best = id;
+    return best;
+  };
+  // The far end: the turnaround of an out-and-back, the point of a loop furthest from the start.
+  const sx = g.x[start];
+  const sy = g.y[start];
+  const from = (v) => Math.hypot(g.x[v] - sx, g.y[v] - sy);
+  let far = route.type === 'outback' && route.turnaround != null ? route.turnaround : start;
+  if (far === start) for (const v of route.nodes) if (from(v) > from(far)) far = v;
+  const reach = from(far);
+  const fx = g.x[far];
+  const fy = g.y[far];
+  // A place at the start as well is not where the run goes.
+  const atStart = new Set(P.near(sx, sy, 1.5).map((c) => c.id));
+  const ends = reach >= NAME_MIN_REACH_M ? P.near(fx, fy).filter((c) => !atStart.has(c.id)) : [];
+  // On the outer half of the way: a marina, a great sight, a stadium, a lake, or a park of
+  // some size (2.5 hectares). Not a garden, and not a neighbourhood, whose label is not a spot.
+  const passed = new Map();
+  if (reach >= NAME_MIN_REACH_M) {
+    for (const v of route.nodes) {
+      if (from(v) < Math.max(NAME_MIN_REACH_M, 0.5 * reach)) continue;
+      const toFar = Math.hypot(g.x[v] - fx, g.y[v] - fy);
+      if (toFar > NAME_PAST_M) continue;
+      for (const c of P.near(g.x[v], g.y[v], 0.6)) {
+        const k = L[c.id].kind;
+        if (k === 'district' || (k === 'park' && L[c.id].cells < 40) || atStart.has(c.id)) continue;
+        if (!passed.has(c.id) || toFar < passed.get(c.id)) passed.set(c.id, toFar);
+      }
+    }
+  }
+  const known = new Set(ends.map((c) => c.id));
+  const rest = [...passed].filter(([id]) => !known.has(id)).sort((a, b) => a[1] - b[1]);
+  for (const [id, d] of rest) if (d <= NAME_TO_M) ends.push({ id, score: 1 });
+  const past = rest.filter(([, d]) => d > NAME_TO_M && d <= Math.max(300, Math.min(NAME_PAST_M, 0.3 * reach))).map(([id]) => ({ id }));
+  // A lake whose label lies inside the line of a loop is a lake the loop goes round.
+  const around = new Set();
+  if (route.type !== 'outback') {
+    for (const q of P.points) {
+      if (q.kind !== 'lake') continue;
+      let inside = false;
+      for (let i = 0, j = route.nodes.length - 1; i < route.nodes.length; j = i++) {
+        const xi = g.x[route.nodes[i]], yi = g.y[route.nodes[i]], xj = g.x[route.nodes[j]], yj = g.y[route.nodes[j]];
+        if (yi > q.y !== yj > q.y && q.x < ((xj - xi) * (q.y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      if (inside) around.add(q.id);
+    }
+  }
+  return { park: top(parks), water: top(waters), ends, past, around };
+}
+
+// "Along the Spree", but "along La Seine" and "along Lake Bled": a river takes the article
+// unless its name brings one.
+const NAME_OWN_ARTICLE = /^(the|la|le|les|el|los|las|il|lo|der|die|das|de|het|rio|río)\s|^l'/i;
+
+/**
+ * The names a route could carry, best first, as [{ name, local }] (`local` = the same
+ * name with each place as it is written locally). Empty when the map names nothing the
+ * route does, and for one-way runs, which are named for their finish already.
+ *   out and back: "Along the sea to Tel-Aviv Marina and back", "Along the Spree to
+ *     Kleiner Tiergarten and back", "Through Hyde Park and back", "Out & back to Old Mill";
+ *     "past" for a place shortly before the far end.
+ *   loop: "Loop through Hyde Park", "Loop along the Spree", "Loop around Lake Bled",
+ *     else the theme and the place at its far point: "Seaside loop to Tel-Aviv Marina".
+ * finish() adds the direction in brackets when two routes would carry one name.
+ */
+export function placeNameChoices(g, route, r, start) {
+  if (r.type !== 'outback' && r.type !== 'loop') return [];
+  const rp = routePlaces(g, route, start);
+  if (!rp) return [];
+  const L = g.places.list;
+  const out = [];
+  const add = (tpl, ...ids) => {
+    const fill = (key) => tpl.replace(/\{(\d)\}/g, (_, k) => L[ids[k]][key]);
+    out.push({ name: fill('name'), local: fill('local') });
+  };
+  const { park, water } = rp;
+  const along = water < 0 ? '' : L[water].kind === 'river' && !NAME_OWN_ARTICLE.test(L[water].name) ? 'along the {0}' : 'along {0}';
+  const Along = along && 'A' + along.slice(1);
+  const theme = r.theme;
+  const sights = /^Sightseeing/.test(theme);
+  if (r.type === 'outback') {
+    // By a named river or lake the name says which, also where the theme says "sea": the
+    // Tagus at Lisbon is sea to the map.
+    const sea = / along the sea$/.test(theme);
+    const wet = sea || / along the water$/.test(theme);
+    const green = / through the green$/.test(theme);
+    const carrier = wet && water >= 0 ? water : green && park >= 0 ? park : -1;
+    const how = (verb, id) => {
+      if (sights) add(`Sightseeing out & back ${verb} {0}`, id);
+      else if (wet && water >= 0) add(`${Along} ${verb} {1} and back`, water, id);
+      else if (wet) add(`Along the ${sea ? 'sea' : 'water'} ${verb} {0} and back`, id);
+      else if (green && park >= 0) add(`Through {0} ${verb} {1} and back`, park, id);
+      else if (green) add(`Through the green ${verb} {0} and back`, id);
+      else add(`Out & back ${verb} {0}`, id);
+    };
+    const others = (list) => list.filter((c) => c.id !== carrier).slice(0, 2);
+    for (const c of others(rp.ends)) how('to', c.id);
+    if (!sights && wet && water >= 0) add(`${Along} and back`, water);
+    if (!sights && green && park >= 0) add('Through {0} and back', park);
+    for (const c of others(rp.past)) how('past', c.id);
+  } else {
+    const plain = /^Hilly /.test(theme) ? 'Hilly loop' : 'Loop';
+    const isPark = /park loop$/i.test(theme);
+    const isWater = /(waterfront|seaside) loop$/i.test(theme);
+    const byPark = () => {
+      if (park >= 0 && !sights) add(`${isPark ? plain : theme} through {0}`, park);
+    };
+    const byWater = () => {
+      if (water < 0 || sights) return;
+      add(`${isWater ? plain : theme} ${rp.around.has(water) ? 'around {0}' : along}`, water);
+    };
+    // A waterfront loop is named for its water first, any other for its park first.
+    if (isWater) { byWater(); byPark(); } else { byPark(); byWater(); }
+    // "Park loop to Central Park" says park twice: "Loop to Central Park".
+    const lead = (id) => (isPark && L[id].kind === 'park' ? plain : theme);
+    for (const c of rp.ends.slice(0, 2)) add(`${lead(c.id)} to {0}`, c.id);
+    for (const c of rp.past.slice(0, 2)) add(`${lead(c.id)} past {0}`, c.id);
   }
   return out;
 }

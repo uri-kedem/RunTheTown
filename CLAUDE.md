@@ -64,13 +64,14 @@ phone gets a new version only through `npx cap sync ios` and Run in Xcode.
 | File | What it holds |
 | --- | --- |
 | `js/app.js` | Every screen and button: map, search, planning sheet, results, the run screen, rerouting, the heading-up map, settings, profile, journal, cover page |
-| `js/planner.js` | Loops, out-and-backs, sightseeing tours; scoring, naming, the route cards; live reroutes (`rejoinRoute`, `backRoute`, `outbackReroute`) |
+| `js/planner.js` | Loops, out-and-backs, sightseeing tours; scoring, naming (`describe` gives the theme and the compass name, `placeNameChoices` and `finish` the name by place), the route cards; live reroutes (`rejoinRoute`, `backRoute`, `outbackReroute`) |
 | `js/graph.js` | The street graph, the cost tables that implement the running rules, Dijkstra with turn costs; traffic lights and crossings per arc (guessed at main junctions when none could be fetched), street lighting per stretch |
 | `js/navigation.js` | `Navigator` (follows GPS along a route, decides what to say), browser `Voice`, `GpsSource`, `SimulatedRun` |
 | `js/native.js` | iPhone adapters: `NativeVoice`, `NativeGps` (background), `NativeScreenLock`, `nativeShare` |
 | `js/engine.js` | `RouteEngine`: loads a map area and runs one planning request, with fallbacks |
 | `js/vectortiles.js`, `js/osm.js` | Map data in: OpenFreeMap vector tiles first, Overpass as fallback, and Overpass for what the tiles leave out (traffic lights, crossings, the sidewalk tag; unlit ways for a run after dark) |
 | `js/landscape.js`, `js/landcover.js`, `js/elevation.js` | Parks, water, sea, promenades, built-up land and heights as grids |
+| `js/placenames.js` | The names on the map a route is called by (`PlaceNames`): which named park a spot lies in, which named river or lake it lies by, and the named places near a point (marinas, great sights, parks, neighbourhoods). Filled from `named` in what `osmFromVectorTiles()` and `parseOverpass()` return; the graph keeps a park and a water name per stretch (`parkName`, `waterName`) |
 | `js/cues.js` | A path becomes turn-by-turn cues |
 | `js/places.js`, `js/spots.js`, `js/details.js` | Running tracks, stadiums, park loops and facts about them |
 | `js/journal.js`, `js/cache.js`, `js/settings.js` | Profile and run journal, on-phone storage (IndexedDB), settings |
@@ -129,6 +130,15 @@ and `tour` (and "sightseeing"). Do not rename the code.
 - No data-clearance setting and no remembered running defaults: he rejected both. The one
   exception, his own request (Nov 16, 2026): routes downloaded to run later are listed in
   Settings, each with a Delete.
+- Routes are named for a place a traveller can find on the map, not for a compass direction
+  (his decision, Nov 27, 2026; the names approved from a review page on Nov 29): an
+  out-and-back for what it runs along and the place at its far end ("Along the sea to Tel-Aviv
+  Marina and back"; "past" when the place lies shortly before the end), a loop for the park or
+  river that carries a quarter of it ("Loop through Hyde Park", "Loop along the Spree"), else
+  for the place at its far point. The compass name stays where the map names nothing. The
+  names are the map's own (English where it has it; in Hebrew the place as written locally,
+  `nameLocal`), a place must be readable in Latin letters, and nothing is fetched for it: the
+  names come out of the map pieces already downloaded. Do not change the wording unasked.
 - A chosen route offers two things: run it now, or download it for later (the route with its
   map, 14 days, opened from "Downloaded routes" in the planner).
 - Accounts (his decisions, Nov 23, 2026): signing in is optional. The first open offers the

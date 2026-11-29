@@ -10,7 +10,7 @@ export const VT_ZOOM = 14;
 const TILEJSON = 'https://tiles.openfreemap.org/planet';
 const VT_CONCURRENCY = 6;
 const VT_TIMEOUT_MS = 20000;
-const WANTED = new Set(['transportation', 'transportation_name', 'park', 'landcover', 'landuse', 'water', 'waterway', 'poi']);
+const WANTED = new Set(['transportation', 'transportation_name', 'park', 'landcover', 'landuse', 'water', 'water_name', 'waterway', 'poi', 'place']);
 
 // ---------- Minimal protobuf + MVT decoding ----------
 
@@ -264,6 +264,56 @@ export async function fetchVectorTiles(tiles, { cache = null, onProgress = () =>
   return { buffers, failed };
 }
 
+// ---------- The town a point is in ----------
+
+// A run is filed under its town in the journal ("towns run"). The map carries labels, not
+// borders, so this is a best effort, in two steps:
+// 1. Inside the reach of a great city (the map ranks them: New York, London and Paris 1,
+//    Berlin 2, Lisbon and Tel Aviv 3, Jerusalem 4) the run belongs to that city, whatever
+//    borough or suburb town has its own label nearer by: a run in Greenwich is a London run.
+// 2. Elsewhere, the nearest label, a larger place reaching further: a village's own name
+//    beats the town down the road. Beyond one and a half times a place's reach, no town.
+const METRO_REACH_KM = { 1: 20, 2: 15, 3: 9, 4: 9 };
+const TOWN_REACH_KM = { city: 5, town: 5, village: 2.5 };
+export function pickTown(places, lat, lon) {
+  const k = Math.cos((lat * Math.PI) / 180);
+  let metro = null, best = null;
+  for (const p of places) {
+    if (!p.name || !(p.class in TOWN_REACH_KM)) continue;
+    const km = Math.hypot((p.lat - lat) * 110.574, (p.lon - lon) * 111.32 * k);
+    const great = p.class === 'city' ? METRO_REACH_KM[p.rank] : 0;
+    if (great && km <= great && (!metro || p.rank < metro.rank || (p.rank === metro.rank && km < metro.km))) metro = { ...p, km };
+    const reach = great || (p.class === 'city' && p.rank <= 7 ? 7 : TOWN_REACH_KM[p.class]);
+    const score = km / reach;
+    if (score <= 1.5 && (!best || score < best.score)) best = { ...p, score };
+  }
+  const town = metro || best;
+  return town ? { name: town.name, local: town.local || town.name } : null;
+}
+// Cities and towns are labelled on the wide tiles (zoom 10), villages only on closer ones
+// (zoom 12): a few small tiles of the service the map is drawn from, kept like any tile (so a
+// downloaded area answers with no connection). Returns { name, local } or null.
+const TOWN_LAYERS = new Set(['place']);
+export async function townAt(lat, lon, { cache = null, fetchImpl = fetch } = {}) {
+  const tiles = [...vtTilesFor(lat, lon, 20000, 10), ...vtTilesFor(lat, lon, 3500, 12)]; // as far as a great city reaches; close by for villages
+  const { buffers } = await fetchVectorTiles(tiles, { cache, fetchImpl });
+  const places = [];
+  for (const t of tiles) {
+    const buf = buffers.get(t.key);
+    const layer = buf && buf.byteLength ? decodeTile(buf, TOWN_LAYERS).place : null;
+    if (!layer) continue;
+    const world = layer.extent * 2 ** t.z;
+    for (const f of layer.features) {
+      const [x, y] = (f.type === 1 && f.geom[0]?.[0]) || [];
+      if (x === undefined) continue;
+      const [plat, plon] = pixelToLatLon(t.x * layer.extent + x, t.y * layer.extent + y, world);
+      const { name, local } = namesOf(f.props);
+      places.push({ class: f.props.class, rank: Number(f.props.rank) || 99, name, local, lat: plat, lon: plon });
+    }
+  }
+  return pickTown(places, lat, lon);
+}
+
 // ---------- Tiles -> roads and landscape ----------
 
 // OpenMapTiles transportation class/subclass -> OSM-style highway value (null = not runnable).
@@ -360,6 +410,46 @@ export function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
   const sights = [];
   const namedLines = []; // street names: { name, local, pts: [[gx, gy]...] }
   const places = { tracks: [], parks: [], stadiums: [] }; // running spots: athletics tracks, named parks, stadium areas
+  // What a route can be named for (see placenames.js): park outlines and the labels that
+  // name them, named rivers and lakes, and named points a run can go to.
+  const named = { areas: [], labels: [], waters: [], points: [] };
+  // A park that crosses a tile's edge arrives as one piece per tile. Two pieces are the
+  // same park when they cover the same stretch of the line between their tiles: `cuts`
+  // remembers each stretch, `whole` joins the pieces (the garden inside a great park
+  // covers a different stretch, so it stays itself).
+  const whole = [];
+  const wholeOf = (i) => { while (whole[i] !== i) i = whole[i] = whole[whole[i]]; return i; };
+  const cuts = new Map();
+  const joinAcrossTiles = (k, geom, t, E, sort) => {
+    for (const [axis, at] of [[0, 0], [0, E], [1, 0], [1, E]]) {
+      const hits = [];
+      for (const ring of geom) {
+        for (let i = 0; i + 1 < ring.length; i++) {
+          const a = ring[i][axis];
+          const b = ring[i + 1][axis];
+          if ((a <= at && at < b) || (b <= at && at < a)) hits.push(ring[i][1 - axis] + ((at - a) / (b - a)) * (ring[i + 1][1 - axis] - ring[i][1 - axis]));
+        }
+      }
+      hits.sort((p, q) => p - q);
+      const line = (axis ? t.y : t.x) * E + at;
+      const off = (axis ? t.x : t.y) * E;
+      for (let h = 0; h + 1 < hits.length; h += 2) {
+        if (hits[h + 1] - hits[h] < 8) continue;
+        // Each tile simplifies its own copy: the ends agree to a few units (2 m), not exactly.
+        const a = Math.round((off + hits[h]) / 8);
+        const b = Math.round((off + hits[h + 1]) / 8);
+        let other;
+        for (const da of [0, -1, 1]) for (const db of [0, -1, 1]) other ??= cuts.get(`${sort}${axis}:${line}:${a + da}:${b + db}`);
+        if (other !== undefined) whole[wholeOf(k)] = wholeOf(other);
+        else cuts.set(`${sort}${axis}:${line}:${a}:${b}`, k);
+      }
+    }
+  };
+  const parkPiece = (f, t, E, toLatLon, sort, names = null) => {
+    whole.push(whole.length);
+    joinAcrossTiles(whole.length - 1, f.geom, t, E, sort);
+    named.areas.push({ rings: f.geom.map(toLatLon), ...names });
+  };
 
   for (const t of tiles) {
     const buf = buffers.get(t.key);
@@ -440,7 +530,12 @@ export function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
 
     const toLatLon = (ring) => ring.map(([x, y]) => pixelToLatLon(ox + x, oy + y, world));
     for (const f of layers.park?.features || []) {
-      if (f.type === 3) features.push({ kind: 'green', shape: 'area', buffer: 15, rings: f.geom.map(toLatLon), relation: true });
+      if (f.type !== 3) continue;
+      features.push({ kind: 'green', shape: 'area', buffer: 15, rings: f.geom.map(toLatLon), relation: true });
+      // This layer holds reserves and protected land, each with its own name; listed
+      // buildings and housing estates are in it too, so only the kinds that are parks count.
+      const { name, local } = namesOf(f.props);
+      if (name && RESERVE_CLASS.test(String(f.props.class || '').toLowerCase().replace(/\s+/g, '_'))) parkPiece(f, t, E, toLatLon, 'r' + name, { name, local });
     }
     for (const f of layers.landcover?.features || []) {
       if (f.type !== 3) continue;
@@ -453,6 +548,7 @@ export function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
       }
       else if (/^(wood|grass|wetland)$/.test(c) || /^(park|garden|meadow|forest|wood|scrub|heath|grassland|recreation_ground|village_green)$/.test(s || '')) {
         const rings = f.geom.map(toLatLon);
+        if (PARK_SUBCLASS.test(s || '')) parkPiece(f, t, E, toLatLon, 'c'); // a city park: drawn here without a name, named by a label in 'poi'
         features.push({ kind: 'green', shape: 'area', buffer: 0, rings, relation: true });
         // Open country (not a park): a path with no surface tag here is a dirt trail.
         if (c === 'wood' || c === 'wetland' || /^(forest|wood|scrub|heath|grassland)$/.test(s || '')) features.push({ kind: 'wild', shape: 'area', buffer: 20, rings, relation: true });
@@ -472,6 +568,13 @@ export function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
       if (cls === 'park' || cls === 'stadium') {
         const { name, local } = namesOf(f.props);
         if (name) (cls === 'park' ? places.parks : places.stadiums).push({ name, local, lat, lon, rank: f.props.rank ?? 99 });
+      }
+      if (f.props.name || f.props['name:en']) {
+        const { name, local } = namesOf(f.props);
+        const sub = f.props.subclass;
+        if ((cls === 'park' && /^(park|nature_reserve|recreation_ground)$/.test(sub || 'park')) || cls === 'garden') named.labels.push({ name, local, lat, lon });
+        else if (cls === 'harbor' && sub === 'marina') named.points.push({ kind: 'harbour', name, local, lat, lon });
+        else if (cls === 'stadium') named.points.push({ kind: 'stadium', name, local, lat, lon });
       }
       const sight = sightFromPoi(f.props);
       if (!sight) continue;
@@ -517,14 +620,42 @@ export function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
       if (f.type !== 2 || !/^(river|canal|stream)$/.test(f.props.class)) continue;
       const width = f.props.class === 'river' ? 40 : 10;
       features.push({ kind: 'water', shape: 'line', buffer: 60 + width / 2, rings: f.geom.map(toLatLon) });
+      // A river is named along its line. One that runs under the street (the Tyburn in
+      // London) names nothing a runner can see.
+      const { name, local } = namesOf(f.props);
+      if (name && f.props.brunnel !== 'tunnel') for (const line of f.geom) named.waters.push({ kind: 'river', name, local, pts: toLatLon(line) });
+    }
+    // Lakes and ponds are named by a label in the water (a line along a long lake).
+    for (const f of layers.water_name?.features || []) {
+      if (f.props.class !== 'lake') continue;
+      const { name, local } = namesOf(f.props);
+      if (!name) continue;
+      if (f.type === 1) {
+        const [x, y] = f.geom[0]?.[0] || [];
+        if (x !== undefined && x >= 0 && y >= 0 && x < E && y < E) named.waters.push({ kind: 'lake', name, local, pts: toLatLon([[x, y]]) });
+      } else if (f.type === 2) for (const line of f.geom) named.waters.push({ kind: 'lake', name, local, pts: toLatLon(line) });
+    }
+    // Neighbourhoods, quarters, villages: the names written across the map.
+    for (const f of layers.place?.features || []) {
+      const [x, y] = (f.type === 1 && f.geom[0]?.[0]) || [];
+      if (x === undefined || x < 0 || y < 0 || x >= E || y >= E || !DISTRICT_CLASS.test(f.props.class || '')) continue;
+      const { name, local } = namesOf(f.props);
+      if (name) { const [lat, lon] = pixelToLatLon(ox + x, oy + y, world); named.points.push({ kind: 'district', name, local, lat, lon }); }
     }
   }
   repairJunctions(nodes, roads);
   nameRoads(roads, namedLines);
-  return { nodes, roads, features, stops: new Map(), sights: dedupeSights(sights), places, audit };
+  named.areas.forEach((a, k) => { a.of = wholeOf(k); });
+  return { nodes, roads, features, stops: new Map(), sights: dedupeSights(sights), places, named, audit };
 }
 
 // ---------- Landmarks and street names ----------
+
+// The drawn green that is a park by name (the rest of the green layer is grass and woods),
+// the kinds of reserve that are parks, and the kinds of place label a run can go to.
+const PARK_SUBCLASS = /^(park|garden|recreation_ground|village_green)$/;
+const RESERVE_CLASS = /^(national_park|nature_reserve|conservation)$/;
+const DISTRICT_CLASS = /^(neighbourhood|quarter|suburb|village|hamlet|island)$/;
 
 // Landmarks worth a detour on a sightseeing run, by OSM tag value, with how
 // interesting each kind is (0..1). Only the guidebook stuff: museums, monuments
