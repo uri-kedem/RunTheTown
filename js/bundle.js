@@ -1280,10 +1280,15 @@ const GREEN = {
   natural: /^(wood|scrub|heath|grassland|wetland)$/,
 };
 
+// A waterway that runs under the ground (in a tunnel, a culvert or a pipe, or covered over):
+// no water to a runner. It makes no waterfront and names no route.
+const buriedWater = (tags = {}) => (!!tags.tunnel && tags.tunnel !== 'no') || tags.covered === 'yes' || tags.location === 'underground';
+
 // Seaside features (coastline, beaches) also count as 'sea' — see seaFeature().
 function classifyFeature(tags = {}) {
   if (tags.natural === 'coastline') return { kind: 'water', shape: 'line', buffer: 110 };
   if (tags.waterway) {
+    if (buriedWater(tags)) return null;
     const width = parseFloat(tags.width) || (tags.waterway === 'river' ? 40 : 10);
     return { kind: 'water', shape: 'line', buffer: 60 + width / 2 };
   }
@@ -1474,7 +1479,7 @@ function parseOverpass(json) {
       if (name) {
         const local = el.tags.name || name;
         if (/^(park|garden|nature_reserve)$/.test(el.tags.leisure || '')) named.areas.push({ rings, name, local });
-        else if (/^(river|canal|stream)$/.test(el.tags.waterway || '') && el.tags.tunnel !== 'yes' && el.tags.tunnel !== 'culvert') for (const pts of rings) named.waters.push({ kind: 'river', name, local, pts });
+        else if (/^(river|canal|stream)$/.test(el.tags.waterway || '') && !buriedWater(el.tags)) for (const pts of rings) named.waters.push({ kind: 'river', name, local, pts });
         else if (el.tags.natural === 'water' && el.tags.leisure !== 'marina') named.waters.push({ kind: 'lake', name, local, pts: [ringMiddle(rings[0])] });
       }
       if (cls) features.push({ ...cls, rings, relation: el.type === 'relation' });
@@ -2206,13 +2211,16 @@ function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
       }
     }
     for (const f of layers.waterway?.features || []) {
-      if (f.type !== 2 || !/^(river|canal|stream)$/.test(f.props.class)) continue;
+      // A river that runs under the street (the Tyburn in London, a brook in a pipe) is no
+      // water to a runner: it makes no waterfront and names nothing. The stretch of an
+      // open stream that passes under a road is as short as the road is wide, and the
+      // banks on both sides of it still count.
+      if (f.type !== 2 || !/^(river|canal|stream)$/.test(f.props.class) || f.props.brunnel === 'tunnel') continue;
       const width = f.props.class === 'river' ? 40 : 10;
       features.push({ kind: 'water', shape: 'line', buffer: 60 + width / 2, rings: f.geom.map(toLatLon) });
-      // A river is named along its line. One that runs under the street (the Tyburn in
-      // London) names nothing a runner can see.
+      // A river is named along its line.
       const { name, local } = namesOf(f.props);
-      if (name && f.props.brunnel !== 'tunnel') for (const line of f.geom) named.waters.push({ kind: 'river', name, local, pts: toLatLon(line) });
+      if (name) for (const line of f.geom) named.waters.push({ kind: 'river', name, local, pts: toLatLon(line) });
     }
     // Lakes and ponds are named by a label in the water (a line along a long lake).
     for (const f of layers.water_name?.features || []) {

@@ -136,6 +136,8 @@ async function build(elements, radius = 1500) {
   check(nameAt(P.parkAt(-1100, -800)) === 'Pocket Park', 'a park with a single label takes it, wherever it sits');
   check(P.parkAt(-1150, 1000) === -1 && !P.list.some((p) => /[֐-׿]/.test(p.name)), 'a park named in Hebrew letters only names no route');
   check(osm.named.waters.some((w) => w.name === 'Mill River') && !osm.named.waters.some((w) => w.name === 'Hidden Brook'), 'a river is named along its line; one that runs under the street is left out');
+  // The buried brook is no water at all: the street above it is no waterfront (Uri, Nov 30, 2026).
+  check(grid.at('water', 960, 0) === 1 && grid.at('water', -700, -970) === 0 && grid.at('water', -700, -1000) === 0, 'the ground beside an open river is by the water; the ground over a buried one is not');
   check(nameAt(P.waterAt(960, 0)) === 'Mill River' && nameAt(P.waterAt(840, -700)) === 'Mill River' && P.waterAt(1200, 0) === -1, 'both banks of the river carry its name, 300 m away nothing does');
   check(nameAt(P.waterAt(-450, -500)) === 'Mirror Lake' && nameAt(P.waterAt(-450, -340)) === 'Mirror Lake' && P.list[P.waterAt(-450, -340)].kind === 'lake', 'a lake takes the name of the label in it, and gives it to its shore');
   const atMarina = P.near(400, 1000);

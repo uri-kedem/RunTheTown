@@ -3,7 +3,7 @@ import { RouteEngine } from '../js/engine.js';
 import { stopsText, LANDSCAPE_SHARE, placeNameChoices } from '../js/planner.js';
 import { PlaceNames } from '../js/placenames.js';
 import { makeProjection } from '../js/geo.js';
-import { parseOverpass, fetchStops, fetchUnlit, gridBboxFor, litKind, STOP } from '../js/osm.js';
+import { parseOverpass, fetchStops, fetchUnlit, gridBboxFor, litKind, STOP, classifyFeature, buriedWater } from '../js/osm.js';
 import { LIT } from '../js/graph.js';
 import { sunAltitude, darkForRun } from '../js/geo.js';
 import { ElevationGrid } from '../js/elevation.js';
@@ -512,6 +512,17 @@ for (const km of [4, 8, 12]) {
   check(rs.every((r) => stopsText(r.stats) === (r.stats.crossings + r.stats.signals === 0 ? 'No road crossings' : r.stats.crossings + r.stats.signals === 1 ? '1 road crossing' : `${r.stats.crossings + r.stats.signals} road crossings`)), 'a guessed light on the way counts as the road crossing it is');
   const known = await engine.plan({ lat: CENTER[0], lon: CENTER[1], distanceKm: 6, prefs: {}, terrain: 'any' });
   check(!known.stopsUnknown && engine.area.graph.stopsGuessed === false && known.every((r) => /traffic light/.test(stopsText(r.stats))), 'with the lights fetched nothing is guessed');
+}
+
+// A river under the street is no water (Uri, Nov 30, 2026): the backup map reads it the same way.
+{
+  console.log('\na waterway under the ground');
+  check(classifyFeature({ waterway: 'river' })?.kind === 'water' && classifyFeature({ waterway: 'stream', tunnel: 'no' })?.kind === 'water', 'an open river or stream is water');
+  check(classifyFeature({ waterway: 'river', tunnel: 'yes' }) === null && classifyFeature({ waterway: 'stream', tunnel: 'culvert' }) === null && classifyFeature({ waterway: 'stream', covered: 'yes' }) === null && classifyFeature({ waterway: 'canal', location: 'underground' }) === null, 'one in a tunnel, a culvert, covered over or marked underground is not');
+  check(!buriedWater({ waterway: 'river' }) && !buriedWater({}) && buriedWater({ tunnel: 'flooded' }), 'any kind of tunnel counts, none does not');
+  const line = (lon) => [{ lat: 32.08, lon }, { lat: 32.09, lon }];
+  const read = parseOverpass({ elements: [{ type: 'way', id: 1, tags: { waterway: 'river', name: 'Tyburn', tunnel: 'yes' }, geometry: line(34.78) }, { type: 'way', id: 2, tags: { waterway: 'river', name: 'Mill River' }, geometry: line(34.79) }] });
+  check(read.features.length === 1 && read.named.waters.length === 1 && read.named.waters[0].name === 'Mill River', 'the backup map keeps the open river, as water and by name, and drops the buried one');
 }
 
 // Routes are named for a place a traveller can find on the map (Uri, Nov 27, 2026): the park

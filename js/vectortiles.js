@@ -617,13 +617,16 @@ export function osmFromVectorTiles(tiles, buffers, { long = false } = {}) {
       }
     }
     for (const f of layers.waterway?.features || []) {
-      if (f.type !== 2 || !/^(river|canal|stream)$/.test(f.props.class)) continue;
+      // A river that runs under the street (the Tyburn in London, a brook in a pipe) is no
+      // water to a runner: it makes no waterfront and names nothing. The stretch of an
+      // open stream that passes under a road is as short as the road is wide, and the
+      // banks on both sides of it still count.
+      if (f.type !== 2 || !/^(river|canal|stream)$/.test(f.props.class) || f.props.brunnel === 'tunnel') continue;
       const width = f.props.class === 'river' ? 40 : 10;
       features.push({ kind: 'water', shape: 'line', buffer: 60 + width / 2, rings: f.geom.map(toLatLon) });
-      // A river is named along its line. One that runs under the street (the Tyburn in
-      // London) names nothing a runner can see.
+      // A river is named along its line.
       const { name, local } = namesOf(f.props);
-      if (name && f.props.brunnel !== 'tunnel') for (const line of f.geom) named.waters.push({ kind: 'river', name, local, pts: toLatLon(line) });
+      if (name) for (const line of f.geom) named.waters.push({ kind: 'river', name, local, pts: toLatLon(line) });
     }
     // Lakes and ponds are named by a label in the water (a line along a long lake).
     for (const f of layers.water_name?.features || []) {

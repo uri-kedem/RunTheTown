@@ -225,10 +225,15 @@ const GREEN = {
   natural: /^(wood|scrub|heath|grassland|wetland)$/,
 };
 
+// A waterway that runs under the ground (in a tunnel, a culvert or a pipe, or covered over):
+// no water to a runner. It makes no waterfront and names no route.
+export const buriedWater = (tags = {}) => (!!tags.tunnel && tags.tunnel !== 'no') || tags.covered === 'yes' || tags.location === 'underground';
+
 // Seaside features (coastline, beaches) also count as 'sea' — see seaFeature().
 export function classifyFeature(tags = {}) {
   if (tags.natural === 'coastline') return { kind: 'water', shape: 'line', buffer: 110 };
   if (tags.waterway) {
+    if (buriedWater(tags)) return null;
     const width = parseFloat(tags.width) || (tags.waterway === 'river' ? 40 : 10);
     return { kind: 'water', shape: 'line', buffer: 60 + width / 2 };
   }
@@ -419,7 +424,7 @@ export function parseOverpass(json) {
       if (name) {
         const local = el.tags.name || name;
         if (/^(park|garden|nature_reserve)$/.test(el.tags.leisure || '')) named.areas.push({ rings, name, local });
-        else if (/^(river|canal|stream)$/.test(el.tags.waterway || '') && el.tags.tunnel !== 'yes' && el.tags.tunnel !== 'culvert') for (const pts of rings) named.waters.push({ kind: 'river', name, local, pts });
+        else if (/^(river|canal|stream)$/.test(el.tags.waterway || '') && !buriedWater(el.tags)) for (const pts of rings) named.waters.push({ kind: 'river', name, local, pts });
         else if (el.tags.natural === 'water' && el.tags.leisure !== 'marina') named.waters.push({ kind: 'lake', name, local, pts: [ringMiddle(rings[0])] });
       }
       if (cls) features.push({ ...cls, rings, relation: el.type === 'relation' });
