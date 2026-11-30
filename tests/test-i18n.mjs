@@ -21,6 +21,8 @@ check(tr(null) === null && tr('') === '' && tr('12:30') === '12:30', 'nothing to
 
 // Templates: the pieces are translated on their own.
 check(tr('In 300 meters, turn left') === 'בעוד 300 מטר, פנה שמאלה', 'a spoken turn with its distance');
+check(tr('bear right') === tr('Bear right') && tr('bear right') !== 'bear right' && tr('turn left') === 'פנה שמאלה', 'a direction chained after another ("…, then bear right") is Hebrew too, though it begins with a small letter');
+check(tr('something nobody translated') === 'something nobody translated', 'and a text nobody translated still stays as it is');
 check(tr('2 traffic lights · 1 road crossing') === '2 רמזורים · חציית כביש אחת', 'a number template does not swallow the text before it');
 check(tr('Out & back through the green to the southwest') === 'הלוך ושוב דרך הירוק לכיוון דרום-מערב', 'a route name with its direction');
 check(tr('Hilly city loop to the north-northeast') === 'סיבוב עירוני הררי לכיוון צפון-צפון-מזרח', 'a hilly loop (lower-case theme) with a fine direction');

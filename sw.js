@@ -4,7 +4,7 @@
 // IndexedDB), so they are passed straight through here.
 // CACHE_VERSION is stamped by build.py from the bundle's hash: a new build means a
 // new cache, and the old one is dropped on activation.
-const CACHE_VERSION = '6bcfeb2b';
+const CACHE_VERSION = '37145ff2';
 const CACHE = `rtt-shell-${CACHE_VERSION}`;
 const SHELL = [
   './',
@@ -56,7 +56,7 @@ self.addEventListener('activate', (event) => {
 
 const isShell = (url) => {
   if (url.origin === self.location.origin) return !/\/js\/(?!bundle\.js)/.test(url.pathname); // the page's own files
-  return url.hostname === 'unpkg.com' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  return url.hostname === 'unpkg.com'; // no typeface is fetched: the words are in the phone's own face, the numbers' face is in fonts/
 };
 
 self.addEventListener('fetch', (event) => {

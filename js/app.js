@@ -15,7 +15,25 @@ import { searchUrl, nominatimUrl, PROXY } from './services.js';
 import { REPORT_TO } from './contact.js';
 import { tr, setLanguage, applyLanguage, watchLanguage, isHebrew, teachLocalForm } from './i18n.js';
 
-const COLORS = ['#2563eb', '#ea580c', '#9333ea', '#0891b2', '#16a34a', '#db2777'];
+// The routes offered side by side, on the map and (as --route-1 to 6 in style.css, lighter in
+// the dark theme) on their cards. None is orange: orange is the route being run and the one
+// primary action of a screen (DESIGN.md, the One Blaze Rule).
+const COLORS = ['#0b5fff', '#b5179e', '#007a6c', '#6a4bd8', '#2e7d32', '#8a5a00'];
+// On the night map the same six, lighter (the dark theme's --route-1 to 6): a line at a third of
+// its strength, as a route not chosen is drawn, would be lost on the dark ground in the day's colours.
+const COLORS_NIGHT = ['#5c9dff', '#f472d0', '#33d1be', '#b39dff', '#7bd88f', '#f2b84b'];
+const SIGNAL = '#ff5500'; // the route being run, and the track that was run
+const RUN_CASING = '#111315'; // its dark edge: orange alone is 2.8 to 1 on the day map's land and 1.8 to 1 on its water
+const RUN_CASING_NIGHT = '#0a0c0e';
+// The map's light or dark does not follow the theme alone (the night map comes at 19:00 with the
+// bright theme too), so the lines ask the map itself.
+const routeColor = (i) => (map.theme === 'dark' ? COLORS_NIGHT : COLORS)[i];
+const offeredCasing = () => (map.theme === 'dark' ? RUN_CASING_NIGHT : '#fff'); // a light edge by day, a dark one at night
+const runCasing = () => (map.theme === 'dark' ? RUN_CASING_NIGHT : RUN_CASING);
+// Writing on a filled map label: ink or white, whichever reads better on that colour.
+const inkOn = (hex) => { const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? MAP_INK : '#fff'; };
+const DONE_GREY = '#7c828b'; // the part of the route already run
+const MAP_INK = '#111315'; // writing on a white map label
 const DEFAULT_VIEW = { center: [32.0853, 34.7818], zoom: 13 }; // Tel Aviv until we know better
 const $ = (id) => document.getElementById(id);
 
@@ -84,7 +102,17 @@ const isNight = () => { const h = new Date().getHours(); return h >= 19 || h < 6
 const nightMap = () => settings.theme === 'dark' || (!!settings.darkMap && isNight());
 const map = glCreateMap('map', { zoomControl: isDesktop(), attributionControl: true, dark: nightMap() });
 map.setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { animate: false });
-function applyMapTheme() { map.setTheme(nightMap() ? 'dark' : 'light'); }
+function applyMapTheme() {
+  const was = map.theme;
+  map.setTheme(nightMap() ? 'dark' : 'light');
+  if (map.theme !== was) recolourLines();
+}
+// The map turned light or dark: the lines on it take the colours for that ground.
+function recolourLines() {
+  state.routes.forEach((r, i) => { r._layers?.line.setStyle({ color: routeColor(i) }); r._layers?.casing.setStyle({ color: offeredCasing() }); });
+  if (nav.active) nav.active.lines?.[0]?.setStyle({ color: runCasing() });
+  else if (state.routes.length && state.selected != null && kmLayer) drawKmMarkers(state.routes[state.selected], routeColor(state.selected));
+}
 setInterval(applyMapTheme, 10 * 60 * 1000);
 // While planning, the map can be turned by hand (two fingers; a right-button or ctrl drag on
 // a computer) to look at a route from any side; a compass button puts north back up. During
@@ -102,7 +130,8 @@ const routeLayer = glLayerGroup().addTo(map);
 let startMarker = null;
 
 function mapPadding() {
-  if (isDesktop()) return { paddingTopLeft: [420, 40], paddingBottomRight: [40, 40] };
+  // On a wide screen the sheet is a column at the side the page starts from: the left in English, the right in Hebrew.
+  if (isDesktop()) return document.documentElement.dir === 'rtl' ? { paddingTopLeft: [40, 40], paddingBottomRight: [420, 40] } : { paddingTopLeft: [420, 40], paddingBottomRight: [40, 40] };
   return { paddingTopLeft: [24, 130], paddingBottomRight: [24, $('sheet').offsetHeight + 24] };
 }
 
@@ -173,7 +202,7 @@ function renderRouteStrip() {
   state.routes.forEach((r, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.style.setProperty('--c', COLORS[i]);
+    b.style.setProperty('--c', `var(--route-${i + 1})`);
     b.className = i === state.selected ? 'on' : '';
     b.innerHTML = `<i></i>${escapeHtml(nameOf(r))}`;
     b.addEventListener('click', () => { lastTapped = i; selectRoute(i, { fit: true }); [...strip.children].forEach((c, k) => c.classList.toggle('on', k === i)); });
@@ -889,7 +918,7 @@ function showRoutes(routes, { keep = false } = {}) {
   $('resultsSub').textContent = `${bits.join(' · ')} · from ${state.start.label}${oneWay && state.dest ? ` to ${state.dest.label}` : ''}`;
   // Fewer than three: only the landscape runs are offered (park paths, boardwalks, promenades).
   const note = $('resultsNote');
-  if (note) note.textContent = (routes.length < 3 && !oneWay && !routes[0]?.savedId && routes.every((r) => (r.stats?.landFrac ?? r.stats?.promFrac) >= 0.6) ? 'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. ' : '') + 'Tap a route to see it on the map, then choose it.';
+  if (note) note.textContent = (routes.length < 3 && !oneWay && !routes[0]?.savedId && routes.every((r) => (r.stats?.landFrac ?? r.stats?.promFrac) >= 0.6) ? 'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. ' : '') + (routeTapped ? '' : 'Tap a route to see it on the map, then choose it.');
 
   const cards = $('cards');
   cards.innerHTML = '';
@@ -897,19 +926,19 @@ function showRoutes(routes, { keep = false } = {}) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'card';
-    card.style.setProperty('--c', COLORS[i]);
-    // The card: name, distance, then the facts (climb & descent, traffic lights & road crossings,
+    card.style.setProperty('--c', `var(--route-${i + 1})`);
+    // The card: name, distance with the kind of route at the far end of its line, then the facts (climb & descent, traffic lights & road crossings,
     // landmarks on a tour) and the elevation profile.
     card.innerHTML = `
-      <div class="card-top"><span class="swatch"></span><span class="card-name">${escapeHtml(nameOf(r))}</span>${r.type === 'outback' ? '<span class="badge">Out &amp; back</span>' : r.type === 'laps' ? '<span class="badge laps">Laps</span>' : r.type === 'oneway' ? '<span class="badge oneway">One way</span>' : ''}</div>
-      <div class="card-dist">${U.num(r.distance, 2)}<small>${U.unit}</small></div>
+      <div class="card-name"><span class="swatch"></span>${escapeHtml(nameOf(r))}</div>
+      <div class="card-dist">${U.num(r.distance, 2)}<small>${U.unit}</small>${r.type === 'outback' ? '<span class="badge">Out &amp; back</span>' : r.type === 'laps' ? '<span class="badge laps">Laps</span>' : r.type === 'oneway' ? '<span class="badge oneway">One way</span>' : ''}</div>
       <ul>${r.highlights.map((h) => `<li>${escapeHtml(inUnits(h))}</li>`).join('')}</ul>
       ${r.hasElevation ? profileSvg(r.profile) : ''}
       <span class="card-go">Choose this route</span>`;
     // A tap on the picked route, the one that shows "Choose this route", opens the pop-up: the
     // first route is picked when the routes arrive, so one tap is enough for it. A tap on
     // another route picks it (map and card light up).
-    card.addEventListener('click', () => { const again = state.selected === i; lastTapped = i; selectRoute(i, { fit: true }); if (again) openRouteAsk(i); });
+    card.addEventListener('click', () => { const again = state.selected === i; lastTapped = i; selectRoute(i, { fit: true }); if (again) openRouteAsk(i); learnedToTap(); });
     cards.appendChild(card);
   });
   drawRoutes();
@@ -1086,11 +1115,20 @@ $('lapsGo').addEventListener('click', planLaps);
 $('lapsCancel').addEventListener('click', closeLapsAsk);
 $('lapsAsk').addEventListener('click', (e) => { if (e.target === $('lapsAsk')) closeLapsAsk(); });
 
+// "Tap a route to see it on the map, then choose it." is said until a route has been tapped once;
+// after that the runner knows, and the line is put away (for this visit: nothing is remembered).
+let routeTapped = false;
+function learnedToTap() {
+  if (routeTapped) return;
+  routeTapped = true;
+  const note = $('resultsNote');
+  if (note) note.textContent = note.textContent.replace('Tap a route to see it on the map, then choose it.', '').trim();
+}
 function drawRoutes() {
   routeLayer.clearLayers();
   state.routes.forEach((r, i) => {
-    const casing = glPolyline(r.latlngs, { color: '#fff', weight: 9, opacity: 0.9, lineJoin: 'round' });
-    const line = glPolyline(r.latlngs, { color: COLORS[i], weight: 5, opacity: 0.9, lineJoin: 'round' });
+    const casing = glPolyline(r.latlngs, { color: offeredCasing(), weight: 9, opacity: 0.9, lineJoin: 'round' });
+    const line = glPolyline(r.latlngs, { color: routeColor(i), weight: 5, opacity: 0.9, lineJoin: 'round' });
     for (const l of [casing, line]) l.on('click', () => { const again = lastTapped === i; lastTapped = i; selectRoute(i); if (again) openRouteAsk(i); });
     r._layers = { casing, line };
     casing.addTo(routeLayer);
@@ -1115,7 +1153,7 @@ function selectRoute(i, { fit = false } = {}) {
   [...$('routeStrip').children].forEach((c, k) => c.classList.toggle('on', k === i));
   const card = $('cards').children[i];
   if (card && !isDesktop()) card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-  drawKmMarkers(state.routes[i], COLORS[i]);
+  drawKmMarkers(state.routes[i], routeColor(i));
   if (fit) map.fitBounds(glBounds(state.routes[i].latlngs), mapPadding());
 }
 
@@ -1128,7 +1166,7 @@ function drawKmMarkers(route, color, layer = kmLayer) {
       interactive: false,
       icon: glDivIcon({
         className: '',
-        html: `<div class="map-label" style="background:#fff;color:${color};font:800 11px Inter,sans-serif;padding:3px 7px;border-radius:8px;border:2px solid ${color};white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)">Finish</div>`,
+        html: `<div class="map-label" style="background:#fff;color:${MAP_INK};font:700 11px var(--text);padding:3px 7px;border-radius:8px;border:2px solid ${color};white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)">Finish</div>`,
         iconSize: [52, 22],
         iconAnchor: [26, 30],
       }),
@@ -1139,7 +1177,7 @@ function drawKmMarkers(route, color, layer = kmLayer) {
       interactive: false,
       icon: glDivIcon({
         className: '',
-        html: `<div class="map-label" style="background:#fff;color:${color};font:800 11px Inter,sans-serif;padding:3px 7px;border-radius:8px;border:2px solid ${color};white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)">Turn around</div>`,
+        html: `<div class="map-label" style="background:#fff;color:${MAP_INK};font:700 11px var(--text);padding:3px 7px;border-radius:8px;border:2px solid ${color};white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)">Turn around</div>`,
         iconSize: [84, 22],
         iconAnchor: [42, 30],
       }),
@@ -1158,7 +1196,7 @@ function drawKmMarkers(route, color, layer = kmLayer) {
         interactive: false,
         icon: glDivIcon({
           className: '',
-          html: `<div class="map-label" style="background:${color};color:#fff;font:700 10px Inter,sans-serif;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">${nextKm}</div>`,
+          html: `<div class="map-label" style="background:${color};color:${inkOn(color)};font:700 10px var(--text);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">${nextKm}</div>`,
           iconSize: [18, 18],
           iconAnchor: [9, 9],
         }),
@@ -1312,10 +1350,7 @@ function openRouteAsk(i) {
   if (!r) return;
   loadStories(r);
   $('routeAskName').textContent = nameOf(r);
-  $('routeAskDist').textContent = U.num(r.distance, 2);
-  $('routeAskUnit').textContent = U.unit;
   $('voiceBtn').textContent = voiceLabelText();
-  $('routeAskFacts').innerHTML = r.highlights.map((h) => `<li>${escapeHtml(inUnits(h))}</li>`).join('');
   // Run it now, or download it for later; a route already on the phone says until when.
   const kept = r.savedId ? savedRoutes().find((x) => x.id === r.savedId) : null;
   $('saveRouteBtn').hidden = !!kept;
@@ -1746,7 +1781,7 @@ async function startRun({ demo }) {
     units: settings.units, splits: settings.splits, landmarks: settings.landmarks, quiet: settings.quiet, warnM: settings.warnM,
     onTurnaround: (where) => turnedAroundOnLoop(where),
   });
-  const n = (nav.active = { navigator: navigator_, route, origin: { lat: route.latlngs[0][0], lon: route.latlngs[0][1] }, color: COLORS[state.selected], demo, clock, follow: settings.follow, rate: 6, track: [], startedAt: new Date().toISOString(), saved: false });
+  const n = (nav.active = { navigator: navigator_, route, origin: { lat: route.latlngs[0][0], lon: route.latlngs[0][1] }, color: SIGNAL, demo, clock, follow: settings.follow, rate: 6, track: [], startedAt: new Date().toISOString(), saved: false });
   loadStories(route);
   $('recenterBtn').hidden = settings.follow;
 
@@ -1764,10 +1799,10 @@ async function startRun({ demo }) {
   map.removeLayer(routeLayer);
   navLayer.clearLayers().addTo(map);
   n.lines = [
-    glPolyline(route.latlngs, { color: '#fff', weight: 11, opacity: 0.95, lineJoin: 'round' }).addTo(navLayer),
+    glPolyline(route.latlngs, { color: runCasing(), weight: 11, opacity: 0.95, lineJoin: 'round' }).addTo(navLayer),
     glPolyline(route.latlngs, { color: n.color, weight: 7, opacity: 1, lineJoin: 'round' }).addTo(navLayer),
   ];
-  n.doneLine = glPolyline([], { color: '#94a3b8', weight: 7, opacity: 1, lineJoin: 'round' }).addTo(navLayer);
+  n.doneLine = glPolyline([], { color: DONE_GREY, weight: 7, opacity: 1, lineJoin: 'round' }).addTo(navLayer);
   const extras = glLayerGroup().addTo(navLayer);
   drawKmMarkers(route, n.color, extras);
   n.userMarker = glMarker(route.latlngs[0], { icon: glDivIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }), zIndexOffset: 1000, interactive: false }).addTo(navLayer);
@@ -1783,6 +1818,11 @@ async function startRun({ demo }) {
       ? 'Screen stays on during the run. Keep this page open; directions stop if you lock the phone or switch apps.'
       : 'Keep the screen on and this page open, or directions stop. Turn off auto-lock for the run if you can.';
   if (!voice.available) $('navNote').textContent = 'This browser can\u2019t speak, so directions are shown on screen only.';
+  // The note is read as the run starts and then makes room for the map. (That the browser cannot
+  // speak changes how the whole run is followed: that one stays.)
+  $('navNote').hidden = false;
+  clearTimeout(noteTimer);
+  if (voice.available) noteTimer = setTimeout(() => { if (nav.active === n) $('navNote').hidden = true; }, NOTE_MS);
 
   render(navigator_.start());
   // The run on the Lock Screen (iPhone, iOS 16.1+) and on a paired Apple Watch (with a tap on the
@@ -1868,7 +1908,7 @@ function maybeReroute(n, fix) {
 function followNewLine(n, fresh) {
   n.lines?.forEach((l) => l.remove());
   n.lines = [
-    glPolyline(fresh.latlngs, { color: '#fff', weight: 11, opacity: 0.95, lineJoin: 'round' }).addTo(navLayer),
+    glPolyline(fresh.latlngs, { color: runCasing(), weight: 11, opacity: 0.95, lineJoin: 'round' }).addTo(navLayer),
     glPolyline(fresh.latlngs, { color: n.color, weight: 7, opacity: 1, lineJoin: 'round' }).addTo(navLayer),
   ];
   n.doneLine?.bringToFront?.();
@@ -2025,10 +2065,12 @@ function render(v) {
     if (n.follow) {
       const turn = settings.headingUp && n.heading != null;
       setMapRotation(turn ? n.heading : null, { move: false });
-      // The runner sits in the lower part of the screen with the way ahead above them.
-      const centre = turn ? aheadOf(pos, n.heading, 0.18 * map.getSize().y * metresPerPixel(pos[0], map.getZoom())) : pos;
+      // The runner is kept in the part of the map that can be seen: what the turn banner and the
+      // panel leave free (runMapPadding). With the way ahead up, they sit in the lower part of it.
+      const { free, ...pad } = runMapPadding();
+      const centre = turn ? aheadOf(pos, n.heading, 0.2 * free * metresPerPixel(pos[0], map.getZoom())) : pos;
       // One glide per fix: centre and bearing together, at the zoom the runner chose.
-      map.follow(centre, { bearing: turn ? n.heading : 0, animate: !n.demo || n.rate <= 6 });
+      map.follow(centre, { bearing: turn ? n.heading : 0, animate: !n.demo || n.rate <= 6, padding: pad });
     }
   }
   if (v.routeDone && n.demo && !n.done) { n.done = true; setTimeout(endRun, 1200); } // a demo ends itself
@@ -2063,7 +2105,8 @@ function showFinish() {
     <div><b>${fmtTime(v.elapsed)}</b><span>time</span></div>
     <div><b>${U.pace(v.pace)}</b><span>${U.paceLabel()}</span></div>`;
   $('finishTitle').textContent = n.navigator.routeDone ? 'Run complete' : 'Run ended';
-  $('finishSub').textContent = n.demo ? 'Demo runs are not kept.' : 'Keep this run in your journal?';
+  $('finishSub').textContent = n.demo ? 'Demo runs are not kept.' : '';
+  $('finishSub').hidden = !n.demo; // Save run and Delete run ask the question themselves
   $('finishSave').hidden = n.demo;
   $('finishDelete').hidden = n.demo;
   // Away from the start, with a way back to it: the card offers it (see #finishHome).
@@ -2083,6 +2126,7 @@ $('finishSave').addEventListener('click', async () => {
   $('finishHome').hidden = true;
   $('finishDelete').hidden = true;
   $('finishSub').textContent = n.savedRun ? 'Saved to My runs.' : 'The run could not be saved.';
+  $('finishSub').hidden = false;
   $('finishShare').hidden = !n.savedRun;
   $('finishDone').hidden = false;
 });
@@ -2189,6 +2233,7 @@ function closeRun() {
   n.live?.end(liveState(n.navigator.view()));
   n.watch?.end(liveState(n.navigator.view()));
   setMapRotation(null);
+  map.setPadding(null); // the whole map again: planning places things by its own measures
   clearInterval(n.timer);
   voice.stop();
   voice.onSay = null;
@@ -2207,7 +2252,10 @@ function closeRun() {
   if (state.routes[state.selected]) map.fitBounds(glBounds(state.routes[state.selected].latlngs), mapPadding());
 }
 
+const NOTE_MS = 10000; // how long the note of a run is shown at its start
+let noteTimer = null;
 function setPaused(p) {
+  $('reportRunBtn').hidden = !p; // "Something wrong here? Report it" is offered while the runner stands still
   $('pauseBtn').classList.toggle('paused', p);
   $('pauseBtn').querySelector('span').textContent = p ? 'Resume' : 'Pause';
 }
@@ -2263,6 +2311,32 @@ map.on('dragstart', () => {
 // ---- Heading-up map: the map's bearing follows the runner's course; street names stay upright ----
 let mapRot = null; // degrees the map is turned (the course that points up), or null when north is up
 // `move: false` only records the state: the follow() call that comes next turns the map.
+// What lies over the map during a run, in pixels from each edge: the turn banner (with its
+// caption) at the top and the panel at the bottom on a phone held upright; on a wide screen, and
+// on a phone held sideways, the panel is a column at one side. It is measured from the pieces
+// themselves at every fix, so it is right when the banner grows to two lines, on a taller panel
+// in the iPhone app, and when the phone is turned. At least a strip of the map is always left.
+function runMapPadding() {
+  const size = map.getSize(), W = size.x || window.innerWidth, H = size.y || window.innerHeight; // the map fills the window
+  const pad = { top: 0, bottom: 0, left: 0, right: 0 };
+  const box = (q) => { const el = document.querySelector(q); return el && el.getClientRects().length ? el.getBoundingClientRect() : null; };
+  const panel = box('.nav-bottom'), banner = box('.nav-top');
+  if (panel) {
+    if (panel.width >= W * 0.7) pad.bottom = Math.max(0, H - panel.top); // a band across the foot
+    else if (panel.left + panel.width / 2 < W / 2) pad.left = Math.max(0, panel.right); // a column at the left
+    else pad.right = Math.max(0, W - panel.left); // a column at the right
+  }
+  // The banner counts where it lies over the part still free (in a column it is above the panel, and the side has it covered).
+  if (banner) {
+    const from = Math.max(banner.left, pad.left), to = Math.min(banner.right, W - pad.right), span = W - pad.left - pad.right;
+    if (span > 0 && (to - from) / span > 0.5) pad.top = Math.max(0, banner.bottom);
+  }
+  const least = 96; // never pad the whole map away
+  if (H - pad.top - pad.bottom < least) { pad.top = Math.max(0, Math.min(pad.top, H - pad.bottom - least)); pad.bottom = Math.max(0, Math.min(pad.bottom, H - pad.top - least)); }
+  if (W - pad.left - pad.right < least) { pad.left = Math.max(0, Math.min(pad.left, W - pad.right - least)); pad.right = Math.max(0, Math.min(pad.right, W - pad.left - least)); }
+  pad.free = H - pad.top - pad.bottom; // the height of what can be seen
+  return pad;
+}
 function setMapRotation(heading, { move = true } = {}) {
   const body = document.body;
   if (heading == null) {
@@ -2315,7 +2389,6 @@ function setMode(mode) {
   for (const b of $('landscape').querySelectorAll('[data-pref]')) b.setAttribute('aria-pressed', String(!!state.prefs[b.dataset.pref]));
   // The tour is the mode already (the badge at the top says so): the sheet only says what it does.
   $('landscapeLabel').textContent = tour ? 'Landmarks on the way' : 'Landscape';
-  $('landscapeHint').textContent = tour ? '' : 'pick any';
   $('tourNote').hidden = !tour;
   $('modeBadge').textContent = tour ? 'Explorer tour' : 'Free-flow run';
   updateGoButton();
@@ -2999,10 +3072,10 @@ $('runPicBtn').addEventListener('click', async () => {
     runMapLayer = glLayerGroup().addTo(runMap);
   }
   runMapLayer.clearLayers();
-  if (r.track?.length > 1) glPolyline(r.track, { color: '#fff', weight: 9, opacity: 0.9 }).addTo(runMapLayer);
-  glPolyline(pts, { color: r.track?.length > 1 ? '#ff5a36' : '#94a3b8', weight: 5 }).addTo(runMapLayer);
-  glCircleMarker(pts[0], { radius: 7, color: '#fff', weight: 3, fillColor: '#ff5a36', fillOpacity: 1 }).addTo(runMapLayer);
-  glCircleMarker(pts[pts.length - 1], { radius: 7, color: '#fff', weight: 3, fillColor: '#0f172a', fillOpacity: 1 }).addTo(runMapLayer);
+  if (r.track?.length > 1) glPolyline(r.track, { color: RUN_CASING, weight: 9, opacity: 0.9 }).addTo(runMapLayer);
+  glPolyline(pts, { color: r.track?.length > 1 ? SIGNAL : DONE_GREY, weight: 5 }).addTo(runMapLayer);
+  glCircleMarker(pts[0], { radius: 7, color: '#fff', weight: 3, fillColor: SIGNAL, fillOpacity: 1 }).addTo(runMapLayer);
+  glCircleMarker(pts[pts.length - 1], { radius: 7, color: '#fff', weight: 3, fillColor: MAP_INK, fillOpacity: 1 }).addTo(runMapLayer);
   runMap.invalidateSize();
   runMap.fitBounds(glBounds(pts), { padding: [30, 30] });
   setTimeout(() => { runMap.invalidateSize(); runMap.fitBounds(glBounds(pts), { padding: [30, 30] }); }, 150);
@@ -3046,7 +3119,7 @@ applyUnits();
 applyLanguage();
 watchLanguage();
 syncLayers(); // whatever opened first (the welcome page, the profile, the cover) is the only layer in reach
-window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute };
+window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding };
 
 // Arriving somewhere new: try to find the runner right away.
 if (!state.linkStart) locate({ quiet: true });

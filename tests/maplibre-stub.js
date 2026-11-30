@@ -58,7 +58,10 @@
     getZoom() { return this._view.zoom; }
     getCenter() { const [lng, lat] = this._view.center; return { lng, lat }; }
     getBearing() { return this._view.bearing; }
-    jumpTo(o) { if (o.center) this._view.center = toLngLat(o.center); if (o.zoom != null) this._view.zoom = o.zoom; if (o.bearing != null) this._view.bearing = o.bearing; this._render(); return this; }
+    jumpTo(o) { if (o.padding) this._view.padding = { top: 0, bottom: 0, left: 0, right: 0, ...o.padding }; if (o.center) this._view.center = toLngLat(o.center); if (o.zoom != null) this._view.zoom = o.zoom; if (o.bearing != null) this._view.bearing = o.bearing; this._render(); return this; }
+    // What lies over the map: the centre is drawn in the middle of the part left free, as MapLibre does.
+    setPadding(p) { this._view.padding = { top: 0, bottom: 0, left: 0, right: 0, ...p }; this._render(); return this; }
+    getPadding() { return this._view.padding || { top: 0, bottom: 0, left: 0, right: 0 }; }
     easeTo(o) { this._lastEase = o; return this.jumpTo(o); } // remembered, so a test can see what was asked (an offset, a duration)
     fitBounds(b, o = {}) {
       const pad = typeof o.padding === 'number' ? { top: o.padding, bottom: o.padding, left: o.padding, right: o.padding } : { top: 20, bottom: 20, left: 20, right: 20, ...(o.padding || {}) };
@@ -77,11 +80,13 @@
     }
     project(ll) { const [x, y] = this._px(toLngLat(ll)); return { x, y }; }
     _px(lngLat) {
-      const W = this._el.clientWidth || 390, H = this._el.clientHeight || 700;
+      const W = this._el.clientWidth || window.innerWidth, H = this._el.clientHeight || window.innerHeight /* the map fills the window; its box has no height of its own without MapLibre's stylesheet */;
       const [cx, cy] = proj(this._view.center, this._view.zoom);
       const [x, y] = proj(lngLat, this._view.zoom);
       const dx = x - cx, dy = y - cy, a = (-this._view.bearing * Math.PI) / 180;
-      return [W / 2 + dx * Math.cos(a) - dy * Math.sin(a), H / 2 + dx * Math.sin(a) + dy * Math.cos(a)];
+      const pad = this._view.padding || { top: 0, bottom: 0, left: 0, right: 0 };
+      const mx = (pad.left + (W - pad.right)) / 2, my = (pad.top + (H - pad.bottom)) / 2; // the middle of what the padding leaves free
+      return [mx + dx * Math.cos(a) - dy * Math.sin(a), my + dx * Math.sin(a) + dy * Math.cos(a)];
     }
     // ---- sources and layers ----
     addSource(id, src) { this._sources.set(id, { data: src.data, setData: (d) => { this._sources.get(id).data = d; this._render(); } }); }

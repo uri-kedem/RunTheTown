@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#111315" />
     <title>RunTheTown</title>
     <link rel="icon" type="image/png" href="img/favicon.e34a6874.png" />
-    <link rel="manifest" href="manifest.webmanifest?v=6bcfeb2b" />
+    <link rel="manifest" href="manifest.webmanifest?v=37145ff2" />
     <!-- Installed-app (PWA) settings for iPhone: full screen, dark status bar, home-screen icon -->
     <link rel="apple-touch-icon" href="img/icon-180.1901e532.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,9 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RunTheTown" />
     <link rel="stylesheet" href="js/vendor/maplibre-gl.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/style.css?v=6bcfeb2b" />
+    <link rel="stylesheet" href="css/style.css?v=37145ff2" />
   </head>
   <body data-view="home">
     <!-- Artwork lives in img/: logo.png / logo-white.png (the full logo), mark.png / mark-white.png (the R with the runner: Running mode),
@@ -47,7 +45,7 @@
       <button type="button" class="rail-item" data-nav="settings">
         <img class="ic mark" src="img/settings-outline.275165ab.png" alt="" /><span>Settings</span>
       </button>
-      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="6bcfeb2b">6bcfeb2b</span></div>
+      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="37145ff2">37145ff2</span></div>
     </nav>
 
     <!-- Cover page -->
@@ -96,9 +94,9 @@
           <path d="M-20 560 C120 500 160 640 300 600 S520 520 640 560 L640 900 L-20 900Z" fill="#1f3a3a" opacity="0.55" />
           <path d="M380 0 C320 160 460 260 400 420 S300 700 420 900" stroke="#223a52" stroke-width="22" fill="none" opacity="0.8" />
           <g transform="translate(300 450) scale(0.74) translate(-300 -450)">
-          <path d="M60 170 C120 120 200 150 260 110 S380 120 410 200 S360 330 420 380 S520 470 470 560 S300 640 260 720 S150 760 120 660 S60 560 100 450 S30 300 60 170Z" fill="none" stroke="#ff5a36" stroke-width="26" stroke-linejoin="round" opacity="0.45" filter="url(#glow)" />
+          <path d="M60 170 C120 120 200 150 260 110 S380 120 410 200 S360 330 420 380 S520 470 470 560 S300 640 260 720 S150 760 120 660 S60 560 100 450 S30 300 60 170Z" fill="none" stroke="#ff5500" stroke-width="26" stroke-linejoin="round" opacity="0.45" filter="url(#glow)" />
           <path d="M60 170 C120 120 200 150 260 110 S380 120 410 200 S360 330 420 380 S520 470 470 560 S300 640 260 720 S150 760 120 660 S60 560 100 450 S30 300 60 170Z" fill="none" stroke="#ff7a4f" stroke-width="7" stroke-linejoin="round" />
-          <circle cx="260" cy="720" r="15" fill="#fff" stroke="#ff5a36" stroke-width="6" />
+          <circle cx="260" cy="720" r="15" fill="#fff" stroke="#ff5500" stroke-width="6" />
           </g>
         </svg>
       </aside>
@@ -392,7 +390,7 @@
 
         <!-- Running mode: streets (loops from here), laps (a track, stadium or park loop nearby) or one way (to a place) -->
         <div class="field" id="runStyleField">
-          <div class="field-head"><label id="runStyleLabel">How do you want to run?</label></div>
+          <label id="runStyleLabel" class="sr-only">How do you want to run?</label>
           <div class="run-styles" id="runStyle" role="radiogroup" aria-labelledby="runStyleLabel">
             <button type="button" data-style="streets" role="radio" aria-checked="true" class="on">
               <b>Streets</b><small>Loops from here on promenades, parks and quiet streets</small>
@@ -426,7 +424,7 @@
         <div class="spots-empty" id="spotsEmpty" hidden>No athletics track, stadium or park loop was found within 8 km of this start. Try another start, or run the streets.</div>
 
         <div class="field streets-only">
-          <div class="field-head plan-head"><span></span><div class="segmented plan-by" id="planBy" role="radiogroup" aria-label="Plan by distance or by time"><button type="button" data-v="km" role="radio" aria-checked="true" class="on">Distance</button><button type="button" data-v="min" role="radio" aria-checked="false">Time</button></div><span class="hint" id="distanceHint">1–42.2 km</span></div>
+          <div class="field-head plan-head"><span></span><div class="segmented plan-by" id="planBy" role="radiogroup" aria-label="Plan by distance or by time"><button type="button" data-v="km" role="radio" aria-checked="true" class="on">Distance</button><button type="button" data-v="min" role="radio" aria-checked="false">Time</button></div><span class="hint" id="distanceHint" hidden>1–42.2 km</span></div>
           <div class="distance-value" id="distanceBox">
             <input id="distanceInput" type="text" inputmode="decimal" autocomplete="off" value="5" placeholder="10"
               aria-label="Distance in kilometers" aria-describedby="distanceMsg" />
@@ -439,7 +437,7 @@
 
         <!-- Running mode: the landscape options. Sightseeing tour: only the tour itself, as the mode. -->
         <div class="field streets-only" id="landscapeField">
-          <div class="field-head"><label id="landscapeLabel">Landscape</label><span class="hint" id="landscapeHint">pick any</span></div>
+          <div class="field-head"><label id="landscapeLabel">Landscape</label></div>
           <div class="chips" id="landscape" role="group" aria-labelledby="landscapeLabel">
             <button type="button" data-pref="green" aria-pressed="false"><i class="dot green"></i>Parks &amp; green</button>
             <button type="button" data-pref="water" aria-pressed="false"><i class="dot water"></i>Waterfront</button>
@@ -484,8 +482,6 @@
     <div class="ask" id="routeAsk" role="dialog" aria-modal="true" aria-labelledby="routeAskName" tabindex="-1" hidden>
       <div class="ask-card route-card-pop">
         <div class="ask-title" id="routeAskName"></div>
-        <div class="route-pop-dist"><b id="routeAskDist"></b> <span id="routeAskUnit">km</span></div>
-        <ul class="route-pop-facts" id="routeAskFacts"></ul>
         <button type="button" class="primary" id="startRunBtn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>Start run with voice guidance
         </button>
@@ -495,10 +491,10 @@
         </button>
         <div class="route-pop-note" id="saveRouteNote" hidden></div>
         <div class="route-pop-foot">
-          <button type="button" class="link" id="routeAskClose">Back to the routes</button>
           <button type="button" class="link" id="voiceBtn" data-nav="settings">Voice</button>
-          <button type="button" class="link" id="reportRouteBtn">Report a problem</button>
           <button type="button" class="link" id="demoRunBtn">Demo run (no GPS)</button>
+          <button type="button" class="link" id="reportRouteBtn">Report a problem</button>
+          <button type="button" class="link" id="routeAskClose">Back to the routes</button>
         </div>
       </div>
     </div>
@@ -542,7 +538,7 @@
           <button type="button" id="endBtn" class="danger"><span>End run</span></button>
         </div>
         <div class="nav-note" id="navNote"></div>
-        <div class="nav-foot"><button type="button" class="link" id="homeBtn">Take me back to the start</button><button type="button" class="link" id="reportRunBtn">Something wrong here? Report it</button></div>
+        <div class="nav-foot"><button type="button" class="link" id="homeBtn">Take me back to the start</button><button type="button" class="link" id="reportRunBtn" hidden>Something wrong here? Report it</button></div>
       </div>
       <div class="nav-finish" id="navFinish" role="dialog" aria-modal="true" aria-labelledby="finishTitle" tabindex="-1" hidden>
         <div class="finish-card">
@@ -641,6 +637,6 @@
 
     <script src="js/vendor/maplibre-gl.js"></script>
     <script src="js/vendor/capacitor.js"></script>
-    <script src="js/bundle.js?v=6bcfeb2b"></script>
+    <script src="js/bundle.js?v=37145ff2"></script>
   </body>
 </html>

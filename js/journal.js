@@ -175,20 +175,20 @@ export function drawShareCard(run, { title = 'RunTheTown', stats = [], who = '' 
   c.width = W;
   c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = '#0f172a';
+  g.fillStyle = '#111315';
   g.fillRect(0, 0, W, H);
   return new Promise((resolve) => {
     const finish = () => {
       g.fillStyle = '#fff';
-      g.font = '800 64px Inter, -apple-system, Helvetica, Arial, sans-serif';
+      g.font = '800 64px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
       g.fillText(run.name, 60, 860, W - 120);
-      g.font = '500 34px Inter, -apple-system, Helvetica, Arial, sans-serif';
-      g.fillStyle = '#94a3b8';
+      g.font = '500 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+      g.fillStyle = '#a9afb8';
       g.fillText([who, new Date(run.time).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' · '), 60, 915, W - 120);
       // One size for all the figures: the largest that lets the widest one (a time over an
       // hour, "1:03:34") fit its column with a gap, so the figures never run into each other.
       const col = (W - 120) / Math.max(1, stats.length);
-      const figure = (px) => `800 ${px}px Inter, -apple-system, Helvetica, Arial, sans-serif`;
+      const figure = (px) => `800 ${px}px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif`;
       let size = 88;
       g.font = figure(size);
       const widest = Math.max(0, ...stats.map(([value]) => g.measureText(String(value)).width));
@@ -198,19 +198,19 @@ export function drawShareCard(run, { title = 'RunTheTown', stats = [], who = '' 
         g.fillStyle = '#fff';
         g.font = figure(size);
         g.fillText(value, x, 1090);
-        g.fillStyle = '#94a3b8';
-        g.font = '500 32px Inter, -apple-system, Helvetica, Arial, sans-serif';
+        g.fillStyle = '#a9afb8';
+        g.font = '500 32px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
         g.fillText(label, x, 1140);
       });
-      g.fillStyle = '#ff5a36';
-      g.font = '800 40px Inter, -apple-system, Helvetica, Arial, sans-serif';
+      g.fillStyle = '#ff5500';
+      g.font = '800 40px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
       g.fillText(title, 60, 1270);
-      g.fillStyle = '#64748b';
-      g.font = '500 26px Inter, -apple-system, Helvetica, Arial, sans-serif';
+      g.fillStyle = '#646a73';
+      g.font = '500 26px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
       g.fillText('Routes for runners in a new city · Map © OpenStreetMap', 60, 1312);
       resolve(c.toDataURL('image/jpeg', 0.88));
     };
-    if (!run.picture) { g.fillStyle = '#1e293b'; g.fillRect(60, 60, W - 120, 700); finish(); return; }
+    if (!run.picture) { g.fillStyle = '#181b20'; g.fillRect(60, 60, W - 120, 700); finish(); return; }
     const img = new Image();
     img.onload = () => {
       // The route picture, cover-fitted into a rounded frame.
@@ -306,10 +306,10 @@ export async function drawRunPicture(run, { snapshot = null, width = 640, height
     g.fillRect(0, 0, width, height);
     // What was run, in orange; the planned line stands in only for a run with no GPS track.
     const ran = r.track?.length > 1 ? r.track : r.latlngs;
-    line(ran, '#fff', 10); line(ran, '#ff5a36', 6);
+    line(ran, '#111315', 10); line(ran, '#ff5500', 6); // the orange track with its dark edge, as on the run
     const s = (r.track?.length ? r.track : r.latlngs)[0];
     const e = (r.track?.length ? r.track : r.latlngs).slice(-1)[0];
-    for (const [p, fill] of [[e, '#0f172a'], [s, '#ff5a36']]) {
+    for (const [p, fill] of [[e, '#111315'], [s, '#ff5500']]) {
       const [x, y] = px(p[0], p[1]);
       g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
       g.beginPath(); g.arc(x, y, 5.5, 0, Math.PI * 2); g.fillStyle = fill; g.fill();

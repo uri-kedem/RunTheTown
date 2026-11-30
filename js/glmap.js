@@ -205,7 +205,19 @@ export function glMarker(latlng, opts = {}) {
     on(ev, fn) { mk._on[ev] = fn; return mk; },
     setLatLng(p) { mk._ll = toLngLat(p); if (mk._m) mk._m.setLngLat(mk._ll); return mk; },
     getLatLng() { const ll = mk._m ? mk._m.getLngLat() : { lng: mk._ll[0], lat: mk._ll[1] }; return { lat: ll.lat, lng: ll.lng }; },
-    bindPopup(html, o = {}) { mk._popupHtml = html; mk._popupOpts = o; if (mk._m) mk._m.setPopup(mk._makePopup()); return mk; },
+    bindPopup(html, o = {}) { mk._popupHtml = html; mk._popupOpts = o; if (mk._m) { mk._m.setPopup(mk._makePopup()); mk._dress(); } return mk; },
+    // A marker that can be dragged or opened is a control: it answers a finger in a 44-point
+    // area (.rtt-live in style.css) and keeps its stop in the keyboard's order. One that only
+    // marks a spot (a kilometre dot, the runner's own dot) is neither: the "Map marker" label
+    // and the tab stop MapLibre gives every marker are taken off it.
+    _dress() {
+      const el = mk._m?.getElement();
+      if (!el) return;
+      const live = !!mk._opts.draggable || mk._popupHtml != null;
+      el.classList.toggle('rtt-live', live);
+      if (live) { el.setAttribute('tabindex', '0'); el.removeAttribute('aria-hidden'); if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', 'Map marker'); }
+      else { el.removeAttribute('tabindex'); el.removeAttribute('aria-label'); el.removeAttribute('role'); el.setAttribute('aria-hidden', 'true'); }
+    },
     setPopupContent(html) { mk._popupHtml = html; const p = mk._m?.getPopup(); if (p) p.setHTML(html); return mk; },
     // One popup at a time, as on the old map: opening this one closes the others.
     openPopup() { const p = mk._m?.getPopup(); if (p && !p.isOpen()) { mk._parent?._map?.closePopup(); mk._m.togglePopup(); } return mk; },
@@ -219,8 +231,8 @@ export function glMarker(latlng, opts = {}) {
       return p;
     },
     dragging: {
-      disable() { mk._m?.setDraggable(false); mk._opts.draggable = false; },
-      enable() { mk._m?.setDraggable(true); mk._opts.draggable = true; },
+      disable() { mk._m?.setDraggable(false); mk._opts.draggable = false; mk._dress(); },
+      enable() { mk._m?.setDraggable(true); mk._opts.draggable = true; mk._dress(); },
     },
   };
   return mk;
@@ -301,6 +313,7 @@ export function glCreateMap(id, { zoomControl = false, attributionControl = true
       if (mk._popupHtml != null) mk._m.setPopup(mk._makePopup());
       mk._m.on('dragend', () => { mk._ll = [mk._m.getLngLat().lng, mk._m.getLngLat().lat]; mk._on.dragend?.({}); });
       mk._m.addTo(m._gl);
+      mk._dress();
     },
     // ---- the Leaflet-like surface the app uses ----
     // `offset` [x, y] in pixels shows the centre that far from the middle of the map: the app
@@ -318,13 +331,18 @@ export function glCreateMap(id, { zoomControl = false, attributionControl = true
      * One camera move per GPS fix while following the runner: centre, the zoom the runner
      * chose and the bearing (the course that points up; 0 for north up) travel together in
      * a linear ease as long as a fix interval, so the map glides instead of jumping.
+     * `padding` ({ top, bottom, left, right } in pixels) is what lies over the map: the
+     * centre is then the middle of the part left free. It stays until setPadding() clears it.
      */
-    follow(center, { bearing = 0, animate = true, durationMs = 900 } = {}) {
+    follow(center, { bearing = 0, animate = true, durationMs = 900, padding = null } = {}) {
       const o = { center: toLngLat(center), zoom: m._zoomTarget ?? m._gl.getZoom(), bearing };
+      if (padding) o.padding = padding;
       m._animating = animate && m._ready;
       if (m._animating) m._gl.easeTo({ ...o, duration: durationMs, easing: (t) => t, essential: true }); else m._gl.jumpTo(o);
       return m;
     },
+    /** What lies over the map, in pixels; nothing given puts the centre back in the middle of the whole map. */
+    setPadding(padding = null) { m._gl.setPadding(padding || { top: 0, bottom: 0, left: 0, right: 0 }); return m; },
     getZoom() { return (m._zoomTarget ?? m._gl.getZoom()) + ZOOM_SHIFT; },
     getCenter() { const c = m._gl.getCenter(); return { lat: c.lat, lng: c.lng }; },
     getSize() { return { x: el.clientWidth, y: el.clientHeight }; },

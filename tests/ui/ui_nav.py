@@ -176,9 +176,15 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{S}/nav-0b-laps-first.png')
     # The route is picked when it arrives and says what a tap does: one tap opens the pop-up with the facts and the Start button
     assert pg.eval_on_selector_all('.card .card-go','e=>e.filter(x=>getComputedStyle(x).visibility==="visible").map(x=>x.textContent)')==['Choose this route'], 'the picked route must show "Choose this route"'
+    assert pg.text_content('#resultsNote').endswith('Tap a route to see it on the map, then choose it.'), 'until a route has been tapped, a line under the routes says how to choose one'
     pg.click('.card:nth-child(1)'); pg.wait_for_timeout(200)
     assert pg.is_visible('#routeAsk'), 'one tap on the picked route must open its pop-up'
-    print('route pop-up:', pg.is_visible('#routeAsk'), '|', pg.text_content('#routeAskName'), pg.text_content('#routeAskDist'), 'km |', pg.eval_on_selector_all('#routeAskFacts li','e=>e.map(x=>x.textContent)'))
+    print('route pop-up:', pg.is_visible('#routeAsk'), '|', pg.text_content('#routeAskName'), '| card:', pg.eval_on_selector('.card.on .card-dist','e=>e.textContent'), pg.eval_on_selector_all('.card.on li','e=>e.map(x=>x.textContent)'))
+    # DISTILL (Nov 30, 2026): the sheet of a chosen route says only what the card does not: its name as the title, run it
+    # now or download it for later, and one quiet row. The distance and the facts stay on the card, said once.
+    sheet=pg.evaluate("(() => { const s = document.querySelector('#routeAsk .ask-card'); return { repeats: !!s.querySelector('#routeAskDist, #routeAskFacts, .route-pop-dist, .route-pop-facts'), actions: [...s.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.id) }; })()")
+    print('DISTILL route sheet:', sheet)
+    assert not sheet['repeats'] and sheet['actions'][:2]==['startRunBtn','saveRouteBtn'] and sheet['actions'][2:]==['voiceBtn','demoRunBtn','reportRouteBtn','routeAskClose'], sheet
     pg.screenshot(path=f'{S}/nav-0e-popup.png')
     print('voice link:', pg.text_content('#voiceBtn'))
     pg.click('#voiceBtn'); pg.wait_for_timeout(200)
@@ -194,7 +200,7 @@ with sync_playwright() as p:
     pg.click('#setWarn [data-v="300"]'); pg.click('#setQuiet'); pg.click('#setQuiet')
     print('saved settings:', pg.evaluate('localStorage.getItem("rtt-settings")'))
     pg.click('#settingsBack'); pg.wait_for_timeout(150)
-    print('miles on the pop-up:', pg.text_content('#routeAskDist'), pg.text_content('#routeAskUnit'), '| voice link:', pg.text_content('#voiceBtn'), '| card:', pg.eval_on_selector('.card.on .card-dist','e=>e.textContent'), '| stat labels:', pg.text_content('#statDistLabel'), pg.text_content('#statPaceLabel'))
+    print('miles: voice link:', pg.text_content('#voiceBtn'), '| card:', pg.eval_on_selector('.card.on .card-dist','e=>e.textContent'), '| stat labels:', pg.text_content('#statDistLabel'), pg.text_content('#statPaceLabel'))
     pg.evaluate('window.__spoken.length=0')
     print('route pop-up still open behind the voice dialog:', pg.is_visible('#routeAsk'))
     pg.click('#reportRouteBtn'); pg.wait_for_timeout(150)
@@ -218,7 +224,7 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{S}/nav-0e-oneway.png')
     # The demo run follows it like any route and ends at the finish, said as the destination.
     open_route(pg)
-    print('one-way pop-up:', pg.text_content('#routeAskName'), '|', pg.eval_on_selector_all('#routeAskFacts li','e=>e.map(x=>x.textContent)'))
+    print('one-way pop-up:', pg.text_content('#routeAskName'), '|', pg.eval_on_selector_all('.card.on li','e=>e.map(x=>x.textContent)'))
     pg.evaluate('window.__spoken.length=0')
     pg.click('#demoRunBtn'); pg.wait_for_timeout(300); pg.click('#navDemo')  # x6 -> x15
     pg.wait_for_function("!document.getElementById('navFinish').hidden", timeout=90000)
@@ -235,7 +241,7 @@ with sync_playwright() as p:
     # Sightseeing is a mode of its own: enter the tour from the menu, and only Sightseeing stays on display (locked on).
     pg.click('#appMenu'); pg.wait_for_timeout(250); pg.click('.rail-item[data-nav="tour"]'); pg.wait_for_timeout(300)
     assert pg.is_hidden('#landscape') and pg.text_content('#landscapeLabel')=='Landmarks on the way' and pg.text_content('#goBtn')=='Find my tour routes' and pg.is_visible('#tourNote') and pg.text_content('#modeBadge')=='Explorer tour', 'inside the tour the sheet offers no single-choice "Mode": it says what the tour does, and the button names the tour'
-    print('TOUR MODE chips:', vis(), '| label:', pg.text_content('#landscapeLabel'), '| hint:', pg.text_content('#landscapeHint'), '| note shown:', pg.is_visible('#tourNote'), '| prefs:', pg.evaluate('JSON.stringify(window.__rtt.state.prefs)'), '| badge:', pg.text_content('#modeBadge'), '| go:', pg.text_content('#goBtn'))
+    print('TOUR MODE chips:', vis(), '| label:', pg.text_content('#landscapeLabel'), '| note shown:', pg.is_visible('#tourNote'), '| prefs:', pg.evaluate('JSON.stringify(window.__rtt.state.prefs)'), '| badge:', pg.text_content('#modeBadge'), '| go:', pg.text_content('#goBtn'))
     pg.screenshot(path=f'{S}/nav-0d-tour-prefs.png')
     print('search hidden after start set:', pg.is_hidden('#searchForm'), '| start-point button:', pg.is_visible('#mapBack'))
     pg.click('#goBtn'); pg.wait_for_selector('#resultsView:not([hidden]) .card', timeout=30000); pg.wait_for_timeout(500)
@@ -261,7 +267,7 @@ with sync_playwright() as p:
     pg.click('.card:nth-child(2)'); pg.wait_for_timeout(250)
     assert pg.is_visible('#routeAsk') and pg.text_content('#routeAskName')==pg.text_content('.card:nth-child(2) .card-name'), 'the second tap opens the pop-up of that route'
     pg.click('#routeAskClose'); pg.wait_for_timeout(200)
-    assert pg.text_content('#resultsNote').endswith('Tap a route to see it on the map, then choose it.'), 'the line under the routes says how to choose one'
+    assert 'Tap a route' not in pg.text_content('#resultsNote'), 'once a route has been tapped, the line that says how to choose one is put away'
     open_route(pg); pg.wait_for_timeout(1300)
     print('STORIES on the tour route:', pg.evaluate("(() => { const r = window.__rtt.state.routes[window.__rtt.state.selected]; return (r.sights||[]).map(s => s.name + ': ' + (s.story ? s.story.slice(0, 40) + '…' : s.story)); })()"))
     pg.click('#routeAskClose'); pg.wait_for_timeout(200)
@@ -288,9 +294,38 @@ with sync_playwright() as p:
     # back to the first route for the rest of the test: tap it -> pop-up -> demo
     open_route(pg)
     print('pop-up for route 1:', pg.is_visible('#routeAsk'), pg.text_content('#routeAskName'))
+    # DESIGN (Nov 30, 2026): the routes offered are never the orange of the primary action, on their cards and on the
+    # map alike; a card says its kind of route beside the distance, not over the name.
+    offered=pg.evaluate("(() => { const cards = [...document.querySelectorAll('#cards .card')]; return { c: cards.map((c) => c.style.getPropertyValue('--c')), strokes: [...new Set([...document.querySelectorAll('#map polyline')].map((l) => l.getAttribute('stroke')))], badgeInDist: cards.every((c) => !c.querySelector('.card-top .badge')), swatch: getComputedStyle(cards[0].querySelector('.swatch')).backgroundColor }; })()")
+    print('DESIGN routes offered:', offered)
+    assert offered['c'][0]=='var(--route-1)' and offered['swatch']=='rgb(11, 95, 255)', offered
+    # (the lines take the day's colours or the night's from the map itself, which is dark after 19:00)
+    blue,edge=('#5c9dff','#0a0c0e') if pg.evaluate("window.__rtt.map.theme")=='dark' else ('#0b5fff','#fff')
+    assert blue in offered['strokes'] and edge in offered['strokes'] and '#ff5500' not in offered['strokes'], 'a route on offer is drawn in its own colour for the map at this hour, never in the orange'
+    assert offered['badgeInDist'], 'the kind of route sits on the distance line, not over the name'
     # ---- demo run ----
     pg.click('#demoRunBtn'); pg.wait_for_timeout(300)
     print('body navigating:', pg.evaluate("document.body.classList.contains('navigating')"), 'wake:', pg.evaluate('window.__wake'))
+    # DESIGN: the route being run is always the orange, over a dark edge; the turn banner is the dark panel with the
+    # arrow in the orange; the numbers of the run have even digits.
+    run_look=pg.evaluate("(() => { const cs = (q) => getComputedStyle(document.querySelector(q)); return { strokes: [...new Set([...document.querySelectorAll('#map polyline')].map((l) => l.getAttribute('stroke')))], banner: cs('.nav-banner').backgroundColor, arrow: cs('.nav-arrow').color, digits: cs('#statDist').fontVariantNumeric, strip: cs('#statTime').fontVariantNumeric, toTurn: cs('.nav-dist').fontVariantNumeric, buttons: Math.round(document.getElementById('endBtn').getBoundingClientRect().height) }; })()")
+    print('DESIGN on the run:', run_look)
+    assert '#ff5500' in run_look['strokes'] and ('#111315' in run_look['strokes'] or '#0a0c0e' in run_look['strokes']) and blue not in run_look['strokes'], 'the route being run is the orange over a dark edge'
+    # DOT: the runner's own dot is in the part of the map that can be seen, between the turn banner and the panel
+    # (it lay under the panel: the audit of Nov 30, 2026). The map is told what lies over it, measured from the pieces.
+    where="(() => { const r = (q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; }; const d = r('.user-dot'), b = r('.nav-top'), p = r('.nav-bottom'), pad = window.__rtt.map.gl.getPadding(); return { x: d.left + d.width / 2, y: d.top + d.height / 2, banner: [b.left, b.right, b.bottom], panel: [p.left, p.top, p.right, p.width], pad: pad, w: innerWidth, h: innerHeight }; })()"
+    pg.wait_for_function("window.__rtt.map.gl.getPadding().bottom > 0", timeout=15000)  # the first fix of the run has moved the map
+    pg.wait_for_timeout(600); dot=pg.evaluate(where); print('DOT upright:', dot)
+    assert dot['panel'][3]>=dot['w']*0.7 and abs(dot['pad']['bottom']-(dot['h']-dot['panel'][1]))<=2 and abs(dot['pad']['top']-dot['banner'][2])<=2, 'the map is told how tall the panel and the banner are'
+    assert dot['banner'][2]+20<dot['y']<dot['panel'][1]-30, 'the runner\'s dot is clear of the banner and at least 30 points above the panel'
+    # The phone turned sideways during the run: the panel becomes a column at the side and the dot is in what is left.
+    pg.set_viewport_size({'width':844,'height':390}); pg.wait_for_timeout(2500); side=pg.evaluate(where); print('DOT sideways:', side)
+    assert side['panel'][3]<side['w']*0.7 and side['pad']['bottom']==0 and abs(side['pad']['right']-(side['w']-side['panel'][0]))<=2, 'sideways the panel is a column and the map is told its width'
+    assert side['x']<side['panel'][0]-20 and side['banner'][2]<side['y']<side['h']-20, 'sideways the dot is beside the panel and below the banner'
+    pg.set_viewport_size({'width':390,'height':844}); pg.wait_for_timeout(2500); again=pg.evaluate(where)
+    assert again['banner'][2]+20<again['y']<again['panel'][1]-30, 'turned upright again, the dot is back between the banner and the panel'
+    assert run_look['banner']=='rgb(17, 19, 21)' and run_look['arrow']=='rgb(255, 85, 0)', run_look
+    assert all('tabular-nums' in run_look[k] for k in ('digits','strip','toTurn')) and run_look['buttons']>=56, run_look
     # The screen is kept on for every run; there is no setting for it any more.
     assert pg.evaluate('window.__wake')>=1, 'the screen is not kept awake during the run'
     assert pg.query_selector('#setAwake') is None, 'the Keep the screen on setting is still on the page'
@@ -299,6 +334,9 @@ with sync_playwright() as p:
     print('demo badge:', pg.text_content('#navDemo'))
     pg.wait_for_timeout(9000)
     pg.screenshot(path=f'{S}/nav-2-demo.png')
+    # DISTILL: the note of the run (keep the screen on, or what the phone does when locked) is read as the run starts and
+    # then makes room for the map; the panel is shorter for it.
+    assert pg.is_hidden('#navNote') and pg.evaluate("document.getElementById('navNote').textContent.length")>20, 'the note of the run is put away once the run is under way'
     print('banner:', pg.inner_text('#navBanner').replace('\n',' | '), '| stats:', pg.inner_text('.nav-stats').replace('\n',' '))
     pg.click('#pauseBtn'); d1=pg.text_content('#statDist'); pg.wait_for_timeout(2500); d2=pg.text_content('#statDist')
     print('paused keeps distance:', d1==d2, d1, d2, '| button:', pg.text_content('#pauseBtn').strip())
@@ -351,6 +389,10 @@ with sync_playwright() as p:
     pg.wait_for_timeout(400); pg.screenshot(path=f'{S}/nav-4-off.png')
     print('OFF banner:', pg.inner_text('#navBanner').replace('\n',' | '), '| last:', spoken(pg)[-1]['text'], '| no off-route words:', not any('off the route' in x['text'] for x in spoken(pg)), '| chime ctx:', pg.evaluate('typeof AudioContext'))
     # report a problem from the run: the dialog, a reason, the stored report (the mailto: can't be followed headless)
+    # DISTILL: "Something wrong here? Report it" is offered while the run is paused, not all the time.
+    assert pg.is_hidden('#reportRunBtn') and pg.is_visible('#homeBtn'), 'on the move the panel offers the way back, not the report'
+    pg.click('#pauseBtn'); pg.wait_for_timeout(150)
+    assert pg.is_visible('#reportRunBtn'), 'paused, the report is offered'
     pg.click('#reportRunBtn'); pg.wait_for_timeout(150)
     print('report dialog:', pg.is_visible('#reportAsk'), '|', pg.text_content('#reportSub'), '| send disabled:', pg.is_disabled('#reportSend'))
     pg.click('#reportReasons [data-reason="sidewalk"]'); pg.fill('#reportNote', 'Gate locked at the park entrance')
@@ -358,6 +400,8 @@ with sync_playwright() as p:
     pg.click('#reportSend'); pg.wait_for_timeout(300)
     rep=pg.evaluate('JSON.parse(localStorage.getItem("rtt-reports")||"[]")')
     print('report stored:', len(rep), rep[-1] if rep else None, '| dialog closed:', pg.is_hidden('#reportAsk'), '| toast:', pg.text_content('#toast'))
+    pg.click('#pauseBtn'); pg.wait_for_timeout(150)
+    assert pg.is_hidden('#reportRunBtn'), 'running again, the report is put away'
     # stay off the line for 12+ s: a new route from here is planned
     pg.evaluate('window.__spoken.length=0'); t0=time.time(); rerouted=False
     while time.time()-t0 < 16:
@@ -375,6 +419,7 @@ with sync_playwright() as p:
     # end the GPS run: it is saved to the journal with a picture (tiles are blocked here, so the plain version)
     pg.click('#endBtn'); pg.click('#endBtn'); pg.wait_for_timeout(500)
     print('finish card:', pg.is_visible('#navFinish'), '|', pg.text_content('#finishTitle'), '|', pg.text_content('#finishSub'), '| save/delete shown:', pg.is_visible('#finishSave'), pg.is_visible('#finishDelete'), '| clock stopped:', pg.evaluate('window.__rtt.nav.active.navigator.finished'))
+    assert pg.is_hidden('#finishSub'), 'Save run and Delete run ask the question themselves: no line above them repeats it'
     pg.screenshot(path=f'{S}/nav-5b-finish.png')
     # TAKE ME BACK on the finish card: ended away from the start, the card offers the way back, and it is part of the
     # same run (Uri, Nov 27, 2026): the card closes, the run goes on with its distance, its clock and its track, leading home.
@@ -512,12 +557,20 @@ with sync_playwright() as p:
     look=lambda: pg.evaluate("({theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor, sheet: getComputedStyle(document.querySelector('.settings')||document.body).color, map: window.__rtt.map._theme, stored: JSON.parse(localStorage.getItem('rtt-settings')||'{}').theme})")
     bright=look(); pg.click('#setTheme [data-v="dark"]'); pg.wait_for_timeout(300); dark=look()
     print('THEME bright:', bright, '| dark:', dark)
-    assert bright['theme']=='light' and bright['bg']=='rgb(241, 245, 249)', bright
-    assert dark['theme']=='dark' and dark['bg']=='rgb(15, 23, 42)' and dark['map']=='dark' and dark['stored']=='dark', dark
+    assert bright['theme']=='light' and bright['bg']=='rgb(250, 249, 246)', bright
+    assert dark['theme']=='dark' and dark['bg']=='rgb(15, 17, 20)' and dark['map']=='dark' and dark['stored']=='dark', dark
     assert pg.get_attribute('#setTheme [data-v="dark"]','aria-checked')=='true'
-    assert pg.evaluate("getComputedStyle(document.querySelector('.rail')).backgroundColor") in ('rgb(11, 18, 32)',), 'the menu must stay dark in the dark theme'
+    assert pg.evaluate("getComputedStyle(document.querySelector('.rail')).backgroundColor") in ('rgb(10, 12, 14)',), 'the menu must stay dark in the dark theme'
+    # DESIGN: a switch that is on is the writing's colour in both themes, never the orange.
+    sw_dark=pg.evaluate("(() => { const el = [...document.querySelectorAll('.switch')].find((e) => e.checked); return el ? getComputedStyle(el).backgroundColor : null; })()")
     pg.click('#setTheme [data-v="light"]'); pg.wait_for_timeout(300); back=look()
-    assert back['theme']=='light' and back['bg']=='rgb(241, 245, 249)' and back['stored']=='light', back
+    assert back['theme']=='light' and back['bg']=='rgb(250, 249, 246)' and back['stored']=='light', back
+    design=pg.evaluate("(() => { const root = getComputedStyle(document.documentElement), on = [...document.querySelectorAll('.switch')].find((e) => e.checked), off = [...document.querySelectorAll('.switch')].find((e) => !e.checked); return { signal: root.getPropertyValue('--signal').trim(), face: getComputedStyle(document.body).fontFamily, fetched: [...document.querySelectorAll('link[href], script[src]')].map((e) => e.href || e.src).filter((u) => !u.startsWith(location.origin)), on: on && getComputedStyle(on).backgroundColor, off: off && getComputedStyle(off).backgroundColor }; })()")
+    print('DESIGN values:', design, '| switch on, dark:', sw_dark)
+    assert pg.evaluate("Object.values(window.__rtt.map.gl.getPadding()).every((v) => v === 0)"), 'with no run on, nothing is counted as lying over the map'
+    assert design['signal']=='#ff5500' and 'Inter' not in design['face'] and design['face'].startswith('-apple-system'), design
+    assert design['fetched']==[], 'nothing the page is drawn with comes from another server: %s' % design['fetched']
+    assert design['on']=='rgb(17, 19, 21)' and design['off']=='rgb(124, 130, 139)' and sw_dark=='rgb(245, 246, 248)', (design, sw_dark)
     print('THEME back to bright:', back['theme'], back['map'])
     pg.evaluate("window.__rtt.navigate('settings')"); pg.wait_for_timeout(300); pg.click('#setLang [data-v="he"]'); pg.wait_for_timeout(300)
     print('HEBREW: dir:', pg.evaluate('document.documentElement.dir'), '| stored:', pg.evaluate('JSON.parse(localStorage.getItem("rtt-settings")).language'), '| settings title:', pg.text_content('#settings .page-title'), '| hint:', (pg.text_content('#langHint') or '')[:40])
@@ -604,7 +657,7 @@ with sync_playwright() as p:
         # On a phone's first open the page wears the cover: its picture, the logo, white writing, the choices low under the thumb.
         w=g.evaluate("(() => { const el = document.getElementById('welcome'), box = (q) => document.querySelector(q).getBoundingClientRect(); return { first: el.classList.contains('first'), ground: getComputedStyle(el).backgroundColor, logo: Math.round(box('.welcome-logo').height), shot: Math.round(box('.welcome-shot').height), title: getComputedStyle(document.getElementById('welcomeTitle')).color, low: box('#signMode').top > innerHeight * 0.4, fits: box('#welcomeSmall').bottom <= innerHeight, guestTall: Math.round(box('#signGuest').height) }; })()")
         print('ACCOUNT welcome on first open:', w)
-        assert w['first'] and w['ground']=='rgb(15, 23, 42)' and w['logo']>=40 and w['shot']>300 and w['title']=='rgb(255, 255, 255)' and w['low'] and w['fits'] and w['guestTall']>=44, 'the first open on a phone shows the logo over the cover picture, with the choices low and all of them on the screen'
+        assert w['first'] and w['ground']=='rgb(17, 19, 21)' and w['logo']>=40 and w['shot']>300 and w['title']=='rgb(255, 255, 255)' and w['low'] and w['fits'] and w['guestTall']>=44, 'the first open on a phone shows the logo over the cover picture, with the choices low and all of them on the screen'
         g.click('#signGuest'); g.wait_for_timeout(300)
         assert g.is_hidden('#profile') and g.is_hidden('#welcome') and g.is_visible('.mode-card[data-nav="run"]') and g.evaluate("localStorage.getItem('rtt-account')") is None and g.evaluate("JSON.parse(localStorage.getItem('rtt-profile')).skipped")==True, 'a guest goes straight on to the cover: no name is asked, and there is no account'
         g.reload(); g.wait_for_timeout(2300)
@@ -723,7 +776,7 @@ with sync_playwright() as p:
     # Good news is a dark box, and it is read out; red is for problems.
     note=a.evaluate("(() => { const t = document.getElementById('toast'); return { text: t.textContent, error: t.classList.contains('error'), bg: getComputedStyle(t).backgroundColor, said: document.getElementById('liveSay').textContent }; })()")
     print('ACCESS message:', note)
-    assert note['text'].startswith('Welcome, Dana') and not note['error'] and note['bg']=='rgb(15, 23, 42)' and note['said']==note['text'], 'a welcome is not shown as an error, and a screen reader hears it'
+    assert note['text'].startswith('Welcome, Dana') and not note['error'] and note['bg']=='rgb(17, 19, 21)' and note['said']==note['text'], 'a welcome is not shown as an error, and a screen reader hears it'
     assert reach()==['home'] and a.evaluate("document.getElementById('rail').inert"), 'on the cover, the map screen behind it and the closed menu are out of reach'
     a.click('#homeMenu'); a.wait_for_timeout(300)
     assert reach()==['rail'] and a.get_attribute('#homeMenu','aria-expanded')=='true', 'with the menu open, only the menu is in reach, and its button says it is open'
@@ -732,7 +785,8 @@ with sync_playwright() as p:
     ca.set_offline(True); a.click('#offlineBtn'); a.wait_for_timeout(200); ca.set_offline(False)
     bad=a.evaluate("(() => { const t = document.getElementById('toast'); return { text: t.textContent, error: t.classList.contains('error') }; })()"); print('ACCESS problem message:', bad)
     assert bad['error'] and bad['text'].startswith('You are offline'), 'a message that reports a problem keeps the red box'
-    readable(['#distanceHint','#landscapeHint','#goBtn','#startLine'], 'planner')
+    readable(['#goBtn','#startLine'], 'planner')
+    assert a.is_hidden('#distanceHint') and a.query_selector('#landscapeHint') is None and a.evaluate("getComputedStyle(document.getElementById('runStyleLabel')).position")=='absolute', 'the planner says each thing once: the range comes with the message when a number is outside it, and the question over the three ways to run is for a screen reader'
     tappable(['#appMenu','#mapBack','#landscape button','#terrain button','#goBtn','#runStyle button'], 44, 'planner'); tappable(['#planBy button'], 36, 'planner switch')
     assert a.get_attribute('#terrain','aria-labelledby')=='terrainLabel' and a.get_attribute('#runStyle','aria-labelledby')=='runStyleLabel', 'a group of choices carries its question for a screen reader'
     # DISTILL: the three ways to run are one row, the chosen one's words under it; "Find my routes" stays at the foot of the sheet.
@@ -749,7 +803,8 @@ with sync_playwright() as p:
     assert reach()==['routeAsk'] and a.get_attribute('#routeAsk','role')=='dialog', 'a pop-up is announced as one, and what is under it is out of reach'
     readable(['#startRunBtn'], 'route pop-up'); a.click('#demoRunBtn'); a.wait_for_timeout(2500)
     # The run screen: the buttons a runner presses on the move.
-    tappable(['#muteBtn','#pauseBtn','#endBtn'], 50, 'run screen'); tappable(['#homeBtn','#reportRunBtn'], 44, 'run screen'); readable(['#navNote','.nav-stats span','.nav-hero span','#homeBtn','#reportRunBtn'], 'run screen')
+    tappable(['#muteBtn','#pauseBtn','#endBtn'], 50, 'run screen'); tappable(['#homeBtn'], 44, 'run screen'); readable(['#navNote','.nav-stats span','.nav-hero span','#homeBtn'], 'run screen')
+    a.click('#pauseBtn'); a.wait_for_timeout(150); tappable(['#homeBtn','#reportRunBtn'], 44, 'run screen, paused'); readable(['#reportRunBtn'], 'run screen, paused'); a.click('#pauseBtn'); a.wait_for_timeout(150)
     a.evaluate('window.__stubMap._drag()'); a.wait_for_timeout(100)
     over=a.evaluate("(() => { const r = document.getElementById('recenterBtn').getBoundingClientRect(), p = document.querySelector('.nav-bottom').getBoundingClientRect(); return { gap: Math.round(p.top - r.bottom), right: Math.round(innerWidth - r.right) }; })()")
     print('ACCESS re-center:', over); assert 0 <= over['gap'] <= 20 and over['right']==12, 'Re-center sits just above the bottom panel, at the right, and never on it'
@@ -774,7 +829,7 @@ with sync_playwright() as p:
     print('ACCESS two choices fill their row (% of it):', fill); assert all(x>=95 for x in fill), fill
     readable(['.set-row small','.set-hint','.set-sub'], 'settings'); tappable(['#settingsBack','.voice-row .play','#setUnits button','#setWarn button'], 44, 'settings')
     assert a.evaluate("document.getElementById('setSplits').closest('label').querySelector('small').textContent")=='Every kilometer or mile: the distance and your pace', 'Settings says what a split says: distance and pace, never what is left'
-    off=a.evaluate("getComputedStyle(document.getElementById('setQuiet')).backgroundColor"); assert off=='rgb(148, 163, 184)', off
+    off=a.evaluate("getComputedStyle(document.getElementById('setQuiet')).backgroundColor"); assert off=='rgb(124, 130, 139)', off  # the edge colour: 3.9 to 1 on white (it was 2.6)
     # The title bar stays on top of what scrolls under it: a switch used to show through it.
     bar=a.evaluate("(() => { const p = document.getElementById('settings'), sw = document.getElementById('setQuiet'), b = p.querySelector('.page-bar').getBoundingClientRect(); p.scrollTop += sw.getBoundingClientRect().top - (b.top + 14); const r = sw.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const res = { switchUnderBar: r.top >= b.top && r.bottom <= b.bottom + 2, barOnTop: !!hit && !!hit.closest('.page-bar') }; p.scrollTop = 0; return res; })()")
     print('ACCESS Settings title bar over a scrolled switch:', bar); assert bar['switchUnderBar'] and bar['barOnTop'], 'a switch scrolled under the title bar of a page must be hidden by it'
@@ -812,9 +867,9 @@ with sync_playwright() as p:
     assert n.eval_on_selector('#setQuiet','e=>e.closest("label").querySelector("small").textContent')=='Only turns and the off-route chime', 'Quiet mode names the chime, not a warning'
     # ---- ROUND TWO (Nov 27): planning said at the button; the count of three running out; My runs; the menu; text boxes ----
     n.evaluate(f"window.__rtt.setStart({lat0},{lon0},'your pin on the map')"); n.wait_for_timeout(300)
-    st=n.evaluate("(() => { document.getElementById('goBtn').click(); const g = document.getElementById('goBtn'); return { label: g.textContent, line: document.getElementById('goStatus').textContent, box: document.getElementById('status').hidden, working: g.classList.contains('working'), disabled: g.disabled, opacity: getComputedStyle(g).opacity }; })()")
+    st=n.evaluate("(() => { document.getElementById('goBtn').click(); const g = document.getElementById('goBtn'); return { label: g.textContent, line: document.getElementById('goStatus').textContent, box: document.getElementById('status').hidden, working: g.classList.contains('working'), disabled: g.disabled, opacity: getComputedStyle(g).opacity, bg: getComputedStyle(g).backgroundColor }; })()")
     print('PLANNING at the button:', st)
-    assert st=={'label':'Finding your routes…','line':'Getting ready…','box':True,'working':True,'disabled':True,'opacity':'1'}, 'while routes are sought the button says so in full colour, a line above it says what is done, and no box covers the map'
+    assert st=={'label':'Finding your routes…','line':'Getting ready…','box':True,'working':True,'disabled':True,'opacity':'1','bg':'rgb(255, 85, 0)'}, 'while routes are sought the button says so in full colour, a line above it says what is done, and no box covers the map'
     n.wait_for_selector('#resultsView:not([hidden]) .card', timeout=40000); n.wait_for_timeout(300)
     assert n.text_content('#goStatus')=='' and n.text_content('#goBtn')=='Find my routes' and not n.evaluate("document.getElementById('goBtn').classList.contains('working')"), 'with the routes found the button is itself again'
     cn.grant_permissions(['geolocation']); cn.set_geolocation({'latitude':lat0,'longitude':lon0,'accuracy':5})

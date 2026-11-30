@@ -191,5 +191,42 @@ check(offlineKind(`${OFM}/styles/liberty`) === 'style' && offlineKind(`${OFM}/pl
   check(!Object.keys(painted).some((k) => k.startsWith('highway_motorway')) && DARK_MAP_PAINT.some(([id]) => id.startsWith('highway_motorway')), 'a layer the style does not have is skipped');
 }
 
+// The design system (DESIGN.md, Nov 30, 2026): the page is drawn with nothing from another
+// server (no typeface is fetched), and the values of css/style.css keep their contrast floors
+// in bright sun and in the dark hours.
+{
+  const { readFileSync } = await import('node:fs');
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const [page, css, sw, app] = [read('index.html'), read('css/style.css'), read('sw.js'), read('js/app.js')];
+  const foreign = (html) => [...html.matchAll(/<(?:link|script)\b[^>]*?(?:href|src)="(https?:[^"]+)"/g)].map((m) => m[1]);
+  check(['index.html', 'privacy.html', 'support.html'].every((f) => foreign(read(f)).length === 0), 'no page loads a stylesheet, a typeface or a script from another server');
+  check(!/fonts\.g(oogleapis|static)/.test(page + css + sw) && !/\bInter\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'no typeface is fetched: the words are in the phone\'s own face');
+  check(/--text: -apple-system/.test(css) && /@font-face \{ font-family: 'Barlow Condensed'/.test(css) && sw.includes('./fonts/barlow-condensed-700-italic.woff2'), 'the numbers\' face is kept in the app and in the offline shell');
+  const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+  const over = (rgba, ground) => { // white at some opacity, laid on a ground
+    const a = Number(/rgba\(255, 255, 255, ([\d.]+)\)/.exec(rgba)?.[1]); if (!Number.isFinite(a)) return rgba;
+    return '#' + [1, 3, 5].map((i) => Math.round(255 * a + parseInt(ground.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
+  };
+  const values = (block) => Object.fromEntries([...block.matchAll(/--([a-z0-9-]+): ([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  const day = values(/:root \{([\s\S]*?)\n\}/.exec(css)[1]);
+  const night = { ...day, ...values(/html\[data-theme='dark'\] \{([\s\S]*?)\n\}/.exec(css)[1]) };
+  for (const [name, v] of [['bright sun', day], ['the dark hours', night]]) {
+    const edge = (g) => contrast(over(v['line-strong'], g), g);
+    const text = Math.min(...['canvas', 'surface', 'well'].flatMap((g) => ['ink', 'ink-2', 'ink-3', 'danger', 'success', 'warning', 'signal-ink'].map((t) => contrast(v[t], v[g]))));
+    console.log(`design, ${name}: weakest writing ${text.toFixed(1)}:1, a control's edge ${Math.min(edge(v.surface), edge(v.well), edge(v.canvas)).toFixed(1)}:1, white on the orange ${contrast(v['on-signal'], v.signal).toFixed(1)}:1`);
+    check(text >= 4.5, `${name}: every colour of writing is 4.5 to 1 or better on every ground`);
+    check(['canvas', 'surface', 'well'].every((g) => edge(v[g]) >= 3), `${name}: the edge of a control is 3 to 1 or better on every ground`);
+    check(contrast(v['on-signal'], v.signal) >= 3 && contrast(v.signal, v.surface) >= 3 && contrast(v['on-ink'], v.ink) >= 7 && contrast(v['on-danger'], v.danger) >= 4.5 && contrast(v['on-panel'], v.panel) >= 7 && contrast(v['on-panel-2'], v.panel) >= 4.5, `${name}: the orange, the ink fills, the red and the dark panels carry their writing`);
+  }
+  const offered = /const COLORS = \[([^\]]+)\]/.exec(app)[1].match(/#[0-9a-f]{6}/g);
+  check(offered.length === 6 && offered.every((c, i) => day[`route-${i + 1}`] === c), 'the routes offered have one set of colours: the cards\' (--route-1 to 6) are the map\'s (COLORS)');
+  check(!offered.includes(day.signal) && /const SIGNAL = '#ff5500'/.test(app) && day.signal === '#ff5500', 'none of them is the orange of the route being run');
+  const atNight = /const COLORS_NIGHT = \[([^\]]+)\]/.exec(app)[1].match(/#[0-9a-f]{6}/g);
+  check(atNight.length === 6 && atNight.every((c, i) => night[`route-${i + 1}`] === c) && !atNight.includes(night.signal), 'on the night map they are the dark theme\'s six, and still none is the orange');
+  const ground = { day: '#f8f4f0', night: '#0c1016' }; // the two maps' land
+  check(offered.slice(0, 3).every((c) => contrast(c, ground.day) >= 3) && atNight.slice(0, 3).every((c) => contrast(c, ground.night) >= 4.5), 'the three routes offered stand off the day map and the night map');
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nAll offline tests passed');
 process.exit(failures ? 1 : 0);

@@ -854,6 +854,12 @@ export function tr(text, depth = 0) {
     names.forEach((k, i) => { got[k] = tr(m[i + 1], depth + 1); });
     return keepEdges(fillText(out, got));
   }
+  // A direction said after another begins with a small letter ("Bear right, then bear right"):
+  // Hebrew has no capitals, so the entry of the capitalised words is the one that answers.
+  if (/^[a-z]/.test(norm)) {
+    const cap = norm[0].toUpperCase() + norm.slice(1), he = tr(cap, depth + 1);
+    if (he !== cap) return keepEdges(he);
+  }
   return s;
 }
 

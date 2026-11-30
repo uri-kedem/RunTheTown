@@ -1,0 +1,894 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T15:29:05Z",
+  "title": "Design System: RunTheTown",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "canonical": "#FAF9F6",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#272625",
+          "#464543",
+          "#676663",
+          "#8a8986",
+          "#afaeab",
+          "#d2d1ce",
+          "#efeeec"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Stone",
+        "canonical": "#F1F0EC",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#272624",
+          "#464542",
+          "#676663",
+          "#8a8985",
+          "#afaeaa",
+          "#d2d1ce",
+          "#efeeec"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111315",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252728",
+          "#434547",
+          "#646669",
+          "#87898c",
+          "#acaeb1",
+          "#cfd1d4",
+          "#edeff1"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#41464D",
+        "tonalRamp": [
+          "#090b0e",
+          "#23272b",
+          "#41454b",
+          "#61666e",
+          "#848a91",
+          "#a9aeb6",
+          "#ccd1d8",
+          "#eaeff5"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Slate Pencil",
+        "canonical": "#646A73",
+        "tonalRamp": [
+          "#090b0f",
+          "#23272c",
+          "#41454d",
+          "#61666f",
+          "#838a93",
+          "#a8aeb7",
+          "#ccd1da",
+          "#eaeff6"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#E2E4E8",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#252629",
+          "#444548",
+          "#646669",
+          "#87898d",
+          "#acaeb1",
+          "#cfd1d4",
+          "#edeef1"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "#7C828B",
+        "tonalRamp": [
+          "#090b0f",
+          "#23272c",
+          "#41454c",
+          "#61666f",
+          "#848a93",
+          "#a9aeb7",
+          "#ccd1d9",
+          "#eaeff6"
+        ]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Blaze Orange",
+        "canonical": "#FF5500",
+        "tonalRamp": [
+          "#1d0100",
+          "#471201",
+          "#782503",
+          "#af3800",
+          "#e94c00",
+          "#fb8a65",
+          "#fdc1ad",
+          "#ffe9e2"
+        ]
+      },
+      "on-signal": {
+        "role": "primary",
+        "displayName": "White on Blaze",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "signal-ink": {
+        "role": "primary",
+        "displayName": "Burnt Blaze",
+        "canonical": "#B84300",
+        "tonalRamp": [
+          "#1d0200",
+          "#461400",
+          "#762800",
+          "#a8400c",
+          "#d7602e",
+          "#fc8a5d",
+          "#fdc1aa",
+          "#ffe9e1"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Chrome",
+        "canonical": "#111315",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252728",
+          "#434547",
+          "#646669",
+          "#87898c",
+          "#acaeb1",
+          "#cfd1d4",
+          "#edeff1"
+        ]
+      },
+      "on-panel": {
+        "role": "neutral",
+        "displayName": "Headlamp White",
+        "canonical": "#F5F6F8",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262627",
+          "#444546",
+          "#656668",
+          "#88898b",
+          "#adaeb0",
+          "#d0d1d2",
+          "#eeeef0"
+        ]
+      },
+      "on-panel-2": {
+        "role": "neutral",
+        "displayName": "Chrome Grey",
+        "canonical": "#A9AFB8",
+        "tonalRamp": [
+          "#090b0f",
+          "#23272c",
+          "#41454c",
+          "#61666e",
+          "#848a92",
+          "#a9aeb7",
+          "#ccd1d9",
+          "#eaeff5"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Stop Red",
+        "canonical": "#B3261E",
+        "tonalRamp": [
+          "#210000",
+          "#4f0202",
+          "#850706",
+          "#b42e24",
+          "#e05446",
+          "#fc8778",
+          "#febfb6",
+          "#ffe9e5"
+        ]
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Go Green",
+        "canonical": "#15753C",
+        "tonalRamp": [
+          "#001003",
+          "#013014",
+          "#065428",
+          "#217942",
+          "#489e63",
+          "#74c389",
+          "#9fe4b0",
+          "#c7ffd4"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Caution Ochre",
+        "canonical": "#8A5A00",
+        "tonalRamp": [
+          "#150800",
+          "#372100",
+          "#5f3d00",
+          "#8a5b0c",
+          "#b07e36",
+          "#d4a464",
+          "#f4c990",
+          "#ffebd3"
+        ]
+      },
+      "route-1": {
+        "role": "secondary",
+        "displayName": "Route Blue",
+        "canonical": "#0B5FFF",
+        "tonalRamp": [
+          "#000037",
+          "#001c65",
+          "#0238a2",
+          "#0052ec",
+          "#4482fb",
+          "#83adfc",
+          "#bad2fd",
+          "#e6effe"
+        ]
+      },
+      "route-2": {
+        "role": "secondary",
+        "displayName": "Route Magenta",
+        "canonical": "#B5179E",
+        "tonalRamp": [
+          "#1b0016",
+          "#46003c",
+          "#770067",
+          "#aa1194",
+          "#d541bc",
+          "#fb72e0",
+          "#fdb7ec",
+          "#ffe6f8"
+        ]
+      },
+      "route-3": {
+        "role": "secondary",
+        "displayName": "Route Teal",
+        "canonical": "#007A6C",
+        "tonalRamp": [
+          "#000f0c",
+          "#022e28",
+          "#075147",
+          "#067769",
+          "#3a9b8c",
+          "#6bc0b1",
+          "#98e2d4",
+          "#befef1"
+        ]
+      },
+      "route-done": {
+        "role": "neutral",
+        "displayName": "Done Grey",
+        "canonical": "#7C828B",
+        "tonalRamp": [
+          "#090b0f",
+          "#23272c",
+          "#41454c",
+          "#61666f",
+          "#848a93",
+          "#a9aeb7",
+          "#ccd1d9",
+          "#eaeff6"
+        ]
+      },
+      "route-casing": {
+        "role": "neutral",
+        "displayName": "Route Edge",
+        "canonical": "#111315",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252728",
+          "#434547",
+          "#646669",
+          "#87898c",
+          "#acaeb1",
+          "#cfd1d4",
+          "#edeff1"
+        ]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Asphalt",
+        "canonical": "#0F1114",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#252729",
+          "#434548",
+          "#64666a",
+          "#87898d",
+          "#abaeb2",
+          "#cfd1d5",
+          "#eceff2"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Night Panel",
+        "canonical": "#181B20",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#24272a",
+          "#42454a",
+          "#63666c",
+          "#858990",
+          "#aaaeb4",
+          "#ced1d7",
+          "#eceff4"
+        ]
+      },
+      "well-dark": {
+        "role": "neutral",
+        "displayName": "Night Stone",
+        "canonical": "#23272E",
+        "tonalRamp": [
+          "#090b0f",
+          "#24272c",
+          "#41454c",
+          "#62666e",
+          "#848992",
+          "#a9aeb7",
+          "#cdd1d9",
+          "#ebeff5"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Headlamp White",
+        "canonical": "#F5F6F8",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262627",
+          "#444546",
+          "#656668",
+          "#88898b",
+          "#adaeb0",
+          "#d0d1d2",
+          "#eeeef0"
+        ]
+      },
+      "ink-2-dark": {
+        "role": "neutral",
+        "displayName": "Night Graphite",
+        "canonical": "#C7CBD2",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#24262a",
+          "#42454a",
+          "#63666c",
+          "#868990",
+          "#aaaeb4",
+          "#ced1d7",
+          "#eceff4"
+        ]
+      },
+      "ink-3-dark": {
+        "role": "neutral",
+        "displayName": "Night Pencil",
+        "canonical": "#9BA2AD",
+        "tonalRamp": [
+          "#090b0f",
+          "#23272d",
+          "#40454e",
+          "#606670",
+          "#838a94",
+          "#a8aeb9",
+          "#cbd1db",
+          "#eaeff7"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "rgba(255, 255, 255, 0.10)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#424549",
+          "#63666b",
+          "#86898e",
+          "#abaeb3",
+          "#ced1d5",
+          "#eceff2"
+        ]
+      },
+      "line-strong-dark": {
+        "role": "neutral",
+        "displayName": "Night Edge",
+        "canonical": "rgba(255, 255, 255, 0.36)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252628",
+          "#434547",
+          "#646669",
+          "#87898c",
+          "#acaeb1",
+          "#cfd1d4",
+          "#edeef1"
+        ]
+      },
+      "signal-ink-dark": {
+        "role": "primary",
+        "displayName": "Burnt Blaze, night",
+        "canonical": "#FF8A5C",
+        "tonalRamp": [
+          "#1d0200",
+          "#461400",
+          "#762800",
+          "#a9400b",
+          "#d36435",
+          "#f88d63",
+          "#fec1aa",
+          "#ffe9e1"
+        ]
+      },
+      "panel-dark": {
+        "role": "neutral",
+        "displayName": "Night Chrome",
+        "canonical": "#0A0C0E",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252728",
+          "#434547",
+          "#646669",
+          "#87898c",
+          "#abaeb1",
+          "#cfd1d4",
+          "#eceff1"
+        ]
+      },
+      "danger-dark": {
+        "role": "tertiary",
+        "displayName": "Stop Red, night",
+        "canonical": "#FF8A80",
+        "tonalRamp": [
+          "#200000",
+          "#4e0407",
+          "#7a201e",
+          "#a73f39",
+          "#d1625a",
+          "#f68b81",
+          "#fdc0b9",
+          "#ffe9e6"
+        ]
+      },
+      "success-dark": {
+        "role": "tertiary",
+        "displayName": "Go Green, night",
+        "canonical": "#5BD28C",
+        "tonalRamp": [
+          "#001004",
+          "#012f17",
+          "#05532d",
+          "#007a44",
+          "#1fa260",
+          "#5cc787",
+          "#8de9ae",
+          "#c7fed8"
+        ]
+      },
+      "warning-dark": {
+        "role": "tertiary",
+        "displayName": "Caution Ochre, night",
+        "canonical": "#F2B84B",
+        "tonalRamp": [
+          "#130900",
+          "#342301",
+          "#5b3f03",
+          "#855e00",
+          "#b27f00",
+          "#d8a441",
+          "#f8c977",
+          "#feecce"
+        ]
+      },
+      "route-1-dark": {
+        "role": "secondary",
+        "displayName": "Route Blue, night",
+        "canonical": "#5C9DFF",
+        "tonalRamp": [
+          "#000827",
+          "#002357",
+          "#08418d",
+          "#2663bc",
+          "#4888e7",
+          "#7daffb",
+          "#b7d3fd",
+          "#e5efff"
+        ]
+      },
+      "route-2-dark": {
+        "role": "secondary",
+        "displayName": "Route Magenta, night",
+        "canonical": "#F472D0",
+        "tonalRamp": [
+          "#1c0015",
+          "#470138",
+          "#780561",
+          "#a52b88",
+          "#cf51ae",
+          "#f47cd2",
+          "#feb7e7",
+          "#fee7f6"
+        ]
+      },
+      "route-3-dark": {
+        "role": "secondary",
+        "displayName": "Route Teal, night",
+        "canonical": "#33D1BE",
+        "tonalRamp": [
+          "#000f0c",
+          "#012e28",
+          "#045148",
+          "#00776b",
+          "#1e9e8f",
+          "#3cc6b5",
+          "#7ae8d7",
+          "#bafff3"
+        ]
+      },
+      "route-done-dark": {
+        "role": "neutral",
+        "displayName": "Done Grey, night",
+        "canonical": "#70757D",
+        "tonalRamp": [
+          "#090b0e",
+          "#24272b",
+          "#41454c",
+          "#62666e",
+          "#848992",
+          "#a9aeb6",
+          "#cdd1d8",
+          "#ebeff5"
+        ]
+      },
+      "route-casing-dark": {
+        "role": "neutral",
+        "displayName": "Route Edge, night",
+        "canonical": "#0A0C0E",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252728",
+          "#434547",
+          "#646669",
+          "#87898c",
+          "#abaeb1",
+          "#cfd1d4",
+          "#eceff1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "telemetry-hero": {
+        "displayName": "Telemetry hero",
+        "purpose": "The one number of the run screen: the distance run."
+      },
+      "telemetry-large": {
+        "displayName": "Telemetry large",
+        "purpose": "The distance on the finish card."
+      },
+      "telemetry-medium": {
+        "displayName": "Telemetry medium",
+        "purpose": "The total on My runs, the distance to the next turn, the distance being typed."
+      },
+      "telemetry": {
+        "displayName": "Telemetry",
+        "purpose": "The strip of three under the hero, and on the finish card and a run's page."
+      },
+      "telemetry-small": {
+        "displayName": "Telemetry small",
+        "purpose": "A number inside a row or a route card."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "The finish card's heading, an empty state, the welcome."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The title of a page, a sheet or a dialog."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "The primary action. Never smaller than 19px bold: white on the orange needs it."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "A route's name, a row's name, the turn instruction."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Sentences."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Secondary buttons, chips, segmented choices."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Hints and the second line of a row."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "The word under a number and the kind of a route: small spaced capitals."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "The sign-up code and the build number."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 1px 2px rgba(17, 19, 21, 0.1), 0 4px 12px rgba(17, 19, 21, 0.1)",
+        "purpose": "What floats over the map: the search field, map buttons, the turn banner, a toast."
+      },
+      {
+        "name": "sheet",
+        "value": "0 8px 32px rgba(17, 19, 21, 0.2)",
+        "purpose": "The bottom sheet, the run panel, a dialog."
+      },
+      {
+        "name": "float-night",
+        "value": "0 0 0 1px rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.5)",
+        "purpose": "The same at night: a hairline ring does the work a shadow cannot do on asphalt."
+      },
+      {
+        "name": "sheet-night",
+        "value": "0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 32px rgba(0, 0, 0, 0.6)",
+        "purpose": "Sheets and dialogs at night."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "150ms ease",
+        "purpose": "A control changing state: a chip chosen, a switch thrown."
+      },
+      {
+        "name": "sheet",
+        "value": "250ms ease",
+        "purpose": "The bottom sheet changing height; the menu sliding in (220ms)."
+      },
+      {
+        "name": "count-beat",
+        "value": "450ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Each number of the count of three before a run."
+      },
+      {
+        "name": "reduced",
+        "value": "none",
+        "purpose": "Under prefers-reduced-motion nothing slides or beats: the change is immediate."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "(max-width: 359px)",
+        "purpose": "The narrowest phones: the strip of three numbers is set smaller."
+      },
+      {
+        "name": "short",
+        "value": "(max-height: 700px)",
+        "purpose": "A short screen: the hero number is 64px."
+      },
+      {
+        "name": "sideways",
+        "value": "(orientation: landscape) and (max-height: 520px) and (max-width: 899px)",
+        "purpose": "A phone held sideways: the run panel becomes a column at the far side."
+      },
+      {
+        "name": "wide",
+        "value": "(min-width: 900px)",
+        "purpose": "A wide screen: the menu is a rail, the sheet and the run panel are columns beside the map."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one orange pill of a screen, at the foot under the thumb. Disabled, it turns to stone and its words say why.",
+      "html": "<button class=\"ds-primary\">Find my routes</button> <button class=\"ds-primary\" disabled>Set a start point first</button>",
+      "css": ".ds-primary { display: block; width: 100%; min-height: 56px; margin: 0 0 8px; padding: 14px 20px; border: 0; border-radius: 999px; background: var(--signal); color: var(--on-signal); font: 700 19px/1.2 var(--text); cursor: pointer; } .ds-primary:active { filter: brightness(0.92); } .ds-primary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-primary:disabled { background: var(--well); color: var(--ink-3); cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Everything that is not the primary action: a quiet stone button with 12px corners.",
+      "html": "<button class=\"ds-secondary\">Download for later</button>",
+      "css": ".ds-secondary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 12px; border: 0; border-radius: var(--radius-m); background: var(--well); color: var(--ink); font: 600 15px/1.25 var(--text); cursor: pointer; } .ds-secondary:active { filter: brightness(0.95); } .ds-secondary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Run buttons",
+      "kind": "custom",
+      "refersTo": "button-run",
+      "description": "Mute, Pause and End run: 56px high, pressed on the move. End run is red words until its first tap arms it; then it fills red.",
+      "html": "<div class=\"ds-run\"><button>Mute</button><button>Pause</button><button class=\"ds-end\">End run</button></div><div class=\"ds-run\"><button class=\"ds-on\">Muted</button><button class=\"ds-go\">Resume</button><button class=\"ds-end ds-armed\">Tap again to end</button></div>",
+      "css": ".ds-run { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; margin-bottom: 8px; } .ds-run button { min-height: 56px; padding: 12px 6px; border: 0; border-radius: var(--radius-m); background: var(--well); color: var(--ink); font: 600 15px/1.25 var(--text); cursor: pointer; } .ds-run button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-run .ds-on { background: var(--ink); color: var(--on-ink); } .ds-run .ds-go { color: var(--success); } .ds-run .ds-end { color: var(--danger); } .ds-run .ds-armed { background: var(--danger); color: var(--on-danger); }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A choice the thumb presses. The chosen one is an ink fill, never the orange.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Parks &amp; green</button><button class=\"ds-chip\" aria-pressed=\"false\">Waterfront</button><button class=\"ds-chip\" aria-pressed=\"false\">Quiet streets</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 15px/1.25 var(--text); cursor: pointer; transition: background 0.15s, border-color 0.15s; } .ds-chip[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--on-ink); } .ds-chip:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented control",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "One of two or three: a stone trough, the chosen segment raised on paper.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-on\">Streets</button><button>Laps</button><button>One way</button></div>",
+      "css": ".ds-seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: var(--radius-m); background: var(--well); } .ds-seg button { min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--ink-2); font: 600 15px/1.25 var(--text); cursor: pointer; } .ds-seg .ds-on { background: var(--seg-on); color: var(--ink); box-shadow: 0 1px 2px rgba(17, 19, 21, 0.14); } .ds-seg button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Switch in a row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "A setting: its name, a line of explanation, the switch at the far side, a hairline under it. On is ink, not the orange.",
+      "html": "<label class=\"ds-row\"><span><b>Splits</b><small>Every kilometer or mile: the distance and your pace</small></span><input type=\"checkbox\" class=\"ds-switch\" checked></label><label class=\"ds-row\"><span><b>Quiet mode</b><small>Only turns and the off-route chime</small></span><input type=\"checkbox\" class=\"ds-switch\"></label>",
+      "css": ".ds-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; padding: 12px 0; border-bottom: 1px solid var(--line); font-family: var(--text); } .ds-row b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); } .ds-row small { display: block; font-size: 13px; line-height: 1.4; color: var(--ink-3); } .ds-switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 999px; background: var(--line-strong); cursor: pointer; transition: background 0.15s; } .ds-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: left 0.15s; } .ds-switch:checked { background: var(--ink); } .ds-switch:checked::after { left: 23px; background: var(--on-ink); } .ds-switch:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A stone field with a hairline; 16px writing so the iPhone does not zoom; ink outline and paper ground in focus.",
+      "html": "<label class=\"ds-field\">Name<input type=\"text\" placeholder=\"Your name\"></label>",
+      "css": ".ds-field { display: block; font: 700 14px/1.3 var(--text); color: var(--ink); } .ds-field input { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: var(--radius-m); background: var(--well); color: var(--ink); font: 400 16px/1.3 var(--text); caret-color: var(--ink); box-sizing: border-box; } .ds-field input::placeholder { color: var(--ink-3); opacity: 1; } .ds-field input:focus { outline: none; border-color: var(--ink); background: var(--surface); }"
+    },
+    {
+      "name": "Route card",
+      "kind": "card",
+      "refersTo": "route-card",
+      "description": "One route on offer: its colour and name, the distance with the kind of route at the far end of the line, the facts. The chosen one has an ink edge and carries the primary action.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-top\"><i></i><b>Along the Nahal Yarkon and back</b></div><div class=\"ds-card-dist\">5.11<small>km</small><span>Out &amp; back</span></div><ul><li>90% on waterfront paths, the rest on quiet streets</li><li>32 m climb · 32 m descent</li></ul><span class=\"ds-card-go\">Choose this route</span></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 8px; max-width: 330px; padding: 13px; border: 2px solid var(--ink); border-radius: var(--radius-l); background: var(--surface); color: var(--ink); font-family: var(--text); } .ds-card-top { display: flex; align-items: center; gap: 8px; } .ds-card-top i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--route-1); } .ds-card-top b { font-size: 17px; line-height: 1.25; letter-spacing: -0.01em; } .ds-card-dist { display: flex; align-items: baseline; gap: 5px; font: italic 700 28px/1.1 var(--num); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; } .ds-card-dist small, .ds-card-dist span { font: 600 11px/1.3 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); } .ds-card-dist span { margin-inline-start: auto; } .ds-card ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); } .ds-card-go { margin-top: 4px; padding: 13px 12px; border-radius: 999px; background: var(--signal); color: var(--on-signal); font-weight: 700; font-size: 19px; text-align: center; }"
+    },
+    {
+      "name": "Telemetry",
+      "kind": "custom",
+      "refersTo": "telemetry-strip",
+      "description": "The numbers of a run: one hero, then a strip of three divided by hairlines. No box around a number; the word sits under it in small capitals.",
+      "html": "<div class=\"ds-tele\"><div class=\"ds-tele-hero\"><b>5.42</b><span>km run</span></div><div class=\"ds-tele-strip\"><div><b>31:07</b><span>time</span></div><div><b>5:44</b><span>min/km</span></div><div><b>2.6</b><span>km to go</span></div></div></div>",
+      "css": ".ds-tele { max-width: 360px; padding: 8px 14px 12px; border-radius: var(--radius-l); background: var(--surface); color: var(--ink); text-align: center; } .ds-tele b { display: block; font-family: var(--num); font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-tele span { font: 600 11px/1.3 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); } .ds-tele-hero { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 2px 0 6px; } .ds-tele-hero b { font-size: 88px; line-height: 0.92; letter-spacing: -0.03em; } .ds-tele-strip { display: grid; grid-template-columns: repeat(3, 1fr); } .ds-tele-strip > div { padding-inline: 8px; } .ds-tele-strip > div + div { border-inline-start: 1px solid var(--line); } .ds-tele-strip b { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; }"
+    },
+    {
+      "name": "Turn banner",
+      "kind": "custom",
+      "refersTo": "turn-banner",
+      "description": "What to do next, floating over the map: dark chrome, the arrow in the route's orange, the distance in the number face. Its alert state fills red.",
+      "html": "<div class=\"ds-banner\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 6 6v5\"/></svg><div><div class=\"ds-banner-dist\">250 m</div><div class=\"ds-banner-text\">Turn left</div><div class=\"ds-banner-street\">Ibn Gabirol Street</div></div></div>",
+      "css": ".ds-banner { display: flex; align-items: center; gap: 14px; max-width: 360px; min-height: 92px; padding: 14px 16px; border-radius: var(--radius-l); background: var(--panel); color: var(--on-panel); box-shadow: var(--float); font-family: var(--text); box-sizing: border-box; } .ds-banner svg { flex: none; width: 56px; height: 56px; fill: none; stroke: var(--signal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .ds-banner-dist { font: italic 700 44px/1.05 var(--num); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-banner-text { font-size: 17px; font-weight: 700; line-height: 1.2; } .ds-banner-street { font-size: 13px; color: var(--on-panel-2); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Trail Blaze",
+    "overview": "A trail blaze is one stroke of high-visibility paint on a quiet surface, and a walker who sees it knows where to go. RunTheTown works the same way. Surfaces are calm and nearly colourless: warm white in bright sun, low-glare asphalt before dawn. One orange marks two things only, the route under the runner's feet and the single action a screen exists for. The numbers of a run are the loudest thing in the app, set in a condensed italic face that reads at arm's length.\n\nThe system is a **high-contrast outdoor athletic utility**, modelled on the clarity, the bold telemetry and the calm restraint of the reference pictures Uri supplied on Nov 27, 2026 (Nike Run Club and Runkeeper, in `docs/ui-references/`): black on white, one signal colour that appears once per screen, heavy italic numerals, pill-shaped actions under the thumb, lists divided by hairlines. It is built for one hand on an iPhone, outdoors, with the map as the main thing on the screen. It covers every screen of the app, the cover page's styling included (Uri, Nov 30, 2026: \"nothing is off limits, every part of the app's design is included\"); the assets and words listed under Do's and Don'ts stay as they are.\n\nIt rejects the stock look the Nov 30 critique found between the app's big moments: a popular toolkit's default grey-blue scale, a web typeface fetched from a server, one soft shadow under everything, a bordered card around every row, and tinted capital-letter badges.",
+    "keyCharacteristics": [
+      "One signal colour, used for the route being run and one primary action per screen.",
+      "Ink on warm white by day, off-white on asphalt by night; every text pair at WCAG AA or better.",
+      "Numbers first: one hero number, then a strip of three, all with equal-width digits.",
+      "The map fills the screen; controls sit in the lower thumb zone.",
+      "Hairlines and space divide things; a box is drawn only around something that floats or is chosen.",
+      "The phone's own typeface for words, so the app draws at once with no network, in Hebrew as in English."
+    ],
+    "rules": [
+      {
+        "name": "The One Blaze Rule",
+        "body": "Orange appears on the route being run and on one primary action per screen. A switch that is on, a chosen chip, a progress bar, an avatar and a tick are ink (or Headlamp White at night), not orange.",
+        "section": "colors"
+      },
+      {
+        "name": "The Nineteen Rule",
+        "body": "White writing sits on Blaze Orange only at 19px bold or larger (3.2 to 1, enough for large bold text and not for anything smaller). Anything smaller on orange is Ink (5.8 to 1), or is moved off the orange.",
+        "section": "colors"
+      },
+      {
+        "name": "The Edge Rule",
+        "body": "A colour that fills something never sits straight on Stone: orange on Stone is 2.8 to 1. Filled actions sit on Paper or Warm White.",
+        "section": "colors"
+      },
+      {
+        "name": "The Map Legibility Rule",
+        "body": "Nothing is written straight onto the map. Words over the map sit on Paper or Chrome with a hairline; a route line wears a dark casing (`route-casing`), because orange alone is 2.8 to 1 on the day map's land and 1.8 to 1 on its water.",
+        "section": "colors"
+      },
+      {
+        "name": "The Even Digits Rule",
+        "body": "Every number that changes or is compared with another is set in the telemetry face with `font-variant-numeric: tabular-nums`: the run screen, cards, the finish card, My runs, totals, the distance field.",
+        "section": "typography"
+      },
+      {
+        "name": "The Number Leads Rule",
+        "body": "On a telemetry strip the number is at least two and a half times the size of its label, and the label sits under it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hebrew Rule",
+        "body": "Under `[dir=\"rtl\"]` letter-spacing is 0 everywhere and capitals do not apply; a number keeps left-to-right order inside right-to-left text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Float Rule",
+        "body": "A shadow means \"over the map\". If it is not over the map, it has none.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "No coloured shadow, no text shadow, no blur behind glass. Words over a photograph are made readable by a dark veil on the photograph.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep one orange thing per screen besides the route: the primary action.",
+      "Do set every changing or compared number in the telemetry face with equal-width digits.",
+      "Do put the primary action at the foot of the screen, 56px high, and keep every control at least 44 by 44 points.",
+      "Do divide lists with a 1px hairline and space, and outline usable controls with the Edge colour (3 to 1 or better).",
+      "Do check every new pair of colours for WCAG AA in both themes, and anything over the map against the day map and the night map.",
+      "Do use logical properties so the screen mirrors in Hebrew, and reset letter-spacing to 0 under `[dir=\"rtl\"]`.",
+      "Do honour `prefers-reduced-motion`, and keep a visible `:focus-visible` outline on every control.",
+      "Do show Uri the current state beside the proposed one, and wait for his approval, before any change to the look (his standing instruction of Nov 25, 2026)."
+    ],
+    "donts": [
+      "Don't alter the RTT head logo, the hand-drawn white line-art menu icons (from `img/install-outline.png`), the cover page's words, or the cover's photographs (`img/cover-runners.jpg`, `img/cover-phone.jpg`).",
+      "Don't show the code's own words (`run`, `tour`) in the interface, add marketing superlatives, or change the wording \"Sign up\" and \"Log in\".",
+      "Don't fetch a typeface, a stylesheet or a script from another server. No Tailwind, no framework: semantic variables and classes in `css/style.css`.",
+      "Don't use purple or indigo gradients, gradient text, coloured glows, blur behind glass, or a coloured stripe down the side of a card.",
+      "Don't set grey text on a grey ground below 4.5 to 1, and don't write white on orange below 19px bold.",
+      "Don't put a bordered card around each row of a list, a box around a number, or a card inside a card.",
+      "Don't write a colour, a corner, a shadow or a size by hand where a token exists.",
+      "Don't use orange for a state (on, chosen, progress). Orange is the route and the one action."
+    ]
+  }
+}
