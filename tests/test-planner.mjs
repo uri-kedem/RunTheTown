@@ -397,6 +397,40 @@ for (const km of [4, 8, 12]) {
   check(engine.streetsNamed('o').length === 0 && engine.streetsNamed('zzz').length === 0 && new RouteEngine({ useCache: false }).streetsNamed('oak').length === 0, 'one letter, no match, or no map loaded: nothing, and no error');
 }
 
+// One street name, two towns (Ben Yehuda is a street in Herzliya, in Ra'anana, in Tel Aviv):
+// the map on the phone holds both, and the search box must offer both, each with its town.
+{
+  const two = syntheticOverpass();
+  const ky = 110574, kx = 111320 * Math.cos((CENTER[0] * Math.PI) / 180);
+  const at = (x, y) => ({ lat: CENTER[0] + y / ky, lon: CENTER[1] + x / kx });
+  let id = 9000000;
+  const node = (x, y, tags) => { const n = { type: 'node', id: id++, ...at(x, y), ...(tags ? { tags } : {}) }; two.elements.push(n); return n.id; };
+  const street = (pts, name) => two.elements.push({ type: 'way', id: id++, nodes: pts.map(([x, y]) => node(x, y)), tags: { highway: 'residential', name } });
+  street([[-2600, -2250], [-2500, -2250], [-2400, -2250], [-2300, -2250]], 'Ben Yehuda'); // in the west town
+  street([[1100, 2650], [1200, 2650], [1300, 2650]], 'Ben Yehuda'); // in the north-east town, 5 km away
+  street([[1100, 2750], [1200, 2750]], 'Ben Yehuda Lane'); // and a lane off it
+  street([[-2600, -2150], [-2500, -2150]], 'Zamir'); // in one town only
+  node(-2400, -2000, { place: 'town', name: 'Westville' });
+  node(1300, 2400, { place: 'town', name: 'Eastham', 'name:en': 'Eastham' });
+  const eng = new RouteEngine({ fetchImpl: makeMockMapBackend(two), fetchElevationImpl: fakeElev, useCache: false, scanPauseMs: 0 });
+  await eng.loadArea(CENTER[0], CENTER[1], 3400, () => {});
+  const here = [at(-2000, -2000).lat, at(-2000, -2000).lon]; // the runner stands in the west town
+  const before = eng.streetsNamed('ben yehuda', { near: here });
+  check(before.filter((s) => s.name === 'Ben Yehuda').length === 1 && before[0].town === null, 'before the town labels are read, the name is offered once (the nearer street), with no town');
+  await eng.streetTowns();
+  const rows = eng.streetsNamed('ben yehuda', { near: here });
+  console.log(`\nstreets named "ben yehuda": ${rows.map((s) => `${s.name} in ${s.town}`).join(' | ')}`);
+  const same = rows.filter((s) => s.name === 'Ben Yehuda');
+  check(same.length === 2 && same[0].town === 'Westville' && same[1].town === 'Eastham', 'the same name in two towns is offered twice, each with its town, the nearer first');
+  check(Math.abs(same[0].lat - at(-2350, -2250).lat) < 1e-3 && Math.abs(same[1].lat - at(1150, 2650).lat) < 1e-3 && Math.abs(same[1].lon - at(1150, 2650).lon) < 2e-3, 'and each row leads to its own street');
+  check(rows.some((s) => s.name === 'Ben Yehuda Lane' && s.town === 'Eastham'), 'a street that begins with the same words is offered too, with its town');
+  const zamir = eng.streetsNamed('zamir', { near: here });
+  check(zamir.length === 1 && zamir[0].town === 'Westville', 'a name found in one town is offered once, with that town');
+  const oak = eng.streetsNamed('oak street -4', { near: CENTER });
+  check(oak.length === 1 && oak[0].name === 'Oak Street -4', `one long street across the town is one row, not one per stretch (${oak.map((o) => `${o.name} in ${o.town}`).join(', ')})`);
+  check((await eng.streetTowns()) === undefined && eng.fetchImpl.calls.tiles > 0, 'the labels are read once per map');
+}
+
 // Is it dark? The sun's height at a place and a moment, against known sunsets.
 {
   const alt = (la, lo, t) => sunAltitude(la, lo, new Date(t));

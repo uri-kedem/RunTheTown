@@ -216,6 +216,20 @@ export function makeMockMapBackend(dataset, { seaX = null, vtFailRate = 0, vtDow
       calls.tiles++;
       if (vtDown || rand() < vtFailRate) { calls.tileFails++; return { ok: false, status: 503, arrayBuffer: async () => new ArrayBuffer(0) }; }
       const [tx, ty] = [+m[2], +m[3]];
+      if (+m[1] !== z) {
+        // A wide tile (the app reads zoom 10 and 12 for the names of towns): the town,
+        // city and village labels that fall in it, and nothing else.
+        const zz = +m[1];
+        const place = [];
+        for (const n of nodes.values()) {
+          if (!n.tags?.name || !/^(city|town|village)$/.test(n.tags.place || '')) continue;
+          const [px, py] = globalPx(n.lat, n.lon, zz).map(Math.round);
+          if (px < tx * E || py < ty * E || px >= (tx + 1) * E || py >= (ty + 1) * E) continue;
+          place.push({ type: 1, props: { class: n.tags.place, rank: n.tags.rank || 13, name: n.tags.name, 'name:en': n.tags['name:en'] || n.tags.name }, parts: [[[px - tx * E, py - ty * E]]] });
+        }
+        const wide = encodeTile({ place });
+        return { ok: true, status: 200, arrayBuffer: async () => wide };
+      }
       const x0 = tx * E - 64, y0 = ty * E - 64, x1 = (tx + 1) * E + 64, y1 = (ty + 1) * E + 64;
       const hit = (o) => o.bb[0] <= x1 && o.bb[2] >= x0 && o.bb[1] <= y1 && o.bb[3] >= y0;
       const local = (g) => g.map(([x, y]) => [x - tx * E, y - ty * E]);

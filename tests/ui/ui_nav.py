@@ -29,6 +29,7 @@ import('__ROOT__/tests/synthetic-city.mjs').then(({syntheticOverpass}) => {
     'running track': [track] }, LOOKUP: [{ ...track, geojson: { type: 'Polygon', coordinates: [tw.geometry.map((p) => [p.lon, p.lat])] } }] }));
 });""".replace('__ROOT__', ROOT)]).decode())
 SCAN=_scan['SCAN']; SCAN_LOOKUP=_scan['LOOKUP']
+SEARCH_ASKED={}
 def route(r):
     u=r.request.url
     if 'maplibre-gl.js' in u: return r.fulfill(body=stub, content_type='application/javascript')
@@ -61,7 +62,12 @@ def route(r):
     if nomi=='reverse': return r.fulfill(body=json.dumps({'error':'none'}), content_type='application/json')
     if 'photon.komoot.io' in u or 'workers.dev/search' in u:
         # For the SEARCH step: a search the service refuses (the one it never answers is in INIT).
-        if 'zzfail' in u: return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
+        if 'zzfail' in u: SEARCH_ASKED['zzfail']=SEARCH_ASKED.get('zzfail',0)+1; return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
+        # A search turned away once and answered when asked again (what the public service does to one request in seven).
+        if 'zzonce' in u:
+            SEARCH_ASKED['zzonce']=SEARCH_ASKED.get('zzonce',0)+1
+            if SEARCH_ASKED['zzonce']==1: return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
+            return r.fulfill(body=json.dumps({'features':[{'type':'Feature','geometry':{'type':'Point','coordinates':[lon0+0.01,lat0+0.01]},'properties':{'name':'Zzonce Town','osm_key':'place','osm_value':'town','country':'Testland'}},{'type':'Feature','geometry':{'type':'Point','coordinates':[lon0+0.02,lat0+0.01]},'properties':{'name':'Zzonce Street','osm_key':'highway','osm_value':'residential','city':'Zzonce Town','country':'Testland'}}]}), content_type='application/json')
         # The search box (Photon): the synthetic stadium answers to its name, nothing else is known.
         q=urllib.parse.parse_qs(urllib.parse.urlparse(u).query).get('q',[''])[0]; st=SCAN['stadium'][0]
         feats=[{'type':'Feature','geometry':{'type':'Point','coordinates':[float(st['lon']),float(st['lat'])]},'properties':{'name':'Central Stadium','osm_key':'leisure','osm_value':'stadium','city':'Testville','country':'Testland'}}] if 'stadium' in q.lower() else []
@@ -428,9 +434,22 @@ with sync_playwright() as p:
     pg.fill('#searchInput', 'Oak Street'); pg.wait_for_timeout(600); streets=rows()
     print('SEARCH streets of the map:', streets)
     assert len([x for x in streets if x.startswith('* Oak Street') and 'Street on your map' in x])==3, streets
-    pg.fill('#searchInput', 'zzfail'); pg.wait_for_timeout(700); failed=rows()
+    pg.fill('#searchInput', 'zzfail'); pg.wait_for_timeout(1800); failed=rows()
     print('SEARCH service refused:', failed)
     assert failed[0].startswith('* Search for \u201czzfail\u201d') and 'Suggestions are not answering right now.' in failed[-1], failed
+    assert SEARCH_ASKED.get('zzfail')==3, SEARCH_ASKED  # turned away: asked three times before the runner is told
+    # Turned away once: the app asks again by itself and the runner only ever sees the answer.
+    pg.fill('#searchInput', 'zzonce'); pg.wait_for_timeout(1500); once=rows()
+    print('SEARCH turned away once, asked again:', once, SEARCH_ASKED)
+    assert once[0].startswith('* Zzonce Town') and SEARCH_ASKED.get('zzonce')==2 and not any('not answering' in x for x in once), once
+    # Under a name stands its town and nothing else: no country, and a town itself has nothing under it.
+    assert once[0]=='* Zzonce Town' and once[1]=='* Zzonce Street Zzonce Town' and not any('Testland' in x for x in once), once
+    # A letter more: what the service said a letter ago stays on the list while it is asked again.
+    pg.evaluate("(() => { const i=document.getElementById('searchInput'); i.value='zzonce s'; i.dispatchEvent(new Event('input',{bubbles:true})); })()"); atonce=rows()
+    print('SEARCH a letter more, at once:', atonce)
+    assert atonce[0].startswith('* Zzonce Street') and atonce[-1].strip()=='Searching\u2026' and not any('Zzonce Town Testland' in x for x in atonce[:1]), atonce
+    pg.wait_for_timeout(900)
+    pg.fill('#searchInput', 'zzfail'); pg.wait_for_timeout(1800)  # back to the refused search, for the look-up row
     pg.click('#searchResults li[role=option]'); pg.wait_for_function("document.getElementById('startLine').textContent.includes('Zz Place')", timeout=5000)
     print('SEARCH look-up of what was typed:', pg.text_content('#startLine'))
     pg.evaluate("document.getElementById('startLine').click()"); pg.wait_for_timeout(300)

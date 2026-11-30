@@ -141,6 +141,9 @@ and `tour` (and "sightseeing"). Do not rename the code.
   names come out of the map pieces already downloaded. Do not change the wording unasked.
 - A chosen route offers two things: run it now, or download it for later (the route with its
   map, 14 days, opened from "Downloaded routes" in the planner).
+- A search row shows the town under the name, never the country (his decision, Nov 30, 2026:
+  "make just city not country"). The search service's quarter, region and country fields are
+  not shown; a street of the map on the phone shows its town the same way.
 - Accounts (his decisions, Nov 23, 2026): signing in is optional. The first open offers the
   ways of signing in and "Continue as a guest", and a guest uses the whole app with nothing
   leaving the phone; the cover's "No sign-up required" stays true. Three ways in: Apple,

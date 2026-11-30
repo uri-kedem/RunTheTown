@@ -395,7 +395,12 @@ function photonToItem(f) {
   const p = f.properties || {};
   const streetLine = [p.street, p.housenumber].filter(Boolean).join(' ');
   const main = p.name || streetLine || p.city || 'Unnamed place';
-  const secondary = [p.name ? streetLine : '', p.district || p.locality, p.city !== main ? p.city : '', p.country]
+  // Under the name: the address when the row is a named place, then the town it is in, and
+  // only the town (Uri, Nov 30, 2026: "make just city not country"). The quarter, the region
+  // and the country the search service also sends are left out; a row that is a town itself
+  // has nothing under it. Where the service names no town, the quarter or locality stands in.
+  const town = p.city || p.district || p.locality || '';
+  const secondary = [p.name ? streetLine : '', town !== main ? town : '']
     .filter(Boolean)
     .filter((x, i, arr) => arr.indexOf(x) === i)
     .join(', ');
@@ -419,35 +424,61 @@ function highlight(text, query) {
 // { isLocation: true } for "Your location", offered first in an empty box when
 // `offerLocation` is set); `onClear` runs when the box is emptied with its button.
 // How long the search service is waited for before the list says so and offers a plain
-// look-up instead (our proxy gives it two tries of 3.5 s).
+// look-up instead, and how often it is asked. The public search service turns away about
+// one request in seven (it answers 502 through our proxy within a second); the same
+// question asked again in a fresh request is answered, so a refusal is not shown to the
+// runner: the app asks again, up to SEARCH_ASKS times within SEARCH_WAIT_MS.
 const SEARCH_WAIT_MS = 8000;
+const SEARCH_ASKS = 3;
+const SEARCH_ASK_PAUSE_MS = 300;
+// Does a row still fit what is typed now? Every word typed must begin a word of the row
+// (apostrophes aside: "Givat zeev" is the map's "Giv'at Ze'ev").
+function rowFits(it, q) {
+  const plain = (t) => String(t || '').toLowerCase().replace(/['’׳`]/g, '').split(/[\s,;:·()\/-]+/).filter(Boolean);
+  const words = plain(`${it.main} ${it.secondary || ''}`);
+  return plain(q).every((w) => words.some((x) => x.startsWith(w)));
+}
 function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLocation = false }) {
-  const ac = { items: [], active: -1, timer: null, controller: null, query: '', pending: false };
+  const ac = { items: [], active: -1, timer: null, controller: null, query: '', pending: false, answered: [] };
   const prefix = input.id;
 
   // The streets of the map already on the phone that match what was typed: offered at
-  // once, with no connection and no search service (see RouteEngine.streetsNamed).
+  // once, with no connection and no search service (see RouteEngine.streetsNamed). One
+  // name is a street in several towns: each row says which town, as the map names it.
   function streetsOnTheMap(q) {
     const near = state.start ? [state.start.lat, state.start.lon] : null;
-    return engine.streetsNamed(q, { near, limit: 3 }).map((s) => ({ main: isHebrew() ? s.local : s.name, secondary: 'Street on your map', lat: s.lat, lon: s.lon, icon: ICONS.street, isLocal: true }));
+    return engine.streetsNamed(q, { near, limit: 3 }).map((s) => ({ main: isHebrew() ? s.local : s.name, secondary: (isHebrew() ? s.townLocal : s.town) || s.town || 'Street on your map', lat: s.lat, lon: s.lon, icon: ICONS.street, isLocal: true }));
   }
+  // What the list can show before the service has answered for `q`: the streets of the
+  // map, then the rows of its last answer that still fit (typing "Givat zeev" letter by
+  // letter, the town found at "Givat z" stays on the list while "Givat ze" is asked).
+  function rowsAtOnce(q) {
+    const near = streetsOnTheMap(q);
+    const kept = ac.answered.filter((it) => rowFits(it, q) && !near.some((n) => sameStreet(n, it)));
+    return [...near, ...kept].slice(0, 6);
+  }
+  // A street of the map and a row of the service are the same street: same name, same spot.
+  const sameStreet = (a, b) => a.main.toLowerCase() === b.main.toLowerCase() && haversine(a.lat, a.lon, b.lat, b.lon) < 600;
 
   // Suggestions for what was typed, in two steps. On the keystroke itself (beginSearch) the
-  // runner sees that the search is on its way, with any street of the loaded map that
-  // matches. A moment later (fetchSuggestions, once the typing pauses) the search service
-  // is asked; it gets SEARCH_WAIT_MS, and when it is slow, down or has nothing, the list
-  // still offers a way on: the streets of the map, and a row that looks up exactly what
-  // was typed. The list is never left silent, and never left showing an older answer.
+  // runner sees that the search is on its way, with what is known already: any street of
+  // the loaded map that matches, and what the service said a letter ago. A moment later
+  // (fetchSuggestions, once the typing pauses) the search service is asked; it gets
+  // SEARCH_WAIT_MS, and when it is slow, down or has nothing, the list still offers a way
+  // on: the rows it has, and one that looks up exactly what was typed. The list is never
+  // left silent.
   function beginSearch(q) {
     ac.controller?.abort();
     ac.controller = null;
     ac.pending = true;
-    renderSuggestions(streetsOnTheMap(q), q, { note: 'Searching…' });
+    renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' });
+    // The towns of the map's streets are read once per map; when they come in while this
+    // search is still waiting, its rows are written again with them.
+    if (!engine.area?.towns) engine.streetTowns().then(() => { if (ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' }); });
   }
   async function fetchSuggestions(q) {
     ac.controller?.abort();
     const ctrl = (ac.controller = new AbortController());
-    const near = streetsOnTheMap(q);
     const c = state.start ? { lat: state.start.lat, lng: state.start.lon } : map.getCenter();
     // The position only leans the suggestions towards where the runner is: to the nearest
     // kilometre is enough, and nothing finer leaves the phone with a search.
@@ -455,26 +486,42 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     let late = false;
     const limit = setTimeout(() => { late = true; ctrl.abort(); }, SEARCH_WAIT_MS);
     try {
-      const res = await fetch(url, { signal: ctrl.signal });
-      if (!res.ok) throw new Error(res.status);
-      const data = await res.json();
+      let data = null;
+      for (let ask = 1; !data; ask++) {
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) throw new Error(res.status);
+          data = await res.json();
+        } catch (err) {
+          if (err.name === 'AbortError' || ask >= SEARCH_ASKS) throw err;
+          await new Promise((r) => setTimeout(r, SEARCH_ASK_PAUSE_MS)); // turned away: the same question again, in a moment
+          if (ctrl.signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
+        }
+      }
       if (input.value.trim() !== q) return; // user kept typing
-      // Long streets come back once per OSM segment: keep one of each; a street the map
-      // on the phone already offered is not listed a second time.
-      const seen = new Set(near.map((it) => it.main.toLowerCase()));
+      // Long streets come back once per OSM segment: keep one of each.
+      const seen = new Set();
       const items = (data.features || []).map(photonToItem).filter((it) => {
         const key = `${it.main}|${it.secondary}`;
-        if (seen.has(key) || (seen.has(it.main.toLowerCase()) && near.some((n) => n.main.toLowerCase() === it.main.toLowerCase() && haversine(n.lat, n.lon, it.lat, it.lon) < 2000))) return false;
+        if (seen.has(key)) return false;
         seen.add(key);
         return true;
       });
+      ac.answered = items;
+      // A street the map on the phone offers and the service knows too is listed once, in
+      // the service's words (it knows the town and the quarter for certain); the map's
+      // other streets stay on top, being the ones nearest the runner.
+      const mapped = streetsOnTheMap(q);
+      const near = mapped.filter((n) => !items.some((it) => sameStreet(n, it)));
+      const known = items.filter((it) => mapped.some((n) => sameStreet(n, it)));
+      const rest = items.filter((it) => !known.includes(it));
       ac.pending = false;
-      renderSuggestions([...near, ...items].slice(0, 6), q, { credit: items.length > 0, manual: !items.length });
+      renderSuggestions([...known, ...near, ...rest].slice(0, 6), q, { credit: items.length > 0, manual: !items.length });
     } catch (err) {
       if (err.name === 'AbortError' && !late) return; // a newer search took its place
       if (input.value.trim() !== q) return;
       ac.pending = false;
-      renderSuggestions(near, q, { note: 'Suggestions are not answering right now.', manual: true });
+      renderSuggestions(rowsAtOnce(q), q, { note: 'Suggestions are not answering right now.', manual: true });
     } finally {
       clearTimeout(limit);
     }
@@ -566,7 +613,12 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     const ctrl = new AbortController();
     const limit = setTimeout(() => ctrl.abort(), 2 * SEARCH_WAIT_MS);
     try {
-      const res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
+      // Asked again once when it is turned away, like the suggestions.
+      let res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
+      if (!res.ok) {
+        await new Promise((r) => setTimeout(r, SEARCH_ASK_PAUSE_MS));
+        res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
+      }
       const [hit] = await res.json();
       status('');
       if (!hit) return toast('No places found for that search.', 'error');

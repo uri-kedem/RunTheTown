@@ -6,7 +6,7 @@
 
 import { makeProjection, haversine } from './geo.js';
 import { fetchTiles, tilesFor, parseOverpass, fetchStops, fetchUnlit, applySidewalkTags, wayMarks } from './osm.js';
-import { vtTilesFor, fetchVectorTiles, osmFromVectorTiles, townAt } from './vectortiles.js';
+import { vtTilesFor, fetchVectorTiles, osmFromVectorTiles, townAt, townPlaces, pickTown } from './vectortiles.js';
 import { fetchElevationGrid, ElevationGrid } from './elevation.js';
 import { fetchLandcoverGrid } from './landcover.js';
 import { LandscapeGrid } from './landscape.js';
@@ -322,11 +322,30 @@ export class RouteEngine {
   }
 
   /**
+   * The town labels around the loaded map, read once per map (a few small tiles, kept like
+   * any tile, so a downloaded area answers with no connection): what tells two streets of
+   * the same name apart in the search box. Resolves when they are in (or could not be had:
+   * the streets are then offered without a town).
+   */
+  streetTowns() {
+    const area = this.area;
+    if (!area) return Promise.resolve();
+    // Far enough beyond the map's edge that the town of a street at the edge is among them.
+    area.townsLoading ||= townPlaces(area.lat, area.lon, { wide: area.radius + 14000, close: area.radius + 4000, cache: this.useCache ? tileCache : null, fetchImpl: this.fetchImpl })
+      .then((places) => { area.towns = places; }, () => { area.towns = []; });
+    return area.townsLoading;
+  }
+
+  /**
    * Streets and paths of the map already loaded whose name matches what was typed: the
    * name, or a word in it, begins with `text` (English or the local name). They need no
    * connection and no search service, so the search box can offer them at once, and still
-   * offer them when the service is slow or down. `near` ([lat, lon]) puts the closest
-   * first. Returns [{ name, local, lat, lon }] (a point on the street), at most `limit`.
+   * offer them when the service is slow or down. A map of any size holds several towns,
+   * and a street name is in many of them (Ben Yehuda, Herzl, Zamir): each town's street is
+   * offered on its own, with the town it is in (once streetTowns() has read the labels;
+   * `town` is null until then, and where the map names no town). `near` ([lat, lon]) puts
+   * the closest first. Returns [{ name, local, lat, lon, town, townLocal }] (a point on
+   * the street), at most `limit`.
    */
   streetsNamed(text, { near = null, limit = 4 } = {}) {
     const area = this.area;
@@ -335,7 +354,8 @@ export class RouteEngine {
     const g = area.graph;
     const mid = (e) => [(g.lat[g.ea[e]] + g.lat[g.eb[e]]) / 2, (g.lon[g.ea[e]] + g.lon[g.eb[e]]) / 2];
     if (!area.streets) {
-      // Once per map: every named street with its stretches.
+      // Once per map: every named street with its stretches. Stretches of one name that lie
+      // apart (no stretch of the name within some 400 m) are different streets.
       const byName = new Map(); // name id -> its edges
       for (let e = 0; e < g.m; e++) {
         const id = g.edgeName[e];
@@ -344,7 +364,35 @@ export class RouteEngine {
         if (!list) byName.set(id, (list = []));
         list.push(e);
       }
-      area.streets = [...byName].map(([id, edges]) => ({ name: g.names[id].name, local: g.names[id].local, edges }));
+      const CELL = 400;
+      area.streets = [];
+      for (const [id, edges] of byName) {
+        const cells = new Map(); // grid cell -> the edges in it
+        for (const e of edges) {
+          const key = `${Math.floor((g.x[g.ea[e]] + g.x[g.eb[e]]) / 2 / CELL)}:${Math.floor((g.y[g.ea[e]] + g.y[g.eb[e]]) / 2 / CELL)}`;
+          let list = cells.get(key);
+          if (!list) cells.set(key, (list = []));
+          list.push(e);
+        }
+        // Cells that touch, side or corner, hold the same street.
+        const seen = new Set();
+        for (const start of cells.keys()) {
+          if (seen.has(start)) continue;
+          seen.add(start);
+          const part = [];
+          const todo = [start];
+          while (todo.length) {
+            const key = todo.pop();
+            part.push(...cells.get(key));
+            const [cx, cy] = key.split(':').map(Number);
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+              const next = `${cx + dx}:${cy + dy}`;
+              if (cells.has(next) && !seen.has(next)) { seen.add(next); todo.push(next); }
+            }
+          }
+          area.streets.push({ name: g.names[id].name, local: g.names[id].local, edges: part });
+        }
+      }
     }
     const begins = (s) => { const t = String(s || '').toLowerCase(); return t.startsWith(q) ? 2 : t.includes(' ' + q) ? 1 : 0; };
     const hits = [];
@@ -363,10 +411,22 @@ export class RouteEngine {
           if (d < far) { far = d; at = p; }
         }
       }
-      hits.push({ name: s.name, local: s.local, lat: at[0], lon: at[1], rank, far });
+      // Its own town, not the great city next door: that is what tells two of them apart.
+      const town = area.towns?.length ? pickTown(area.towns, at[0], at[1], { metro: false }) : null;
+      hits.push({ name: s.name, local: s.local, lat: at[0], lon: at[1], town: town?.name || null, townLocal: town?.local || null, rank, far });
     }
     hits.sort((a, b) => b.rank - a.rank || a.far - b.far || a.name.localeCompare(b.name));
-    return hits.slice(0, limit).map(({ name, local, lat, lon }) => ({ name, local, lat, lon }));
+    // Two parts of one street in one town (a street broken by a square) are offered once, the nearer.
+    const told = new Set();
+    const out = [];
+    for (const h of hits) {
+      const key = `${h.name}|${h.town || ''}`;
+      if (told.has(key)) continue;
+      told.add(key);
+      out.push({ name: h.name, local: h.local, lat: h.lat, lon: h.lon, town: h.town, townLocal: h.townLocal });
+      if (out.length >= limit) break;
+    }
+    return out;
   }
 
   // Stadiums and athletics tracks within ~8 km, from one quick scan (no map download). Cached per start.

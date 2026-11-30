@@ -54,18 +54,29 @@ const fromHost = (a) => new URL(a.url).host;
 {
   const realTimeout = globalThis.setTimeout;
   const realAbortTimeout = AbortSignal.timeout;
-  AbortSignal.timeout = (ms) => realAbortTimeout.call(AbortSignal, Math.max(20, ms / 100)); // the suite does not wait out real seconds
+  AbortSignal.timeout = (ms) => realAbortTimeout.call(AbortSignal, Math.max(20, Math.round(ms / 100))); // the suite does not wait out real seconds
   asked.length = 0;
   let n = 0;
   upstream = async () => (++n === 1 ? new Response('down', { status: 521 }) : okJson({ features: [{ properties: { name: 'Hartglas' } }] }));
   const again = await call('/search?q=hart&lat=32.18&lon=34.84');
-  check(again.status === 200 && (await again.json()).features[0].properties.name === 'Hartglas' && asked.length === 2, 'a refused connection is tried once more, and the runner gets the suggestions');
+  check(again.status === 200 && (await again.json()).features[0].properties.name === 'Hartglas' && asked.length === 2 && again.headers.get('X-Tries') === '2', 'a refused connection is tried once more, and the runner gets the suggestions');
+  // Turned away twice: the refusal goes back to the app at once (it is the app that asks again, in a
+  // fresh request, which is what gets through), and nothing is kept.
+  asked.length = 0;
+  upstream = async () => new Response('busy', { status: 521 });
+  const t2 = Date.now();
+  const refused = await call('/search?q=givat%20zeev&lat=32.17&lon=34.84');
+  const said = await refused.json();
+  check(refused.status === 502 && said.error === 'upstream 521' && said.tries === 2 && asked.length === 2 && Date.now() - t2 < 1500, 'two refusals: the app is told within a second, to ask again itself');
+  upstream = async () => okJson({ features: [{ properties: { name: 'Givat Zeev' } }] });
+  const fresh2 = await call('/search?q=givat%20zeev&lat=32.17&lon=34.84');
+  check(fresh2.status === 200 && fresh2.headers.get('X-Cache') === 'MISS' && (await fresh2.json()).features[0].properties.name === 'Givat Zeev', 'and the app\'s next request for the same search is answered');
   asked.length = 0;
   // (Node lets a process end while only a time limit is pending: the ticking keeps it alive.)
   upstream = (url, init) => new Promise((resolve, reject) => { const tick = setInterval(() => {}, 10); init.signal?.addEventListener('abort', () => { clearInterval(tick); reject(Object.assign(new Error('timed out'), { name: 'TimeoutError' })); }); });
   const t = Date.now();
   const hung = await call('/search?q=hartz&lat=32.18&lon=34.84');
-  check(hung.status === 502 && /did not answer in time/.test((await hung.json()).error) && asked.length === 2 && Date.now() - t < 3000, 'a search service that hangs is given up on after two short tries');
+  check(hung.status === 502 && /did not answer in time/.test((await hung.json()).error) && asked.length === 2 && Date.now() - t < 5600, 'a search service that hangs is given up on within the time the runner is kept waiting');
   asked.length = 0;
   upstream = async () => new Response('not found', { status: 400 });
   check((await call('/search?q=hartx&lat=32.18&lon=34.84')).status === 502 && asked.length === 1, 'an answer that says the question itself is wrong is not asked twice');

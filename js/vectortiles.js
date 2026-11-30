@@ -273,16 +273,19 @@ export async function fetchVectorTiles(tiles, { cache = null, onProgress = () =>
 //    borough or suburb town has its own label nearer by: a run in Greenwich is a London run.
 // 2. Elsewhere, the nearest label, a larger place reaching further: a village's own name
 //    beats the town down the road. Beyond one and a half times a place's reach, no town.
+// With `metro: false` only the second step is taken: the search box tells two streets of the
+// same name apart by their own towns (Ben Yehuda in Tel Aviv, Ben Yehuda in Ramat Gan), and
+// there a town swallowed by its great neighbour is the very thing that must be told.
 const METRO_REACH_KM = { 1: 20, 2: 15, 3: 9, 4: 9 };
 const TOWN_REACH_KM = { city: 5, town: 5, village: 2.5 };
-export function pickTown(places, lat, lon) {
+export function pickTown(places, lat, lon, { metro: withMetro = true } = {}) {
   const k = Math.cos((lat * Math.PI) / 180);
   let metro = null, best = null;
   for (const p of places) {
     if (!p.name || !(p.class in TOWN_REACH_KM)) continue;
     const km = Math.hypot((p.lat - lat) * 110.574, (p.lon - lon) * 111.32 * k);
     const great = p.class === 'city' ? METRO_REACH_KM[p.rank] : 0;
-    if (great && km <= great && (!metro || p.rank < metro.rank || (p.rank === metro.rank && km < metro.km))) metro = { ...p, km };
+    if (withMetro && great && km <= great && (!metro || p.rank < metro.rank || (p.rank === metro.rank && km < metro.km))) metro = { ...p, km };
     const reach = great || (p.class === 'city' && p.rank <= 7 ? 7 : TOWN_REACH_KM[p.class]);
     const score = km / reach;
     if (score <= 1.5 && (!best || score < best.score)) best = { ...p, score };
@@ -292,12 +295,14 @@ export function pickTown(places, lat, lon) {
 }
 // Cities and towns are labelled on the wide tiles (zoom 10), villages only on closer ones
 // (zoom 12): a few small tiles of the service the map is drawn from, kept like any tile (so a
-// downloaded area answers with no connection). Returns { name, local } or null.
+// downloaded area answers with no connection). `townPlaces` reads the labels within `wide`
+// metres (towns) and `close` metres (villages) of a point: [{ class, rank, name, local, lat, lon }].
 const TOWN_LAYERS = new Set(['place']);
-export async function townAt(lat, lon, { cache = null, fetchImpl = fetch } = {}) {
-  const tiles = [...vtTilesFor(lat, lon, 20000, 10), ...vtTilesFor(lat, lon, 3500, 12)]; // as far as a great city reaches; close by for villages
+export async function townPlaces(lat, lon, { wide = 20000, close = 3500, cache = null, fetchImpl = fetch } = {}) {
+  const tiles = [...vtTilesFor(lat, lon, wide, 10), ...vtTilesFor(lat, lon, close, 12)];
   const { buffers } = await fetchVectorTiles(tiles, { cache, fetchImpl });
   const places = [];
+  const seen = new Set(); // a label is written on every tile it reaches into, and at both zooms: kept once
   for (const t of tiles) {
     const buf = buffers.get(t.key);
     const layer = buf && buf.byteLength ? decodeTile(buf, TOWN_LAYERS).place : null;
@@ -308,10 +313,17 @@ export async function townAt(lat, lon, { cache = null, fetchImpl = fetch } = {})
       if (x === undefined) continue;
       const [plat, plon] = pixelToLatLon(t.x * layer.extent + x, t.y * layer.extent + y, world);
       const { name, local } = namesOf(f.props);
+      const key = `${f.props.class}|${name}|${plat.toFixed(2)}|${plon.toFixed(2)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       places.push({ class: f.props.class, rank: Number(f.props.rank) || 99, name, local, lat: plat, lon: plon });
     }
   }
-  return pickTown(places, lat, lon);
+  return places;
+}
+/** The town a point is in: { name, local } or null. As far as a great city reaches; close by for villages. */
+export async function townAt(lat, lon, { cache = null, fetchImpl = fetch } = {}) {
+  return pickTown(await townPlaces(lat, lon, { cache, fetchImpl }), lat, lon);
 }
 
 // ---------- Tiles -> roads and landscape ----------

@@ -1867,16 +1867,19 @@ async function fetchVectorTiles(tiles, { cache = null, onProgress = () => {}, fe
 //    borough or suburb town has its own label nearer by: a run in Greenwich is a London run.
 // 2. Elsewhere, the nearest label, a larger place reaching further: a village's own name
 //    beats the town down the road. Beyond one and a half times a place's reach, no town.
+// With `metro: false` only the second step is taken: the search box tells two streets of the
+// same name apart by their own towns (Ben Yehuda in Tel Aviv, Ben Yehuda in Ramat Gan), and
+// there a town swallowed by its great neighbour is the very thing that must be told.
 const METRO_REACH_KM = { 1: 20, 2: 15, 3: 9, 4: 9 };
 const TOWN_REACH_KM = { city: 5, town: 5, village: 2.5 };
-function pickTown(places, lat, lon) {
+function pickTown(places, lat, lon, { metro: withMetro = true } = {}) {
   const k = Math.cos((lat * Math.PI) / 180);
   let metro = null, best = null;
   for (const p of places) {
     if (!p.name || !(p.class in TOWN_REACH_KM)) continue;
     const km = Math.hypot((p.lat - lat) * 110.574, (p.lon - lon) * 111.32 * k);
     const great = p.class === 'city' ? METRO_REACH_KM[p.rank] : 0;
-    if (great && km <= great && (!metro || p.rank < metro.rank || (p.rank === metro.rank && km < metro.km))) metro = { ...p, km };
+    if (withMetro && great && km <= great && (!metro || p.rank < metro.rank || (p.rank === metro.rank && km < metro.km))) metro = { ...p, km };
     const reach = great || (p.class === 'city' && p.rank <= 7 ? 7 : TOWN_REACH_KM[p.class]);
     const score = km / reach;
     if (score <= 1.5 && (!best || score < best.score)) best = { ...p, score };
@@ -1886,12 +1889,14 @@ function pickTown(places, lat, lon) {
 }
 // Cities and towns are labelled on the wide tiles (zoom 10), villages only on closer ones
 // (zoom 12): a few small tiles of the service the map is drawn from, kept like any tile (so a
-// downloaded area answers with no connection). Returns { name, local } or null.
+// downloaded area answers with no connection). `townPlaces` reads the labels within `wide`
+// metres (towns) and `close` metres (villages) of a point: [{ class, rank, name, local, lat, lon }].
 const TOWN_LAYERS = new Set(['place']);
-async function townAt(lat, lon, { cache = null, fetchImpl = fetch } = {}) {
-  const tiles = [...vtTilesFor(lat, lon, 20000, 10), ...vtTilesFor(lat, lon, 3500, 12)]; // as far as a great city reaches; close by for villages
+async function townPlaces(lat, lon, { wide = 20000, close = 3500, cache = null, fetchImpl = fetch } = {}) {
+  const tiles = [...vtTilesFor(lat, lon, wide, 10), ...vtTilesFor(lat, lon, close, 12)];
   const { buffers } = await fetchVectorTiles(tiles, { cache, fetchImpl });
   const places = [];
+  const seen = new Set(); // a label is written on every tile it reaches into, and at both zooms: kept once
   for (const t of tiles) {
     const buf = buffers.get(t.key);
     const layer = buf && buf.byteLength ? decodeTile(buf, TOWN_LAYERS).place : null;
@@ -1902,10 +1907,17 @@ async function townAt(lat, lon, { cache = null, fetchImpl = fetch } = {}) {
       if (x === undefined) continue;
       const [plat, plon] = pixelToLatLon(t.x * layer.extent + x, t.y * layer.extent + y, world);
       const { name, local } = namesOf(f.props);
+      const key = `${f.props.class}|${name}|${plat.toFixed(2)}|${plon.toFixed(2)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       places.push({ class: f.props.class, rank: Number(f.props.rank) || 99, name, local, lat: plat, lon: plon });
     }
   }
-  return pickTown(places, lat, lon);
+  return places;
+}
+/** The town a point is in: { name, local } or null. As far as a great city reaches; close by for villages. */
+async function townAt(lat, lon, { cache = null, fetchImpl = fetch } = {}) {
+  return pickTown(await townPlaces(lat, lon, { cache, fetchImpl }), lat, lon);
 }
 
 // ---------- Tiles -> roads and landscape ----------
@@ -7249,11 +7261,30 @@ class RouteEngine {
   }
 
   /**
+   * The town labels around the loaded map, read once per map (a few small tiles, kept like
+   * any tile, so a downloaded area answers with no connection): what tells two streets of
+   * the same name apart in the search box. Resolves when they are in (or could not be had:
+   * the streets are then offered without a town).
+   */
+  streetTowns() {
+    const area = this.area;
+    if (!area) return Promise.resolve();
+    // Far enough beyond the map's edge that the town of a street at the edge is among them.
+    area.townsLoading ||= townPlaces(area.lat, area.lon, { wide: area.radius + 14000, close: area.radius + 4000, cache: this.useCache ? tileCache : null, fetchImpl: this.fetchImpl })
+      .then((places) => { area.towns = places; }, () => { area.towns = []; });
+    return area.townsLoading;
+  }
+
+  /**
    * Streets and paths of the map already loaded whose name matches what was typed: the
    * name, or a word in it, begins with `text` (English or the local name). They need no
    * connection and no search service, so the search box can offer them at once, and still
-   * offer them when the service is slow or down. `near` ([lat, lon]) puts the closest
-   * first. Returns [{ name, local, lat, lon }] (a point on the street), at most `limit`.
+   * offer them when the service is slow or down. A map of any size holds several towns,
+   * and a street name is in many of them (Ben Yehuda, Herzl, Zamir): each town's street is
+   * offered on its own, with the town it is in (once streetTowns() has read the labels;
+   * `town` is null until then, and where the map names no town). `near` ([lat, lon]) puts
+   * the closest first. Returns [{ name, local, lat, lon, town, townLocal }] (a point on
+   * the street), at most `limit`.
    */
   streetsNamed(text, { near = null, limit = 4 } = {}) {
     const area = this.area;
@@ -7262,7 +7293,8 @@ class RouteEngine {
     const g = area.graph;
     const mid = (e) => [(g.lat[g.ea[e]] + g.lat[g.eb[e]]) / 2, (g.lon[g.ea[e]] + g.lon[g.eb[e]]) / 2];
     if (!area.streets) {
-      // Once per map: every named street with its stretches.
+      // Once per map: every named street with its stretches. Stretches of one name that lie
+      // apart (no stretch of the name within some 400 m) are different streets.
       const byName = new Map(); // name id -> its edges
       for (let e = 0; e < g.m; e++) {
         const id = g.edgeName[e];
@@ -7271,7 +7303,35 @@ class RouteEngine {
         if (!list) byName.set(id, (list = []));
         list.push(e);
       }
-      area.streets = [...byName].map(([id, edges]) => ({ name: g.names[id].name, local: g.names[id].local, edges }));
+      const CELL = 400;
+      area.streets = [];
+      for (const [id, edges] of byName) {
+        const cells = new Map(); // grid cell -> the edges in it
+        for (const e of edges) {
+          const key = `${Math.floor((g.x[g.ea[e]] + g.x[g.eb[e]]) / 2 / CELL)}:${Math.floor((g.y[g.ea[e]] + g.y[g.eb[e]]) / 2 / CELL)}`;
+          let list = cells.get(key);
+          if (!list) cells.set(key, (list = []));
+          list.push(e);
+        }
+        // Cells that touch, side or corner, hold the same street.
+        const seen = new Set();
+        for (const start of cells.keys()) {
+          if (seen.has(start)) continue;
+          seen.add(start);
+          const part = [];
+          const todo = [start];
+          while (todo.length) {
+            const key = todo.pop();
+            part.push(...cells.get(key));
+            const [cx, cy] = key.split(':').map(Number);
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+              const next = `${cx + dx}:${cy + dy}`;
+              if (cells.has(next) && !seen.has(next)) { seen.add(next); todo.push(next); }
+            }
+          }
+          area.streets.push({ name: g.names[id].name, local: g.names[id].local, edges: part });
+        }
+      }
     }
     const begins = (s) => { const t = String(s || '').toLowerCase(); return t.startsWith(q) ? 2 : t.includes(' ' + q) ? 1 : 0; };
     const hits = [];
@@ -7290,10 +7350,22 @@ class RouteEngine {
           if (d < far) { far = d; at = p; }
         }
       }
-      hits.push({ name: s.name, local: s.local, lat: at[0], lon: at[1], rank, far });
+      // Its own town, not the great city next door: that is what tells two of them apart.
+      const town = area.towns?.length ? pickTown(area.towns, at[0], at[1], { metro: false }) : null;
+      hits.push({ name: s.name, local: s.local, lat: at[0], lon: at[1], town: town?.name || null, townLocal: town?.local || null, rank, far });
     }
     hits.sort((a, b) => b.rank - a.rank || a.far - b.far || a.name.localeCompare(b.name));
-    return hits.slice(0, limit).map(({ name, local, lat, lon }) => ({ name, local, lat, lon }));
+    // Two parts of one street in one town (a street broken by a square) are offered once, the nearer.
+    const told = new Set();
+    const out = [];
+    for (const h of hits) {
+      const key = `${h.name}|${h.town || ''}`;
+      if (told.has(key)) continue;
+      told.add(key);
+      out.push({ name: h.name, local: h.local, lat: h.lat, lon: h.lon, town: h.town, townLocal: h.townLocal });
+      if (out.length >= limit) break;
+    }
+    return out;
   }
 
   // Stadiums and athletics tracks within ~8 km, from one quick scan (no map download). Cached per start.
@@ -10085,7 +10157,12 @@ function photonToItem(f) {
   const p = f.properties || {};
   const streetLine = [p.street, p.housenumber].filter(Boolean).join(' ');
   const main = p.name || streetLine || p.city || 'Unnamed place';
-  const secondary = [p.name ? streetLine : '', p.district || p.locality, p.city !== main ? p.city : '', p.country]
+  // Under the name: the address when the row is a named place, then the town it is in, and
+  // only the town (Uri, Nov 30, 2026: "make just city not country"). The quarter, the region
+  // and the country the search service also sends are left out; a row that is a town itself
+  // has nothing under it. Where the service names no town, the quarter or locality stands in.
+  const town = p.city || p.district || p.locality || '';
+  const secondary = [p.name ? streetLine : '', town !== main ? town : '']
     .filter(Boolean)
     .filter((x, i, arr) => arr.indexOf(x) === i)
     .join(', ');
@@ -10109,35 +10186,61 @@ function highlight(text, query) {
 // { isLocation: true } for "Your location", offered first in an empty box when
 // `offerLocation` is set); `onClear` runs when the box is emptied with its button.
 // How long the search service is waited for before the list says so and offers a plain
-// look-up instead (our proxy gives it two tries of 3.5 s).
+// look-up instead, and how often it is asked. The public search service turns away about
+// one request in seven (it answers 502 through our proxy within a second); the same
+// question asked again in a fresh request is answered, so a refusal is not shown to the
+// runner: the app asks again, up to SEARCH_ASKS times within SEARCH_WAIT_MS.
 const SEARCH_WAIT_MS = 8000;
+const SEARCH_ASKS = 3;
+const SEARCH_ASK_PAUSE_MS = 300;
+// Does a row still fit what is typed now? Every word typed must begin a word of the row
+// (apostrophes aside: "Givat zeev" is the map's "Giv'at Ze'ev").
+function rowFits(it, q) {
+  const plain = (t) => String(t || '').toLowerCase().replace(/['’׳`]/g, '').split(/[\s,;:·()\/-]+/).filter(Boolean);
+  const words = plain(`${it.main} ${it.secondary || ''}`);
+  return plain(q).every((w) => words.some((x) => x.startsWith(w)));
+}
 function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLocation = false }) {
-  const ac = { items: [], active: -1, timer: null, controller: null, query: '', pending: false };
+  const ac = { items: [], active: -1, timer: null, controller: null, query: '', pending: false, answered: [] };
   const prefix = input.id;
 
   // The streets of the map already on the phone that match what was typed: offered at
-  // once, with no connection and no search service (see RouteEngine.streetsNamed).
+  // once, with no connection and no search service (see RouteEngine.streetsNamed). One
+  // name is a street in several towns: each row says which town, as the map names it.
   function streetsOnTheMap(q) {
     const near = state.start ? [state.start.lat, state.start.lon] : null;
-    return engine.streetsNamed(q, { near, limit: 3 }).map((s) => ({ main: isHebrew() ? s.local : s.name, secondary: 'Street on your map', lat: s.lat, lon: s.lon, icon: ICONS.street, isLocal: true }));
+    return engine.streetsNamed(q, { near, limit: 3 }).map((s) => ({ main: isHebrew() ? s.local : s.name, secondary: (isHebrew() ? s.townLocal : s.town) || s.town || 'Street on your map', lat: s.lat, lon: s.lon, icon: ICONS.street, isLocal: true }));
   }
+  // What the list can show before the service has answered for `q`: the streets of the
+  // map, then the rows of its last answer that still fit (typing "Givat zeev" letter by
+  // letter, the town found at "Givat z" stays on the list while "Givat ze" is asked).
+  function rowsAtOnce(q) {
+    const near = streetsOnTheMap(q);
+    const kept = ac.answered.filter((it) => rowFits(it, q) && !near.some((n) => sameStreet(n, it)));
+    return [...near, ...kept].slice(0, 6);
+  }
+  // A street of the map and a row of the service are the same street: same name, same spot.
+  const sameStreet = (a, b) => a.main.toLowerCase() === b.main.toLowerCase() && haversine(a.lat, a.lon, b.lat, b.lon) < 600;
 
   // Suggestions for what was typed, in two steps. On the keystroke itself (beginSearch) the
-  // runner sees that the search is on its way, with any street of the loaded map that
-  // matches. A moment later (fetchSuggestions, once the typing pauses) the search service
-  // is asked; it gets SEARCH_WAIT_MS, and when it is slow, down or has nothing, the list
-  // still offers a way on: the streets of the map, and a row that looks up exactly what
-  // was typed. The list is never left silent, and never left showing an older answer.
+  // runner sees that the search is on its way, with what is known already: any street of
+  // the loaded map that matches, and what the service said a letter ago. A moment later
+  // (fetchSuggestions, once the typing pauses) the search service is asked; it gets
+  // SEARCH_WAIT_MS, and when it is slow, down or has nothing, the list still offers a way
+  // on: the rows it has, and one that looks up exactly what was typed. The list is never
+  // left silent.
   function beginSearch(q) {
     ac.controller?.abort();
     ac.controller = null;
     ac.pending = true;
-    renderSuggestions(streetsOnTheMap(q), q, { note: 'Searching…' });
+    renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' });
+    // The towns of the map's streets are read once per map; when they come in while this
+    // search is still waiting, its rows are written again with them.
+    if (!engine.area?.towns) engine.streetTowns().then(() => { if (ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' }); });
   }
   async function fetchSuggestions(q) {
     ac.controller?.abort();
     const ctrl = (ac.controller = new AbortController());
-    const near = streetsOnTheMap(q);
     const c = state.start ? { lat: state.start.lat, lng: state.start.lon } : map.getCenter();
     // The position only leans the suggestions towards where the runner is: to the nearest
     // kilometre is enough, and nothing finer leaves the phone with a search.
@@ -10145,26 +10248,42 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     let late = false;
     const limit = setTimeout(() => { late = true; ctrl.abort(); }, SEARCH_WAIT_MS);
     try {
-      const res = await fetch(url, { signal: ctrl.signal });
-      if (!res.ok) throw new Error(res.status);
-      const data = await res.json();
+      let data = null;
+      for (let ask = 1; !data; ask++) {
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) throw new Error(res.status);
+          data = await res.json();
+        } catch (err) {
+          if (err.name === 'AbortError' || ask >= SEARCH_ASKS) throw err;
+          await new Promise((r) => setTimeout(r, SEARCH_ASK_PAUSE_MS)); // turned away: the same question again, in a moment
+          if (ctrl.signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
+        }
+      }
       if (input.value.trim() !== q) return; // user kept typing
-      // Long streets come back once per OSM segment: keep one of each; a street the map
-      // on the phone already offered is not listed a second time.
-      const seen = new Set(near.map((it) => it.main.toLowerCase()));
+      // Long streets come back once per OSM segment: keep one of each.
+      const seen = new Set();
       const items = (data.features || []).map(photonToItem).filter((it) => {
         const key = `${it.main}|${it.secondary}`;
-        if (seen.has(key) || (seen.has(it.main.toLowerCase()) && near.some((n) => n.main.toLowerCase() === it.main.toLowerCase() && haversine(n.lat, n.lon, it.lat, it.lon) < 2000))) return false;
+        if (seen.has(key)) return false;
         seen.add(key);
         return true;
       });
+      ac.answered = items;
+      // A street the map on the phone offers and the service knows too is listed once, in
+      // the service's words (it knows the town and the quarter for certain); the map's
+      // other streets stay on top, being the ones nearest the runner.
+      const mapped = streetsOnTheMap(q);
+      const near = mapped.filter((n) => !items.some((it) => sameStreet(n, it)));
+      const known = items.filter((it) => mapped.some((n) => sameStreet(n, it)));
+      const rest = items.filter((it) => !known.includes(it));
       ac.pending = false;
-      renderSuggestions([...near, ...items].slice(0, 6), q, { credit: items.length > 0, manual: !items.length });
+      renderSuggestions([...known, ...near, ...rest].slice(0, 6), q, { credit: items.length > 0, manual: !items.length });
     } catch (err) {
       if (err.name === 'AbortError' && !late) return; // a newer search took its place
       if (input.value.trim() !== q) return;
       ac.pending = false;
-      renderSuggestions(near, q, { note: 'Suggestions are not answering right now.', manual: true });
+      renderSuggestions(rowsAtOnce(q), q, { note: 'Suggestions are not answering right now.', manual: true });
     } finally {
       clearTimeout(limit);
     }
@@ -10256,7 +10375,12 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     const ctrl = new AbortController();
     const limit = setTimeout(() => ctrl.abort(), 2 * SEARCH_WAIT_MS);
     try {
-      const res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
+      // Asked again once when it is turned away, like the suggestions.
+      let res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
+      if (!res.ok) {
+        await new Promise((r) => setTimeout(r, SEARCH_ASK_PAUSE_MS));
+        res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
+      }
       const [hit] = await res.json();
       status('');
       if (!hit) return toast('No places found for that search.', 'error');

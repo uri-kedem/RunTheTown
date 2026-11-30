@@ -58,7 +58,7 @@ export default {
     try {
       if (url.pathname === '/') return new Response('RunTheTown proxy ok\n', { headers: cors });
       if (url.pathname === '/search') return await proxy(photonUrl(url), TTL.search, cors, { keep: TTL.searchKeep });
-      if (/^\/nominatim\/(search|reverse|lookup)$/.test(url.pathname)) return await proxy(nominatimUrl(url, env, request), TTL.nominatim, cors, { contact: env.CONTACT_EMAIL, keep: TTL.nominatimKeep, waitMs: 6000 });
+      if (/^\/nominatim\/(search|reverse|lookup)$/.test(url.pathname)) return await proxy(nominatimUrl(url, env, request), TTL.nominatim, cors, { contact: env.CONTACT_EMAIL, keep: TTL.nominatimKeep, waitMs: 9000 });
       if (url.pathname === '/overpass') return await overpass(posted ? new URLSearchParams(await request.text()).get('data') : url.searchParams.get('data'), cors, env);
       return json({ error: 'no such route' }, 404, cors);
     } catch (err) {
@@ -114,26 +114,35 @@ function nominatimUrl(url, env, request) {
   return `${NOMINATIM}/${kind}?${p}`;
 }
 
-// The answer from the edge cache when it is fresh, else from the provider (and kept). A
-// provider gets a few seconds and, when it fails or does not answer, one more try: the
-// runner is waiting with the keyboard open, and a search service that refuses one
-// connection usually takes the next. When both tries fail, an older answer to the same
-// question is better than none.
-const TRIES = 2;
-async function proxy(upstream, ttl, cors, { contact = '', keep = ttl, waitMs = 3500 } = {}) {
+// The answer from the edge cache when it is fresh, else from the provider (and kept). The
+// runner is waiting with the keyboard open, so a provider is given a few seconds in all
+// (`waitMs`) and two tries. The public search service turns away about one request in
+// seven that comes from Cloudflare's shared addresses (a 521 or 503 within a third of a
+// second, measured Nov 30, 2026). Trying again from inside the same request does not help
+// (four tries over 2.6 s were all turned away, while a fresh request a moment later was
+// answered), so the refusal is passed back quickly and it is the app that asks again
+// (app.js, fetchSuggestions). When both tries fail, an older answer to the same question
+// is better than none.
+const TRY_PAUSES_MS = [0, 250];
+async function proxy(upstream, ttl, cors, { contact = '', keep = ttl, waitMs = 5500 } = {}) {
   const cache = caches.default;
   const key = new Request(upstream, { method: 'GET' });
   const hit = await cache.match(key);
   const age = hit ? Date.now() - Number(hit.headers.get('X-Fetched') || 0) : Infinity;
   if (hit && age < ttl * 1000) return withCors(hit, cors, 'HIT');
+  const started = Date.now();
   let failure = 'upstream unreachable';
-  for (let attempt = 0; attempt < TRIES; attempt++) {
-    if (attempt) await new Promise((r) => setTimeout(r, 250));
+  let tries = 0;
+  for (const pause of TRY_PAUSES_MS) {
+    const left = waitMs - (Date.now() - started) - pause;
+    if (left < 400) break; // no time for another try worth making
+    if (pause) await new Promise((r) => setTimeout(r, pause));
+    tries++;
     try {
-      const res = await fetch(upstream, { signal: AbortSignal.timeout(waitMs), headers: { Accept: 'application/json', 'User-Agent': contact ? `${AGENT} (${contact})` : AGENT } });
+      const res = await fetch(upstream, { signal: AbortSignal.timeout(Math.min(3500, left)), headers: { Accept: 'application/json', 'User-Agent': contact ? `${AGENT} (${contact})` : AGENT } });
       if (res.ok) {
         const body = await res.text();
-        const out = new Response(body, { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${keep}`, 'X-Fetched': String(Date.now()) } });
+        const out = new Response(body, { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${keep}`, 'X-Fetched': String(Date.now()), 'X-Tries': String(tries) } });
         await cache.put(key, out.clone());
         return withCors(out, cors, 'MISS');
       }
@@ -143,7 +152,7 @@ async function proxy(upstream, ttl, cors, { contact = '', keep = ttl, waitMs = 3
       failure = err?.name === 'TimeoutError' ? 'upstream did not answer in time' : 'upstream unreachable';
     }
   }
-  return hit ? withCors(hit, cors, 'STALE') : json({ error: failure }, 502, cors);
+  return hit ? withCors(hit, cors, 'STALE') : json({ error: failure, tries }, 502, cors);
 }
 function withCors(res, cors, cacheState) {
   const h = new Headers(res.headers);
