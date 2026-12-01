@@ -652,7 +652,10 @@ body[data-mode="tour"] #runStyleField { display: none; }
 .rail-user b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rail-user small { display: block; font-size: 13px; color: #a9afb8; }
 .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--well); color: var(--ink); display: grid; place-items: center; font-weight: 700; font-size: 15px; overflow: hidden; flex: none; background-size: cover; background-position: center; }
-.rail .avatar { background: rgba(255, 255, 255, 0.14); color: var(--on-panel); } /* on the dark menu */
+/* On the dark menu. Only the colour behind the picture is set: `background` as a whole would
+   also put the picture's size and place back to the browser's own, and the runner's photo
+   would be drawn full size from its corner, the small circle showing only that blank corner. */
+.rail .avatar { background-color: rgba(255, 255, 255, 0.14); color: var(--on-panel); }
 .avatar.big { width: 84px; height: 84px; font-size: 28px; cursor: pointer; border: 1px solid var(--line-strong); -webkit-tap-highlight-color: transparent; }
 .avatar.big:active { opacity: 1; }
 .avatar.big:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; } /* reached with the keyboard, the photo shows where the focus is like any other control */

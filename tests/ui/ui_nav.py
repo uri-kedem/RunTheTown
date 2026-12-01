@@ -132,6 +132,11 @@ with sync_playwright() as p:
     print('viewer:', pg.is_visible('#photoViewer'), pg.evaluate("document.getElementById('photoViewerImg').naturalWidth")); pg.click('#photoViewer'); pg.wait_for_timeout(100)
     print('avatar size:', pg.evaluate("(() => { const i = new Image(); i.src = JSON.parse(localStorage.getItem('rtt-profile')).photo; return i.width; })()"), '| profile bytes:', pg.evaluate("localStorage.getItem('rtt-profile').length"))
     print('profile reopened shows the photo:', pg.evaluate("document.getElementById('photoPick').style.backgroundImage.startsWith('url(\"data:image/jpeg')"), '| rail avatar has photo:', pg.evaluate("document.getElementById('railAvatar').style.backgroundImage.length > 30"))
+    # The photo must also be fitted to its circle, in the menu as on the profile page: drawn at its own size from
+    # its corner (what a careless `background:` rule does), the small circle shows only the photo's blank corner.
+    fit=pg.evaluate("['railAvatar','photoPick'].map((id) => { const c = getComputedStyle(document.getElementById(id)); return id + ' ' + c.backgroundSize + ' ' + c.backgroundPosition; })")
+    print('photo fitted to its circle:', fit)
+    assert fit==['railAvatar cover 50% 50%', 'photoPick cover 50% 50%'], fit
     pg.screenshot(path=f'{S}/nav-0g-profile.png'); pg.click('#profileBack'); pg.wait_for_timeout(200)
     pg.click('.mode-card[data-nav="run"]'); pg.wait_for_timeout(200)
     pg.wait_for_function("document.getElementById('startLine').textContent.includes('Your location')", timeout=8000)
