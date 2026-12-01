@@ -319,7 +319,6 @@ export const HE_TEXT = {
   'A track, stadium or park loop nearby, with the way there and back': 'מסלול ריצה, אצטדיון או סיבוב בפארק קרוב, עם הדרך לשם וחזרה',
   'From here to a place you choose: a landmark, the beach, your hotel': 'מכאן למקום שתבחר: ציון דרך, הים, המלון שלך',
   'Where to?': 'לאן?',
-  'the distance is only a wish': 'המרחק הוא רק משאלה',
   'Search a place, or tap the map': 'חפש מקום, או הקש על המפה',
   'Search for the finish': 'חפש את הסיום',
   'Clear the finish': 'נקה את הסיום',

@@ -140,6 +140,18 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{S}/nav-0g-profile.png'); pg.click('#profileBack'); pg.wait_for_timeout(200)
     pg.click('.mode-card[data-nav="run"]'); pg.wait_for_timeout(200)
     pg.wait_for_function("document.getElementById('startLine').textContent.includes('Your location')", timeout=8000)
+    # SHEET: a short drag of the handle is enough to make the sheet bigger or smaller, both ways; a wobble of the
+    # finger changes nothing; a long drag from the bottom goes all the way up; a tap still opens and closes it.
+    def drag_sheet(dy):
+        box=pg.locator('#sheetGrab').bounding_box(); x=box['x']+box['width']/2; y=box['y']+box['height']/2
+        pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.move(x,y+dy/2,steps=3); pg.mouse.move(x,y+dy,steps=3); pg.mouse.up(); pg.wait_for_timeout(350)
+        return pg.get_attribute('#sheet','data-pos')
+    assert pg.get_attribute('#sheet','data-pos')=='half'
+    moves=[('up 40',drag_sheet(-40)),('up 40 at the top',drag_sheet(-40)),('down 40',drag_sheet(40)),('wobble 12',drag_sheet(12)),('down 40',drag_sheet(40)),('down 40 at the bottom',drag_sheet(40)),('up 30',drag_sheet(-30)),('down 30',drag_sheet(30)),('up 560',drag_sheet(-560)),('down 700',drag_sheet(700))]
+    print('SHEET:', moves)
+    assert [m[1] for m in moves]==['full','full','half','half','peek','peek','half','peek','full','peek'], moves
+    pg.click('#sheetGrab'); pg.wait_for_timeout(350)
+    assert pg.get_attribute('#sheet','data-pos')=='half', 'a tap on the handle opens the sheet from its smallest'
     # DISTILL: the start is shown in the middle of the map that can be seen, above the sheet, also when the
     # phone's location arrived while the cover was still up (the sheet had no size then).
     pg.wait_for_timeout(250); ease=pg.evaluate("(() => { const e = window.__rtt.map._gl._lastEase || {}; return { offset: e.offset || null, want: (130 - (document.getElementById('sheet').offsetHeight + 24)) / 2 }; })()")
@@ -216,12 +228,12 @@ with sync_playwright() as p:
     print('back to prefs, spots still listed:', pg.eval_on_selector_all('#spotsPrefs .place', 'e=>e.length'), 'pins:', pg.eval_on_selector_all('.place-pin','e=>e.length'))
     # ---- One way: from the start to a place chosen in the sheet; the finish is searched like the start ----
     pg.click('#runStyle [data-style="oneway"]'); pg.wait_for_timeout(100)
-    print('ONE WAY: finish field shown:', pg.is_visible('#destInput'), '| distance shown:', pg.is_visible('#distanceInput'), '| go disabled without a finish:', pg.is_disabled('#goBtn'), '| spots hidden:', pg.is_hidden('#spotsPrefs'))
+    # No distance or time to choose: the run is as long as the way there (Uri, Dec 1, 2026).
+    print('ONE WAY: finish field shown:', pg.is_visible('#destInput'), '| distance hidden:', pg.is_hidden('#distanceInput'), '| plan-by hidden:', pg.is_hidden('#planBy'), '| go disabled without a finish:', pg.is_disabled('#goBtn'), '| spots hidden:', pg.is_hidden('#spotsPrefs'))
     pg.fill('#destInput', 'Central Stadium'); pg.wait_for_selector('#destResults li[role=option]', timeout=5000)
     print('finish suggestions:', pg.eval_on_selector_all('#destResults li[role=option] .main', 'e=>e.map(x=>x.textContent)'))
     pg.click('#destResults li[role=option]'); pg.wait_for_timeout(300)
     print('finish set:', pg.text_content('#destLine'), '| pin on map:', pg.eval_on_selector_all('.dest-pin','e=>e.length'), '| go enabled:', not pg.is_disabled('#goBtn'))
-    pg.fill('#distanceInput', '5')
     pg.click('#goBtn'); pg.wait_for_selector('#resultsView:not([hidden]) .card', timeout=30000); pg.wait_for_timeout(400)
     ow=pg.eval_on_selector_all('.card','els=>els.map(e=>e.innerText.replace(/\\n+/g," | "))')
     for c in ow: print('ONE-WAY CARD:', c)

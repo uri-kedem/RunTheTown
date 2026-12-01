@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111315" />
     <title>RunTheTown</title>
     <link rel="icon" type="image/png" href="img/favicon.e34a6874.png" />
-    <link rel="manifest" href="manifest.webmanifest?v=7e0bfafe" />
+    <link rel="manifest" href="manifest.webmanifest?v=d629c0d7" />
     <!-- Installed-app (PWA) settings for iPhone: full screen, dark status bar, home-screen icon -->
     <link rel="apple-touch-icon" href="img/icon-180.1901e532.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RunTheTown" />
     <link rel="stylesheet" href="js/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="css/style.css?v=7e0bfafe" />
+    <link rel="stylesheet" href="css/style.css?v=d629c0d7" />
   </head>
   <body data-view="home">
     <!-- Artwork lives in img/: logo.png / logo-white.png (the full logo), mark.png / mark-white.png (the R with the runner: Running mode),
@@ -45,7 +45,7 @@
       <button type="button" class="rail-item" data-nav="settings">
         <img class="ic mark" src="img/settings-outline.275165ab.png" alt="" /><span>Settings</span>
       </button>
-      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="7e0bfafe">7e0bfafe</span></div>
+      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="d629c0d7">d629c0d7</span></div>
     </nav>
 
     <!-- Cover page -->
@@ -406,7 +406,7 @@
 
         <!-- One way: where the run ends. The same search as the start's, inside the sheet. -->
         <div class="field oneway-only" id="destField">
-          <div class="field-head"><label for="destInput">Where to?</label><span class="hint">the distance is only a wish</span></div>
+          <div class="field-head"><label for="destInput">Where to?</label></div>
           <div class="search in-sheet" id="destSearch">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             <input id="destInput" type="text" placeholder="Search a place, or tap the map" aria-label="Search for the finish"
@@ -423,7 +423,8 @@
         <div class="places" id="spotsPrefs" hidden></div>
         <div class="spots-empty" id="spotsEmpty" hidden>No athletics track, stadium or park loop was found within 8 km of this start. Try another start, or run the streets.</div>
 
-        <div class="field streets-only">
+        <!-- Distance or time: not for a one-way run, which is as long as the way from the start to the finish. -->
+        <div class="field streets-only not-oneway">
           <div class="field-head plan-head"><span></span><div class="segmented plan-by" id="planBy" role="radiogroup" aria-label="Plan by distance or by time"><button type="button" data-v="km" role="radio" aria-checked="true" class="on">Distance</button><button type="button" data-v="min" role="radio" aria-checked="false">Time</button></div><span class="hint" id="distanceHint" hidden>1–42.2 km</span></div>
           <div class="distance-value" id="distanceBox">
             <input id="distanceInput" type="text" inputmode="decimal" autocomplete="off" value="5" placeholder="10"
@@ -638,6 +639,6 @@
 
     <script src="js/vendor/maplibre-gl.js"></script>
     <script src="js/vendor/capacitor.js"></script>
-    <script src="js/bundle.js?v=7e0bfafe"></script>
+    <script src="js/bundle.js?v=d629c0d7"></script>
   </body>
 </html>

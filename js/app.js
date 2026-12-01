@@ -156,6 +156,19 @@ function setSheet(pos) {
   sheet.style.setProperty('--peek', state.routes.length ? '118px' : '96px');
 }
 function sheetPos() { return $('sheet').dataset.pos || 'half'; }
+// Where the sheet settles after a drag of `dy` pixels (up is negative) that began at `from`
+// and left it `h` pixels tall on a screen `vh` tall. A short drag is enough (Uri, Dec 1,
+// 2026: "even a small drag needs to be sufficient both up and down"): past SHEET_DRAG_PX
+// the sheet goes one position the way it was dragged. It goes two at once, peek to full or
+// full to peek, only when the finger carried it past where the middle position rests.
+// Less than SHEET_DRAG_PX is a wobble of the finger: the sheet stays where it was.
+const SHEET_DRAG_PX = 24;
+function sheetAfterDrag(from, dy, h, vh) {
+  if (Math.abs(dy) < SHEET_DRAG_PX) return from;
+  const i = POS.indexOf(from);
+  if (dy < 0) return POS[Math.min(2, i + (i === 0 && h > vh * 0.62 ? 2 : 1))];
+  return POS[Math.max(0, i - (i === 2 && h < vh * 0.3 ? 2 : 1))];
+}
 {
   const grab = $('sheetGrab');
   let drag = null;
@@ -173,10 +186,7 @@ function sheetPos() { return $('sheet').dataset.pos || 'half'; }
     $('sheet').classList.remove('dragging');
     $('sheet').style.maxHeight = '';
     if (!drag.moved) setSheet(sheetPos() === 'peek' ? 'half' : 'peek'); // a tap on the handle: peek <-> half
-    else {
-      const vh = window.innerHeight;
-      setSheet(h < vh * 0.3 ? 'peek' : h < vh * 0.68 ? 'half' : 'full');
-    }
+    else setSheet(sheetAfterDrag(sheetPos(), dy, h, window.innerHeight));
     drag = null;
     setTimeout(() => { if (state.routes[state.selected]) map.fitBounds(glBounds(state.routes[state.selected].latlngs), mapPadding()); }, 280);
   };
@@ -333,7 +343,9 @@ function previewSpots() {
 }
 
 function updateGoButton() {
-  $('goBtn').disabled = busy || !state.start || !state.distanceValid || (state.runStyle === 'oneway' && !state.dest);
+  // One way has no distance to type: the run is as long as the way from the start to the finish.
+  const oneWay = state.runStyle === 'oneway';
+  $('goBtn').disabled = busy || !state.start || (oneWay ? !state.dest : !state.distanceValid);
   // With no start yet the button names what is missing, instead of fading with no reason.
   $('goBtn').textContent = !state.start ? 'Set a start point first' : $('goBtn').classList.contains('working') ? 'Finding your routes…' : state.mode === 'tour' ? 'Find my tour routes' : 'Find my routes';
   renderOffline();
@@ -860,8 +872,9 @@ $('terrain').addEventListener('click', (e) => {
 // ---------- Planning ----------
 $('goBtn').addEventListener('click', async () => {
   readDistance();
-  if (!state.start || busy || !state.distanceValid) return;
-  if (state.runStyle === 'oneway' && !state.dest) return toast('Pick where the run should end: search a place or tap the map.', 'error');
+  const oneWay = state.runStyle === 'oneway';
+  if (!state.start || busy || (!oneWay && !state.distanceValid)) return;
+  if (oneWay && !state.dest) return toast('Pick where the run should end: search a place or tap the map.', 'error');
   busy = true;
   planStatus('Getting ready…');
   try {
@@ -873,9 +886,10 @@ $('goBtn').addEventListener('click', async () => {
       terrain: state.terrain,
       onStatus: planStatus,
     };
-    // One way: the way from the start to the finish; otherwise loops from the start.
-    const routes = state.runStyle === 'oneway'
-      ? await engine.planOneWay({ ...ask, toLat: state.dest.lat, toLon: state.dest.lon, destName: state.dest.label })
+    // One way: the way from the start to the finish, as long as it is (no distance is asked
+    // for, so no longer way round is planned); otherwise loops from the start.
+    const routes = oneWay
+      ? await engine.planOneWay({ ...ask, distanceKm: 0, toLat: state.dest.lat, toLon: state.dest.lon, destName: state.dest.label })
       : await engine.plan(ask);
     state.routes = routes;
     showRoutes(routes);

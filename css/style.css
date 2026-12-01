@@ -612,6 +612,7 @@ body[data-view='app'] .home { display: none; }
 body[data-mode="tour"] #runStyleField { display: none; }
 #prefsView[data-style="laps"] .streets-only { display: none; }
 #prefsView:not([data-style="oneway"]) .oneway-only { display: none; }
+#prefsView[data-style="oneway"] .not-oneway { display: none; } /* a one-way run has no distance to choose */
 #prefsView[data-style="oneway"] #spotsHint, #prefsView[data-style="oneway"] #spotsPrefs, #prefsView[data-style="oneway"] #spotsEmpty { display: none; }
 /* The finish search sits in the sheet: a bordered box instead of a floating bar, its list in the flow. */
 .search.in-sheet { box-shadow: none; border: 1px solid var(--line); background: var(--well); padding-block: 2px; padding-inline: 12px 4px; }
