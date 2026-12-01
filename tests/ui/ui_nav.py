@@ -142,11 +142,17 @@ with sync_playwright() as p:
     pg.wait_for_function("document.getElementById('startLine').textContent.includes('Your location')", timeout=8000)
     # SHEET: a short drag of the handle is enough to make the sheet bigger or smaller, both ways; a wobble of the
     # finger changes nothing; a long drag from the bottom goes all the way up; a tap still opens and closes it.
+    # (A message from the step before may still be on the screen, across the top where the tall sheet's handle
+    # comes to rest: it leaves by itself after six seconds, and the drags wait for that.)
+    pg.wait_for_selector('#toast', state='hidden', timeout=8000)
     def drag_sheet(dy):
         box=pg.locator('#sheetGrab').bounding_box(); x=box['x']+box['width']/2; y=box['y']+box['height']/2
         pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.move(x,y+dy/2,steps=3); pg.mouse.move(x,y+dy,steps=3); pg.mouse.up(); pg.wait_for_timeout(350)
         return pg.get_attribute('#sheet','data-pos')
     assert pg.get_attribute('#sheet','data-pos')=='half'
+    pg.evaluate("document.getElementById('sheet').dataset.pos='full'"); pg.wait_for_timeout(350)
+    print('SHEET at its tallest, what lies over the handle:', pg.evaluate("(() => { const g = document.getElementById('sheetGrab').getBoundingClientRect(); const at = (f) => { const el = document.elementFromPoint(g.left + g.width * f, g.top + g.height / 2); return el ? (el.closest('.brand') ? 'brand pill' : el.closest('#mapBack') ? 'Start point button' : el.closest('#sheetGrab') ? 'handle' : (el.id || el.className)) : null; }; return { top: Math.round(g.top), left: at(0.15), middle: at(0.5), right: at(0.85) }; })()"))
+    pg.evaluate("document.getElementById('sheet').dataset.pos='half'"); pg.wait_for_timeout(350)
     moves=[('up 40',drag_sheet(-40)),('up 40 at the top',drag_sheet(-40)),('down 40',drag_sheet(40)),('wobble 12',drag_sheet(12)),('down 40',drag_sheet(40)),('down 40 at the bottom',drag_sheet(40)),('up 30',drag_sheet(-30)),('down 30',drag_sheet(30)),('up 560',drag_sheet(-560)),('down 700',drag_sheet(700))]
     print('SHEET:', moves)
     assert [m[1] for m in moves]==['full','full','half','half','peek','peek','half','peek','full','peek'], moves
