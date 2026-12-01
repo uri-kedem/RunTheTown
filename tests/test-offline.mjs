@@ -226,6 +226,14 @@ check(offlineKind(`${OFM}/styles/liberty`) === 'style' && offlineKind(`${OFM}/pl
   check(atNight.length === 6 && atNight.every((c, i) => night[`route-${i + 1}`] === c) && !atNight.includes(night.signal), 'on the night map they are the dark theme\'s six, and still none is the orange');
   const ground = { day: '#f8f4f0', night: '#0c1016' }; // the two maps' land
   check(offered.slice(0, 3).every((c) => contrast(c, ground.day) >= 3) && atNight.slice(0, 3).every((c) => contrast(c, ground.night) >= 4.5), 'the three routes offered stand off the day map and the night map');
+  // Spacing: every padding, margin and gap is one of the steps of DESIGN.md. Under 4px a value
+  // is an optical nudge (a drawn icon set straight, a border given back) and is let through.
+  const steps = new Set([0, 4, 8, 12, 16, 24, 32, 48]);
+  const off = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![-\w])((?:padding|margin|gap|row-gap|column-gap)(?:-[a-z-]+)?)\s*:\s*([^;}]+)/g)]
+    .flatMap((m) => [...m[2].matchAll(/(?<![\w.#-])-?(\d+(?:\.\d+)?)px/g)].map((v) => [m[1], Number(v[1])]))
+    .filter(([, px]) => px >= 4 && !steps.has(px));
+  console.log(`design, spacing: ${off.length} values off the steps${off.length ? ': ' + off.slice(0, 8).map(([p, px]) => `${p} ${px}px`).join(', ') : ''}`);
+  check(off.length === 0, 'every padding, margin and gap is a step of the spacing scale (4, 8, 12, 16, 24, 32, 48)');
 }
 
 console.log(failures ? `\n${failures} FAILED` : '\nAll offline tests passed');

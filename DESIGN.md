@@ -152,7 +152,7 @@ components:
     typography: "{typography.action}"
     rounded: "{rounded.full}"
     height: "56px"
-    padding: "0 24px"
+    padding: "0 16px"
   button-primary-disabled:
     backgroundColor: "{colors.well}"
     textColor: "{colors.ink-3}"
@@ -162,7 +162,7 @@ components:
     typography: "{typography.control}"
     rounded: "{rounded.m}"
     height: "48px"
-    padding: "0 16px"
+    padding: "0 12px"
   button-run:
     backgroundColor: "{colors.well}"
     textColor: "{colors.ink}"
@@ -196,7 +196,7 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.m}"
     height: "48px"
-    padding: "0 16px"
+    padding: "0 12px"
   sheet:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -213,7 +213,13 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.title}"
     rounded: "{rounded.l}"
-    padding: "16px"
+    padding: "12px"
+  finish-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.display}"
+    rounded: "{rounded.l}"
+    padding: "24px"
   turn-banner:
     backgroundColor: "{colors.panel}"
     textColor: "{colors.on-panel}"
@@ -246,8 +252,10 @@ logical properties so the whole of it mirrors in Hebrew.
 Simplified the same day with his word ("All seven"): the route's sheet no longer repeats the
 card, the run panel is shorter (its note is read at the start and put away; the report is
 offered while paused), the planner and the finish card say each thing once.
-Still to do, and to be shown to Uri first: the spacing steps everywhere, the finish card with
-the route's name and town, a two-tap Delete on it.
+Built on Dec 1, 2026 ("Do the finish card, the two-tap delete and the spacing scale"): every
+padding, margin and gap of the stylesheet is on the spacing steps (a test keeps them there),
+the finish card names the route and its town under its heading, and "Delete run" on it takes
+two taps.
 The companion of this file is `.impeccable/design.json` (the components as live snippets). -->
 
 # Design System: RunTheTown
@@ -402,8 +410,12 @@ over it or rises from the bottom.
 - **Pages.** A page has a Headline at the top and Titles for its sections. Reading pages (Terms,
   Install) are a 680px column of Body text. Running pages (My runs, a run, Profile) open with a
   telemetry number.
-- **Spacing.** Steps of 4, 8, 12, 16, 24, 32, 48. Related controls are 8 or 12 apart; groups
-  are 24 apart; a section starts 32 below the last. A screen edge is 16.
+- **Spacing.** Steps of 4, 8, 12, 16, 24, 32, 48, and no value between them. Related controls
+  are 8 or 12 apart; groups are 24 apart; a section starts 32 below the last. A screen edge is
+  16, and a sheet or a dialog keeps its content on that same 16 with 24 above and below; a
+  route card is padded 12 so its lines keep their width; the finish card 24. Under 4px a value
+  is an optical nudge only (a drawn icon set straight, the pixel a thicker border takes given
+  back), never a gap between two things. `tests/test-offline.mjs` fails when a padding, margin or gap leaves the steps.
 - **Targets.** Every control is at least 44 by 44 points; the run screen's buttons are 56 high.
   A text link or a small pin keeps its size and answers in an invisible area of 44 points around it.
 - **Direction.** Logical properties only (`margin-inline`, `padding-inline`, `inset-inline`,
@@ -459,6 +471,9 @@ Three corners and a pill, each with one meaning.
 - **Run buttons** (Mute, Pause, End run): Stone, 56px high. Paused shows Go Green words; End
   run shows Stop Red words and, armed for its second tap, a Stop Red fill with white words.
 - **Text link:** Ink with a 1px underline; a destructive one in Stop Red. A 44px invisible strip around it.
+- **Two taps for what cannot be undone.** End run, Delete run (on the finish card and on a
+  run's page) and Delete my account ask for a second tap: the first changes the words to "Tap
+  again to …" for three seconds and does nothing else; left alone, the control is itself again.
 - **Focus:** a 3px Ink outline 2px away (`:focus-visible`), Headlamp White on Chrome and at night.
 - **Pressed:** the fill goes one step darker; no movement.
 
@@ -484,6 +499,17 @@ Three corners and a pill, each with one meaning.
 ### Telemetry strip
 - Three equal columns divided by vertical hairlines; number over Label; no box. Used on the
   run screen, the finish card, a run's page and the profile's totals.
+
+### Finish card
+- **Order:** the heading ("Run complete", or "Run ended" when the route was not finished) as
+  Display; 4px under it the route's name as a Title and the town of the start as a Caption in
+  Slate Pencil (a route with no name, or a start the map names no town for, leaves its line
+  out); the line that was run, drawn on the card itself; the distance in Telemetry large; the
+  strip of time and pace; then the actions. On a screen under 640 points high the drawing is
+  64 high and the distance is Telemetry medium (44px), so every action is in sight without scrolling.
+- **Actions:** "Save run" is the primary action. "Take me back to the start" is a Secondary,
+  shown when the run ended away from its start. "Delete run" is a Stop Red text link and takes
+  two taps. A demo run has "Done" alone, under "Demo runs are not kept."
 
 ### Run panel
 - Four rows and no more: the progress line, the hero number, the strip of three, the run

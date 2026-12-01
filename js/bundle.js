@@ -11891,6 +11891,14 @@ function showFinish() {
     <div><b>${fmtTime(v.elapsed)}</b><span>time</span></div>
     <div><b>${U.pace(v.pace)}</b><span>${U.paceLabel()}</span></div>`;
   $('finishTitle').textContent = n.navigator.routeDone ? 'Run complete' : 'Run ended';
+  // Which run this was: the route's name, and under it the town of its start as the journal
+  // will keep it (a town the map has not named yet is left out, and so is an unnamed route).
+  const town = (isHebrew() && state.start?.town?.local) || state.start?.town?.name || '';
+  $('finishName').textContent = nameOf(n.route);
+  $('finishTown').textContent = town;
+  $('finishTown').hidden = !town;
+  $('finishWhere').hidden = !nameOf(n.route) && !town;
+  resetDelete();
   $('finishSub').textContent = n.demo ? 'Demo runs are not kept.' : '';
   $('finishSub').hidden = !n.demo; // Save run and Delete run ask the question themselves
   $('finishSave').hidden = n.demo;
@@ -11916,7 +11924,22 @@ $('finishSave').addEventListener('click', async () => {
   $('finishShare').hidden = !n.savedRun;
   $('finishDone').hidden = false;
 });
-$('finishDelete').addEventListener('click', () => { closeRun(); toast('Run discarded.'); });
+// Deleting takes two taps, like ending: a run that is dropped here cannot be brought back.
+// The second tap must come within three seconds, or the button is "Delete run" again.
+let deleteTimer = null;
+function resetDelete() {
+  clearTimeout(deleteTimer);
+  deleteTimer = null;
+  $('finishDelete').classList.remove('confirm');
+  $('finishDelete').textContent = 'Delete run';
+}
+$('finishDelete').addEventListener('click', () => {
+  if (deleteTimer) { resetDelete(); closeRun(); toast('Run discarded.'); return; }
+  $('finishDelete').classList.add('confirm');
+  $('finishDelete').textContent = 'Tap again to delete';
+  sayAloud('Tap again to delete');
+  deleteTimer = setTimeout(resetDelete, 3000);
+});
 $('finishShare').addEventListener('click', async () => {
   const n = nav.active;
   if (!n?.savedRun) return;

@@ -420,6 +420,18 @@ with sync_playwright() as p:
     pg.click('#endBtn'); pg.click('#endBtn'); pg.wait_for_timeout(500)
     print('finish card:', pg.is_visible('#navFinish'), '|', pg.text_content('#finishTitle'), '|', pg.text_content('#finishSub'), '| save/delete shown:', pg.is_visible('#finishSave'), pg.is_visible('#finishDelete'), '| clock stopped:', pg.evaluate('window.__rtt.nav.active.navigator.finished'))
     assert pg.is_hidden('#finishSub'), 'Save run and Delete run ask the question themselves: no line above them repeats it'
+    # The card says which run it was: the route's name under the heading (and the town of the start, when the map names one).
+    where=pg.evaluate("({ shown: !document.getElementById('finishWhere').hidden, name: document.getElementById('finishName').textContent, route: window.__rtt.nav.active.route.name, town: document.getElementById('finishTown').textContent, townHidden: document.getElementById('finishTown').hidden, known: window.__rtt.state.start.town?.name || '', under: document.getElementById('finishTitle').nextElementSibling.id, size: parseFloat(getComputedStyle(document.getElementById('finishName')).fontSize), gap: Math.round(document.getElementById('finishWhere').getBoundingClientRect().top - document.getElementById('finishTitle').getBoundingClientRect().bottom) })")
+    print('FINISH card names the run:', where)
+    assert where['shown'] and where['name']==where['route'] and where['name'] and where['under']=='finishWhere' and where['size']==17 and where['gap']==4, 'the finish card names the route right under its heading'
+    assert where['town']==where['known'] and where['townHidden']==(where['known']==''), 'and the town of the start under the name, left out when the map names none'
+    # DELETE takes two taps: the first asks again and changes nothing, and left alone it is "Delete run" once more.
+    pg.click('#finishDelete'); pg.wait_for_timeout(250)
+    armed=pg.evaluate("({ text: document.getElementById('finishDelete').textContent, card: !document.getElementById('navFinish').hidden, run: !!window.__rtt.nav.active, weight: getComputedStyle(document.getElementById('finishDelete')).fontWeight, said: document.getElementById('liveSay').textContent })")
+    print('DELETE first tap:', armed)
+    assert armed=={'text':'Tap again to delete','card':True,'run':True,'weight':'700','said':'Tap again to delete'}, 'the first tap on Delete run only asks for a second one'
+    pg.wait_for_timeout(3100)
+    assert pg.text_content('#finishDelete')=='Delete run' and pg.is_visible('#navFinish') and pg.evaluate("getComputedStyle(document.getElementById('finishDelete')).fontWeight")!='700', 'three seconds later the button is Delete run again and the run is still there'
     pg.screenshot(path=f'{S}/nav-5b-finish.png')
     # TAKE ME BACK on the finish card: ended away from the start, the card offers the way back, and it is part of the
     # same run (Uri, Nov 27, 2026): the card closes, the run goes on with its distance, its clock and its track, leading home.
@@ -437,9 +449,9 @@ with sync_playwright() as p:
     assert now['od'] > was['od'] + 5 and now['track'] > was['track'] and now['el'] > was['el'], 'the way back adds to the same run: its distance, its track and its time'
     pg.click('#endBtn'); pg.click('#endBtn'); pg.wait_for_timeout(500)
     assert pg.is_visible('#navFinish') and pg.evaluate(run_now)['finished'], 'and it is ended like any run'
-    fin=pg.evaluate("({ pts: (document.querySelector('#finishTrack polyline')?.getAttribute('points') || '').split(' ').length, marks: document.querySelectorAll('#finishTrack circle').length, hero: document.getElementById('finishHero').innerText.replace(/\\n/g, ' '), stats: document.querySelectorAll('#finishStats > div').length, order: [...document.querySelector('.finish-card').children].map(e => e.id).filter(Boolean).slice(0, 4) })")
+    fin=pg.evaluate("({ pts: (document.querySelector('#finishTrack polyline')?.getAttribute('points') || '').split(' ').length, marks: document.querySelectorAll('#finishTrack circle').length, hero: document.getElementById('finishHero').innerText.replace(/\\n/g, ' '), stats: document.querySelectorAll('#finishStats > div').length, order: [...document.querySelector('.finish-card').children].map(e => e.id).filter(Boolean).slice(0, 5) })")
     print('FINISH card:', fin)
-    assert fin['pts']>10 and fin['marks']==2 and fin['stats']==2 and fin['order']==['finishTitle','finishTrack','finishHero','finishStats'] and fin['hero'].split(' ')[0]==pg.text_content('#statDist'), 'the finish card shows the line that was run, then the distance large, then time and pace'
+    assert fin['pts']>10 and fin['marks']==2 and fin['stats']==2 and fin['order']==['finishTitle','finishWhere','finishTrack','finishHero','finishStats'] and fin['hero'].split(' ')[0]==pg.text_content('#statDist'), 'the finish card shows the line that was run, then the distance large, then time and pace'
     pg.click('#finishSave'); pg.wait_for_timeout(1500)
     assert pg.is_hidden('#finishHome'), 'a saved run no longer offers the way back'
     print('after save:', pg.text_content('#finishSub'), '| share shown:', pg.is_visible('#finishShare'), '| done shown:', pg.is_visible('#finishDone'), '| toast:', pg.text_content('#toast'))
@@ -878,7 +890,16 @@ with sync_playwright() as p:
     n.wait_for_timeout(3000)
     assert n.is_hidden('#countdown') and n.evaluate("document.body.classList.contains('navigating')"), 'left alone, the count of three ends and the run starts by itself'
     print('COUNT ran out and the run started:', n.evaluate("document.body.classList.contains('navigating')"))
-    n.click('#endBtn'); n.click('#endBtn'); n.wait_for_timeout(400); n.click('#finishDelete'); n.wait_for_timeout(400)
+    n.evaluate("window.__rtt.state.start.town = { name: 'Haifa', local: 'חיפה' }")
+    n.click('#endBtn'); n.click('#endBtn'); n.wait_for_timeout(400)
+    named=n.evaluate("({ name: document.getElementById('finishName').textContent, route: window.__rtt.nav.active.route.name, town: document.getElementById('finishTown').textContent, shown: !document.getElementById('finishTown').hidden, size: parseFloat(getComputedStyle(document.getElementById('finishTown')).fontSize) })")
+    print('FINISH card, with a town:', named)
+    assert named['name']==named['route'] and named['town']=='Haifa' and named['shown'] and named['size']==13, 'the finish card says the town of the start under the route\'s name'
+    n.click('#finishDelete'); n.wait_for_timeout(300)
+    assert n.is_visible('#navFinish') and n.text_content('#finishDelete')=='Tap again to delete', 'one tap on Delete run deletes nothing'
+    n.click('#finishDelete'); n.wait_for_timeout(400)
+    assert n.is_hidden('#navView') and n.text_content('#toast')=='Run discarded.' and n.evaluate("(async () => (await window.__rtt.journal.list()).length)()")==0, 'the second tap drops the run: the run screen closes and nothing is kept'
+    print('DELETE second tap: run screen closed:', n.is_hidden('#navView'), '| toast:', n.text_content('#toast'))
     # My runs with nothing in it leads to the planner; with runs it leads with the distance and the towns run.
     n.evaluate("window.__rtt.navigate('runs')"); n.wait_for_timeout(500)
     empty=n.evaluate("({ shown: !document.getElementById('runsEmpty').hidden, words: document.querySelector('#runsEmpty b').textContent, art: Math.round(document.querySelector('.runs-empty-art').getBoundingClientRect().width), summary: document.getElementById('runsSummary').textContent, towns: document.getElementById('runsTowns').hidden })")

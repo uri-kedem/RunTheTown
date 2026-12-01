@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T15:29:05Z",
+  "generatedAt": "2026-12-01T05:59:02Z",
   "title": "Design System: RunTheTown",
   "extensions": {
     "colorMeta": {
@@ -719,6 +719,11 @@
         "purpose": "A short screen: the hero number is 64px."
       },
       {
+        "name": "short-card",
+        "value": "(max-height: 640px)",
+        "purpose": "The shortest screens: on the finish card the drawing is 64 high and the distance 44px, so every action is in sight."
+      },
+      {
         "name": "sideways",
         "value": "(orientation: landscape) and (max-height: 520px) and (max-width: 899px)",
         "purpose": "A phone held sideways: the run panel becomes a column at the far side."
@@ -737,7 +742,7 @@
       "refersTo": "button-primary",
       "description": "The one orange pill of a screen, at the foot under the thumb. Disabled, it turns to stone and its words say why.",
       "html": "<button class=\"ds-primary\">Find my routes</button> <button class=\"ds-primary\" disabled>Set a start point first</button>",
-      "css": ".ds-primary { display: block; width: 100%; min-height: 56px; margin: 0 0 8px; padding: 14px 20px; border: 0; border-radius: 999px; background: var(--signal); color: var(--on-signal); font: 700 19px/1.2 var(--text); cursor: pointer; } .ds-primary:active { filter: brightness(0.92); } .ds-primary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-primary:disabled { background: var(--well); color: var(--ink-3); cursor: not-allowed; }"
+      "css": ".ds-primary { display: block; width: 100%; min-height: 56px; margin: 0 0 8px; padding: 16px 16px; border: 0; border-radius: 999px; background: var(--signal); color: var(--on-signal); font: 700 19px/1.2 var(--text); cursor: pointer; } .ds-primary:active { filter: brightness(0.92); } .ds-primary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-primary:disabled { background: var(--well); color: var(--ink-3); cursor: not-allowed; }"
     },
     {
       "name": "Secondary button",
@@ -753,7 +758,7 @@
       "refersTo": "button-run",
       "description": "Mute, Pause and End run: 56px high, pressed on the move. End run is red words until its first tap arms it; then it fills red.",
       "html": "<div class=\"ds-run\"><button>Mute</button><button>Pause</button><button class=\"ds-end\">End run</button></div><div class=\"ds-run\"><button class=\"ds-on\">Muted</button><button class=\"ds-go\">Resume</button><button class=\"ds-end ds-armed\">Tap again to end</button></div>",
-      "css": ".ds-run { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; margin-bottom: 8px; } .ds-run button { min-height: 56px; padding: 12px 6px; border: 0; border-radius: var(--radius-m); background: var(--well); color: var(--ink); font: 600 15px/1.25 var(--text); cursor: pointer; } .ds-run button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-run .ds-on { background: var(--ink); color: var(--on-ink); } .ds-run .ds-go { color: var(--success); } .ds-run .ds-end { color: var(--danger); } .ds-run .ds-armed { background: var(--danger); color: var(--on-danger); }"
+      "css": ".ds-run { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; margin-bottom: 8px; } .ds-run button { min-height: 56px; padding: 12px 8px; border: 0; border-radius: var(--radius-m); background: var(--well); color: var(--ink); font: 600 15px/1.25 var(--text); cursor: pointer; } .ds-run button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-run .ds-on { background: var(--ink); color: var(--on-ink); } .ds-run .ds-go { color: var(--success); } .ds-run .ds-end { color: var(--danger); } .ds-run .ds-armed { background: var(--danger); color: var(--on-danger); }"
     },
     {
       "name": "Chip",
@@ -761,7 +766,7 @@
       "refersTo": "chip",
       "description": "A choice the thumb presses. The chosen one is an ink fill, never the orange.",
       "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Parks &amp; green</button><button class=\"ds-chip\" aria-pressed=\"false\">Waterfront</button><button class=\"ds-chip\" aria-pressed=\"false\">Quiet streets</button></div>",
-      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 15px/1.25 var(--text); cursor: pointer; transition: background 0.15s, border-color 0.15s; } .ds-chip[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--on-ink); } .ds-chip:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 15px/1.25 var(--text); cursor: pointer; transition: background 0.15s, border-color 0.15s; } .ds-chip[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--on-ink); } .ds-chip:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
     },
     {
       "name": "Segmented control",
@@ -777,7 +782,7 @@
       "refersTo": "list-row",
       "description": "A setting: its name, a line of explanation, the switch at the far side, a hairline under it. On is ink, not the orange.",
       "html": "<label class=\"ds-row\"><span><b>Splits</b><small>Every kilometer or mile: the distance and your pace</small></span><input type=\"checkbox\" class=\"ds-switch\" checked></label><label class=\"ds-row\"><span><b>Quiet mode</b><small>Only turns and the off-route chime</small></span><input type=\"checkbox\" class=\"ds-switch\"></label>",
-      "css": ".ds-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; padding: 12px 0; border-bottom: 1px solid var(--line); font-family: var(--text); } .ds-row b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); } .ds-row small { display: block; font-size: 13px; line-height: 1.4; color: var(--ink-3); } .ds-switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 999px; background: var(--line-strong); cursor: pointer; transition: background 0.15s; } .ds-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: left 0.15s; } .ds-switch:checked { background: var(--ink); } .ds-switch:checked::after { left: 23px; background: var(--on-ink); } .ds-switch:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
+      "css": ".ds-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 12px 0; border-bottom: 1px solid var(--line); font-family: var(--text); } .ds-row b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); } .ds-row small { display: block; font-size: 13px; line-height: 1.4; color: var(--ink-3); } .ds-switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 999px; background: var(--line-strong); cursor: pointer; transition: background 0.15s; } .ds-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: left 0.15s; } .ds-switch:checked { background: var(--ink); } .ds-switch:checked::after { left: 23px; background: var(--on-ink); } .ds-switch:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
     },
     {
       "name": "Text field",
@@ -785,7 +790,7 @@
       "refersTo": "input",
       "description": "A stone field with a hairline; 16px writing so the iPhone does not zoom; ink outline and paper ground in focus.",
       "html": "<label class=\"ds-field\">Name<input type=\"text\" placeholder=\"Your name\"></label>",
-      "css": ".ds-field { display: block; font: 700 14px/1.3 var(--text); color: var(--ink); } .ds-field input { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: var(--radius-m); background: var(--well); color: var(--ink); font: 400 16px/1.3 var(--text); caret-color: var(--ink); box-sizing: border-box; } .ds-field input::placeholder { color: var(--ink-3); opacity: 1; } .ds-field input:focus { outline: none; border-color: var(--ink); background: var(--surface); }"
+      "css": ".ds-field { display: block; font: 700 14px/1.3 var(--text); color: var(--ink); } .ds-field input { display: block; width: 100%; margin-top: 8px; padding: 12px 12px; border: 1.5px solid var(--line); border-radius: var(--radius-m); background: var(--well); color: var(--ink); font: 400 16px/1.3 var(--text); caret-color: var(--ink); box-sizing: border-box; } .ds-field input::placeholder { color: var(--ink-3); opacity: 1; } .ds-field input:focus { outline: none; border-color: var(--ink); background: var(--surface); }"
     },
     {
       "name": "Route card",
@@ -793,7 +798,7 @@
       "refersTo": "route-card",
       "description": "One route on offer: its colour and name, the distance with the kind of route at the far end of the line, the facts. The chosen one has an ink edge and carries the primary action.",
       "html": "<div class=\"ds-card\"><div class=\"ds-card-top\"><i></i><b>Along the Nahal Yarkon and back</b></div><div class=\"ds-card-dist\">5.11<small>km</small><span>Out &amp; back</span></div><ul><li>90% on waterfront paths, the rest on quiet streets</li><li>32 m climb · 32 m descent</li></ul><span class=\"ds-card-go\">Choose this route</span></div>",
-      "css": ".ds-card { display: flex; flex-direction: column; gap: 8px; max-width: 330px; padding: 13px; border: 2px solid var(--ink); border-radius: var(--radius-l); background: var(--surface); color: var(--ink); font-family: var(--text); } .ds-card-top { display: flex; align-items: center; gap: 8px; } .ds-card-top i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--route-1); } .ds-card-top b { font-size: 17px; line-height: 1.25; letter-spacing: -0.01em; } .ds-card-dist { display: flex; align-items: baseline; gap: 5px; font: italic 700 28px/1.1 var(--num); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; } .ds-card-dist small, .ds-card-dist span { font: 600 11px/1.3 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); } .ds-card-dist span { margin-inline-start: auto; } .ds-card ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); } .ds-card-go { margin-top: 4px; padding: 13px 12px; border-radius: 999px; background: var(--signal); color: var(--on-signal); font-weight: 700; font-size: 19px; text-align: center; }"
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 8px; max-width: 330px; padding: calc(12px - 1px); border: 2px solid var(--ink); border-radius: var(--radius-l); background: var(--surface); color: var(--ink); font-family: var(--text); } .ds-card-top { display: flex; align-items: center; gap: 8px; } .ds-card-top i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--route-1); } .ds-card-top b { font-size: 17px; line-height: 1.25; letter-spacing: -0.01em; } .ds-card-dist { display: flex; align-items: baseline; gap: 4px; font: italic 700 28px/1.1 var(--num); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; } .ds-card-dist small, .ds-card-dist span { font: 600 11px/1.3 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); } .ds-card-dist span { margin-inline-start: auto; } .ds-card ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-2); } .ds-card-go { margin-top: 4px; padding: 12px 12px; border-radius: 999px; background: var(--signal); color: var(--on-signal); font-weight: 700; font-size: 19px; text-align: center; }"
     },
     {
       "name": "Telemetry",
@@ -801,7 +806,7 @@
       "refersTo": "telemetry-strip",
       "description": "The numbers of a run: one hero, then a strip of three divided by hairlines. No box around a number; the word sits under it in small capitals.",
       "html": "<div class=\"ds-tele\"><div class=\"ds-tele-hero\"><b>5.42</b><span>km run</span></div><div class=\"ds-tele-strip\"><div><b>31:07</b><span>time</span></div><div><b>5:44</b><span>min/km</span></div><div><b>2.6</b><span>km to go</span></div></div></div>",
-      "css": ".ds-tele { max-width: 360px; padding: 8px 14px 12px; border-radius: var(--radius-l); background: var(--surface); color: var(--ink); text-align: center; } .ds-tele b { display: block; font-family: var(--num); font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-tele span { font: 600 11px/1.3 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); } .ds-tele-hero { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 2px 0 6px; } .ds-tele-hero b { font-size: 88px; line-height: 0.92; letter-spacing: -0.03em; } .ds-tele-strip { display: grid; grid-template-columns: repeat(3, 1fr); } .ds-tele-strip > div { padding-inline: 8px; } .ds-tele-strip > div + div { border-inline-start: 1px solid var(--line); } .ds-tele-strip b { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; }"
+      "css": ".ds-tele { max-width: 360px; padding: 8px 16px 12px; border-radius: var(--radius-l); background: var(--surface); color: var(--ink); text-align: center; } .ds-tele b { display: block; font-family: var(--num); font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-tele span { font: 600 11px/1.3 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); } .ds-tele-hero { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 0 0 4px; } .ds-tele-hero b { font-size: 88px; line-height: 0.92; letter-spacing: -0.03em; } .ds-tele-strip { display: grid; grid-template-columns: repeat(3, 1fr); } .ds-tele-strip > div { padding-inline: 8px; } .ds-tele-strip > div + div { border-inline-start: 1px solid var(--line); } .ds-tele-strip b { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; }"
     },
     {
       "name": "Turn banner",
@@ -809,7 +814,15 @@
       "refersTo": "turn-banner",
       "description": "What to do next, floating over the map: dark chrome, the arrow in the route's orange, the distance in the number face. Its alert state fills red.",
       "html": "<div class=\"ds-banner\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 6 6v5\"/></svg><div><div class=\"ds-banner-dist\">250 m</div><div class=\"ds-banner-text\">Turn left</div><div class=\"ds-banner-street\">Ibn Gabirol Street</div></div></div>",
-      "css": ".ds-banner { display: flex; align-items: center; gap: 14px; max-width: 360px; min-height: 92px; padding: 14px 16px; border-radius: var(--radius-l); background: var(--panel); color: var(--on-panel); box-shadow: var(--float); font-family: var(--text); box-sizing: border-box; } .ds-banner svg { flex: none; width: 56px; height: 56px; fill: none; stroke: var(--signal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .ds-banner-dist { font: italic 700 44px/1.05 var(--num); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-banner-text { font-size: 17px; font-weight: 700; line-height: 1.2; } .ds-banner-street { font-size: 13px; color: var(--on-panel-2); }"
+      "css": ".ds-banner { display: flex; align-items: center; gap: 16px; max-width: 360px; min-height: 92px; padding: 12px 16px; border-radius: var(--radius-l); background: var(--panel); color: var(--on-panel); box-shadow: var(--float); font-family: var(--text); box-sizing: border-box; } .ds-banner svg { flex: none; width: 56px; height: 56px; fill: none; stroke: var(--signal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .ds-banner-dist { font: italic 700 44px/1.05 var(--num); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-banner-text { font-size: 17px; font-weight: 700; line-height: 1.2; } .ds-banner-street { font-size: 13px; color: var(--on-panel-2); }"
+    },
+    {
+      "name": "Finish card",
+      "kind": "card",
+      "refersTo": "finish-card",
+      "description": "What the run was, when it is ended: the heading, the route's name and its town close under it, the distance large, time and pace, then Save run as the one orange action. Delete run is a red link that asks for a second tap.",
+      "html": "<div class=\"ds-finish\"><div class=\"ds-finish-title\">Run complete</div><div class=\"ds-finish-where\"><b>Loop through Hyde Park</b><span>London</span></div><div class=\"ds-finish-hero\"><b>5.42</b><span>km</span></div><div class=\"ds-finish-strip\"><div><b>31:07</b><span>time</span></div><div><b>5:44</b><span>min/km</span></div></div><button class=\"ds-finish-save\">Save run</button><button class=\"ds-finish-delete\">Delete run</button><button class=\"ds-finish-delete ds-armed\">Tap again to delete</button></div>",
+      "css": ".ds-finish { max-width: 360px; padding: 24px; border-radius: var(--radius-l); background: var(--surface); color: var(--ink); font-family: var(--text); text-align: center; box-shadow: var(--shadow); } .ds-finish-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; } .ds-finish-where { margin-bottom: 16px; } .ds-finish-where b { display: block; font-size: 17px; line-height: 1.25; } .ds-finish-where span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-3); } .ds-finish b { font-family: var(--num); font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-finish-where b { font-family: var(--text); font-style: normal; } .ds-finish-hero { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-bottom: 12px; } .ds-finish-hero b { font-size: 72px; line-height: 1; letter-spacing: -0.03em; } .ds-finish-hero span, .ds-finish-strip span { font: 600 11px/1.3 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); } .ds-finish-strip { display: grid; grid-template-columns: repeat(2, 1fr); margin-bottom: 24px; } .ds-finish-strip b { display: block; font-size: 32px; line-height: 1.1; } .ds-finish-strip > div + div { border-inline-start: 1px solid var(--line); } .ds-finish-save { display: block; width: 100%; min-height: 56px; padding: 16px 16px; border: 0; border-radius: 999px; background: var(--signal); color: var(--on-signal); font: 700 19px/1.2 var(--text); cursor: pointer; } .ds-finish-delete { display: block; margin: 16px auto 0; padding: 0; border: 0; background: transparent; color: var(--danger); font: 400 15px/1.25 var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ds-finish-delete.ds-armed { font-weight: 700; } .ds-finish-save:focus-visible, .ds-finish-delete:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
     }
   ],
   "narrative": {
