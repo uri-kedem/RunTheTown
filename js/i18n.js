@@ -503,6 +503,8 @@ export const HE_TEXT = {
   'Through {a} and back': 'דרך {a} וחזרה',
   'Out & back to {a}': 'הלוך ושוב עד {a}',
   'Out & back past {a}': 'הלוך ושוב על פני {a}',
+  'Turns around at {a} and {b}': 'סיבובי פרסה אחרי {a} ואחרי {b}',
+  'Turns around {n} times: first at {a}, then every {b}': '{n} סיבובי פרסה: הראשון אחרי {a}, ואז כל {b}',
   'Sightseeing out & back to {a}': 'הלוך ושוב עם סיור עד {a}',
   'Sightseeing out & back past {a}': 'הלוך ושוב עם סיור על פני {a}',
   'Loop': 'סיבוב',
@@ -799,6 +801,28 @@ for (const d of ROUTE_HEADINGS) {
 }
 HE_TEXT['{a} (alt)'] = '{a} (חלופה)';
 ROUTE_BRACKETS.add('{a} (alt)');
+
+// Several out-and-backs on one promenade. Two different ones are named for both far ends:
+// "Along the sea to {a} and to {b} and back", each end with "to" or "past", one entry
+// for every way such a name begins.
+const ROUTE_DOUBLE_LEADS = [['Along the sea', 'לאורך הים'], ['Along the water', 'לאורך המים'], ['Through the green', 'דרך הירוק'],
+  ['Along the {a}', 'לאורך {a}'], ['Along {a}', 'לאורך {a}'], ['Through {a}', 'דרך {a}']];
+const ROUTE_DOUBLE_VERBS = { to: 'עד', past: 'על פני' };
+for (const [v, vHe] of Object.entries(ROUTE_DOUBLE_VERBS)) {
+  for (const [w, wHe] of Object.entries(ROUTE_DOUBLE_VERBS)) {
+    for (const [lead, leadHe] of ROUTE_DOUBLE_LEADS) {
+      const [x, y] = lead.includes('{a}') ? ['{b}', '{c}'] : ['{a}', '{b}'];
+      HE_TEXT[`${lead} ${v} ${x} and ${w} ${y} and back`] = `${leadHe} ${vHe} ${x} ו${wHe} ${y} וחזרה`;
+    }
+    HE_TEXT[`Out & back ${v} {a} and ${w} {b}`] = `הלוך ושוב ${vHe} {a} ו${wHe} {b}`;
+  }
+}
+// The end of such a name closes the whole of it, like the brackets above: both ways (two
+// out-and-backs the map names no place for), twice, three times (one run again).
+HE_TEXT['{a}, both ways'] = '{a}, לשני הכיוונים';
+HE_TEXT['{a}, twice'] = '{a}, פעמיים';
+HE_TEXT['{a}, {n} times'] = '{a}, {n} פעמים';
+for (const k of ['{a}, both ways', '{a}, twice', '{a}, {n} times']) ROUTE_BRACKETS.add(k);
 
 // ---- Lookup ----
 let i18nTemplates = null; // [{ re, out, names }], built on first use

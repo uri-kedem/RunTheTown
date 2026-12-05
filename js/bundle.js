@@ -543,6 +543,8 @@ const HE_TEXT = {
   'Through {a} and back': 'דרך {a} וחזרה',
   'Out & back to {a}': 'הלוך ושוב עד {a}',
   'Out & back past {a}': 'הלוך ושוב על פני {a}',
+  'Turns around at {a} and {b}': 'סיבובי פרסה אחרי {a} ואחרי {b}',
+  'Turns around {n} times: first at {a}, then every {b}': '{n} סיבובי פרסה: הראשון אחרי {a}, ואז כל {b}',
   'Sightseeing out & back to {a}': 'הלוך ושוב עם סיור עד {a}',
   'Sightseeing out & back past {a}': 'הלוך ושוב עם סיור על פני {a}',
   'Loop': 'סיבוב',
@@ -839,6 +841,28 @@ for (const d of ROUTE_HEADINGS) {
 }
 HE_TEXT['{a} (alt)'] = '{a} (חלופה)';
 ROUTE_BRACKETS.add('{a} (alt)');
+
+// Several out-and-backs on one promenade. Two different ones are named for both far ends:
+// "Along the sea to {a} and to {b} and back", each end with "to" or "past", one entry
+// for every way such a name begins.
+const ROUTE_DOUBLE_LEADS = [['Along the sea', 'לאורך הים'], ['Along the water', 'לאורך המים'], ['Through the green', 'דרך הירוק'],
+  ['Along the {a}', 'לאורך {a}'], ['Along {a}', 'לאורך {a}'], ['Through {a}', 'דרך {a}']];
+const ROUTE_DOUBLE_VERBS = { to: 'עד', past: 'על פני' };
+for (const [v, vHe] of Object.entries(ROUTE_DOUBLE_VERBS)) {
+  for (const [w, wHe] of Object.entries(ROUTE_DOUBLE_VERBS)) {
+    for (const [lead, leadHe] of ROUTE_DOUBLE_LEADS) {
+      const [x, y] = lead.includes('{a}') ? ['{b}', '{c}'] : ['{a}', '{b}'];
+      HE_TEXT[`${lead} ${v} ${x} and ${w} ${y} and back`] = `${leadHe} ${vHe} ${x} ו${wHe} ${y} וחזרה`;
+    }
+    HE_TEXT[`Out & back ${v} {a} and ${w} {b}`] = `הלוך ושוב ${vHe} {a} ו${wHe} {b}`;
+  }
+}
+// The end of such a name closes the whole of it, like the brackets above: both ways (two
+// out-and-backs the map names no place for), twice, three times (one run again).
+HE_TEXT['{a}, both ways'] = '{a}, לשני הכיוונים';
+HE_TEXT['{a}, twice'] = '{a}, פעמיים';
+HE_TEXT['{a}, {n} times'] = '{a}, {n} פעמים';
+for (const k of ['{a}, both ways', '{a}, twice', '{a}, {n} times']) ROUTE_BRACKETS.add(k);
 
 // ---- Lookup ----
 let i18nTemplates = null; // [{ re, out, names }], built on first use
@@ -4494,11 +4518,14 @@ async function planLoops(g, opts) {
     candidates.push(...(await sightseeingTours(g, { start, comp, D })));
   }
   const outbacks = outAndBacks(g, { start, D, prefs, terrain });
+  // Several out-and-backs on one promenade, for a long run a single one cannot keep on it
+  // (a tour is ranked by its landmarks instead).
+  const shuttles = prefs.sights ? [] : promenadeShuttles(g, { start, D, prefs, terrain });
   // Promenade loops: the scenic way out, then a different scenic way back (the other
   // bank of the river, the parallel park path) — a loop where a there-and-back was the
   // only landscape run before.
   candidates.push(...(await promenadeLoops(g, { start, D, prefs, terrain })));
-  if (!candidates.length && !outbacks.length) {
+  if (!candidates.length && !outbacks.length && !shuttles.length) {
     throw new Error("Couldn't build a route here. Try a shorter distance or another start point.");
   }
 
@@ -4530,14 +4557,32 @@ async function planLoops(g, opts) {
     // away, the sea 3 km — the beach promenade is the run).
     // After dark only the lit promenade counts, and what is unlit counts against the run:
     // the best-lit comes first.
-    return landOf(s) + landscape + seaBoost(s.seaFrac) - (r.type === 'outback' ? 0.08 : 0) - (prefs.dark ? 2.5 * (s.unlitFrac || 0) : 0);
+    return landOf(s) + landscape + seaBoost(s.seaFrac) - (r.type === 'outback' ? (r.shuttle ? 0.12 : 0.08) : 0) - (prefs.dark ? 2.5 * (s.unlitFrac || 0) : 0);
   };
-  const pool = [...candidates, ...outbacks].filter((r) => r.stats.distErr <= 0.08);
+  const pool = [...candidates, ...outbacks, ...shuttles].filter((r) => r.stats.distErr <= 0.08);
+  // Several out-and-backs on the promenade are the first card when that is what keeps most
+  // of the run on it (Uri, Dec 4, 2026): SHUTTLE_SHARE of the run or more. Two different
+  // out-and-backs are his preferred run of the kind (his own 24 km on the Tel Aviv
+  // seafront): they come before one out-and-back run again unless that one has clearly
+  // more promenade or seaside (ten points), and they lead unless a single out-and-back has
+  // clearly more. One out-and-back run again has to beat running it once. A loop that is itself
+  // mostly on the landscape, and nearly as much as they are, is the nicer run and stays first.
+  const fit = shuttles.filter((sh) => pool.includes(sh) && landOf(sh.stats) >= SHUTTLE_SHARE);
+  const two = fit.find((sh) => sh.shuttle.arms === 2);
+  const one = fit.find((sh) => sh.shuttle.arms === 1);
+  // (The seaside counts on top here too: a river bank both ways does not come before the seafront twice.)
+  const worth = (r) => landOf(r.stats) + seaBoost(r.stats.seaFrac);
+  const liked = two && (!one || worth(two) >= worth(one) - 0.1) ? two : one;
+  const shuttle = liked && pool.every((r) => r === liked || r.shuttle
+    || (r.type !== 'outback' ? landOf(r.stats) < SHUTTLE_SHARE || landOf(liked.stats) >= landOf(r.stats) + 0.08
+      : landOf(liked.stats) >= landOf(r.stats) + (liked.shuttle.arms === 2 ? -0.1 : 0.03))) ? liked : null;
+  const leads = !!shuttle;
   // Landscape runs only: when any run keeps LANDSCAPE_SHARE of its length on park paths,
   // boardwalks and promenades, nothing else is offered — a run that is 80% streets is no
   // fun, even if it touches the beach. Fewer than `count` options is fine then.
   const scenicPool = prefs.sights ? [] : pool.filter((r) => landOf(r.stats) >= LANDSCAPE_SHARE).sort((a, b) => promenadeOf(b) - promenadeOf(a));
   if (scenicPool.length) {
+    if (leads) chosen.push(shuttle);
     for (const limit of [0.5, 0.7]) {
       for (const r of scenicPool) {
         if (chosen.length >= count) break;
@@ -4685,6 +4730,8 @@ const NAME_OWN_ARTICLE = /^(the|la|le|les|el|los|las|il|lo|der|die|das|de|het|ri
  *   out and back: "Along the sea to Tel-Aviv Marina and back", "Along the Spree to
  *     Kleiner Tiergarten and back", "Through Hyde Park and back", "Out & back to Old Mill";
  *     "past" for a place shortly before the far end.
+ *   several out-and-backs: two different ones for both far ends, "Along the sea to Jaffa
+ *     Port and to Tel-Aviv Port and back"; one run again, "... and back, twice".
  *   loop: "Loop through Hyde Park", "Loop along the Spree", "Loop around Lake Bled",
  *     else the theme and the place at its far point: "Seaside loop to Tel-Aviv Marina".
  * finish() adds the direction in brackets when two routes would carry one name.
@@ -4695,7 +4742,7 @@ function placeNameChoices(g, route, r, start) {
   if (!rp) return [];
   const L = g.places.list;
   const out = [];
-  const add = (tpl, ...ids) => {
+  let add = (tpl, ...ids) => {
     const fill = (key) => tpl.replace(/\{(\d)\}/g, (_, k) => L[ids[k]][key]);
     out.push({ name: fill('name'), local: fill('local') });
   };
@@ -4720,6 +4767,34 @@ function placeNameChoices(g, route, r, start) {
       else add(`Out & back ${verb} {0}`, id);
     };
     const others = (list) => list.filter((c) => c.id !== carrier).slice(0, 2);
+    // Two different out-and-backs are named for both far ends, in running order: "Along
+    // the sea to Jaffa Port and to Tel-Aviv Port and back". With one end unnamed, for what
+    // they run along; describe() says "both ways" where the map names nothing.
+    if (route.shuttle?.arms === 2) {
+      const ends = route.shuttle.tips.map((tip) => {
+        const p = tip === route.turnaround ? rp : routePlaces(g, { ...route, turnaround: tip }, start);
+        const to = p && others(p.ends)[0];
+        const past = p && others(p.past)[0];
+        return to ? ['to', to.id] : past ? ['past', past.id] : null;
+      });
+      if (ends[0] && ends[1] && ends[0][1] !== ends[1][1]) {
+        const [[v1, a], [v2, b]] = ends;
+        if (wet && water >= 0) add(`${Along} ${v1} {1} and ${v2} {2} and back`, water, a, b);
+        else if (wet) add(`Along the ${sea ? 'sea' : 'water'} ${v1} {0} and ${v2} {1} and back`, a, b);
+        else if (green && park >= 0) add(`Through {0} ${v1} {1} and ${v2} {2} and back`, park, a, b);
+        else if (green) add(`Through the green ${v1} {0} and ${v2} {1} and back`, a, b);
+        else add(`Out & back ${v1} {0} and ${v2} {1}`, a, b);
+      }
+      if (wet && water >= 0) add(`${Along} and back, both ways`, water);
+      if (green && park >= 0) add('Through {0} and back, both ways', park);
+      return out;
+    }
+    // One out-and-back run again says how often: "... to Tel-Aviv Marina and back, twice".
+    const again = route.shuttle ? `, ${timesText(route.shuttle.rounds)}` : '';
+    if (again) {
+      const plain = add;
+      add = (tpl, ...ids) => plain(tpl + again, ...ids);
+    }
     for (const c of others(rp.ends)) how('to', c.id);
     if (!sights && wet && water >= 0) add(`${Along} and back`, water);
     if (!sights && green && park >= 0) add('Through {0} and back', park);
@@ -4872,6 +4947,297 @@ async function promenadeLoops(g, { start, D, prefs, terrain, perSector = 3, maxL
   return loops;
 }
 
+// ---- Several out-and-backs on one promenade ----
+// A long run by a seafront or a river bank: when the promenade can carry the run, the run
+// stays on it, even if that means out and back and out and back (Uri, Dec 4, 2026, from
+// his own 24 km in Tel Aviv: to the promenade, south to its end, back past where he
+// joined it to the port, and back). Two different out-and-backs from the point where the
+// runner meets the promenade when it runs both ways from there; the same one again when it
+// runs one way only; more rounds only when the distance needs them.
+// The stretch between one turnaround and the next is never shorter than this: nobody
+// shuttles on a short piece.
+const SHUTTLE_LEG_M = 5000;
+// An out-and-back to one side is worth its turnaround from this length on (and from a
+// fifth of the stretch between the two turnarounds: no stub beside a long arm).
+const SHUTTLE_ARM_MIN_M = 2000;
+// A promenade is still one promenade across a break: a quiet street by the water (a
+// harbour quay, the lane through a port between two stretches of boardwalk: Tel Aviv's
+// seafront has both) up to 800 m, of which 150 m may be anything else (a road it
+// crosses, a block away from the water).
+const SHUTTLE_GAP_M = 800;
+const SHUTTLE_PLAIN_GAP_M = 150;
+// "Most of the run on the promenade": the share from which such a run can be the first card.
+const SHUTTLE_SHARE = 0.7;
+// The way from the door to the promenade and back may take this share of the run at most.
+const SHUTTLE_ACCESS_SHARE = 0.3;
+// A promenade a little too short for the distance is still run end to end: the run may
+// come out this much shorter than asked (24 km asked, 23.3 km on the whole seafront).
+const SHUTTLE_SHORT = 0.05;
+
+// One path tree (from Graph.shortestTree) read as promenade arms. For every node: its
+// distance from the root (`L`), the worth of that way as promenade (`P`), its parent and
+// the edge from it (`par`, `ein`), and the promenades that lead on from it (`arms[u]`,
+// longest first, one per branch, four at most): { ext: metres to the furthest point of
+// that promenade, tip: that point, child: the first node of the branch, lead / plain:
+// metres off the promenade at its beginning (all of them / those not on a quiet street
+// by the water), sea: its metres by the sea }.
+function promenadeArms(g, tree, root, onProm) {
+  const L = new Float64Array(g.n);
+  const P = new Float64Array(g.n);
+  const par = new Int32Array(g.n).fill(-1);
+  const ein = new Int32Array(g.n).fill(-1);
+  for (const u of tree.order) {
+    if (u === root) continue;
+    const e = g.adjEdge[tree.prevArc[u]];
+    ein[u] = e;
+    par[u] = g.other(e, u);
+    L[u] = L[par[u]] + g.len[e];
+    // What a metre is worth to a promenade run: one on a promenade, half as much again by the sea.
+    P[u] = P[par[u]] + (onProm(e) ? g.len[e] * (1 + 0.5 * g.sea[e]) : 0);
+  }
+  const quay = (e) => (g.hw[e] === HW.PATH || g.hw[e] === HW.LOCAL) && !g.rough[e] && g.water[e] >= 0.5;
+  const arms = new Array(g.n);
+  // Children before parents: a promenade grows back from its far end towards the root.
+  for (let i = tree.order.length - 1; i > 0; i--) {
+    const u = tree.order[i];
+    const e = ein[u];
+    const on = onProm(e);
+    const best = arms[u]?.[0] || (on ? { ext: 0, tip: u, lead: 0, plain: 0, sea: 0 } : null);
+    if (!best) continue;
+    const lead = on ? 0 : best.lead + g.len[e];
+    const plain = on ? 0 : best.plain + (quay(e) ? 0 : g.len[e]);
+    if (lead > SHUTTLE_GAP_M || plain > SHUTTLE_PLAIN_GAP_M) continue; // too long off the promenade: what lies beyond is another place
+    const list = arms[par[u]] || (arms[par[u]] = []);
+    list.push({ ext: best.ext + g.len[e], tip: best.tip, lead, plain, child: u, sea: best.sea + g.len[e] * g.sea[e] });
+    list.sort((a, b) => b.ext - a.ext);
+    if (list.length > 4) list.length = 4;
+  }
+  return { L, P, par, ein, arms, order: tree.order };
+}
+
+// The nodes from `root` out to `tip` along the tree, root first.
+function armChain(t, root, tip) {
+  const chain = [tip];
+  while (chain[chain.length - 1] !== root) {
+    const p = t.par[chain[chain.length - 1]];
+    if (p < 0) return null;
+    chain.push(p);
+  }
+  return chain.reverse();
+}
+
+// Two arms are two different out-and-backs when they part ways: 800 m along each, the
+// runner is far from the other. A cycle path beside the boardwalk is the same promenade.
+function armsDiverge(g, t, c, a, b) {
+  const pointAt = (arm) => {
+    let v = arm.tip;
+    const reach = Math.min(arm.ext, 800);
+    while (v !== c && t.L[v] - t.L[c] > reach) v = t.par[v];
+    return v;
+  };
+  const p = pointAt(a);
+  const q = pointAt(b);
+  const dp = Math.hypot(g.x[p] - g.x[c], g.y[p] - g.y[c]);
+  const dq = Math.hypot(g.x[q] - g.x[c], g.y[q] - g.y[c]);
+  return Math.hypot(g.x[p] - g.x[q], g.y[p] - g.y[q]) >= 0.5 * (dp + dq) && dp > 100 && dq > 100;
+}
+
+/**
+ * The promenade runs of several out-and-backs (the best of two different ones, then the
+ * best of one run again), or [] when no promenade in reach can carry one: the way to the
+ * promenade, then from the point where the runner meets it (the pivot) out to a turnaround
+ * and back, once each way or as many rounds as the distance takes, and home the way they came. Every stretch between two turnarounds is SHUTTLE_LEG_M or
+ * longer. The route is an out-and-back to the rest of the app (type 'outback', run the
+ * same way there and back) with `turns`, every turnaround in running order.
+ */
+function promenadeShuttles(g, { start, D, prefs = {}, terrain = 'any' }) {
+  if (D < 2 * SHUTTLE_LEG_M) return [];
+  // A promenade, a boardwalk, a waterside or park path (0.7 and up in Graph.prom, which
+  // keeps 0.7 as a 32-bit number just under it): a bike lane beside a street (0.6) or a
+  // street that is merely called an avenue (0.5) is not one.
+  const onProm = (e) => g.prom[e] >= 0.65 && !g.rough[e] && g.hw[e] !== HW.TRUNK && !(prefs.dark && g.lit?.[e] === LIT.NO);
+  // From the start: where the way out meets a promenade, and the forks of a promenade.
+  const t0 = promenadeArms(g, g.shortestTree(start), start, onProm);
+  const pivots = [];
+  for (let c = 0; c < g.n; c++) {
+    const list = t0.arms[c];
+    if (!list || t0.L[c] > 0.5 * SHUTTLE_ACCESS_SHARE * D) continue;
+    const first = c === start || !onProm(t0.ein[c]); // the runner steps onto the promenade here
+    // (From the start a far stretch of the promenade may be nearer by another street, so
+    // an arm looks shorter here than it is: the pivot's own search below measures it.)
+    let reach = first && list[0].ext >= SHUTTLE_ARM_MIN_M ? list[0].ext : 0;
+    let sea = reach ? list[0].sea : 0;
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        if (list[j].ext < SHUTTLE_ARM_MIN_M || list[i].ext + list[j].ext <= reach) continue;
+        if (armsDiverge(g, t0, c, list[i], list[j])) { reach = list[i].ext + list[j].ext; sea = list[i].sea + list[j].sea; }
+      }
+    }
+    // The pivot with the most promenade for the least way there; the seaside counts on
+    // top, as it does everywhere in the planner.
+    if (reach) pivots.push({ c, score: Math.min(reach, D / 2) + 0.5 * Math.min(sea, D / 2) - 2 * t0.L[c] });
+  }
+  pivots.sort((a, b) => b.score - a.score);
+  // A path search each: the best few, no two of them the same spot.
+  const picked = [];
+  for (const p of pivots) {
+    if (picked.length >= 10) break;
+    if (picked.every((o) => Math.hypot(g.x[p.c] - g.x[o.c], g.y[p.c] - g.y[o.c]) > 600)) picked.push(p);
+  }
+
+  const routes = [];
+  for (const { c } of picked) {
+    // The promenade as it runs from the pivot itself: from the start, a far stretch of it
+    // may be nearer by another street, which would cut the arm short.
+    const t = c === start ? t0 : promenadeArms(g, g.shortestTree(c), c, onProm);
+    const toPivot = armChain(t0, start, c);
+    if (!toPivot) continue;
+    // Where the out-and-backs part: the pivot, or a fork of the promenade just past it
+    // (a link path that meets the boardwalk 20 m on: the two ways along it part there).
+    const sites = [c];
+    for (const v of t.order) {
+      if (v !== c && t.L[v] <= 300 && t.arms[v]?.length > 1) sites.push(v);
+    }
+    for (const v of sites) {
+      const access = toPivot.concat(armChain(t, c, v).slice(1));
+      const a = t0.L[c] + t.L[v]; // the way from the door to where the out-and-backs part
+      const from = (u) => t.L[u] - t.L[v];
+      // Not the promenade the runner came by: an arm back along the way from the door, or
+      // one that ends nearer home than the pivot, is the way home, not an out-and-back.
+      const list = (t.arms[v] || []).filter((arm) => arm.child !== access[access.length - 2] && t0.L[arm.tip] >= t0.L[c]);
+      if (!list.length) continue;
+      const W = D - 2 * a; // metres to run on the promenade
+      let pair = null;
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+          if (list[j].ext < SHUTTLE_ARM_MIN_M || (pair && list[i].ext + list[j].ext <= pair[0].ext + pair[1].ext)) continue;
+          if (armsDiverge(g, t, v, list[i], list[j])) pair = [list[i], list[j]];
+        }
+      }
+      // The places of an arm where a runner can turn around: its nodes on the promenade,
+      // nearest the pivot first.
+      const stands = (arm) => {
+        const out = [];
+        for (let u = arm.tip; u !== v; u = t.par[u]) if (onProm(t.ein[u])) out.push(u);
+        return out.reverse();
+      };
+      // The one nearest to `x` metres from the pivot.
+      const standAt = (spots, x) => {
+        let lo = 0, hi = spots.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (from(spots[mid]) < x) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo > 0 && x - from(spots[lo - 1]) < from(spots[lo]) - x ? spots[lo - 1] : spots[lo];
+      };
+      // `inner`: where one out-and-back run again turns round on the near side (a node of
+      // its arm; the pivot itself when not given).
+      const build = (rounds, tips, inner = v) => {
+        const chains = tips.map((tip) => armChain(t, v, tip));
+        if (chains.some((ch) => !ch)) return;
+        const innerAt = chains.length === 1 ? Math.max(0, chains[0].indexOf(inner)) : 0;
+        const nodes = [start];
+        const turns = [];
+        const edges = [];
+        let length = 0;
+        const walk = (path) => {
+          for (const u of path) {
+            const e = g.edgeBetween(nodes[nodes.length - 1], u);
+            edges.push(e);
+            length += g.len[e];
+            nodes.push(u);
+          }
+        };
+        walk(access.slice(1));
+        if (chains.length === 2) {
+          for (let r = 0; r < rounds; r++) {
+            for (const ch of chains) {
+              walk(ch.slice(1));
+              turns.push({ node: ch[ch.length - 1], at: length });
+              walk(ch.slice(0, -1).reverse());
+            }
+          }
+        } else {
+          // One arm: out to its far turnaround, then back to the inner one and out again
+          // for every further round, and home.
+          const ch = chains[0];
+          walk(ch.slice(1));
+          turns.push({ node: ch[ch.length - 1], at: length });
+          for (let r = 1; r < rounds; r++) {
+            walk(ch.slice(innerAt, -1).reverse());
+            turns.push({ node: ch[innerAt], at: length });
+            walk(ch.slice(innerAt + 1));
+            turns.push({ node: ch[ch.length - 1], at: length });
+          }
+          walk(ch.slice(0, -1).reverse());
+        }
+        walk(access.slice(0, -1).reverse());
+        const route = { nodes, edges, length, type: 'outback', turnaround: tips[0], turns, shuttle: { rounds, arms: tips.length, tips, pivot: v } };
+        route.stats = routeStats(g, route, D, prefs);
+        const s = route.stats;
+        if (s.distErr > SHUTTLE_SHORT + 0.01 || s.roughFrac > 0.1 || s.trunkFrac * s.distance > Math.min(0.1 * s.distance, 300 + 0.02 * D) || landOf(s) < LANDSCAPE_SHARE) return;
+        route.score = scoreRoute({ ...s, repeatFrac: 0 }, prefs, terrain);
+        routes.push(route);
+      };
+      // Two different out-and-backs, the longer one first, in as few rounds as the
+      // promenade allows.
+      for (let rounds = 1; pair; rounds++) {
+        let H = W / (2 * rounds); // from one turnaround to the next
+        if (H < SHUTTLE_LEG_M) break;
+        const E = pair[0].ext + pair[1].ext;
+        if (H > E && 2 * a + 2 * rounds * E >= (1 - SHUTTLE_SHORT) * D) H = E; // end to end, a little short
+        if (H > E) continue;
+        // Where to turn on each side: the two points, H apart, with the most promenade
+        // between them (a turnaround before a break in the promenade, not after it); among
+        // equals, each arm in proportion to its length.
+        const s0 = stands(pair[0]);
+        const s1 = stands(pair[1]);
+        let best = null;
+        const least = Math.max(SHUTTLE_ARM_MIN_M, 0.2 * H);
+        for (const u of s0) {
+          const x = H - from(u);
+          if (from(u) < least || x < least || x > pair[1].ext + 50 || !s1.length) continue;
+          const w = standAt(s1, x);
+          const value = t.P[u] + t.P[w] - 3 * Math.abs(from(u) + from(w) - H) - 0.02 * Math.abs(from(u) - (H * pair[0].ext) / E);
+          if (!best || value > best.value) best = { value, u, w };
+        }
+        if (best) build(rounds, from(best.u) >= from(best.w) ? [best.u, best.w] : [best.w, best.u]);
+        break;
+      }
+      // The same out-and-back again, where the promenade runs one way only (once is the
+      // plain out-and-back the planner already has): out to a far turnaround, then back
+      // to an inner one and out again, `rounds` times out in all. The inner turnaround is
+      // the pivot or a point further along, whichever keeps the most promenade under the
+      // feet (the stretch of seafront again, not the path that led to it).
+      const s0 = stands(list[0]);
+      for (let rounds = 2; s0.length; rounds++) {
+        if (W / (2 * rounds) < SHUTTLE_LEG_M) break;
+        let best = null;
+        for (const u of s0) {
+          const x = from(u);
+          const leg = (W - 2 * x) / (2 * (rounds - 1)); // between the far turnaround and the inner one
+          if (leg < SHUTTLE_LEG_M || leg > x + 50) continue;
+          const w = x - leg < 50 ? v : standAt(s0, x - leg);
+          const value = 2 * (t.P[u] - t.P[v]) + 2 * (rounds - 1) * (t.P[u] - t.P[w]) - 2 * Math.abs(from(u) - from(w) - leg);
+          if (!best || value > best.value) best = { value, u, w };
+        }
+        // A promenade a little too short for the distance: end to end, from the pivot.
+        if (!best && W / (2 * rounds) > list[0].ext && 2 * a + 2 * rounds * list[0].ext >= (1 - SHUTTLE_SHORT) * D) best = { u: s0[s0.length - 1], w: v };
+        if (!best) continue;
+        build(rounds, [best.u], best.w);
+        break;
+      }
+    }
+  }
+  // The best of each kind (two different out-and-backs, one run again): the most
+  // promenade, the seaside above any other, fewer turnarounds before more, the full
+  // distance before a short one.
+  const rank = (r) => landOf(r.stats) + seaBoost(r.stats.seaFrac) - 0.15 * (r.turns.length - 2) - r.stats.distErr;
+  routes.sort((p, q) => rank(q) - rank(p));
+  return [routes.find((r) => r.shuttle.arms === 2), routes.find((r) => r.shuttle.arms === 1)].filter(Boolean);
+}
+
 /**
  * Rerouting for a runner who left the line: the best way from where they are to the
  * route further on (`joinIdx`, a vertex of route.latlngs), then the rest of the route.
@@ -5012,6 +5378,9 @@ function threadPath(g, nodes) {
  */
 function outbackReroute(g, proj, from, route, joinIdx, track) {
   if (!route?.latlngs || route.type !== 'outback' || !route.turnaround) return null;
+  // Several out-and-backs: the way home is the rest of the plan, not the way out run
+  // backwards, so the runner is simply led back onto the line (rejoinRoute).
+  if (route.turns?.length > 1) return null;
   if (joinIdx <= 0 || joinIdx >= route.latlngs.length) return null;
   const [tx, ty] = proj.toXY(route.turnaround[0], route.turnaround[1]);
   let tIdx = -1, tBest = Infinity;
@@ -5340,6 +5709,11 @@ function describe(g, route, start, prefs = {}) {
   // for where it ends rather than the direction it heads.
   const oneway = route.type === 'oneway';
   let name = `${theme} to the ${heading}`;
+  // Several out-and-backs on one promenade: every turnaround in running order. Where the
+  // map names no place, two different ones say "both ways" (they head two ways, so no
+  // compass point is theirs) and one run again says how often.
+  const turns = outback && route.turns?.length > 1 ? route.turns : null;
+  if (turns) name = route.shuttle.arms === 2 ? `${theme}, both ways` : `${name}, ${timesText(route.shuttle.rounds)}`;
   if (oneway) {
     let what = 'Best';
     if (onPaths && s.seaFrac >= 0.2 && g.openSea) what = 'Seaside';
@@ -5361,7 +5735,8 @@ function describe(g, route, start, prefs = {}) {
   const sights = prefs.sights ? s.sights : [];
   highlights.push(whereText(s, g));
   if (sights.length) highlights.push(sightsText(sights));
-  if (outback) highlights.push('Same way there and back');
+  if (turns) highlights.push(turnsText(turns));
+  else if (outback) highlights.push('Same way there and back');
   if (oneway) highlights.push(`One way: finishes at ${route.destName || 'your destination'}, not back at the start`);
   if (oneway && route.kind === 'stretched' && route.directM) highlights.push(`Takes the long way round for your distance: the direct way is ${(route.directM / 1000).toFixed(1)} km`);
   if (g.hasElevation) highlights.push(climbText(s));
@@ -5402,9 +5777,22 @@ function describe(g, route, start, prefs = {}) {
     type: oneway ? 'oneway' : outback ? 'outback' : 'loop',
     kind: oneway ? route.kind : undefined,
     turnaround: outback ? [g.lat[route.turnaround], g.lon[route.turnaround]] : null,
+    // Every turnaround of a run of several out-and-backs, in running order: where, and how far into the run.
+    turns: turns ? turns.map((t) => ({ lat: g.lat[t.node], lon: g.lon[t.node], at: t.at })) : undefined,
     dest: oneway ? [g.lat[route.nodes[route.nodes.length - 1]], g.lon[route.nodes[route.nodes.length - 1]]] : null,
     destName: oneway ? route.destName || null : undefined,
   };
+}
+
+// "twice", "3 times": how often one out-and-back is run.
+const timesText = (n) => (n === 2 ? 'twice' : `${n} times`);
+
+// The card's line for a run of several out-and-backs: where the runner turns around. Two
+// turnarounds are named by their distance into the run; more are evenly spaced.
+function turnsText(turns) {
+  const km = (m) => `${(m / 1000).toFixed(1)} km`;
+  if (turns.length === 2) return `Turns around at ${km(turns[0].at)} and ${km(turns[1].at)}`;
+  return `Turns around ${turns.length} times: first at ${km(turns[0].at)}, then every ${km(turns[1].at - turns[0].at)}`;
 }
 
 function sightsText(list) {
@@ -10971,8 +11359,16 @@ function drawKmMarkers(route, color, layer = kmLayer) {
       }),
     }).addTo(layer);
   }
-  if (route.turnaround) {
-    glMarker(route.turnaround, {
+  // Every place the run turns around: one for an out-and-back, each of them for several
+  // out-and-backs on one promenade (a spot turned at twice is labelled once; a turn at the
+  // start itself needs no label).
+  const turnSpots = [];
+  for (const spot of route.turns?.length ? route.turns.map((t) => [t.lat, t.lon]) : route.turnaround ? [route.turnaround] : []) {
+    const far = (p) => haversine(spot[0], spot[1], p[0], p[1]) > 40;
+    if (turnSpots.every(far) && (!route.turns || far(route.latlngs[0]))) turnSpots.push(spot);
+  }
+  for (const spot of turnSpots) {
+    glMarker(spot, {
       interactive: false,
       icon: glDivIcon({
         className: '',

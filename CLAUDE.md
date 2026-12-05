@@ -64,7 +64,7 @@ phone gets a new version only through `npx cap sync ios` and Run in Xcode.
 | File | What it holds |
 | --- | --- |
 | `js/app.js` | Every screen and button: map, search, planning sheet, results, the run screen, rerouting, the heading-up map, settings, profile, journal, cover page |
-| `js/planner.js` | Loops, out-and-backs, sightseeing tours; scoring, naming (`describe` gives the theme and the compass name, `placeNameChoices` and `finish` the name by place), the route cards; live reroutes (`rejoinRoute`, `backRoute`, `outbackReroute`) |
+| `js/planner.js` | Loops, out-and-backs, several out-and-backs on one promenade (`promenadeShuttles`: a route of type `outback` with `turns`, every turnaround in running order), sightseeing tours; scoring, naming (`describe` gives the theme and the compass name, `placeNameChoices` and `finish` the name by place), the route cards; live reroutes (`rejoinRoute`, `backRoute`, `outbackReroute`) |
 | `js/graph.js` | The street graph, the cost tables that implement the running rules, Dijkstra with turn costs; traffic lights and crossings per arc (guessed at main junctions when none could be fetched), street lighting per stretch |
 | `js/navigation.js` | `Navigator` (follows GPS along a route, decides what to say), browser `Voice`, `GpsSource`, `SimulatedRun` |
 | `js/native.js` | iPhone adapters: `NativeVoice`, `NativeGps` (background), `NativeScreenLock`, `nativeShare` |
@@ -97,8 +97,22 @@ and `tour` (and "sightseeing"). Do not rename the code.
 
 - Landscape first: if a park path, boardwalk or promenade can carry more than 60% of the run,
   offer only such routes. From an inland start, head for the sea or beach when it is in reach.
+  The 60% stays (his decision, Dec 5, 2026): he considered 70-75%, and a check of 32 cities
+  showed that a higher bar mostly removes loops and, where the best route is 60-70%, switches
+  the rule off so that street routes come back (`docs/mvp-status.md`, Dec 5).
 - Never route on a road without a sidewalk, except a short necessary crossing (capped at 10%
   of the run and 300 m + 2% of the distance).
+- A long run stays on the promenade (his decision, Dec 4, 2026, from his own 24 km on the Tel
+  Aviv seafront): when a promenade, boardwalk or river bank in reach can carry most of the run
+  (70% or more), the first card is several out-and-backs on it: two different ones from the
+  point where the runner meets it ("a few different out and backs the preferable choice"), or
+  the same one again where it runs one way only; as few turnarounds as the distance needs,
+  and never less than 5 km between one turnaround and the next (his number). The way from the
+  door to the promenade is allowed. The margins are ours and he has seen them: two different
+  out-and-backs come before one long out-and-back unless that one has ten points more
+  promenade; a loop that is itself 70% on the landscape and within eight points stays first;
+  a promenade up to 5% too short for the distance is run end to end. Do not change the 5 km
+  or the order of the cards without asking him.
 - After dark, lit streets first: a way the map says has no street lighting stops counting as
   landscape and a lit street is taken before it (Nov 15, 2026). By day, and where the map says
   nothing about lighting, landscape first stands as written.

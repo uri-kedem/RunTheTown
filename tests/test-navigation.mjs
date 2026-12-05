@@ -112,6 +112,29 @@ for (const [km, prefs] of [[5, {}], [8, { sights: true }], [10, { water: true }]
   }
 }
 
+// Several out-and-backs on one promenade: the same ground is run four times or more. The
+// runner is told to turn around at each turnaround, never asked whether they turned around,
+// and no out-and-back is skipped.
+{
+  const seaside = new RouteEngine({ fetchImpl: makeMockMapBackend(syntheticOverpass({ size: 9000, seaX: -900, riverX: 3000 })), fetchElevationImpl: async () => null, useCache: false, scanPauseMs: 0, cityScan: true });
+  const ky = 110574, kx = 111320 * Math.cos((CENTER[0] * Math.PI) / 180);
+  for (const [label, x, y, km, turns] of [['two out-and-backs', 0, 0, 16, 2], ['two rounds of them', 0, 0, 30, 4], ['one out-and-back twice', -900, -4300, 24, 3]]) {
+    const [route] = await seaside.plan({ lat: CENTER[0] + y / ky, lon: CENTER[1] + x / kx, distanceKm: km, prefs: {}, terrain: 'any' });
+    const { nav, said, sounds, backJumps } = simulate(route);
+    const told = said.filter((s) => /^Turn around/.test(s.text));
+    console.log(`\n${route.name} (${label}, ${(route.distance / 1000).toFixed(2)} km): turnarounds planned at ${(route.turns || []).map((t) => (t.at / 1000).toFixed(1)).join(', ')} km, told at ${told.map((s) => (s.at / 1000).toFixed(1)).join(', ')} km`);
+    check(route.turns?.length === turns, `${label}: ${turns} turnarounds planned`);
+    // The Navigator measures the line itself, so the turnarounds are taken from its own cues.
+    const uturns = nav.cues.filter((c) => c.type === 'uturn');
+    const early = told.map((s, i) => Math.round(uturns[i]?.at - s.at));
+    check(uturns.length === turns && told.length === turns && early.every((m) => m >= 0 && m < 60), `"Turn around" said at each of them, just before it (${early.join(', ')} m before)`);
+    check(nav.routeDone && backJumps === 0 && !said.some((s) => /^Turned around\?/.test(s.text)) && !sounds.some((s) => s.name === 'offroute'), 'run to its end: no "Turned around?", no off-route chime, progress never jumps');
+    check(Math.abs(nav.odometer - route.distance) < 0.02 * route.distance, `the whole distance is counted (${(nav.odometer / 1000).toFixed(2)} of ${(route.distance / 1000).toFixed(2)} km)`);
+    const splits = said.filter((s) => /^\d+ kilometers?\./.test(s.text));
+    check(Math.abs(splits.length - Math.floor(route.distance / 1000)) <= 1, `a split every kilometre (${splits.length})`);
+  }
+}
+
 // Off route and back.
 const [r] = await engine.plan({ lat: CENTER[0], lon: CENTER[1], distanceKm: 6, prefs: {}, terrain: 'any' });
 const off = simulate(r, { detour: { from: 1500, to: 1800, off: 90 } });

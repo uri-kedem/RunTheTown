@@ -689,6 +689,90 @@ for (const km of [4, 8, 12]) {
   check(c[0].name === 'Loop through Central Park' && c[0].local === 'Loop through הפארק המרכזי' && c[1].name === 'Park loop to Old Fort', `a park loop is named for its park first, then for its far point (${c.map((x) => x.name).join(' | ')})`);
   check(first(g, loop, 'Seaside loop')?.name === 'Seaside loop through Central Park' && first(g, loop, 'Sightseeing loop')?.name === 'Sightseeing loop to Old Fort', 'another theme keeps its own word; a tour is named for where it goes');
   check(placeNameChoices(g, loop, { type: 'oneway', theme: 'Best way' }, 0).length === 0 && placeNameChoices({ ...g, places: null }, loop, { type: 'loop', theme: 'Park loop' }, 0).length === 0, 'a one-way run and a map with no names get no name by place');
+  // Several out-and-backs on one promenade: a straight way 2 km west and 2 km east of the
+  // start (node 40), run out and back each way; and the plain out-and-back above run twice.
+  const line = Array.from({ length: 81 }, (_, i) => [(i - 40) * 50, 0]);
+  const seq = (a, b) => Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => a + (b > a ? k : -k));
+  const bothNodes = [...seq(40, 80), ...seq(79, 0), ...seq(1, 40)];
+  const both = { type: 'outback', turnaround: 80, shuttle: { arms: 2, rounds: 1, tips: [80, 0] }, nodes: bothNodes, edges: bothNodes.slice(1).map((v, k) => Math.min(v, bothNodes[k])) };
+  const names2 = (g2, theme) => placeNameChoices(g2, both, { type: 'outback', theme }, 40).map((x) => x.name);
+  P = world([['harbour', 'Town Marina', 2060, 40, 'מרינה העיר'], ['sight', 'Old Fort', -2000, 150]]);
+  g = graph(P, line);
+  c = placeNameChoices(g, both, { type: 'outback', theme: 'Out & back along the sea' }, 40)[0];
+  check(c?.name === 'Along the sea to Town Marina and to Old Fort and back' && c.local === 'Along the sea to מרינה העיר and to Old Fort and back', `two different out-and-backs are named for both far ends, in running order (${c?.name})`);
+  check(names2(g, 'Out & back')[0] === 'Out & back to Town Marina and to Old Fort' && names2(g, 'Out & back through the green')[0] === 'Through the green to Town Marina and to Old Fort and back', 'in every theme of an out-and-back');
+  P = world([['harbour', 'Town Marina', 1600, 60], ['sight', 'Old Fort', -2000, 150]]);
+  check(names2(graph(P, line), 'Out & back along the sea')[0] === 'Along the sea past Town Marina and to Old Fort and back', 'an end shortly past a place says "past"');
+  P = world([['harbour', 'Town Marina', 2060, 40]]);
+  check(names2(graph(P, line), 'Out & back along the sea').length === 0, 'with one end unnamed no place names the two (the card says "both ways")');
+  P = world([['harbour', 'Town Marina', 2060, 40], ['sight', 'Old Fort', -2000, 150]], [['river', 'Stone River', [[-2000, -40], [2000, -40]]]]);
+  g = graph(P, line, { water: 'river|Stone River' });
+  check(names2(g, 'Out & back along the water').join(' | ') === 'Along the Stone River to Town Marina and to Old Fort and back | Along the Stone River and back, both ways', `by a named river the name says which (${names2(g, 'Out & back along the water').join(' | ')})`);
+  P = world([['harbour', 'Town Marina', 2060, 40]]);
+  g = graph(P, straight);
+  const again = (rounds) => placeNameChoices(g, { ...outback(g), shuttle: { arms: 1, rounds, tips: [40] } }, { type: 'outback', theme: 'Out & back along the sea' }, 0)[0]?.name;
+  check(again(2) === 'Along the sea to Town Marina and back, twice' && again(3) === 'Along the sea to Town Marina and back, 3 times', `one out-and-back run again says how often (${again(2)})`);
+}
+
+// ---- Several out-and-backs on one promenade (Uri, Dec 4, 2026) ----
+// A town with a seafront promenade 9 km long, 900 m west of the centre: a long run stays on
+// it, out and back each way from where the runner meets it, or the same way again where it
+// runs one way only; no stretch between two turnarounds shorter than 5 km.
+{
+  const { SHUTTLE_LEG_M, SHUTTLE_SHARE, outbackReroute, rejoinRoute } = await import('../js/planner.js');
+  const seaside = syntheticOverpass({ size: 9000, seaX: -900, riverX: 3000 });
+  const town = new RouteEngine({ fetchImpl: makeMockMapBackend(seaside), fetchElevationImpl: async () => null, useCache: false, scanPauseMs: 0, cityScan: true });
+  const ky = 110574, kx = 111320 * Math.cos((CENTER[0] * Math.PI) / 180);
+  const at = (x, y) => ({ lat: CENTER[0] + y / ky, lon: CENTER[1] + x / kx });
+  const plan = async (label, p, km, prefs = {}) => {
+    const rs = await town.plan({ ...p, distanceKm: km, prefs, terrain: 'any' });
+    console.log(`\n${label}, ${km} km`);
+    rs.forEach((r) => console.log(`   ${fmt(r)}${r.turns ? ` | turns at ${r.turns.map((t) => (t.at / 1000).toFixed(1)).join(', ')} km` : ''}`));
+    return rs;
+  };
+  const legs = (r) => r.turns.slice(1).map((t, i) => t.at - r.turns[i].at);
+  const uturns = (r) => r.cues.filter((c) => c.type === 'uturn').length;
+  const far = (a, b) => Math.hypot((a[0] - b[0]) * ky, (a[1] - b[1]) * kx);
+
+  let rs = await plan('seaside town, from the centre', at(0, 0), 16);
+  let r = rs[0];
+  check(r.type === 'outback' && r.turns?.length === 2, `16 km: the first card is two out-and-backs on the promenade (${r.turns?.length} turnarounds)`);
+  check(Math.abs(r.distance - 16000) <= 320 && far(r.latlngs[0], r.latlngs[r.latlngs.length - 1]) < 5, `the full distance, back at the start (${(r.distance / 1000).toFixed(2)} km)`);
+  check(r.stats.promFrac >= 0.8 && r.stats.promFrac >= SHUTTLE_SHARE && rs.every((o) => o === r || o.stats.promFrac < r.stats.promFrac), `most of it on the promenade, more than any other card (${Math.round(r.stats.promFrac * 100)}%)`);
+  check(legs(r).every((m) => m >= SHUTTLE_LEG_M), `the stretch between the two turnarounds is 5 km or more (${legs(r).map((m) => (m / 1000).toFixed(1)).join(', ')} km)`);
+  check(r.turns[0].lat > CENTER[0] !== r.turns[1].lat > CENTER[0], 'one turnaround north of the start, one south: two different out-and-backs');
+  check(uturns(r) === 2 && far(r.turnaround, [r.turns[0].lat, r.turns[0].lon]) < 1, 'a turn-around instruction at each; the first is the route\'s turnaround');
+  check(r.highlights.some((h) => /^Turns around at \d+\.\d km and \d+\.\d km$/.test(h)) && !r.highlights.includes('Same way there and back'), `the card says where it turns around (${r.highlights.find((h) => /^Turns/.test(h))})`);
+  check(r.name === 'Out & back along the sea, both ways', `where the map names no place the name says "both ways" (${r.name})`);
+  // Off the line on such a run: led back onto the plan, which keeps its turnarounds. The way
+  // home is not rebuilt from the way out, as it is for one out-and-back.
+  {
+    const area = town.area;
+    const joinIdx = 30;
+    const [la, lo] = r.latlngs[12];
+    const from = { lat: la + 60 / ky, lon: lo };
+    check(outbackReroute(area.graph, area.proj, from, r, joinIdx, r.latlngs.slice(0, 12)) === null, 'a detour on the way out does not rebuild the way home');
+    const fresh = rejoinRoute(area.graph, area.proj, from, r, joinIdx);
+    check(fresh && fresh.turns?.length === 2 && fresh.type === 'outback' && fresh.cues.filter((c) => c.type === 'uturn').length === 2, 'the reroute joins the line and keeps both turnarounds');
+  }
+
+  for (const km of [11, 12]) {
+    rs = await plan('seaside town, from the centre', at(0, 0), km);
+    check(rs.every((o) => !o.turns), `${km} km: no out-and-backs with a stretch under 5 km between turnarounds`);
+  }
+
+  rs = await plan('seaside town, from the centre', at(0, 0), 30);
+  r = rs[0];
+  check(r.turns?.length === 4 && legs(r).every((m) => m >= SHUTTLE_LEG_M) && Math.max(...legs(r)) - Math.min(...legs(r)) < 300, `30 km: two rounds, four turnarounds evenly apart (${legs(r).map((m) => (m / 1000).toFixed(1)).join(', ')} km)`);
+  check(r.highlights.some((h) => /^Turns around 4 times: first at \d+\.\d km, then every \d+\.\d km$/.test(h)) && Math.abs(r.distance - 30000) <= 900 && r.stats.promFrac >= SHUTTLE_SHARE, `the card says how often and how far apart (${r.highlights.find((h) => /^Turns/.test(h))})`);
+
+  rs = await plan('seaside town, from the south end of the promenade', at(-900, -4300), 24);
+  r = rs[0];
+  check(r.turns?.length === 3 && legs(r).every((m) => m >= SHUTTLE_LEG_M) && uturns(r) === 3, `24 km where the promenade runs one way only: the same out-and-back twice (${legs(r).map((m) => (m / 1000).toFixed(1)).join(', ')} km between turnarounds)`);
+  check(/, twice$/.test(r.name) && far([r.turns[0].lat, r.turns[0].lon], [r.turns[2].lat, r.turns[2].lon]) < 1 && r.stats.promFrac >= 0.9, `named "... twice", the far turnaround the same both times (${r.name})`);
+
+  rs = await plan('seaside town, a sightseeing tour', at(0, 0), 16, { sights: true });
+  check(rs.every((o) => !o.turns), 'a tour is not turned into out-and-backs');
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');

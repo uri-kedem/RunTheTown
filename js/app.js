@@ -1186,8 +1186,16 @@ function drawKmMarkers(route, color, layer = kmLayer) {
       }),
     }).addTo(layer);
   }
-  if (route.turnaround) {
-    glMarker(route.turnaround, {
+  // Every place the run turns around: one for an out-and-back, each of them for several
+  // out-and-backs on one promenade (a spot turned at twice is labelled once; a turn at the
+  // start itself needs no label).
+  const turnSpots = [];
+  for (const spot of route.turns?.length ? route.turns.map((t) => [t.lat, t.lon]) : route.turnaround ? [route.turnaround] : []) {
+    const far = (p) => haversine(spot[0], spot[1], p[0], p[1]) > 40;
+    if (turnSpots.every(far) && (!route.turns || far(route.latlngs[0]))) turnSpots.push(spot);
+  }
+  for (const spot of turnSpots) {
+    glMarker(spot, {
       interactive: false,
       icon: glDivIcon({
         className: '',
