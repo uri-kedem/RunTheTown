@@ -55,3 +55,14 @@ CREATE TABLE IF NOT EXISTS limits (
   start INTEGER NOT NULL,
   n INTEGER NOT NULL
 );
+
+-- How the relay's services fared, hour by hour (worker.js, `tally`): one row per hour (UTC),
+-- service and outcome, with how many requests ended that way. Counts only: no question, no
+-- address, nothing of who asked. Kept sixty days.
+CREATE TABLE IF NOT EXISTS health (
+  hour TEXT NOT NULL,
+  route TEXT NOT NULL,
+  outcome TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (hour, route, outcome)
+);

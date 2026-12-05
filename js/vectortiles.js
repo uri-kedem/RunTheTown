@@ -301,6 +301,23 @@ const TOWN_LAYERS = new Set(['place']);
 export async function townPlaces(lat, lon, { wide = 20000, close = 3500, cache = null, fetchImpl = fetch } = {}) {
   const tiles = [...vtTilesFor(lat, lon, wide, 10), ...vtTilesFor(lat, lon, close, 12)];
   const { buffers } = await fetchVectorTiles(tiles, { cache, fetchImpl });
+  return placeLabels(tiles, buffers);
+}
+// A whole region's cities and towns, for the search box: the labels of the widest tiles that
+// still name towns around a point: zoom 8 (each some 150 km across) for the cities within
+// `reach`, zoom 9 for the smaller towns within `close`; a handful of tiles, kept like any
+// tile. From Tel Aviv they name Haifa, Jerusalem, Netanya, Nazareth, and Herzliya and
+// Ra'anana next door: a runner who types a town of the region is answered from the phone,
+// with no search service.
+// (Measured from Tel Aviv: three tiles, some 450 KB, 150 cities and towns. A wider reach
+// doubled the weight for towns a runner seldom types.)
+export async function regionPlaces(lat, lon, { reach = 25000, close = 12000, cache = null, fetchImpl = fetch } = {}) {
+  const tiles = [...vtTilesFor(lat, lon, reach, 8), ...vtTilesFor(lat, lon, close, 9)];
+  const { buffers } = await fetchVectorTiles(tiles, { cache, fetchImpl });
+  if (!buffers.size) throw new Error('no region tile loaded'); // not the same as a region with no towns: the caller asks again later
+  return placeLabels(tiles, buffers).filter((p) => p.class === 'city' || p.class === 'town');
+}
+function placeLabels(tiles, buffers) {
   const places = [];
   const seen = new Set(); // a label is written on every tile it reaches into, and at both zooms: kept once
   for (const t of tiles) {

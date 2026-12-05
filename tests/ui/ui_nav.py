@@ -29,7 +29,7 @@ import('__ROOT__/tests/synthetic-city.mjs').then(({syntheticOverpass}) => {
     'running track': [track] }, LOOKUP: [{ ...track, geojson: { type: 'Polygon', coordinates: [tw.geometry.map((p) => [p.lon, p.lat])] } }] }));
 });""".replace('__ROOT__', ROOT)]).decode())
 SCAN=_scan['SCAN']; SCAN_LOOKUP=_scan['LOOKUP']
-SEARCH_ASKED={}
+SEARCH_ASKED={}; DIRECT_ASKED={}
 def route(r):
     u=r.request.url
     if 'maplibre-gl.js' in u: return r.fulfill(body=stub, content_type='application/javascript')
@@ -62,7 +62,14 @@ def route(r):
     if nomi=='reverse': return r.fulfill(body=json.dumps({'error':'none'}), content_type='application/json')
     if 'photon.komoot.io' in u or 'workers.dev/search' in u:
         # For the SEARCH step: a search the service refuses (the one it never answers is in INIT).
-        if 'zzfail' in u: SEARCH_ASKED['zzfail']=SEARCH_ASKED.get('zzfail',0)+1; return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
+        # Our proxy and the search service itself are told apart: the app asks the service when the proxy fails.
+        asked=DIRECT_ASKED if 'photon.komoot.io' in u else SEARCH_ASKED
+        if 'zzfail' in u: asked['zzfail']=asked.get('zzfail',0)+1; return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
+        # A search our proxy cannot answer and the service itself can.
+        if 'zzdirect' in u:
+            asked['zzdirect']=asked.get('zzdirect',0)+1
+            if asked is SEARCH_ASKED: return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
+            return r.fulfill(body=json.dumps({'features':[{'type':'Feature','geometry':{'type':'Point','coordinates':[lon0+0.02,lat0+0.02]},'properties':{'name':'Zzdirect Town','osm_key':'place','osm_value':'town','country':'Testland'}}]}), content_type='application/json')
         # A search turned away once and answered when asked again (what the public service does to one request in seven).
         if 'zzonce' in u:
             SEARCH_ASKED['zzonce']=SEARCH_ASKED.get('zzonce',0)+1
@@ -517,7 +524,11 @@ with sync_playwright() as p:
     pg.fill('#searchInput', 'zzfail'); pg.wait_for_timeout(1800); failed=rows()
     print('SEARCH service refused:', failed)
     assert failed[0].startswith('* Search for \u201czzfail\u201d') and 'Suggestions are not answering right now.' in failed[-1], failed
-    assert SEARCH_ASKED.get('zzfail')==3, SEARCH_ASKED  # turned away: asked three times before the runner is told
+    assert SEARCH_ASKED.get('zzfail')==1 and DIRECT_ASKED.get('zzfail')==1, (SEARCH_ASKED, DIRECT_ASKED)  # turned away by our proxy, then by the service itself: only then is the runner told
+    # Our proxy down, the search service itself up: the runner gets the suggestions all the same.
+    pg.fill('#searchInput', 'zzdirect'); pg.wait_for_timeout(2200); straight=rows()
+    print('SEARCH proxy down, service asked itself:', straight, DIRECT_ASKED)
+    assert straight[0]=='* Zzdirect Town' and DIRECT_ASKED.get('zzdirect')==1 and not any('not answering' in x for x in straight), straight
     # Turned away once: the app asks again by itself and the runner only ever sees the answer.
     pg.fill('#searchInput', 'zzonce'); pg.wait_for_timeout(1500); once=rows()
     print('SEARCH turned away once, asked again:', once, SEARCH_ASKED)

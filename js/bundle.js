@@ -17,10 +17,46 @@ const PUBLIC_OVERPASS = [
   'https://overpass.private.coffee/api/interpreter',
 ];
 
+const PUBLIC_PHOTON = 'https://photon.komoot.io/api/';
+const PUBLIC_NOMINATIM = 'https://nominatim.openstreetmap.org';
 /** Place autocomplete (Photon) with the query string already built: `?q=…&limit=…`. */
-const searchUrl = (query) => (PROXY ? `${PROXY}/search${query}` : `https://photon.komoot.io/api/${query}`);
+const searchUrl = (query) => (PROXY ? `${PROXY}/search${query}` : `${PUBLIC_PHOTON}${query}`);
 /** A Nominatim call: `nominatimUrl('/search?format=jsonv2&q=…')`. */
-const nominatimUrl = (path) => (PROXY ? `${PROXY}/nominatim${path}` : `https://nominatim.openstreetmap.org${path}`);
+const nominatimUrl = (path) => (PROXY ? `${PROXY}/nominatim${path}` : `${PUBLIC_NOMINATIM}${path}`);
+// The search box must not hang on one server. The same two questions asked of the public
+// services themselves, for when our proxy does not answer (a network that cannot reach it,
+// a bad hour at the proxy): null when there is no proxy, the first way being this one then.
+/** The search service itself, for the same query string as `searchUrl`. */
+const directSearchUrl = (query) => (PROXY ? `${PUBLIC_PHOTON}${query}` : null);
+/** Nominatim itself, for one look-up the runner asked for by hand (its rules allow that, and no more). */
+const directNominatimUrl = (path) => (PROXY ? `${PUBLIC_NOMINATIM}${path}` : null);
+
+/**
+ * One question asked two ways. `first()` is asked at once; `second()` when the first has
+ * not answered within `afterMs`, or has failed, whichever comes sooner. Resolves with the
+ * first good answer as { value, by: 'first' | 'second' }, and rejects (with the first
+ * way's error) only when both have failed. `second` may be null: the first way alone.
+ */
+function firstAnswer(first, second, afterMs) {
+  return new Promise((resolve, reject) => {
+    let open = 1, firstError = null, started = false, settled = false;
+    const done = (value, by) => { if (settled) return; settled = true; clearTimeout(timer); resolve({ value, by }); };
+    const failed = (err, wasFirst) => {
+      if (wasFirst) firstError = err;
+      open--;
+      if (wasFirst) startSecond();
+      if (!open && !settled) { settled = true; clearTimeout(timer); reject(firstError || err); }
+    };
+    const startSecond = () => {
+      if (started || settled || !second) return;
+      started = true;
+      open++;
+      Promise.resolve().then(second).then((v) => done(v, 'second'), (e) => failed(e, false));
+    };
+    const timer = second ? setTimeout(startSecond, afterMs) : null;
+    Promise.resolve().then(first).then((v) => done(v, 'first'), (e) => failed(e, true));
+  });
+}
 /**
  * The Overpass servers to try in turn. With the proxy it comes first and the public servers
  * stay behind it, so a day the proxy is down does not leave the app without its backup map.
@@ -94,7 +130,7 @@ const HE_TEXT = {
   'Run at your own risk': 'הריצה על אחריותך',
   'Routes are drawn automatically from OpenStreetMap data, which can be wrong or out of date. A path may be closed, unlit, unsafe or private, and a track or stadium may not be open to the public. Check the route makes sense before you set off, obey traffic rules and signals, and use your own judgement at all times. Voice guidance is a convenience, not a substitute for looking where you are going. You use RunTheTown entirely at your own risk; it comes with no warranty of any kind.': 'המסלולים נבנים אוטומטית מנתוני OpenStreetMap, שעלולים להיות שגויים או לא מעודכנים. שביל עשוי להיות סגור, לא מואר, לא בטוח או פרטי, ומסלול ריצה או אצטדיון עשויים להיות סגורים לקהל. בדוק שהמסלול הגיוני לפני היציאה, ציית לחוקי התנועה ולרמזורים והפעל שיקול דעת בכל עת. ההנחיה הקולית היא נוחות, לא תחליף להסתכלות לאן אתה רץ. השימוש ב-RunTheTown הוא על אחריותך בלבד, ללא כל אחריות מצדנו.',
   'Your location': 'המיקום שלך',
-  "Your position is used on your device to set the start point, to follow you along the route and to find running spots around you. While you run it is not sent to us. As a guest, nothing about where you run is stored by us; if you have signed in, the runs you save, with their GPS tracks, are kept in your account (see below). To fetch map data and look up places, the app sends the area you are looking at, and what you type in the search box, to the services below. Search, place lookups and the request for traffic lights go through RunTheTown's own relay, a small server on Cloudflare that passes them on to the public services and keeps no record of who asked.": 'המיקום שלך משמש במכשיר כדי לקבוע את נקודת ההתחלה, לעקוב אחריך לאורך המסלול ולמצוא מקומות ריצה סביבך. בזמן הריצה הוא לא נשלח אלינו. כאורח, שום דבר על המקומות שבהם אתה רץ לא נשמר אצלנו; אם נכנסת לחשבון, הריצות ששמרת, עם מסלולי ה-GPS שלהן, נשמרות בחשבון שלך (ראה למטה). כדי להביא נתוני מפה ולחפש מקומות, האפליקציה שולחת את האזור שאתה מסתכל עליו, ואת מה שהקלדת בתיבת החיפוש, לשירותים שלמטה. החיפוש, איתור המקומות והבקשה לרמזורים עוברים דרך שרת התיווך של RunTheTown, שרת קטן ב-Cloudflare שמעביר אותם לשירותים הציבוריים ואינו שומר רישום של מי ששאל.',
+  "Your position is used on your device to set the start point, to follow you along the route and to find running spots around you. While you run it is not sent to us. As a guest, nothing about where you run is stored by us; if you have signed in, the runs you save, with their GPS tracks, are kept in your account (see below). To fetch map data and look up places, the app sends the area you are looking at, and what you type in the search box, to the services below. Search, place lookups and the request for traffic lights go through RunTheTown's own relay, a small server on Cloudflare that passes them on to the public services and keeps no record of who asked. When the relay does not answer, a search goes straight to the search service.": 'המיקום שלך משמש במכשיר כדי לקבוע את נקודת ההתחלה, לעקוב אחריך לאורך המסלול ולמצוא מקומות ריצה סביבך. בזמן הריצה הוא לא נשלח אלינו. כאורח, שום דבר על המקומות שבהם אתה רץ לא נשמר אצלנו; אם נכנסת לחשבון, הריצות ששמרת, עם מסלולי ה-GPS שלהן, נשמרות בחשבון שלך (ראה למטה). כדי להביא נתוני מפה ולחפש מקומות, האפליקציה שולחת את האזור שאתה מסתכל עליו, ואת מה שהקלדת בתיבת החיפוש, לשירותים שלמטה. החיפוש, איתור המקומות והבקשה לרמזורים עוברים דרך שרת התיווך של RunTheTown, שרת קטן ב-Cloudflare שמעביר אותם לשירותים הציבוריים ואינו שומר רישום של מי ששאל. כשהשרת הזה לא עונה, החיפוש נשלח ישירות לשירות החיפוש.',
   'Your profile and your runs': 'הפרופיל והריצות שלך',
   'If you sign in': 'אם נכנסת לחשבון',
   'You can sign in with Apple, with Google, or with a code sent to your e-mail address; there is no password. Your account then keeps, on RunTheTown\'s own server at Cloudflare: your e-mail address, the name and photo of your profile, and the runs in your journal (distance, time, the route and the GPS track, without the map picture). It is kept so that your runs are backed up and appear on your other devices, and for nothing else: it is not shared, not sold and not used for advertising. When you sign in with Apple or Google we receive from them your e-mail address, your name and their identifier for you, and never your password. Settings and routes downloaded for later stay on the device. "Delete my account" on the profile page removes the account and everything in it from the server at once. Signing out leaves the account as it is and leaves your runs on the device.': 'אפשר להיכנס עם Apple, עם Google, או עם קוד שנשלח לכתובת הדוא"ל שלך; אין סיסמה. החשבון שלך שומר אז, בשרת של RunTheTown עצמה אצל Cloudflare: את כתובת הדוא"ל שלך, את השם והתמונה שבפרופיל, ואת הריצות שביומן (מרחק, זמן, המסלול ומסלול ה-GPS, בלי תמונת המפה). הם נשמרים כדי שהריצות שלך יהיו מגובות ויופיעו במכשירים האחרים שלך, ולא לשום מטרה אחרת: הם לא משותפים, לא נמכרים ולא משמשים לפרסום. כשאתה נכנס עם Apple או Google אנחנו מקבלים מהן את כתובת הדוא"ל שלך, את שמך ואת המזהה שלהן עבורך, ולעולם לא את הסיסמה שלך. ההגדרות והמסלולים שהורדו לריצה מאוחרת נשארים במכשיר. "מחק את החשבון שלי" בדף הפרופיל מסיר מיד מהשרת את החשבון ואת כל מה שבו. יציאה מהחשבון משאירה את החשבון כפי שהוא ומשאירה את הריצות שלך במכשיר.',
@@ -1924,6 +1960,23 @@ const TOWN_LAYERS = new Set(['place']);
 async function townPlaces(lat, lon, { wide = 20000, close = 3500, cache = null, fetchImpl = fetch } = {}) {
   const tiles = [...vtTilesFor(lat, lon, wide, 10), ...vtTilesFor(lat, lon, close, 12)];
   const { buffers } = await fetchVectorTiles(tiles, { cache, fetchImpl });
+  return placeLabels(tiles, buffers);
+}
+// A whole region's cities and towns, for the search box: the labels of the widest tiles that
+// still name towns around a point: zoom 8 (each some 150 km across) for the cities within
+// `reach`, zoom 9 for the smaller towns within `close`; a handful of tiles, kept like any
+// tile. From Tel Aviv they name Haifa, Jerusalem, Netanya, Nazareth, and Herzliya and
+// Ra'anana next door: a runner who types a town of the region is answered from the phone,
+// with no search service.
+// (Measured from Tel Aviv: three tiles, some 450 KB, 150 cities and towns. A wider reach
+// doubled the weight for towns a runner seldom types.)
+async function regionPlaces(lat, lon, { reach = 25000, close = 12000, cache = null, fetchImpl = fetch } = {}) {
+  const tiles = [...vtTilesFor(lat, lon, reach, 8), ...vtTilesFor(lat, lon, close, 9)];
+  const { buffers } = await fetchVectorTiles(tiles, { cache, fetchImpl });
+  if (!buffers.size) throw new Error('no region tile loaded'); // not the same as a region with no towns: the caller asks again later
+  return placeLabels(tiles, buffers).filter((p) => p.class === 'city' || p.class === 'town');
+}
+function placeLabels(tiles, buffers) {
   const places = [];
   const seen = new Set(); // a label is written on every tile it reaches into, and at both zooms: kept once
   for (const t of tiles) {
@@ -7669,6 +7722,59 @@ class RouteEngine {
   }
 
   /**
+   * The cities and towns of the region around a point, read once per region (one to four
+   * wide tiles, kept like any tile, so the next time they are on the phone): what lets the
+   * search box answer "Haifa" or "Jerusalem" at once, whatever the search service is
+   * doing. Needs no map to be loaded. Resolves when they are in (or could not be had).
+   */
+  regionTowns(lat, lon) {
+    const key = `${Math.round(lat * 2) / 2},${Math.round(lon * 2) / 2}`; // half a degree: the same region for a whole city and around
+    // A region that could not be read (no connection, nothing kept) is asked for again,
+    // but not on every letter typed: half a minute apart.
+    const again = this.regionFailedAt && Date.now() - this.regionFailedAt > 30000;
+    if (this.regionKey !== key || again) {
+      this.regionKey = key;
+      this.region = null;
+      this.regionFailedAt = 0;
+      this.regionLoading = regionPlaces(lat, lon, { cache: this.useCache ? tileCache : null, fetchImpl: this.fetchImpl })
+        .then((places) => { if (this.regionKey === key) this.region = places; }, () => { if (this.regionKey === key) this.regionFailedAt = Date.now(); });
+    }
+    return this.regionLoading;
+  }
+
+  /**
+   * Cities, towns and villages the phone already knows by name (the region's labels, and
+   * those around the loaded map) that match what was typed: the name, or a word in it,
+   * begins with `text`, English or as written locally. A city comes before a town of the
+   * same match, the bigger before the smaller, the nearer before the farther. Returns
+   * [{ name, local, lat, lon, kind }] with kind 'city' | 'town' | 'village', at most `limit`.
+   */
+  placesNamed(text, { near = null, limit = 2 } = {}) {
+    // Typed without its accents, a name still matches ("orleans" finds Orléans).
+    const plain = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const q = plain(text).trim();
+    if (q.length < 2) return [];
+    const begins = (s) => { const t = plain(s); return t.startsWith(q) ? 2 : t.includes(' ' + q) || t.includes('-' + q) ? 1 : 0; };
+    const ORDER = { city: 0, town: 1, village: 2 };
+    const hits = [];
+    for (const p of [...(this.region || []), ...(this.area?.towns || [])]) {
+      if (!(p.class in ORDER) || !p.name) continue;
+      const match = Math.max(begins(p.name), begins(p.local));
+      if (!match) continue;
+      hits.push({ ...p, match, far: near ? haversine(near[0], near[1], p.lat, p.lon) : 0 });
+    }
+    hits.sort((a, b) => b.match - a.match || ORDER[a.class] - ORDER[b.class] || a.rank - b.rank || a.far - b.far || a.name.localeCompare(b.name));
+    const out = [];
+    for (const h of hits) {
+      // One place is labelled on several tiles and at two zooms: offered once.
+      if (out.some((o) => o.name === h.name && haversine(o.lat, o.lon, h.lat, h.lon) < 8000)) continue;
+      out.push({ name: h.name, local: h.local, lat: h.lat, lon: h.lon, kind: h.class });
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
+  /**
    * Streets and paths of the map already loaded whose name matches what was typed: the
    * name, or a word in it, begins with `text` (English or the local name). They need no
    * connection and no search service, so the search box can offer them at once, and still
@@ -10637,12 +10743,19 @@ function highlight(text, query) {
 // finish of a one-way run inside the sheet. `onPick(item)` gets the chosen place (or
 // { isLocation: true } for "Your location", offered first in an empty box when
 // `offerLocation` is set); `onClear` runs when the box is emptied with its button.
-// How long the search service is waited for before the list says so and offers a plain
-// look-up instead, and how often it is asked. The public search service turns away about
-// one request in seven (it answers 502 through our proxy within a second); the same
-// question asked again in a fresh request is answered, so a refusal is not shown to the
-// runner: the app asks again, up to SEARCH_ASKS times within SEARCH_WAIT_MS.
-const SEARCH_WAIT_MS = 8000;
+// The search box asks two ways (see fetchSuggestions). Our proxy first: it answers from its
+// cache and is one polite caller for all phones. But the public search service turns away
+// a share of what comes from Cloudflare's addresses, where the proxy runs (about one
+// request in seven on Nov 30, 2026; on Dec 4 nearly all of them for an evening, and a demo's
+// searches all ended in "not answering"); asked from the phone itself it answered 40 of 40
+// while the proxy lost 3 of the same 40. So the moment the proxy fails, or when it has not
+// answered within SEARCH_HEDGE_MS, the phone asks the service itself. SEARCH_WAIT_MS is
+// how long both are given before the list says so and offers a plain look-up instead.
+const SEARCH_WAIT_MS = 6000;
+// When our proxy has not answered a search in this long, the search service itself is asked too.
+const SEARCH_HEDGE_MS = 900;
+// A search still unanswered after this long: the row that looks up what was typed is offered.
+const SEARCH_SLOW_MS = 2500;
 const SEARCH_ASKS = 3;
 const SEARCH_ASK_PAUSE_MS = 300;
 // Does a row still fit what is typed now? Every word typed must begin a word of the row
@@ -10666,13 +10779,23 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
   // What the list can show before the service has answered for `q`: the streets of the
   // map, then the rows of its last answer that still fit (typing "Givat zeev" letter by
   // letter, the town found at "Givat z" stays on the list while "Givat ze" is asked).
+  // The cities and towns the phone already knows by name that match what was typed (the
+  // labels of the map's widest tiles: see RouteEngine.placesNamed): offered at once, like
+  // the streets, with no search service. A town's row has nothing under its name.
+  function townsOnThePhone(q) {
+    const near = state.start ? [state.start.lat, state.start.lon] : null;
+    return engine.placesNamed(q, { near, limit: 2 }).map((p) => ({ main: (isHebrew() ? p.local : p.name) || p.name, secondary: '', lat: p.lat, lon: p.lon, icon: ICONS.city, isLocal: true, isPlace: true }));
+  }
+  // Everything the phone can offer by itself for `q`: towns first, then streets of the map.
+  const fromThePhone = (q) => [...townsOnThePhone(q), ...streetsOnTheMap(q)];
   function rowsAtOnce(q) {
-    const near = streetsOnTheMap(q);
+    const near = fromThePhone(q);
     const kept = ac.answered.filter((it) => rowFits(it, q) && !near.some((n) => sameStreet(n, it)));
     return [...near, ...kept].slice(0, 6);
   }
-  // A street of the map and a row of the service are the same street: same name, same spot.
-  const sameStreet = (a, b) => a.main.toLowerCase() === b.main.toLowerCase() && haversine(a.lat, a.lon, b.lat, b.lon) < 600;
+  // A row of the phone's own and a row of the service are the same thing: same name, same
+  // spot (a street within a few hundred metres; a town's two labels may lie kilometres apart).
+  const sameStreet = (a, b) => a.main.toLowerCase() === b.main.toLowerCase() && haversine(a.lat, a.lon, b.lat, b.lon) < (a.isPlace || b.isPlace ? 8000 : 600);
 
   // Suggestions for what was typed, in two steps. On the keystroke itself (beginSearch) the
   // runner sees that the search is on its way, with what is known already: any street of
@@ -10689,6 +10812,12 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     // The towns of the map's streets are read once per map; when they come in while this
     // search is still waiting, its rows are written again with them.
     if (!engine.area?.towns) engine.streetTowns().then(() => { if (ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' }); });
+    // The same for the towns of the region, around the start or, before there is one,
+    // around what the map shows.
+    if (!engine.region) {
+      const c = state.start ? { lat: state.start.lat, lng: state.start.lon } : map.getCenter();
+      engine.regionTowns(c.lat, c.lng).then(() => { if (ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' }); });
+    }
   }
   async function fetchSuggestions(q) {
     ac.controller?.abort();
@@ -10696,22 +10825,37 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     const c = state.start ? { lat: state.start.lat, lng: state.start.lon } : map.getCenter();
     // The position only leans the suggestions towards where the runner is: to the nearest
     // kilometre is enough, and nothing finer leaves the phone with a search.
-    const url = searchUrl(`?q=${encodeURIComponent(q)}&limit=12&lang=en&lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`);
-    let late = false;
-    const limit = setTimeout(() => { late = true; ctrl.abort(); }, SEARCH_WAIT_MS);
-    try {
-      let data = null;
-      for (let ask = 1; !data; ask++) {
+    const query = `?q=${encodeURIComponent(q)}&limit=12&lang=en&lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`;
+    const ask = async (url) => {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    };
+    // Our proxy. With the service itself as a second way, one refusal is enough to go
+    // there; without one (no proxy configured), the same question is asked again.
+    const direct = directSearchUrl(query);
+    const asks = direct ? 1 : SEARCH_ASKS;
+    const askProxy = async () => {
+      for (let n = 1; ; n++) {
         try {
-          const res = await fetch(url, { signal: ctrl.signal });
-          if (!res.ok) throw new Error(res.status);
-          data = await res.json();
+          return await ask(searchUrl(query));
         } catch (err) {
-          if (err.name === 'AbortError' || ask >= SEARCH_ASKS) throw err;
+          if (err.name === 'AbortError' || n >= asks) throw err;
           await new Promise((r) => setTimeout(r, SEARCH_ASK_PAUSE_MS)); // turned away: the same question again, in a moment
           if (ctrl.signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
         }
       }
+    };
+    let late = false;
+    const limit = setTimeout(() => { late = true; ctrl.abort(); }, SEARCH_WAIT_MS);
+    // The runner is still waiting after a moment: the row that looks up exactly what was
+    // typed joins the list, so there is always something to tap while the service is slow.
+    const slow = setTimeout(() => { if (ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…', manual: true }); }, SEARCH_SLOW_MS);
+    try {
+      // Asked two ways, so that one server having a bad hour, or a network that cannot
+      // reach it, does not leave the list empty: our proxy first, and when it has not
+      // answered within SEARCH_HEDGE_MS (or has failed), the search service itself.
+      const { value: data } = await firstAnswer(askProxy, direct ? () => ask(direct) : null, SEARCH_HEDGE_MS);
       if (input.value.trim() !== q) return; // user kept typing
       // Long streets come back once per OSM segment: keep one of each.
       const seen = new Set();
@@ -10725,7 +10869,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
       // A street the map on the phone offers and the service knows too is listed once, in
       // the service's words (it knows the town and the quarter for certain); the map's
       // other streets stay on top, being the ones nearest the runner.
-      const mapped = streetsOnTheMap(q);
+      const mapped = fromThePhone(q);
       const near = mapped.filter((n) => !items.some((it) => sameStreet(n, it)));
       const known = items.filter((it) => mapped.some((n) => sameStreet(n, it)));
       const rest = items.filter((it) => !known.includes(it));
@@ -10738,6 +10882,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
       renderSuggestions(rowsAtOnce(q), q, { note: 'Suggestions are not answering right now.', manual: true });
     } finally {
       clearTimeout(limit);
+      clearTimeout(slow);
     }
   }
 
@@ -10827,13 +10972,18 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     const ctrl = new AbortController();
     const limit = setTimeout(() => ctrl.abort(), 2 * SEARCH_WAIT_MS);
     try {
-      // Asked again once when it is turned away, like the suggestions.
-      let res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
-      if (!res.ok) {
-        await new Promise((r) => setTimeout(r, SEARCH_ASK_PAUSE_MS));
-        res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
-      }
-      const [hit] = await res.json();
+      // One look-up, asked two ways like the suggestions: our proxy, and when it is slow
+      // or turns the question away, Nominatim itself.
+      const path = `/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`;
+      const ask = async (url) => {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(res.status);
+        const list = await res.json();
+        if (!Array.isArray(list)) throw new Error('no list');
+        return list;
+      };
+      const direct = directNominatimUrl(path);
+      const { value: [hit] } = await firstAnswer(() => ask(nominatimUrl(path)), direct ? () => ask(direct) : null, 2 * SEARCH_HEDGE_MS);
       status('');
       if (!hit) return toast('No places found for that search.', 'error');
       const it = { main: hit.display_name.split(', ')[0], lat: +hit.lat, lon: +hit.lon };

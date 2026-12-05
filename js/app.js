@@ -11,7 +11,7 @@ import { Account, accountMessage } from './account.js';
 import { isNative, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn } from './native.js';
 import { glCreateMap, glMarker, glPolyline, glCircleMarker, glLayerGroup, glBounds, glDivIcon, glSnapshot } from './glmap.js';
 import { fallbackLinks, findStory } from './details.js';
-import { searchUrl, nominatimUrl, PROXY } from './services.js';
+import { searchUrl, nominatimUrl, directSearchUrl, directNominatimUrl, firstAnswer, PROXY } from './services.js';
 import { REPORT_TO } from './contact.js';
 import { tr, setLanguage, applyLanguage, watchLanguage, isHebrew, teachLocalForm } from './i18n.js';
 
@@ -464,12 +464,19 @@ function highlight(text, query) {
 // finish of a one-way run inside the sheet. `onPick(item)` gets the chosen place (or
 // { isLocation: true } for "Your location", offered first in an empty box when
 // `offerLocation` is set); `onClear` runs when the box is emptied with its button.
-// How long the search service is waited for before the list says so and offers a plain
-// look-up instead, and how often it is asked. The public search service turns away about
-// one request in seven (it answers 502 through our proxy within a second); the same
-// question asked again in a fresh request is answered, so a refusal is not shown to the
-// runner: the app asks again, up to SEARCH_ASKS times within SEARCH_WAIT_MS.
-const SEARCH_WAIT_MS = 8000;
+// The search box asks two ways (see fetchSuggestions). Our proxy first: it answers from its
+// cache and is one polite caller for all phones. But the public search service turns away
+// a share of what comes from Cloudflare's addresses, where the proxy runs (about one
+// request in seven on Nov 30, 2026; on Dec 4 nearly all of them for an evening, and a demo's
+// searches all ended in "not answering"); asked from the phone itself it answered 40 of 40
+// while the proxy lost 3 of the same 40. So the moment the proxy fails, or when it has not
+// answered within SEARCH_HEDGE_MS, the phone asks the service itself. SEARCH_WAIT_MS is
+// how long both are given before the list says so and offers a plain look-up instead.
+const SEARCH_WAIT_MS = 6000;
+// When our proxy has not answered a search in this long, the search service itself is asked too.
+const SEARCH_HEDGE_MS = 900;
+// A search still unanswered after this long: the row that looks up what was typed is offered.
+const SEARCH_SLOW_MS = 2500;
 const SEARCH_ASKS = 3;
 const SEARCH_ASK_PAUSE_MS = 300;
 // Does a row still fit what is typed now? Every word typed must begin a word of the row
@@ -493,13 +500,23 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
   // What the list can show before the service has answered for `q`: the streets of the
   // map, then the rows of its last answer that still fit (typing "Givat zeev" letter by
   // letter, the town found at "Givat z" stays on the list while "Givat ze" is asked).
+  // The cities and towns the phone already knows by name that match what was typed (the
+  // labels of the map's widest tiles: see RouteEngine.placesNamed): offered at once, like
+  // the streets, with no search service. A town's row has nothing under its name.
+  function townsOnThePhone(q) {
+    const near = state.start ? [state.start.lat, state.start.lon] : null;
+    return engine.placesNamed(q, { near, limit: 2 }).map((p) => ({ main: (isHebrew() ? p.local : p.name) || p.name, secondary: '', lat: p.lat, lon: p.lon, icon: ICONS.city, isLocal: true, isPlace: true }));
+  }
+  // Everything the phone can offer by itself for `q`: towns first, then streets of the map.
+  const fromThePhone = (q) => [...townsOnThePhone(q), ...streetsOnTheMap(q)];
   function rowsAtOnce(q) {
-    const near = streetsOnTheMap(q);
+    const near = fromThePhone(q);
     const kept = ac.answered.filter((it) => rowFits(it, q) && !near.some((n) => sameStreet(n, it)));
     return [...near, ...kept].slice(0, 6);
   }
-  // A street of the map and a row of the service are the same street: same name, same spot.
-  const sameStreet = (a, b) => a.main.toLowerCase() === b.main.toLowerCase() && haversine(a.lat, a.lon, b.lat, b.lon) < 600;
+  // A row of the phone's own and a row of the service are the same thing: same name, same
+  // spot (a street within a few hundred metres; a town's two labels may lie kilometres apart).
+  const sameStreet = (a, b) => a.main.toLowerCase() === b.main.toLowerCase() && haversine(a.lat, a.lon, b.lat, b.lon) < (a.isPlace || b.isPlace ? 8000 : 600);
 
   // Suggestions for what was typed, in two steps. On the keystroke itself (beginSearch) the
   // runner sees that the search is on its way, with what is known already: any street of
@@ -516,6 +533,12 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     // The towns of the map's streets are read once per map; when they come in while this
     // search is still waiting, its rows are written again with them.
     if (!engine.area?.towns) engine.streetTowns().then(() => { if (ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' }); });
+    // The same for the towns of the region, around the start or, before there is one,
+    // around what the map shows.
+    if (!engine.region) {
+      const c = state.start ? { lat: state.start.lat, lng: state.start.lon } : map.getCenter();
+      engine.regionTowns(c.lat, c.lng).then(() => { if (ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' }); });
+    }
   }
   async function fetchSuggestions(q) {
     ac.controller?.abort();
@@ -523,22 +546,37 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     const c = state.start ? { lat: state.start.lat, lng: state.start.lon } : map.getCenter();
     // The position only leans the suggestions towards where the runner is: to the nearest
     // kilometre is enough, and nothing finer leaves the phone with a search.
-    const url = searchUrl(`?q=${encodeURIComponent(q)}&limit=12&lang=en&lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`);
-    let late = false;
-    const limit = setTimeout(() => { late = true; ctrl.abort(); }, SEARCH_WAIT_MS);
-    try {
-      let data = null;
-      for (let ask = 1; !data; ask++) {
+    const query = `?q=${encodeURIComponent(q)}&limit=12&lang=en&lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}`;
+    const ask = async (url) => {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    };
+    // Our proxy. With the service itself as a second way, one refusal is enough to go
+    // there; without one (no proxy configured), the same question is asked again.
+    const direct = directSearchUrl(query);
+    const asks = direct ? 1 : SEARCH_ASKS;
+    const askProxy = async () => {
+      for (let n = 1; ; n++) {
         try {
-          const res = await fetch(url, { signal: ctrl.signal });
-          if (!res.ok) throw new Error(res.status);
-          data = await res.json();
+          return await ask(searchUrl(query));
         } catch (err) {
-          if (err.name === 'AbortError' || ask >= SEARCH_ASKS) throw err;
+          if (err.name === 'AbortError' || n >= asks) throw err;
           await new Promise((r) => setTimeout(r, SEARCH_ASK_PAUSE_MS)); // turned away: the same question again, in a moment
           if (ctrl.signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
         }
       }
+    };
+    let late = false;
+    const limit = setTimeout(() => { late = true; ctrl.abort(); }, SEARCH_WAIT_MS);
+    // The runner is still waiting after a moment: the row that looks up exactly what was
+    // typed joins the list, so there is always something to tap while the service is slow.
+    const slow = setTimeout(() => { if (ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…', manual: true }); }, SEARCH_SLOW_MS);
+    try {
+      // Asked two ways, so that one server having a bad hour, or a network that cannot
+      // reach it, does not leave the list empty: our proxy first, and when it has not
+      // answered within SEARCH_HEDGE_MS (or has failed), the search service itself.
+      const { value: data } = await firstAnswer(askProxy, direct ? () => ask(direct) : null, SEARCH_HEDGE_MS);
       if (input.value.trim() !== q) return; // user kept typing
       // Long streets come back once per OSM segment: keep one of each.
       const seen = new Set();
@@ -552,7 +590,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
       // A street the map on the phone offers and the service knows too is listed once, in
       // the service's words (it knows the town and the quarter for certain); the map's
       // other streets stay on top, being the ones nearest the runner.
-      const mapped = streetsOnTheMap(q);
+      const mapped = fromThePhone(q);
       const near = mapped.filter((n) => !items.some((it) => sameStreet(n, it)));
       const known = items.filter((it) => mapped.some((n) => sameStreet(n, it)));
       const rest = items.filter((it) => !known.includes(it));
@@ -565,6 +603,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
       renderSuggestions(rowsAtOnce(q), q, { note: 'Suggestions are not answering right now.', manual: true });
     } finally {
       clearTimeout(limit);
+      clearTimeout(slow);
     }
   }
 
@@ -654,13 +693,18 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     const ctrl = new AbortController();
     const limit = setTimeout(() => ctrl.abort(), 2 * SEARCH_WAIT_MS);
     try {
-      // Asked again once when it is turned away, like the suggestions.
-      let res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
-      if (!res.ok) {
-        await new Promise((r) => setTimeout(r, SEARCH_ASK_PAUSE_MS));
-        res = await fetch(nominatimUrl(`/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`), { signal: ctrl.signal });
-      }
-      const [hit] = await res.json();
+      // One look-up, asked two ways like the suggestions: our proxy, and when it is slow
+      // or turns the question away, Nominatim itself.
+      const path = `/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`;
+      const ask = async (url) => {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(res.status);
+        const list = await res.json();
+        if (!Array.isArray(list)) throw new Error('no list');
+        return list;
+      };
+      const direct = directNominatimUrl(path);
+      const { value: [hit] } = await firstAnswer(() => ask(nominatimUrl(path)), direct ? () => ask(direct) : null, 2 * SEARCH_HEDGE_MS);
       status('');
       if (!hit) return toast('No places found for that search.', 'error');
       const it = { main: hit.display_name.split(', ')[0], lat: +hit.lat, lon: +hit.lon };

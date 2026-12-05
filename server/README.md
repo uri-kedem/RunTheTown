@@ -38,11 +38,27 @@ The answer is Photon's JSON; a second call answers from the cache (header `X-Cac
 A street-data answer names the server it came from (`X-Upstream`); when no server answered,
 the error lists what each one said.
 
-## What the app does when the proxy is down
+## What the app does when the proxy is down, or turned away
 
-Street data falls back to the public Overpass servers, which the app keeps behind the proxy
-in its list. Search and place lookups have no second way: the search box says suggestions
-are unavailable, and the map tap still sets a start.
+The public search service refuses part of what comes from Cloudflare's addresses (measured
+Dec 5, 2026: 3 of 40 through the proxy, 0 of 40 asked directly; on Dec 4 nearly everything for
+an evening). So the app asks two ways: the proxy first, and the service itself the moment the
+proxy fails or has not answered in under a second (`firstAnswer` in `js/services.js`). Street
+data falls back to the public Overpass servers the same way.
+
+## How the services fared (the tally)
+
+The worker counts, per hour (UTC), service and outcome, how many requests ended that way: no
+question, no position, no caller. Table `health` in the accounts database, kept sixty days.
+
+```
+cd ~/RunTheTown/server
+npx wrangler d1 execute runthetown --remote --command "SELECT * FROM health ORDER BY hour DESC LIMIT 60"
+```
+
+`hit` and `miss` are answers (from the cache, or fetched), `stale` an older answer served
+because the service failed, `failed: …` says why, `refused: origin` is a caller that is not
+the app.
 
 ## Limits worth setting in the dashboard (optional)
 

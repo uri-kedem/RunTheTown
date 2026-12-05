@@ -18,7 +18,7 @@
 <body>
 <main>
   <h1>RunTheTown privacy policy</h1>
-  <p class="muted">Effective 24 November 2026 · <a href="./">Back to the app</a> · <a href="support.html">Support</a></p>
+  <p class="muted">Effective 5 December 2026 · <a href="./">Back to the app</a> · <a href="support.html">Support</a></p>
 
   <h2>The short version</h2>
   <p>You can use RunTheTown without an account, and then it keeps nothing about you on a server: everything you record stays on your device. Signing in is optional. If you do, your e-mail address, your profile and your runs are kept in your account on RunTheTown's own server, so that they are backed up and appear on your other devices, and you can delete the account from the app at any time. To plan a run the app fetches the map around the place you are planning, and sends what you type in the search box to a search service. Some of these requests pass through RunTheTown's own relay, which keeps no record of who asked.</p>
@@ -47,7 +47,7 @@
   <h2>Location</h2>
   <p>RunTheTown uses your location to set the start point, to find running spots around you, and, during a run, to follow you along the route so it can read the turns and count your distance. In the iPhone app this continues while the phone is locked or in your pocket, which is why the app asks for location access "while using" and runs in the background during a run only. While you run, your location is not sent to us. As a guest, nothing about where you run is stored by us. If you have signed in, the runs you save, with their GPS tracks, are kept in your account as described above.</p>
   <p>To draw the map and plan a route, the app sends the area you are looking at to the services listed below. A search sends what you typed and your position to the nearest kilometre. They receive an area or a search, not your identity, and each has its own privacy policy.</p>
-  <p>Search, place lookups and the requests for traffic lights and for unlit ways go through RunTheTown's relay, a small server that Cloudflare runs for us. It passes them on with nothing that identifies you, keeps the answers (not who asked) for up to 30 days so the same question is not asked twice, and RunTheTown keeps no log of the requests. Like any web server, it handles your internet address to send the answer back.</p>
+  <p>Search, place lookups and the requests for traffic lights and for unlit ways go through RunTheTown's relay, a small server that Cloudflare runs for us. It passes them on with nothing that identifies you, keeps the answers (not who asked) for up to 30 days so the same question is not asked twice, and RunTheTown keeps no log of the requests: only a count, hour by hour, of how many were answered and how many failed, with nothing of what was asked or by whom. Like any web server, it handles your internet address to send the answer back. When the relay does not answer, the app asks the service itself: a search goes straight to Photon, and a look-up you ask for by hand straight to Nominatim.</p>
 
   <h2>Services the app uses</h2>
   <ul>

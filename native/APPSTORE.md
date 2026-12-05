@@ -54,6 +54,10 @@ using the voices already on your phone.
 Every run goes into your journal: distance, time, pace, splits and a picture of the route on
 the map. Share a run card with friends or run the same route again.
 
+On iPhone it goes further: each run you keep can be saved to Apple Health as a workout with
+its route, the next turn shows on the Lock Screen, and an Apple Watch taps your wrist at every
+turn. Download an area on Wi-Fi and plan and run with no connection. In English and Hebrew.
+
 What RunTheTown does not do: it does not ask you to create an account, does not store your
 runs anywhere but on your phone, does not track you and shows no ads. Your location is used
 to guide you and is never stored by us or tied to a name: there is no account. Map and route
@@ -70,24 +74,26 @@ running,run,route,planner,jogging,gps,voice,coach,navigation,scenic,trail,loop,p
 
 ## What's New in This Version
 
-First release. Route planning that prefers promenades, parks and quiet streets; turn-by-turn
-voice guidance that works with the screen locked; rerouting and turnaround detection; a run
-journal with route pictures and shareable run cards; kilometres or miles; a choice of voices.
+First release. Route planning that prefers promenades, parks and quiet streets, by distance or
+by time; turn-by-turn voice guidance that works with the screen locked; quiet rerouting; a run
+journal with route pictures and share cards; runs saved to Apple Health; the next turn on the
+Lock Screen and on Apple Watch; offline areas; English and Hebrew; kilometres or miles.
 
-## Screenshots (6.7-inch required; 6.5-inch and 5.5-inch optional, Apple scales the 6.7)
+## Screenshots
 
-Take them in the iOS Simulator (iPhone 16 Pro Max, 1320 × 2868 after Apple scales; the
-Simulator saves the right size with Cmd-S). Five shots, in this order, with a short caption
-added on top of each in the house navy:
+Taken in the iOS Simulator on the largest iPhone (iPhone 18 Pro Max; File → Save Screen writes
+the full-size PNG to the Desktop). App Store Connect needs at least one and takes up to ten per
+size, PNG or JPEG with no transparency, and scales the largest size down for smaller phones;
+it names the exact sizes it accepts when you drop the files in. Five shots, in this order:
 
-1. The route choices sheet over the map, three routes drawn — "Pick a distance, get the scenic run"
-2. The run screen mid-run with the next-turn card — "Turn by turn, in your ears"
-3. The route-detail view showing a promenade-heavy loop — "Promenades and parks first"
-4. The journal with a run picture — "Every run remembered"
-5. The share card — "Share the run, not your data"
+1. The route choices over the map, three routes drawn
+2. The run screen mid-run with the next-turn card
+3. A route's detail card (where it goes, climb, crossings)
+4. My runs, with a run picture
+5. The cover page
 
-Use a real area with water and parks (Tel Aviv works: start at Habima Square, 8 km). Set the
-Simulator location to the start (Features → Location → Custom Location) so the blue dot shows.
+Use a real area with water and parks (Tel Aviv: start at Habima Square, 8 km). The demo run
+("Demo run (no GPS)" on a route's card) fills the run screen without a moving location.
 
 ## App Privacy (the questionnaire)
 
@@ -100,8 +106,9 @@ carry the area being planned, like any map app, and are not linked to an identit
 text (with a position rounded to about a kilometre), place lookups and the traffic-light
 requests pass through the developer's own relay, a Cloudflare Worker (`server/worker.js`): it
 forwards them to Photon, Nominatim and Overpass, caches the answers by the question for up to
-30 days, has no logging, no accounts and no identifiers, and the developer cannot read who
-asked what. Name and photo entered in the profile stay in the app's local storage on the
+30 days, keeps no log of requests (only an hourly count of answered and failed requests,
+with no content and no identifiers), and the developer cannot read who asked what. When the
+relay does not answer, the app sends the search to Photon, or a look-up to Nominatim, itself. Name and photo entered in the profile stay in the app's local storage on the
 phone. The run journal is stored on the phone only; a run is written to Apple Health when the
 user allows it. No analytics SDK, no advertising SDK, no crash reporter, no account.
 
@@ -126,28 +133,38 @@ Location → used for App Functionality → not linked to the user → not used 
 
 **Notes for the reviewer** (paste into the Notes field):
 
-> RunTheTown is a running route planner with turn-by-turn voice guidance. No account is needed;
-> the app works straight away.
+> RunTheTown is a running route planner with turn-by-turn voice guidance. There is no account
+> and no sign-in; the app works straight away. It is an iPhone app (portrait), with a companion
+> Apple Watch app and a Lock Screen Live Activity.
 >
-> To test the planner: on the first screen, type a start address (for example "Habima Square,
-> Tel Aviv") or allow location, pick a distance such as 5 km and tap Plan. Three routes appear
-> in the bottom sheet; tap one to see it on the map, then tap Start run.
+> To test the planner: on the cover page tap "Start Run". Type a start address (for example
+> "Habima Square, Tel Aviv") and pick it from the list, or allow location. Enter a distance
+> such as 5 km and tap "Find my routes". Three routes appear; tap one to open its card.
 >
-> To test the guidance without running: in the Simulator or on a device, set a simulated
-> location at the start of the route (Xcode → Debug → Simulate Location, or Features →
-> Location in the Simulator) and move it along the route. The voice announces the next turn,
-> the distance markers and the finish. The run then appears under "My runs" with a route picture.
+> To test the guidance without going outside: on the route's card tap "Demo run (no GPS)". The
+> app plays the run along the route at speed: the voice announces the turns and the distance
+> markers, and the screen shows the next turn. Tap "End run" twice to finish. For a real run
+> tap "Start run": the app then asks for location, and the run is offered for saving under
+> "My runs" when it ends.
 >
-> Background location (UIBackgroundModes: location) is required because the app is a running
+> Background location (UIBackgroundModes: location) is needed because the app is a running
 > guide: the runner locks the phone and puts it in a pocket, and the app must keep receiving
-> location fixes to announce turns and distances for the whole run. Location is only tracked
-> between Start run and Finish. Background audio is required so the voice guidance can speak
-> while the screen is locked and while the user listens to music. The purpose strings in the
-> Info.plist explain this to the user, and the "Always" permission is requested only when a run
-> starts.
+> location fixes to announce turns and distances until the runner ends the run. Location is
+> used only between Start run and End run. Background audio is needed so the spoken guidance
+> is heard with the screen locked and over the runner's music.
 >
-> The app sends no data to the developer. It fetches map tiles and street data for the planned
-> area from public OpenStreetMap services, the same way any map app does.
+> Apple Health: the app only writes. A run the user chooses to keep is saved as a running
+> workout with its distance, energy and route, if "Save runs to Apple Health" is on in
+> Settings. Nothing is read from Health.
+>
+> Camera and photos: used only for an optional profile photo (kept on the phone) and for
+> "Save Image" when the user shares the picture of a run.
+>
+> Data: runs, the profile and settings stay on the phone. To plan a route the app requests
+> map and street data for the area from map services. Search text and place lookups pass
+> through our own relay (a Cloudflare Worker) that forwards them to the public OpenStreetMap
+> search services and caches the answers; it keeps no log of requests and no identifiers.
+> There is no analytics, no advertising and no tracking.
 
 **Attachment (optional):** a 30-second screen recording of a planned route and the first two
 voice prompts helps the reviewer a lot; record it in the Simulator with the simulated location

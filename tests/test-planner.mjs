@@ -429,6 +429,32 @@ for (const km of [4, 8, 12]) {
   const oak = eng.streetsNamed('oak street -4', { near: CENTER });
   check(oak.length === 1 && oak[0].name === 'Oak Street -4', `one long street across the town is one row, not one per stretch (${oak.map((o) => `${o.name} in ${o.town}`).join(', ')})`);
   check((await eng.streetTowns()) === undefined && eng.fetchImpl.calls.tiles > 0, 'the labels are read once per map');
+
+  // The towns themselves answer from the phone too (a demo's searches all hung on the
+  // search service on Dec 4, 2026): the labels of the region, read once, with no map
+  // loaded and no search service asked.
+  node(-200, 3000, { place: 'city', name: 'חיפה', 'name:en': 'Haifa', rank: 5 });
+  node(2500, -2800, { place: 'town', name: 'Orléans', rank: 9 });
+  node(2900, 2900, { place: 'town', name: 'Hadera', rank: 9 });
+  node(3000, -100, { place: 'village', name: 'Hamlet', rank: 12 });
+  const fresh = new RouteEngine({ fetchImpl: makeMockMapBackend(two), fetchElevationImpl: fakeElev, useCache: false, scanPauseMs: 0 });
+  check(fresh.placesNamed('ha').length === 0, 'before the region is read, no town is offered (and no error)');
+  const tilesBefore = fresh.fetchImpl.calls.tiles;
+  await fresh.regionTowns(CENTER[0], CENTER[1]);
+  const tilesRead = fresh.fetchImpl.calls.tiles - tilesBefore;
+  const names = (q, o) => fresh.placesNamed(q, { near: CENTER, ...o }).map((p) => `${p.name}:${p.kind}`).join(',');
+  console.log(`\ntowns on the phone: "ha" -> ${names('ha', { limit: 5 })} | "חי" -> ${names('חי')} | "orleans" -> ${names('orleans')} | ${tilesRead} tiles read`);
+  check(!fresh.area && tilesRead >= 1 && tilesRead <= 8, 'the region is a handful of tiles, read with no map loaded');
+  check(names('ha', { limit: 5 }) === 'Haifa:city,Hadera:town', 'a city comes before a town, and a village is left to the map around the start');
+  check(fresh.placesNamed('חי')[0]?.name === 'Haifa' && fresh.placesNamed('חי')[0]?.local === 'חיפה', 'a town is found by its name as written locally');
+  check(names('orleans') === 'Orléans:town' && names('ville') === '' && names('west') === 'Westville:town', 'accents need not be typed; a match is at the start of the name or of a word in it');
+  check(Math.abs(fresh.placesNamed('haifa')[0].lat - at(-200, 3000).lat) < 2e-3 && Math.abs(fresh.placesNamed('haifa')[0].lon - at(-200, 3000).lon) < 2e-3, 'and the row leads to the town');
+  await fresh.regionTowns(CENTER[0] + 0.01, CENTER[1] + 0.01);
+  check(fresh.fetchImpl.calls.tiles - tilesBefore === tilesRead, 'the same region is not read twice');
+  // No connection and nothing kept: nothing offered, no error, and it is asked for again later.
+  const cut = new RouteEngine({ fetchImpl: async () => { throw new Error('offline'); }, fetchElevationImpl: fakeElev, useCache: false, scanPauseMs: 0 });
+  await cut.regionTowns(CENTER[0], CENTER[1]);
+  check(cut.region === null && cut.placesNamed('ha').length === 0 && cut.regionFailedAt > 0, 'with no connection there are no towns to offer, and the region is asked for again later');
 }
 
 // Is it dark? The sun's height at a place and a moment, against known sunsets.

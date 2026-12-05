@@ -6,7 +6,7 @@
 
 import { makeProjection, haversine } from './geo.js';
 import { fetchTiles, tilesFor, parseOverpass, fetchStops, fetchUnlit, applySidewalkTags, wayMarks } from './osm.js';
-import { vtTilesFor, fetchVectorTiles, osmFromVectorTiles, townAt, townPlaces, pickTown } from './vectortiles.js';
+import { vtTilesFor, fetchVectorTiles, osmFromVectorTiles, townAt, townPlaces, regionPlaces, pickTown } from './vectortiles.js';
 import { fetchElevationGrid, ElevationGrid } from './elevation.js';
 import { fetchLandcoverGrid } from './landcover.js';
 import { LandscapeGrid } from './landscape.js';
@@ -334,6 +334,59 @@ export class RouteEngine {
     area.townsLoading ||= townPlaces(area.lat, area.lon, { wide: area.radius + 14000, close: area.radius + 4000, cache: this.useCache ? tileCache : null, fetchImpl: this.fetchImpl })
       .then((places) => { area.towns = places; }, () => { area.towns = []; });
     return area.townsLoading;
+  }
+
+  /**
+   * The cities and towns of the region around a point, read once per region (one to four
+   * wide tiles, kept like any tile, so the next time they are on the phone): what lets the
+   * search box answer "Haifa" or "Jerusalem" at once, whatever the search service is
+   * doing. Needs no map to be loaded. Resolves when they are in (or could not be had).
+   */
+  regionTowns(lat, lon) {
+    const key = `${Math.round(lat * 2) / 2},${Math.round(lon * 2) / 2}`; // half a degree: the same region for a whole city and around
+    // A region that could not be read (no connection, nothing kept) is asked for again,
+    // but not on every letter typed: half a minute apart.
+    const again = this.regionFailedAt && Date.now() - this.regionFailedAt > 30000;
+    if (this.regionKey !== key || again) {
+      this.regionKey = key;
+      this.region = null;
+      this.regionFailedAt = 0;
+      this.regionLoading = regionPlaces(lat, lon, { cache: this.useCache ? tileCache : null, fetchImpl: this.fetchImpl })
+        .then((places) => { if (this.regionKey === key) this.region = places; }, () => { if (this.regionKey === key) this.regionFailedAt = Date.now(); });
+    }
+    return this.regionLoading;
+  }
+
+  /**
+   * Cities, towns and villages the phone already knows by name (the region's labels, and
+   * those around the loaded map) that match what was typed: the name, or a word in it,
+   * begins with `text`, English or as written locally. A city comes before a town of the
+   * same match, the bigger before the smaller, the nearer before the farther. Returns
+   * [{ name, local, lat, lon, kind }] with kind 'city' | 'town' | 'village', at most `limit`.
+   */
+  placesNamed(text, { near = null, limit = 2 } = {}) {
+    // Typed without its accents, a name still matches ("orleans" finds Orléans).
+    const plain = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const q = plain(text).trim();
+    if (q.length < 2) return [];
+    const begins = (s) => { const t = plain(s); return t.startsWith(q) ? 2 : t.includes(' ' + q) || t.includes('-' + q) ? 1 : 0; };
+    const ORDER = { city: 0, town: 1, village: 2 };
+    const hits = [];
+    for (const p of [...(this.region || []), ...(this.area?.towns || [])]) {
+      if (!(p.class in ORDER) || !p.name) continue;
+      const match = Math.max(begins(p.name), begins(p.local));
+      if (!match) continue;
+      hits.push({ ...p, match, far: near ? haversine(near[0], near[1], p.lat, p.lon) : 0 });
+    }
+    hits.sort((a, b) => b.match - a.match || ORDER[a.class] - ORDER[b.class] || a.rank - b.rank || a.far - b.far || a.name.localeCompare(b.name));
+    const out = [];
+    for (const h of hits) {
+      // One place is labelled on several tiles and at two zooms: offered once.
+      if (out.some((o) => o.name === h.name && haversine(o.lat, o.lon, h.lat, h.lon) < 8000)) continue;
+      out.push({ name: h.name, local: h.local, lat: h.lat, lon: h.lon, kind: h.class });
+      if (out.length >= limit) break;
+    }
+    return out;
   }
 
   /**

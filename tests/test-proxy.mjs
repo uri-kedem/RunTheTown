@@ -29,6 +29,29 @@ const fromHost = (a) => new URL(a.url).host;
   check(list[0] === `${PROXY}/overpass` && PUBLIC_OVERPASS.every((u) => list.includes(u)) && OVERPASS_HOMES === 1, 'street data asks the proxy first and keeps the public servers behind it');
 }
 
+// One question asked two ways (the search box asks our proxy, and the search service itself
+// when the proxy is slow or fails): the first good answer wins.
+{
+  const { firstAnswer, directSearchUrl, directNominatimUrl } = await import('../js/services.js');
+  const after = (ms, v, fail = false) => () => new Promise((res, rej) => setTimeout(() => (fail ? rej(new Error(v)) : res(v)), ms));
+  check(directSearchUrl('?q=x&lat=32.08') === 'https://photon.komoot.io/api/?q=x&lat=32.08' && directNominatimUrl('/search?q=x') === 'https://nominatim.openstreetmap.org/search?q=x', 'the second way is the public service itself, asked the same question');
+  let second = 0;
+  const quick = await firstAnswer(after(10, 'proxy'), () => { second++; return 'direct'; }, 60);
+  check(quick.value === 'proxy' && quick.by === 'first' && second === 0, 'a proxy that answers in time is the only one asked');
+  const t1 = Date.now();
+  const slow = await firstAnswer(after(400, 'proxy'), after(10, 'direct'), 40);
+  check(slow.value === 'direct' && slow.by === 'second' && Date.now() - t1 < 200, 'a proxy that is slow: the service itself is asked too, and its answer is taken');
+  const t2 = Date.now();
+  const refused = await firstAnswer(after(5, '403', true), after(10, 'direct'), 5000);
+  check(refused.value === 'direct' && Date.now() - t2 < 300, 'a proxy that refuses: the service itself is asked at once, not after the wait');
+  const late = await firstAnswer(after(60, 'proxy'), after(10, 'gone', true), 20);
+  check(late.value === 'proxy' && late.by === 'first', 'the second way failing does not lose the first way\'s answer');
+  const both = await firstAnswer(after(5, 'proxy down', true), after(5, 'service down', true), 50).then(() => null, (e) => e.message);
+  check(both === 'proxy down', 'both failed: that is said, with what the first way said');
+  const alone = await firstAnswer(after(5, 'only way', true), null, 10).then(() => null, (e) => e.message);
+  check(alone === 'only way' && (await firstAnswer(after(5, 'fine'), null, 10)).value === 'fine', 'with no second way the first stands alone');
+}
+
 // Search: only the app's parameters reach Photon, and the same question is asked once.
 {
   upstream = async () => okJson({ features: [{ properties: { name: 'Tel Aviv' } }] });
@@ -181,6 +204,33 @@ const fromHost = (a) => new URL(a.url).host;
   asked.length = 0;
   check((await post(lights)).headers.get('X-Cache') === 'HIT' && asked.length === 0, 'the new answer is fresh for three days');
   Date.now = realNow;
+}
+
+// The tally: how each service fared, counted by the hour, with nothing of who asked or what.
+{
+  const rows = new Map();
+  const DB = { prepare: (sql) => ({ bind: (...args) => ({ run: async () => { if (/^INSERT INTO health/.test(sql)) { const key = args.join(' | '); rows.set(key, (rows.get(key) || 0) + 1); } } }) }) };
+  const waits = [];
+  const ctx = { waitUntil: (p) => waits.push(p) };
+  const counted = { ...env, DB };
+  const ask = (path, init = {}) => worker.fetch(new Request(`https://proxy.test${path}`, init), counted, ctx);
+  const hour = new Date().toISOString().slice(0, 13);
+  upstream = async () => okJson({ features: [] });
+  await ask('/search?q=tally%20street&lat=32.08&lon=34.78');
+  await ask('/search?q=tally%20street&lat=32.08&lon=34.78');
+  upstream = async () => new Response('down', { status: 521 });
+  await ask('/search?q=tally%20avenue&lat=32.08&lon=34.78');
+  await ask('/search?q=tally', { headers: { Origin: 'https://example.com' } });
+  await ask('/nominatim/search?q=tally%20place');
+  await Promise.all(waits);
+  check(rows.get(`${hour} | search | miss`) === 1 && rows.get(`${hour} | search | hit`) === 1, 'an answered search is counted, fetched or from the cache');
+  check(rows.get(`${hour} | search | failed: upstream 521`) === 1 && rows.get(`${hour} | nominatim | failed: upstream 521`) === 1, 'a failed one is counted with why it failed');
+  check(rows.get(`${hour} | search | refused: origin`) === 1, 'so is a caller turned away for who it is');
+  check([...rows.keys()].every((k) => !/tally|32\.08|example\.com/.test(k)), 'the tally holds no question, no position and no caller');
+  check(waits.length === 5, 'and it is written after the answer has gone, never before it');
+  upstream = async () => okJson({ features: [] });
+  const broken = await worker.fetch(new Request('https://proxy.test/search?q=tally%20lane'), { ...env, DB: { prepare: () => { throw new Error('database down'); } } }, ctx).then((r) => r.status, (e) => `threw ${e.message}`);
+  check(broken === 200, `a database that is down does not cost the runner the answer (${broken})`);
 }
 
 globalThis.fetch = realFetch;

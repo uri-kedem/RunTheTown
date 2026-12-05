@@ -40,7 +40,7 @@ const AGENT = 'RunTheTown-proxy/1.0';
 const TTL = { search: 7 * 86400, searchKeep: 30 * 86400, nominatim: 30 * 86400, nominatimKeep: 90 * 86400, overpass: 3 * 86400, overpassKeep: 30 * 86400 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
     const cors = corsHeaders(origin, env);
@@ -54,18 +54,56 @@ export default {
     // Street-data queries are long: the app posts them as a form, like Overpass itself takes them.
     const posted = request.method === 'POST' && url.pathname === '/overpass';
     if (request.method !== 'GET' && !posted) return json({ error: 'GET only' }, 405, cors);
-    if (!originAllowed(origin, env)) return json({ error: 'origin not allowed' }, 403, cors);
+    // Which of our three services this is, for the tally of how each fares (see `tally`).
+    const route = url.pathname === '/search' ? 'search' : url.pathname.startsWith('/nominatim/') ? 'nominatim' : url.pathname === '/overpass' ? 'overpass' : '';
+    if (!originAllowed(origin, env)) {
+      if (route) tally(env, ctx, route, 'refused: origin');
+      return json({ error: 'origin not allowed' }, 403, cors);
+    }
+    let res;
     try {
       if (url.pathname === '/') return new Response('RunTheTown proxy ok\n', { headers: cors });
-      if (url.pathname === '/search') return await proxy(photonUrl(url), TTL.search, cors, { keep: TTL.searchKeep });
-      if (/^\/nominatim\/(search|reverse|lookup)$/.test(url.pathname)) return await proxy(nominatimUrl(url, env, request), TTL.nominatim, cors, { contact: env.CONTACT_EMAIL, keep: TTL.nominatimKeep, waitMs: 9000 });
-      if (url.pathname === '/overpass') return await overpass(posted ? new URLSearchParams(await request.text()).get('data') : url.searchParams.get('data'), cors, env);
-      return json({ error: 'no such route' }, 404, cors);
+      if (url.pathname === '/search') res = await proxy(photonUrl(url), TTL.search, cors, { keep: TTL.searchKeep });
+      else if (/^\/nominatim\/(search|reverse|lookup)$/.test(url.pathname)) res = await proxy(nominatimUrl(url, env, request), TTL.nominatim, cors, { contact: env.CONTACT_EMAIL, keep: TTL.nominatimKeep, waitMs: 9000 });
+      else if (url.pathname === '/overpass') res = await overpass(posted ? new URLSearchParams(await request.text()).get('data') : url.searchParams.get('data'), cors, env);
+      else return json({ error: 'no such route' }, 404, cors);
     } catch (err) {
-      return json({ error: String(err?.message || err) }, 502, cors);
+      res = json({ error: String(err?.message || err) }, 502, cors);
     }
+    if (route) tally(env, ctx, route, res.ok ? (res.headers.get('X-Cache') || 'ok').toLowerCase() : `failed: ${await failureOf(res)}`);
+    return res;
   },
 };
+
+// How each service fared, hour by hour: a count per hour, service and outcome ("search,
+// answered from the cache, 212"; "search, failed: upstream 521, 9"), and nothing else. No
+// question, no address, no person: it cannot say who searched for what. It is what tells a
+// bad hour of the search service apart from a phone that never reached us, after the fact
+// (on Dec 4, 2026 a demo's searches all failed and nothing recorded which it was). Read it
+// with: npx wrangler d1 execute runthetown --remote --command "SELECT * FROM health ORDER BY hour DESC LIMIT 60"
+function tally(env, ctx, route, outcome) {
+  if (!env.DB) return;
+  // The tally never costs the runner an answer: whatever goes wrong with it stays here.
+  try {
+    const hour = new Date().toISOString().slice(0, 13); // '2026-12-05T21', UTC
+    let work = env.DB.prepare('INSERT INTO health (hour, route, outcome, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (hour, route, outcome) DO UPDATE SET n = n + 1').bind(hour, route, String(outcome).slice(0, 80)).run();
+    // Kept for sixty days; the old hours are cleared now and then, not on every request.
+    if (Math.random() < 0.01) work = work.then(() => env.DB.prepare('DELETE FROM health WHERE hour < ?1').bind(new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 13)).run());
+    work = work.catch(() => {});
+    if (ctx?.waitUntil) ctx.waitUntil(work);
+  } catch {
+    /* no tally this time */
+  }
+}
+// Why an answer was a failure, in a few words: what our own error says, without what was asked.
+async function failureOf(res) {
+  try {
+    const body = await res.clone().json();
+    return String(body?.error || res.status).replace(/https?:\/\/\S+/g, '').slice(0, 60).trim() || String(res.status);
+  } catch {
+    return String(res.status);
+  }
+}
 
 function originAllowed(origin, env) {
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
