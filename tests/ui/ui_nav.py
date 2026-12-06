@@ -412,7 +412,7 @@ with sync_playwright() as p:
         if shots==0 and pg.inner_text('#navDist') and 'Turn' in pg.inner_text('#navText') and walked>300: pg.screenshot(path=f'{S}/nav-3-gps.png'); shots=1
     pg.wait_for_timeout(600)
     print('GPS banner:', pg.inner_text('#navBanner').replace('\n',' | '), '| stats:', pg.inner_text('.nav-stats').replace('\n',' '))
-    hero=pg.evaluate("(async () => { await document.fonts.load('italic 700 40px \"Barlow Condensed\"'); const d = document.getElementById('statDist'), cs = getComputedStyle(d), small = getComputedStyle(document.getElementById('statTime')); return { hero: d.parentElement.className, size: parseFloat(cs.fontSize), others: parseFloat(small.fontSize), face: cs.fontFamily.split(',')[0], italic: cs.fontStyle, loaded: document.fonts.check('italic 700 40px \"Barlow Condensed\"'), small: document.querySelectorAll('.nav-stats > div').length, label: document.getElementById('statDistLabel').textContent }; })()")
+    hero=pg.evaluate("(async () => { await document.fonts.load('italic 700 40px \"Barlow Condensed\"'); const d = document.getElementById('statDist'), cs = getComputedStyle(d), small = getComputedStyle(document.getElementById('statTime')); return { hero: d.parentElement.className, size: parseFloat(cs.fontSize), others: parseFloat(small.fontSize), face: cs.fontFamily.split(',')[0], italic: cs.fontStyle, loaded: document.fonts.check('italic 700 40px \"Barlow Condensed\"'), small: document.querySelectorAll('#navView .nav-stats b').length, label: document.getElementById('statDistLabel').textContent }; })()")
     print('RUN SCREEN big number:', hero)
     assert hero['hero']=='nav-hero' and hero['size']>=2.5*hero['others'] and hero['small']==3 and hero['label'], 'the distance run is the one big number, with time, pace and what is left under it'
     assert 'Barlow Condensed' in hero['face'] and hero['italic']=='italic' and hero['loaded'], 'the numbers are in their own face, kept in the app'
@@ -769,6 +769,49 @@ with sync_playwright() as p:
         p1.evaluate("window.__rtt.navigate('profile')"); p1.wait_for_timeout(300)
         assert p1.text_content('#accountState')=='Logged in as ruth@example.org' and p1.is_visible('#accountSignOut') and not p1.is_visible('#accountSignIn') and not p1.is_visible('#accountSignUp')
         p1.evaluate("document.getElementById('accountBox').scrollIntoView()"); p1.screenshot(path=f'{S}/nav-9-account.png'); p1.click('#profileBack')
+        # SHARE: a signed-in runner shares a run live by a link (the phone's share sheet); whoever opens the link sees
+        # the run on the map with no sign-up asked, follows it, and is told when it is finished.
+        p1.evaluate("window.__rtt.navigate('run')"); p1.wait_for_timeout(400)
+        p1.evaluate(f"window.__rtt.setStart({lat0}, {lon0}, 'Test start')"); p1.wait_for_timeout(600)
+        p1.click('#goBtn'); p1.wait_for_selector('.card', timeout=90000); p1.wait_for_timeout(600)
+        p1.click('.card'); p1.wait_for_timeout(300)
+        if not p1.is_visible('#routeAsk'): p1.click('.card.on'); p1.wait_for_timeout(300)
+        rp=p1.evaluate('window.__rtt.state.routes[window.__rtt.state.selected].latlngs'); c1.set_geolocation({'latitude':rp[0][0],'longitude':rp[0][1],'accuracy':5})
+        p1.click('#startRunBtn'); p1.wait_for_timeout(300); p1.click('#countdown'); p1.wait_for_selector('#navView:not([hidden])', timeout=8000); p1.wait_for_timeout(1200)
+        assert p1.is_visible('#shareLiveBtn') and p1.text_content('#shareLiveBtn').strip()=='Share my run live', 'a real run offers to share it'
+        p1.evaluate("(() => { window.__sharedLink = null; navigator.share = async (d) => { window.__sharedLink = d.url; }; })()")
+        p1.click('#shareLiveBtn'); p1.wait_for_timeout(300)
+        card=p1.text_content('#shareAsk')
+        assert 'Share this run live' in card and 'You are shown as Ruth.' in card and 'two hours' in card and 'erased' in card, card  # told before anything leaves the phone
+        p1.screenshot(path=f'{S}/nav-9-share.png')
+        p1.click('#shareAskGo'); p1.wait_for_function('window.__sharedLink', timeout=8000)
+        link=p1.evaluate('window.__sharedLink'); print('SHARE link:', link[:38]+'…', '| button:', p1.text_content('#shareLiveBtn').strip())
+        assert re.match(r'^https://runthetown\.app/\?live=[A-Za-z0-9_-]{24}$', link) and p1.text_content('#shareLiveBtn').strip()=='Sharing live' and p1.is_hidden('#shareAsk'), link
+        for k in range(1, 7): c1.set_geolocation({'latitude':rp[min(k, len(rp)-1)][0],'longitude':rp[min(k, len(rp)-1)][1],'accuracy':5}); p1.wait_for_timeout(250)
+        cv=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2)
+        cv.add_init_script(INIT); v=cv.new_page(); v.route('**/*', route); v.route(PROXY+'/live/**', account_route)
+        v.on('pageerror', lambda e: logs.append(f'PAGEERROR (share): {e}'))
+        v.goto('http://127.0.0.1:8766/index.html?live='+link.split('live=')[1]); v.wait_for_function("document.getElementById('liveTitle').textContent.includes('Ruth')", timeout=10000); v.wait_for_timeout(1500)
+        seen=v.evaluate("({ title: document.getElementById('liveTitle').textContent, sub: document.getElementById('liveSub').textContent, dot: document.getElementById('liveDot').className, label: document.getElementById('liveDistLabel').textContent, welcome: !document.getElementById('welcome').hidden, planner: getComputedStyle(document.getElementById('sheet')).display, me: document.querySelectorAll('.user-dot').length })")
+        print('SHARE the contact sees:', seen)
+        assert seen['title']=='Ruth is running' and seen['dot']=='live-dot running' and seen['label']=='km so far' and seen['me']==1, seen
+        assert not seen['welcome'] and seen['planner']=='none', 'whoever follows a run is not asked to sign up, and sees no planner'
+        v.screenshot(path=f'{S}/nav-9-share-view.png')
+        # The run ends: the link says finished (asked again at once when the page comes back to the front).
+        p1.click('#endBtn'); p1.wait_for_timeout(200); p1.click('#endBtn'); p1.wait_for_selector('#navFinish:not([hidden])', timeout=5000); p1.wait_for_timeout(800)
+        v.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        v.wait_for_function("document.getElementById('liveTitle').textContent === 'Ruth finished the run'", timeout=15000)
+        done=v.evaluate("({ sub: document.getElementById('liveSub').textContent, label: document.getElementById('liveDistLabel').textContent, dot: document.getElementById('liveDot').className })")
+        print('SHARE after the end:', done, '| runner button:', p1.text_content('#shareLiveBtn').strip())
+        assert done['label']=='km in all' and done['dot']=='live-dot finished' and done['sub'].startswith('Finished at') and 'two hours' in done['sub'], done
+        assert p1.text_content('#shareLiveBtn').strip()=='Share my run live', 'the ended run is no longer said to be shared'
+        # A link that never was (or was erased): only the card that says so.
+        v.goto('http://127.0.0.1:8766/index.html?live='+'x'*24); v.wait_for_selector('#liveGone:not([hidden])', timeout=10000)
+        assert v.text_content('#liveGoneTitle')=='This run is no longer shared' and v.is_hidden('#liveView .nav-bottom')
+        cv.close()
+        p1.click('#finishDelete'); p1.wait_for_timeout(250); p1.click('#finishDelete'); p1.wait_for_timeout(600)
+        if p1.is_visible('#finishDone'): p1.click('#finishDone'); p1.wait_for_timeout(300)
+        assert p1.is_hidden('#navView'), 'the shared run is left like any other'
         # A second phone, the same address. A second code at once is refused in plain words; a minute later it is sent,
         # and the name and the run arrive on that phone.
         c2,p2=phone_page()

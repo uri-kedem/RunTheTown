@@ -211,6 +211,14 @@ export async function nativeShare({ dataUrl, fileName, text }) {
   return true;
 }
 
+/** The phone's share sheet with a line of text and a link (a run shared live). False when it could not open. */
+export async function nativeShareLink({ text, url }) {
+  const share = plugin('Share');
+  if (!share) return false;
+  await share.share({ text, url });
+  return true;
+}
+
 // ---- RunTheTown's own iOS plugins (ios/App/App/Plugins, registered in RTTViewController) ----
 
 /** Apple Health: a saved run becomes a running workout. Resolves false when not possible. */

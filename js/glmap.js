@@ -346,6 +346,9 @@ export function glCreateMap(id, { zoomControl = false, attributionControl = true
     getZoom() { return (m._zoomTarget ?? m._gl.getZoom()) + ZOOM_SHIFT; },
     getCenter() { const c = m._gl.getCenter(); return { lat: c.lat, lng: c.lng }; },
     getSize() { return { x: el.clientWidth, y: el.clientHeight }; },
+    // Is a point within what the map shows, that many pixels in from its edges? (The app's
+    // panels cover the top and the bottom of the map.)
+    inView(ll, { top = 0, bottom = 0, side = 0 } = {}) { const q = m._gl.project(toLngLat(ll)); return q.x > side && q.x < el.clientWidth - side && q.y > top && q.y < el.clientHeight - bottom; },
     invalidateSize() { m._gl.resize(); return m; },
     fitBounds(b, { paddingTopLeft = [20, 20], paddingBottomRight = [20, 20], padding = null, animate = true } = {}) {
       const pad = padding != null ? { top: padding[1] ?? padding, bottom: padding[1] ?? padding, left: padding[0] ?? padding, right: padding[0] ?? padding } : { top: paddingTopLeft[1], left: paddingTopLeft[0], bottom: paddingBottomRight[1], right: paddingBottomRight[0] };

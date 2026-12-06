@@ -15,6 +15,7 @@
 //   /                                      a one-line "ok" for monitoring
 //   /account, /account/...                 the optional sign-in and what an account keeps
 //                                          (accounts.js, which lists its own routes)
+//   /live/<id>                             a run shared live, for whoever has its link (live.js)
 // Every ten minutes it also asks the search service a question of its own, counts whether
 // it was answered, and once a week writes the owner the count (watch.js, the `scheduled`
 // handler below).
@@ -25,6 +26,7 @@
 
 import { accounts } from './accounts.js';
 import { watchSearch } from './watch.js';
+import { liveView, sweepLive } from './live.js';
 
 const PHOTON = 'https://photon.komoot.io/api/';
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
@@ -56,6 +58,17 @@ export default {
       const answer = (body, status = 200) => json(body, status, { ...cors, 'Cache-Control': 'no-store' });
       if (!originAllowed(origin, env)) return answer({ error: 'origin not allowed' }, 403);
       return accounts(request, env, url, answer);
+    }
+    // A run shared live, read by whoever has its link: never cached, and only for the app's own page.
+    if (request.method === 'GET' && url.pathname.startsWith('/live/')) {
+      const answer = (body, status = 200) => json(body, status, { ...cors, 'Cache-Control': 'no-store' });
+      if (!originAllowed(origin, env)) return answer({ error: 'origin not allowed' }, 403);
+      try {
+        const [body, status] = await liveView(env, url.pathname.slice('/live/'.length), env.now ? env.now() : Date.now());
+        return answer(body, status);
+      } catch {
+        return answer({ error: 'the server failed' }, 500);
+      }
     }
     // Street-data queries are long: the app posts them as a form, like Overpass itself takes them.
     const posted = request.method === 'POST' && url.pathname === '/overpass';
@@ -89,6 +102,8 @@ export default {
     const now = event?.scheduledTime || Date.now();
     const round = watchSearch(env, { photon: PHOTON, agent: AGENT, tally: (outcome) => tally(env, ctx, 'watch', outcome, now), now }).catch(() => null);
     ctx?.waitUntil?.(round);
+    // The same round erases the shared runs whose time is up (live.js).
+    ctx?.waitUntil?.(sweepLive(env, now).catch(() => {}));
     return round;
   },
 };

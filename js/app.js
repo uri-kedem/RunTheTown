@@ -8,11 +8,12 @@ import { Navigator, Voice, ScreenLock, GpsSource, SimulatedRun, paceShort, lenTe
 import { loadSettings, saveSettings, houseVoices } from './settings.js';
 import { loadProfile, saveProfile, makeRun, drawRunPicture, drawShareCard, runGpx, usualPace, journal } from './journal.js';
 import { Account, accountMessage } from './account.js';
-import { isNative, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn } from './native.js';
+import { isNative, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn, nativeShareLink } from './native.js';
 import { glCreateMap, glMarker, glPolyline, glCircleMarker, glLayerGroup, glBounds, glDivIcon, glSnapshot } from './glmap.js';
 import { fallbackLinks, findStory } from './details.js';
 import { searchUrl, nominatimUrl, directSearchUrl, directNominatimUrl, firstAnswer, PROXY } from './services.js';
 import { loadCities, citiesReady, citiesNamed, cityPlain, cityCount } from './cities.js';
+import { LiveShare, sharedRun, sharedRunStatus, shareIdIn } from './liveshare.js';
 import { REPORT_TO } from './contact.js';
 import { tr, setLanguage, applyLanguage, watchLanguage, isHebrew, teachLocalForm } from './i18n.js';
 
@@ -1888,6 +1889,8 @@ async function startRun({ demo }) {
   $('navDemo').textContent = `DEMO ×${n.rate}`;
   $('navCaption').textContent = '';
   setPaused(false);
+  $('shareLiveBtn').hidden = demo; // a demo run goes nowhere: there is nothing to follow
+  showSharing();
   map.removeLayer(routeLayer);
   navLayer.clearLayers().addTo(map);
   n.lines = [
@@ -1938,6 +1941,7 @@ async function startRun({ demo }) {
     if (!demo && (fix.accuracy == null || fix.accuracy <= 60)) n.track.push([fix.lat, fix.lon, Math.round((Date.now() - Date.parse(n.startedAt)) / 1000)]);
     const v = n.navigator.update(fix);
     render(v);
+    n.share?.note({ lat: fix.lat, lon: fix.lon, km: v.odometer / 1000, secs: v.elapsed / 1000, state: 'running' });
     if (v.offRoute && !demo) maybeReroute(n, fix);
   };
   if (demo) {
@@ -1966,6 +1970,8 @@ async function startRun({ demo }) {
     n.navigator.tick();
     $('statTime').textContent = fmtTime(n.navigator.elapsed);
     if (n.live || n.watch) { const ls = liveState(n.navigator.view()); n.live?.update(ls); n.watch?.update(ls); } // the clock runs even between GPS fixes
+    // A run shared live: the link is told of a pause, and that the run goes on, within a second.
+    if (n.share?.active && !n.navigator.finished) { const v = n.navigator.view(); n.share.note({ km: v.odometer / 1000, secs: v.elapsed / 1000, state: n.navigator.paused ? 'paused' : 'running' }); }
   }, 1000);
 }
 
@@ -2337,8 +2343,184 @@ function endRun() {
   n.navigator.finish();
   n.live?.end(liveState(n.navigator.view()));
   n.watch?.end(liveState(n.navigator.view()));
+  endSharing(n);
   showFinish();
 }
+
+// ---------- A run shared live (liveshare.js; the server's side, and Uri's decisions, in server/live.js) ----------
+// The runner's side: one quiet button on the run screen. It opens a card that says what the
+// link shows and for how long, before anything leaves the phone; while the run is shared the
+// same button says so, and its card sends the link again or stops the sharing.
+const sharing = () => !!nav.active?.share?.active;
+function showSharing() {
+  const on = sharing();
+  $('shareLiveBtn').classList.toggle('sharing', on);
+  $('shareLiveBtn').querySelector('span').textContent = on ? 'Sharing live' : 'Share my run live';
+}
+// The run is over (ended, or left): the link is told, and shows "finished" from then on.
+function endSharing(n) {
+  if (!n.share?.active) return;
+  const v = n.navigator.view();
+  // The button says so once the link has been told (a run that goes on after its end, on the
+  // way back to the start, is not shared any more: it can be shared again, with a new link).
+  n.share.finish({ lat: n.lastFix?.lat, lon: n.lastFix?.lon, km: v.odometer / 1000, secs: v.elapsed / 1000 }).finally(showSharing);
+}
+function openShareAsk() {
+  const n = nav.active;
+  if (!n || n.demo) return;
+  const on = sharing();
+  const guest = !account.signedIn;
+  const first = (profile?.name || '').trim().split(/\s+/)[0] || '';
+  $('shareAskTitle').textContent = on ? 'This run is shared live' : 'Share this run live';
+  $('shareAskSub').textContent = guest
+    ? 'Sharing a run live needs an account, so that only you can show where you are. Sign up or log in from your profile before the run.'
+    : on
+      ? 'Whoever has the link sees where you are until you end the run.'
+      : 'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.';
+  $('shareAskNote').textContent = guest || on ? '' : first ? `You are shown as ${first}.` : 'No name is shown: your profile has none.';
+  $('shareAskCancel').textContent = guest ? 'Got it' : on ? 'Stop sharing' : 'Cancel';
+  $('shareAskCancel').classList.toggle('danger', on && !guest);
+  $('shareAskGo').hidden = guest;
+  $('shareAskGo').textContent = on ? 'Send the link again' : 'Send the link';
+  $('shareAskGo').disabled = false;
+  $('shareAskActions').classList.toggle('one', guest);
+  $('shareAsk').hidden = false;
+}
+// The link, handed to the phone's own share sheet (the runner picks the app and the person);
+// in a browser that has none, it is copied for pasting.
+async function sendShareLink(link) {
+  const text = tr('Follow my run live on RunTheTown');
+  try {
+    if (isNative()) { if (await nativeShareLink({ text, url: link })) return; }
+    else if (navigator.share) { await navigator.share({ text, url: link }); return; }
+  } catch (err) {
+    if (err?.name === 'AbortError' || /cancel/i.test(err?.message || '')) return; // the sheet was closed: the run stays shared, the card sends the link again
+  }
+  try { await navigator.clipboard.writeText(link); toast('Link copied. Paste it in a message.'); } catch { toast(link); }
+}
+$('shareLiveBtn').addEventListener('click', openShareAsk);
+$('shareAsk').addEventListener('click', (e) => { if (e.target === $('shareAsk')) $('shareAsk').hidden = true; });
+$('shareAskCancel').addEventListener('click', async () => {
+  const n = nav.active;
+  $('shareAsk').hidden = true;
+  if (!n?.share?.active) return;
+  await n.share.stop(); // erased from the server at once
+  showSharing();
+  toast('Sharing has stopped.');
+});
+$('shareAskGo').addEventListener('click', async () => {
+  const n = nav.active;
+  if (!n) return;
+  if (!n.share?.active) {
+    $('shareAskGo').disabled = true;
+    const share = new LiveShare({ account, onOver: () => { if (nav.active === n) { showSharing(); toast('Sharing has stopped.'); } } });
+    try {
+      await share.start({ name: profile?.name || '', route: n.route.latlngs, plannedKm: (n.route.distance || 0) / 1000 });
+    } catch {
+      $('shareAskGo').disabled = false;
+      toast('Sharing could not start. Check your connection and try again.', 'error');
+      return;
+    }
+    if (nav.active !== n) { share.stop(); return; } // the run was left meanwhile
+    n.share = share;
+    if (n.lastFix) { const v = n.navigator.view(); share.note({ lat: n.lastFix.lat, lon: n.lastFix.lon, km: v.odometer / 1000, secs: v.elapsed / 1000, state: n.navigator.paused ? 'paused' : 'running' }); }
+    showSharing();
+  }
+  $('shareAsk').hidden = true;
+  sendShareLink(n.share.link);
+});
+
+// The contact's side: the link opens the map on the run. The planned route in the run's
+// orange, the way run so far over it, the runner's dot; what is happening in the banner,
+// the distance and the time below, as on the run screen itself. Asked of the server every
+// few seconds while the run goes on.
+let watching = null;
+const WATCH_EVERY_MS = 10000;
+const WATCH_SLOW_MS = 60000; // a finished run changes no more: looked at now and then, until it is erased
+function watchSharedRun(id) {
+  const w = (watching = { id, follow: true, layer: glLayerGroup(), timer: null, drawn: false, failed: 0 });
+  document.body.classList.add('watching');
+  setView('app');
+  map.removeLayer(routeLayer);
+  w.layer.addTo(map);
+  $('liveView').hidden = false;
+  $('liveTitle').textContent = 'Opening the run…';
+  const look = async () => {
+    if (watching !== w) return;
+    let wait = WATCH_EVERY_MS;
+    try {
+      const run = await sharedRun(id);
+      if (watching !== w) return;
+      w.failed = 0;
+      drawSharedRun(w, run);
+      if (run.state === 'finished') wait = WATCH_SLOW_MS;
+    } catch (err) {
+      if (watching !== w) return;
+      if (err.status === 404) { $('liveView').classList.add('gone'); $('liveGone').hidden = false; return; } // over, or never was: nothing more to ask
+      if (++w.failed >= 2) $('liveSub').textContent = 'No connection. Trying again…';
+    }
+    w.timer = setTimeout(look, wait);
+  };
+  look();
+  // Back from another app or a locked screen: looked at at once, not at the next turn.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && watching === w && $('liveGone').hidden) { clearTimeout(w.timer); look(); } });
+}
+function drawSharedRun(w, run) {
+  const { state: how, agoSecs } = sharedRunStatus(run);
+  const name = run.name;
+  const mins = Math.max(2, Math.round(agoSecs / 60));
+  $('liveTitle').textContent = {
+    waiting: name ? `${name} is about to start` : 'The run is about to start',
+    running: name ? `${name} is running` : 'A runner is on a run',
+    paused: name ? `${name} has paused` : 'The runner has paused',
+    finished: name ? `${name} finished the run` : 'The run is finished',
+    silent: name ? `No word from ${name} for ${mins} minutes` : `No word from the runner for ${mins} minutes`,
+  }[how];
+  const ended = new Date(Date.now() - agoSecs * 1000).toLocaleTimeString(isHebrew() ? 'he-IL' : [], { hour: '2-digit', minute: '2-digit' });
+  $('liveSub').textContent = {
+    waiting: 'The map moves when the run begins.',
+    running: agoSecs < 10 ? 'Updated just now' : `Updated ${Math.round(agoSecs / 5) * 5} seconds ago`,
+    paused: agoSecs < 10 ? 'Updated just now' : `Updated ${Math.round(agoSecs / 5) * 5} seconds ago`,
+    finished: `Finished at ${ended}. This page closes two hours after the run.`,
+    silent: 'The phone may have no signal. The line shows the way run so far.',
+  }[how];
+  $('liveDot').className = `live-dot ${how}`;
+  $('liveDist').textContent = U.num(run.km * 1000, 2);
+  $('liveDistLabel').textContent = how === 'finished' ? `${U.unit} in all` : `${U.unit} so far`;
+  $('liveTime').textContent = fmtTime(run.secs * 1000);
+  $('livePlanned').textContent = run.plannedKm ? U.num(run.plannedKm * 1000, 1) : '–';
+  $('livePlannedLabel').textContent = `${U.unit} planned`;
+  $('liveProgress').style.width = `${run.plannedKm ? Math.min(100, (100 * run.km) / run.plannedKm) : 0}%`;
+  // The map: drawn again at each look (three lines and a dot).
+  w.layer.clearLayers();
+  if (run.route.length > 1) {
+    glPolyline(run.route, { color: runCasing(), weight: 11, opacity: 0.95, lineJoin: 'round' }).addTo(w.layer);
+    glPolyline(run.route, { color: SIGNAL, weight: 7, opacity: 1, lineJoin: 'round' }).addTo(w.layer);
+  }
+  if (run.trail.length > 1) glPolyline(run.trail, { color: DONE_GREY, weight: 7, opacity: 1, lineJoin: 'round' }).addTo(w.layer);
+  if (run.at) glMarker(run.at, { icon: glDivIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }), zIndexOffset: 1000, interactive: false }).addTo(w.layer);
+  const pad = { paddingTopLeft: [24, 130], paddingBottomRight: [24, $('liveView').querySelector('.nav-bottom').offsetHeight + 24] };
+  if (!w.drawn) {
+    // The first look: the whole route in view, or the runner when there is no route.
+    w.drawn = true;
+    const all = [...run.route, ...run.trail, ...(run.at ? [run.at] : [])];
+    if (all.length > 1) map.fitBounds(glBounds(all), pad);
+    else if (run.at) map.setView(run.at, 16);
+  } else if (w.follow && run.at && !map.inView(run.at, { top: pad.paddingTopLeft[1] + 20, bottom: pad.paddingBottomRight[1] + 20, side: 40 })) {
+    // The runner has neared the edge of what is shown: brought back to the middle of the part the panels leave free.
+    map.setView(run.at, map.getZoom(), { offset: [0, (pad.paddingTopLeft[1] - pad.paddingBottomRight[1]) / 2] });
+  }
+}
+$('liveRecenter').addEventListener('click', () => {
+  if (!watching) return;
+  watching.follow = true;
+  watching.drawn = false; // the next look frames the run again
+  $('liveRecenter').hidden = true;
+  clearTimeout(watching.timer);
+  sharedRun(watching.id).then((run) => drawSharedRun(watching, run), () => {});
+});
+// A run of one's own: the app itself, without the link.
+for (const id of ['liveOwn', 'liveGoneOpen']) $(id).addEventListener('click', () => { location.href = location.pathname; });
 
 // Leave the run screen (after the finish card, or when GPS is refused).
 function closeRun() {
@@ -2347,6 +2529,7 @@ function closeRun() {
   n.source?.stop();
   n.live?.end(liveState(n.navigator.view()));
   n.watch?.end(liveState(n.navigator.view()));
+  endSharing(n);
   setMapRotation(null);
   map.setPadding(null); // the whole map again: planning places things by its own measures
   clearInterval(n.timer);
@@ -2417,6 +2600,7 @@ $('navDemo').addEventListener('click', () => {
   $('navDemo').textContent = `DEMO \u00d7${n.rate}`;
 });
 map.on('dragstart', () => {
+  if (watching) { watching.follow = false; $('liveRecenter').hidden = false; return; } // looking around a shared run
   if (!nav.active) return;
   nav.active.follow = false;
   setMapRotation(null); // looking around is done north-up (a turned map would drag the wrong way)
@@ -2526,7 +2710,7 @@ function highlightNav(target) {
 // (an observer on their `hidden`), so no opening or closing code has to remember to call it.
 const LAYERS_OVER_ALL = ['countdown', 'photoViewer', 'cropAsk', 'photoAsk']; // above the pages
 const LAYERS_PAGES = [...document.querySelectorAll('.page')].map((p) => p.id).reverse(); // two pages can be open at once (a run's map over the run); the later one in the page is drawn on top
-const LAYERS_ASKS = ['reportAsk', 'lapsAsk', 'routeAsk', 'navFinish']; // under a page, over everything else
+const LAYERS_ASKS = ['shareAsk', 'liveGone', 'reportAsk', 'lapsAsk', 'routeAsk', 'navFinish']; // under a page, over everything else
 let topLayer = null;
 const layerBack = new Map(); // layer -> what had the focus before it opened
 function syncLayers() {
@@ -2679,7 +2863,7 @@ $('drawerBackdrop').addEventListener('click', () => openDrawer(false));
 $('termsBack').addEventListener('click', () => { $('terms').hidden = true; highlightNav(document.body.dataset.view === 'app' ? state.mode : null); });
 $('installBack').addEventListener('click', () => { $('install').hidden = true; highlightNav(document.body.dataset.view === 'app' ? state.mode : null); });
 installSetup();
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openDrawer(false); closeRouteAsk(); if (!$('lapsAsk').hidden) closeLapsAsk(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openDrawer(false); closeRouteAsk(); if (!$('lapsAsk').hidden) closeLapsAsk(); $('shareAsk').hidden = true; } });
 setMode('run');
 highlightNav(null); // the cover page is open: no menu item is "current" yet
 
@@ -3215,10 +3399,13 @@ refreshRailUser();
 // (with "Continue as a guest"); with no way on offer, or no answer yet, the runner is a guest
 // for this visit and goes straight on (the next open asks again). The server is given a moment
 // to say; a slow or absent answer never holds the runner up.
-openFromLink();
+// A link to a run shared live opens that run and nothing else: whoever follows a runner is
+// not asked to sign up first.
+const sharedId = shareIdIn(location.search);
+if (sharedId) watchSharedRun(sharedId); else openFromLink();
 const waysAsked = account.ways().then((ways) => { signWays = ways; });
 Promise.all([Promise.race([waysAsked, pause(1500)]), pause(400)]).then(() => {
-  if (!profile && !account.signedIn) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
+  if (!profile && !account.signedIn && !watching) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
 });
 // A late answer still counts for the profile page's offer to sign in.
 waysAsked.then(() => refreshAccountBox({ first: !$('profile').hidden && !$('profileSkip').hidden }));
@@ -3237,4 +3424,4 @@ syncLayers(); // whatever opened first (the welcome page, the profile, the cover
 window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
 
 // Arriving somewhere new: try to find the runner right away.
-if (!state.linkStart) locate({ quiet: true });
+if (!state.linkStart && !watching) locate({ quiet: true }); // whoever follows a shared run is not asked where they are

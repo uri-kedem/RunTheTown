@@ -718,6 +718,53 @@ const HE_TEXT = {
   'End run': 'סיים ריצה',
   'Tap again to end': 'הקש שוב לסיום',
   'Take me back to the start': 'קח אותי חזרה להתחלה',
+  "If you are signed in you can share a run live. Only when you choose to, and only for that run, RunTheTown's server then keeps your first name, the planned route, where you are and the line you have run, so that whoever has your link can follow the run on a map. Anyone who has the link can look, so send it only to people you trust. The server erases all of it two hours after the run ends, at once when you stop sharing, and after six hours without word from your phone. A run you do not share sends none of this.": 'אם התחברת, אפשר לשתף ריצה בשידור חי. רק כשבוחרים בכך, ורק לאותה ריצה, השרת של RunTheTown שומר את שמך הפרטי, את המסלול המתוכנן, את מיקומך ואת הקו שרצת, כדי שמי שמחזיק בקישור שלך יוכל לעקוב אחרי הריצה על מפה. כל מי שמחזיק בקישור יכול לצפות, ולכן כדאי לשלוח אותו רק לאנשים שסומכים עליהם. השרת מוחק את הכול שעתיים אחרי סיום הריצה, מיד כשמפסיקים לשתף, ואחרי שש שעות בלי עדכון מהטלפון. ריצה שלא שותפה אינה שולחת דבר מכל זה.',
+  // A run shared live: the runner's side.
+  'Share my run live': 'שתף את הריצה בשידור חי',
+  'Sharing live': 'משותפת בשידור חי',
+  'Share this run live': 'שיתוף הריצה בשידור חי',
+  'This run is shared live': 'הריצה משותפת בשידור חי',
+  'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'שלח קישור למישהו שאתה סומך עליו. מי שמחזיק בקישור רואה היכן אתה על המפה עד שתסיים את הריצה, ובמשך שעתיים לאחר מכן רואה שסיימת. אחר כך הכול נמחק.',
+  'Whoever has the link sees where you are until you end the run.': 'מי שמחזיק בקישור רואה היכן אתה עד שתסיים את הריצה.',
+  'Sharing a run live needs an account, so that only you can show where you are. Sign up or log in from your profile before the run.': 'שיתוף ריצה בשידור חי דורש חשבון, כדי שרק אתה תוכל להראות היכן אתה. הירשם או התחבר מהפרופיל לפני הריצה.',
+  'You are shown as {name}.': 'תוצג בשם {name} בדף שהקישור פותח.',
+  'No name is shown: your profile has none.': 'לא יוצג שם: בפרופיל שלך אין שם.',
+  'Send the link': 'שלח את הקישור',
+  'Send the link again': 'שלח שוב את הקישור',
+  'Stop sharing': 'הפסק לשתף',
+  'Got it': 'הבנתי',
+  'Follow my run live on RunTheTown': 'הריצה שלי בשידור חי, באפליקציית RunTheTown',
+  'Link copied. Paste it in a message.': 'הקישור הועתק. הדבק אותו בהודעה.',
+  'Sharing has stopped.': 'השיתוף הופסק.',
+  'Sharing could not start. Check your connection and try again.': 'השיתוף לא התחיל. בדוק את החיבור ונסה שוב.',
+  // A run shared live: what the contact sees. Hebrew without a gender for the runner.
+  'Opening the run…': 'פותח את הריצה…',
+  '{name} is about to start': 'הריצה של {name} עומדת להתחיל',
+  'The run is about to start': 'הריצה עומדת להתחיל',
+  '{name} is running': '{name} בריצה עכשיו',
+  'A runner is on a run': 'הריצה בעיצומה',
+  '{name} has paused': '{name} בהפסקה',
+  'The runner has paused': 'הריצה בהפסקה',
+  '{name} finished the run': 'הריצה של {name} הסתיימה',
+  'The run is finished': 'הריצה הסתיימה',
+  'No word from {name} for {n} minutes': 'כבר {n} דקות אין עדכון על {name}',
+  'No word from the runner for {n} minutes': 'כבר {n} דקות אין עדכון על הריצה',
+  'The map moves when the run begins.': 'המפה תזוז כשהריצה תתחיל.',
+  'Updated just now': 'עודכן הרגע',
+  'Updated {n} seconds ago': 'עודכן לפני {n} שניות',
+  'Finished at {time}. This page closes two hours after the run.': 'הסתיימה בשעה {time}. הדף הזה נסגר שעתיים אחרי הריצה.',
+  'The phone may have no signal. The line shows the way run so far.': 'ייתכן שלטלפון אין קליטה. הקו מראה את הדרך שנעשתה עד כה.',
+  'No connection. Trying again…': 'אין חיבור. מנסה שוב…',
+  'km so far': 'ק"מ עד כה',
+  'mi so far': 'מייל עד כה',
+  'km in all': 'ק"מ בסך הכול',
+  'mi in all': 'מייל בסך הכול',
+  'km planned': 'ק"מ מתוכננים',
+  'mi planned': 'מייל מתוכננים',
+  'Plan a run of your own': 'תכנן ריצה משלך',
+  'This run is no longer shared': 'הריצה הזאת כבר לא משותפת',
+  'A shared run is shown until two hours after it ends, or until the runner stops sharing.': 'ריצה משותפת מוצגת עד שעתיים אחרי סיומה, או עד שהרץ מפסיק לשתף.',
+  'Open RunTheTown': 'פתח את RunTheTown',
   'Tap again to head back now': 'הקש שוב כדי לחזור עכשיו',
   'Something wrong here? Report it': 'משהו לא בסדר כאן? דווח',
   'Tap to change the demo speed': 'הקש כדי לשנות את מהירות ההדגמה',
@@ -9638,6 +9685,183 @@ class Account {
   }
 }
 
+// ---- liveshare.js ----
+// A run shared live, the app's side (the server's is server/live.js, which says what Uri
+// decided on Dec 6, 2026): the runner sends a link, and whoever opens it sees the run.
+//
+// Two halves. `LiveShare` is the runner's: it opens the share, then reports where the
+// runner is every few seconds for as long as the run lasts, and says when it ends. The
+// rest is the contact's: `sharedRun` reads what a link shows, and `sharedRunStatus` says
+// how to word it. Nothing here runs unless a signed-in runner chose to share that run.
+
+
+
+
+/** Where the link leads: the website, which shows the run in the app's own map. */
+const SHARE_SITE = 'https://runthetown.app/';
+// How often the runner's position is reported, and the least a point of the line run adds.
+const SHARE_EVERY_MS = 15000;
+const SHARE_POINT_M = 8;
+// After a report that did not get through, the next one is tried this soon.
+const SHARE_RETRY_MS = 5000;
+// The most points sent in one report (the server takes no more), and kept waiting while
+// the phone has no connection (a long tunnel: the line is thinned, not lost).
+const SHARE_REPORT_POINTS = 60;
+const SHARE_WAITING_POINTS = 900;
+/** A running runner not heard from for this long is shown as "last seen", not as running. */
+const SHARE_SILENT_S = 90;
+
+/** The link a contact opens for the share `id`. */
+const shareLink = (id, site = SHARE_SITE) => `${site}?live=${encodeURIComponent(id)}`;
+/** The share id in a page address ("?live=…"), or '' when it has none. */
+function shareIdIn(search) {
+  const id = new URLSearchParams(search || '').get('live') || '';
+  return /^[A-Za-z0-9_-]{20,40}$/.test(id) ? id : '';
+}
+
+/**
+ * One run being shared. `account` is the signed-in Account (its `api` talks to the server);
+ * `onOver(why)` is called when the server no longer takes reports for this share ('gone':
+ * it was erased or a newer share took its place; 'signedout').
+ */
+class LiveShare {
+  constructor({ account, now = () => Date.now(), every = SHARE_EVERY_MS, onOver = () => {} }) {
+    this.account = account;
+    this.now = now;
+    this.every = every;
+    this.onOver = onOver;
+    this.id = '';
+    this.waiting = []; // points of the line run not yet reported
+    this.reported = null; // the last point the server has
+    this.last = null; // the latest { lat, lon, km, secs, state }
+    this.sentAt = 0;
+    this.sentState = '';
+    this.sending = null;
+    this.over = false;
+  }
+
+  /** Is this run being shared right now? */
+  get active() { return !!this.id && !this.over; }
+  get link() { return this.id ? shareLink(this.id) : ''; }
+
+  /**
+   * Opens the share and returns its link. `name`: the runner's name as in the profile (the
+   * server keeps the first name); `route`: the planned line, [[lat, lon], ...]. Throws the
+   * account's error when it cannot be opened (not signed in, no connection).
+   */
+  async start({ name = '', route = [], plannedKm = 0 } = {}) {
+    const answer = await this.account.api('POST', '/account/live', { name, route: route.map((p) => [p[0], p[1]]), plannedKm });
+    this.id = answer.id;
+    this.over = false;
+    this.waiting = [];
+    this.sentAt = 0;
+    this.sentState = '';
+    return this.link;
+  }
+
+  /**
+   * Where the runner is now: called at every position and every second of the run. A report
+   * goes to the server when one is due (every few seconds, and at once when the run is
+   * paused, goes on or ends). Returns the promise of the report under way, or null.
+   */
+  note({ lat, lon, km = 0, secs = 0, state = 'running' } = {}) {
+    if (!this.active) return null;
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      const tail = this.waiting[this.waiting.length - 1] || this.reported;
+      if (!tail || haversine(tail[0], tail[1], lat, lon) >= SHARE_POINT_M) {
+        this.waiting.push([lat, lon]);
+        // No connection for a long while: every second waiting point is let go, the shape stays.
+        if (this.waiting.length > SHARE_WAITING_POINTS) this.waiting = this.waiting.filter((_, i) => i % 2 === 0 || i === this.waiting.length - 1);
+      }
+      this.last = { ...(this.last || {}), lat, lon };
+    }
+    this.last = { ...(this.last || {}), km, secs, state };
+    const due = this.now() - this.sentAt >= this.every || state !== this.sentState || this.waiting.length > SHARE_REPORT_POINTS;
+    return due ? this.report() : this.sending;
+  }
+
+  // One report at a time; what could not be sent waits for the next.
+  report() {
+    if (this.sending || !this.active || !this.last) return this.sending;
+    const pts = this.waiting.slice(0, SHARE_REPORT_POINTS);
+    const what = { ...this.last, pts };
+    this.sentAt = this.now();
+    this.sending = this.account.api('PUT', `/account/live/${this.id}`, what).then(() => {
+      this.waiting = this.waiting.slice(pts.length);
+      if (pts.length) this.reported = pts[pts.length - 1];
+      this.sentState = what.state;
+      if (what.state === 'finished') this.over = true;
+      return true;
+    }, (err) => {
+      // The server has no such share any more, or no longer knows this phone: it is over.
+      if (err?.status === 404 || err?.status === 401) { this.over = true; this.onOver(err.status === 401 ? 'signedout' : 'gone'); }
+      // Anything else (no connection, a busy server): the next report carries it, and that
+      // one comes sooner than usual, so the link catches up soon after the phone is in reach.
+      this.sentAt = this.now() - this.every + SHARE_RETRY_MS;
+      return false;
+    }).finally(() => { this.sending = null; });
+    return this.sending;
+  }
+
+  /**
+   * The run has ended: the link then says "finished" (for two hours, then the server erases
+   * it). Tried a few times, a moment apart, since the phone may be between networks.
+   */
+  async finish(at = {}, { tries = 4, pause = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+    if (!this.active) return false;
+    this.last = { ...(this.last || {}), ...at, state: 'finished' };
+    for (let n = 0; n < tries && this.active; n++) {
+      if (this.sending) await this.sending;
+      if (!this.active) break;
+      if (await this.report()) break;
+      if (n < tries - 1) await pause(2000);
+    }
+    const done = this.over;
+    this.over = true; // whatever happened, this phone reports no more
+    return done;
+  }
+
+  /** The runner stops sharing: the server erases the run at once and the link stops. */
+  async stop() {
+    if (!this.id) return;
+    const id = this.id;
+    this.over = true;
+    try { await this.account.api('DELETE', `/account/live/${id}`); } catch { /* the server erases a silent share by itself */ }
+  }
+}
+
+/**
+ * What a link shows, from the server: { name, state, started, updated, ended, now, at,
+ * km, secs, plannedKm, route, trail }. Throws an error with `status` 404 for a link that
+ * is over or never was, 0 when the server could not be reached.
+ */
+async function sharedRun(id, { fetchImpl = (...a) => globalThis.fetch(...a), server = PROXY } = {}) {
+  let res;
+  try {
+    res = await fetchImpl(`${server}/live/${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+  } catch {
+    throw Object.assign(new Error('offline'), { status: 0 });
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || 'failed'), { status: res.status });
+  return data;
+}
+
+/**
+ * How a shared run stands, for the words on the page: { state, agoSecs } with state
+ * 'waiting' (shared, no position yet), 'running', 'paused', 'finished', or 'silent' (it
+ * should be running and has not been heard from for a while: a phone with no signal, or a
+ * browser whose screen went off). `agoSecs`: how long ago the runner was last heard from,
+ * by the server's own clock (the viewer's may be wrong).
+ */
+function sharedRunStatus(run) {
+  const agoSecs = Math.max(0, Math.round(((run.now || 0) - (run.updated || 0)) / 1000));
+  if (run.state === 'finished') return { state: 'finished', agoSecs: Math.max(0, Math.round(((run.now || 0) - (run.ended || run.updated || 0)) / 1000)) };
+  if (!run.at) return { state: agoSecs > SHARE_SILENT_S ? 'silent' : 'waiting', agoSecs };
+  if (agoSecs > SHARE_SILENT_S) return { state: 'silent', agoSecs };
+  return { state: run.state === 'paused' ? 'paused' : 'running', agoSecs };
+}
+
 // ---- native.js ----
 // The native shell (Capacitor, iPhone first). The same web app runs inside the app; these
 // adapters replace the browser pieces that a web page cannot do well on a phone:
@@ -9849,6 +10073,14 @@ async function nativeShare({ dataUrl, fileName, text }) {
   const base64 = dataUrl.split(',')[1];
   const { uri } = await fs.writeFile({ path: fileName, data: base64, directory: 'CACHE' });
   await share.share({ text, files: [uri] });
+  return true;
+}
+
+/** The phone's share sheet with a line of text and a link (a run shared live). False when it could not open. */
+async function nativeShareLink({ text, url }) {
+  const share = plugin('Share');
+  if (!share) return false;
+  await share.share({ text, url });
   return true;
 }
 
@@ -10294,6 +10526,9 @@ function glCreateMap(id, { zoomControl = false, attributionControl = true, dark 
     getZoom() { return (m._zoomTarget ?? m._gl.getZoom()) + ZOOM_SHIFT; },
     getCenter() { const c = m._gl.getCenter(); return { lat: c.lat, lng: c.lng }; },
     getSize() { return { x: el.clientWidth, y: el.clientHeight }; },
+    // Is a point within what the map shows, that many pixels in from its edges? (The app's
+    // panels cover the top and the bottom of the map.)
+    inView(ll, { top = 0, bottom = 0, side = 0 } = {}) { const q = m._gl.project(toLngLat(ll)); return q.x > side && q.x < el.clientWidth - side && q.y > top && q.y < el.clientHeight - bottom; },
     invalidateSize() { m._gl.resize(); return m; },
     fitBounds(b, { paddingTopLeft = [20, 20], paddingBottomRight = [20, 20], padding = null, animate = true } = {}) {
       const pad = padding != null ? { top: padding[1] ?? padding, bottom: padding[1] ?? padding, left: padding[0] ?? padding, right: padding[0] ?? padding } : { top: paddingTopLeft[1], left: paddingTopLeft[0], bottom: paddingBottomRight[1], right: paddingBottomRight[0] };
@@ -10420,6 +10655,7 @@ function glSnapshot(pts, { width = 640, height = 400, pad = 36, dark = false, ti
 
 // ---- app.js ----
 // UI: map, start point, preferences and route results.
+
 
 
 
@@ -12309,6 +12545,8 @@ async function startRun({ demo }) {
   $('navDemo').textContent = `DEMO ×${n.rate}`;
   $('navCaption').textContent = '';
   setPaused(false);
+  $('shareLiveBtn').hidden = demo; // a demo run goes nowhere: there is nothing to follow
+  showSharing();
   map.removeLayer(routeLayer);
   navLayer.clearLayers().addTo(map);
   n.lines = [
@@ -12359,6 +12597,7 @@ async function startRun({ demo }) {
     if (!demo && (fix.accuracy == null || fix.accuracy <= 60)) n.track.push([fix.lat, fix.lon, Math.round((Date.now() - Date.parse(n.startedAt)) / 1000)]);
     const v = n.navigator.update(fix);
     render(v);
+    n.share?.note({ lat: fix.lat, lon: fix.lon, km: v.odometer / 1000, secs: v.elapsed / 1000, state: 'running' });
     if (v.offRoute && !demo) maybeReroute(n, fix);
   };
   if (demo) {
@@ -12387,6 +12626,8 @@ async function startRun({ demo }) {
     n.navigator.tick();
     $('statTime').textContent = fmtTime(n.navigator.elapsed);
     if (n.live || n.watch) { const ls = liveState(n.navigator.view()); n.live?.update(ls); n.watch?.update(ls); } // the clock runs even between GPS fixes
+    // A run shared live: the link is told of a pause, and that the run goes on, within a second.
+    if (n.share?.active && !n.navigator.finished) { const v = n.navigator.view(); n.share.note({ km: v.odometer / 1000, secs: v.elapsed / 1000, state: n.navigator.paused ? 'paused' : 'running' }); }
   }, 1000);
 }
 
@@ -12758,8 +12999,184 @@ function endRun() {
   n.navigator.finish();
   n.live?.end(liveState(n.navigator.view()));
   n.watch?.end(liveState(n.navigator.view()));
+  endSharing(n);
   showFinish();
 }
+
+// ---------- A run shared live (liveshare.js; the server's side, and Uri's decisions, in server/live.js) ----------
+// The runner's side: one quiet button on the run screen. It opens a card that says what the
+// link shows and for how long, before anything leaves the phone; while the run is shared the
+// same button says so, and its card sends the link again or stops the sharing.
+const sharing = () => !!nav.active?.share?.active;
+function showSharing() {
+  const on = sharing();
+  $('shareLiveBtn').classList.toggle('sharing', on);
+  $('shareLiveBtn').querySelector('span').textContent = on ? 'Sharing live' : 'Share my run live';
+}
+// The run is over (ended, or left): the link is told, and shows "finished" from then on.
+function endSharing(n) {
+  if (!n.share?.active) return;
+  const v = n.navigator.view();
+  // The button says so once the link has been told (a run that goes on after its end, on the
+  // way back to the start, is not shared any more: it can be shared again, with a new link).
+  n.share.finish({ lat: n.lastFix?.lat, lon: n.lastFix?.lon, km: v.odometer / 1000, secs: v.elapsed / 1000 }).finally(showSharing);
+}
+function openShareAsk() {
+  const n = nav.active;
+  if (!n || n.demo) return;
+  const on = sharing();
+  const guest = !account.signedIn;
+  const first = (profile?.name || '').trim().split(/\s+/)[0] || '';
+  $('shareAskTitle').textContent = on ? 'This run is shared live' : 'Share this run live';
+  $('shareAskSub').textContent = guest
+    ? 'Sharing a run live needs an account, so that only you can show where you are. Sign up or log in from your profile before the run.'
+    : on
+      ? 'Whoever has the link sees where you are until you end the run.'
+      : 'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.';
+  $('shareAskNote').textContent = guest || on ? '' : first ? `You are shown as ${first}.` : 'No name is shown: your profile has none.';
+  $('shareAskCancel').textContent = guest ? 'Got it' : on ? 'Stop sharing' : 'Cancel';
+  $('shareAskCancel').classList.toggle('danger', on && !guest);
+  $('shareAskGo').hidden = guest;
+  $('shareAskGo').textContent = on ? 'Send the link again' : 'Send the link';
+  $('shareAskGo').disabled = false;
+  $('shareAskActions').classList.toggle('one', guest);
+  $('shareAsk').hidden = false;
+}
+// The link, handed to the phone's own share sheet (the runner picks the app and the person);
+// in a browser that has none, it is copied for pasting.
+async function sendShareLink(link) {
+  const text = tr('Follow my run live on RunTheTown');
+  try {
+    if (isNative()) { if (await nativeShareLink({ text, url: link })) return; }
+    else if (navigator.share) { await navigator.share({ text, url: link }); return; }
+  } catch (err) {
+    if (err?.name === 'AbortError' || /cancel/i.test(err?.message || '')) return; // the sheet was closed: the run stays shared, the card sends the link again
+  }
+  try { await navigator.clipboard.writeText(link); toast('Link copied. Paste it in a message.'); } catch { toast(link); }
+}
+$('shareLiveBtn').addEventListener('click', openShareAsk);
+$('shareAsk').addEventListener('click', (e) => { if (e.target === $('shareAsk')) $('shareAsk').hidden = true; });
+$('shareAskCancel').addEventListener('click', async () => {
+  const n = nav.active;
+  $('shareAsk').hidden = true;
+  if (!n?.share?.active) return;
+  await n.share.stop(); // erased from the server at once
+  showSharing();
+  toast('Sharing has stopped.');
+});
+$('shareAskGo').addEventListener('click', async () => {
+  const n = nav.active;
+  if (!n) return;
+  if (!n.share?.active) {
+    $('shareAskGo').disabled = true;
+    const share = new LiveShare({ account, onOver: () => { if (nav.active === n) { showSharing(); toast('Sharing has stopped.'); } } });
+    try {
+      await share.start({ name: profile?.name || '', route: n.route.latlngs, plannedKm: (n.route.distance || 0) / 1000 });
+    } catch {
+      $('shareAskGo').disabled = false;
+      toast('Sharing could not start. Check your connection and try again.', 'error');
+      return;
+    }
+    if (nav.active !== n) { share.stop(); return; } // the run was left meanwhile
+    n.share = share;
+    if (n.lastFix) { const v = n.navigator.view(); share.note({ lat: n.lastFix.lat, lon: n.lastFix.lon, km: v.odometer / 1000, secs: v.elapsed / 1000, state: n.navigator.paused ? 'paused' : 'running' }); }
+    showSharing();
+  }
+  $('shareAsk').hidden = true;
+  sendShareLink(n.share.link);
+});
+
+// The contact's side: the link opens the map on the run. The planned route in the run's
+// orange, the way run so far over it, the runner's dot; what is happening in the banner,
+// the distance and the time below, as on the run screen itself. Asked of the server every
+// few seconds while the run goes on.
+let watching = null;
+const WATCH_EVERY_MS = 10000;
+const WATCH_SLOW_MS = 60000; // a finished run changes no more: looked at now and then, until it is erased
+function watchSharedRun(id) {
+  const w = (watching = { id, follow: true, layer: glLayerGroup(), timer: null, drawn: false, failed: 0 });
+  document.body.classList.add('watching');
+  setView('app');
+  map.removeLayer(routeLayer);
+  w.layer.addTo(map);
+  $('liveView').hidden = false;
+  $('liveTitle').textContent = 'Opening the run…';
+  const look = async () => {
+    if (watching !== w) return;
+    let wait = WATCH_EVERY_MS;
+    try {
+      const run = await sharedRun(id);
+      if (watching !== w) return;
+      w.failed = 0;
+      drawSharedRun(w, run);
+      if (run.state === 'finished') wait = WATCH_SLOW_MS;
+    } catch (err) {
+      if (watching !== w) return;
+      if (err.status === 404) { $('liveView').classList.add('gone'); $('liveGone').hidden = false; return; } // over, or never was: nothing more to ask
+      if (++w.failed >= 2) $('liveSub').textContent = 'No connection. Trying again…';
+    }
+    w.timer = setTimeout(look, wait);
+  };
+  look();
+  // Back from another app or a locked screen: looked at at once, not at the next turn.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && watching === w && $('liveGone').hidden) { clearTimeout(w.timer); look(); } });
+}
+function drawSharedRun(w, run) {
+  const { state: how, agoSecs } = sharedRunStatus(run);
+  const name = run.name;
+  const mins = Math.max(2, Math.round(agoSecs / 60));
+  $('liveTitle').textContent = {
+    waiting: name ? `${name} is about to start` : 'The run is about to start',
+    running: name ? `${name} is running` : 'A runner is on a run',
+    paused: name ? `${name} has paused` : 'The runner has paused',
+    finished: name ? `${name} finished the run` : 'The run is finished',
+    silent: name ? `No word from ${name} for ${mins} minutes` : `No word from the runner for ${mins} minutes`,
+  }[how];
+  const ended = new Date(Date.now() - agoSecs * 1000).toLocaleTimeString(isHebrew() ? 'he-IL' : [], { hour: '2-digit', minute: '2-digit' });
+  $('liveSub').textContent = {
+    waiting: 'The map moves when the run begins.',
+    running: agoSecs < 10 ? 'Updated just now' : `Updated ${Math.round(agoSecs / 5) * 5} seconds ago`,
+    paused: agoSecs < 10 ? 'Updated just now' : `Updated ${Math.round(agoSecs / 5) * 5} seconds ago`,
+    finished: `Finished at ${ended}. This page closes two hours after the run.`,
+    silent: 'The phone may have no signal. The line shows the way run so far.',
+  }[how];
+  $('liveDot').className = `live-dot ${how}`;
+  $('liveDist').textContent = U.num(run.km * 1000, 2);
+  $('liveDistLabel').textContent = how === 'finished' ? `${U.unit} in all` : `${U.unit} so far`;
+  $('liveTime').textContent = fmtTime(run.secs * 1000);
+  $('livePlanned').textContent = run.plannedKm ? U.num(run.plannedKm * 1000, 1) : '–';
+  $('livePlannedLabel').textContent = `${U.unit} planned`;
+  $('liveProgress').style.width = `${run.plannedKm ? Math.min(100, (100 * run.km) / run.plannedKm) : 0}%`;
+  // The map: drawn again at each look (three lines and a dot).
+  w.layer.clearLayers();
+  if (run.route.length > 1) {
+    glPolyline(run.route, { color: runCasing(), weight: 11, opacity: 0.95, lineJoin: 'round' }).addTo(w.layer);
+    glPolyline(run.route, { color: SIGNAL, weight: 7, opacity: 1, lineJoin: 'round' }).addTo(w.layer);
+  }
+  if (run.trail.length > 1) glPolyline(run.trail, { color: DONE_GREY, weight: 7, opacity: 1, lineJoin: 'round' }).addTo(w.layer);
+  if (run.at) glMarker(run.at, { icon: glDivIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }), zIndexOffset: 1000, interactive: false }).addTo(w.layer);
+  const pad = { paddingTopLeft: [24, 130], paddingBottomRight: [24, $('liveView').querySelector('.nav-bottom').offsetHeight + 24] };
+  if (!w.drawn) {
+    // The first look: the whole route in view, or the runner when there is no route.
+    w.drawn = true;
+    const all = [...run.route, ...run.trail, ...(run.at ? [run.at] : [])];
+    if (all.length > 1) map.fitBounds(glBounds(all), pad);
+    else if (run.at) map.setView(run.at, 16);
+  } else if (w.follow && run.at && !map.inView(run.at, { top: pad.paddingTopLeft[1] + 20, bottom: pad.paddingBottomRight[1] + 20, side: 40 })) {
+    // The runner has neared the edge of what is shown: brought back to the middle of the part the panels leave free.
+    map.setView(run.at, map.getZoom(), { offset: [0, (pad.paddingTopLeft[1] - pad.paddingBottomRight[1]) / 2] });
+  }
+}
+$('liveRecenter').addEventListener('click', () => {
+  if (!watching) return;
+  watching.follow = true;
+  watching.drawn = false; // the next look frames the run again
+  $('liveRecenter').hidden = true;
+  clearTimeout(watching.timer);
+  sharedRun(watching.id).then((run) => drawSharedRun(watching, run), () => {});
+});
+// A run of one's own: the app itself, without the link.
+for (const id of ['liveOwn', 'liveGoneOpen']) $(id).addEventListener('click', () => { location.href = location.pathname; });
 
 // Leave the run screen (after the finish card, or when GPS is refused).
 function closeRun() {
@@ -12768,6 +13185,7 @@ function closeRun() {
   n.source?.stop();
   n.live?.end(liveState(n.navigator.view()));
   n.watch?.end(liveState(n.navigator.view()));
+  endSharing(n);
   setMapRotation(null);
   map.setPadding(null); // the whole map again: planning places things by its own measures
   clearInterval(n.timer);
@@ -12838,6 +13256,7 @@ $('navDemo').addEventListener('click', () => {
   $('navDemo').textContent = `DEMO \u00d7${n.rate}`;
 });
 map.on('dragstart', () => {
+  if (watching) { watching.follow = false; $('liveRecenter').hidden = false; return; } // looking around a shared run
   if (!nav.active) return;
   nav.active.follow = false;
   setMapRotation(null); // looking around is done north-up (a turned map would drag the wrong way)
@@ -12947,7 +13366,7 @@ function highlightNav(target) {
 // (an observer on their `hidden`), so no opening or closing code has to remember to call it.
 const LAYERS_OVER_ALL = ['countdown', 'photoViewer', 'cropAsk', 'photoAsk']; // above the pages
 const LAYERS_PAGES = [...document.querySelectorAll('.page')].map((p) => p.id).reverse(); // two pages can be open at once (a run's map over the run); the later one in the page is drawn on top
-const LAYERS_ASKS = ['reportAsk', 'lapsAsk', 'routeAsk', 'navFinish']; // under a page, over everything else
+const LAYERS_ASKS = ['shareAsk', 'liveGone', 'reportAsk', 'lapsAsk', 'routeAsk', 'navFinish']; // under a page, over everything else
 let topLayer = null;
 const layerBack = new Map(); // layer -> what had the focus before it opened
 function syncLayers() {
@@ -13100,7 +13519,7 @@ $('drawerBackdrop').addEventListener('click', () => openDrawer(false));
 $('termsBack').addEventListener('click', () => { $('terms').hidden = true; highlightNav(document.body.dataset.view === 'app' ? state.mode : null); });
 $('installBack').addEventListener('click', () => { $('install').hidden = true; highlightNav(document.body.dataset.view === 'app' ? state.mode : null); });
 installSetup();
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openDrawer(false); closeRouteAsk(); if (!$('lapsAsk').hidden) closeLapsAsk(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openDrawer(false); closeRouteAsk(); if (!$('lapsAsk').hidden) closeLapsAsk(); $('shareAsk').hidden = true; } });
 setMode('run');
 highlightNav(null); // the cover page is open: no menu item is "current" yet
 
@@ -13636,10 +14055,13 @@ refreshRailUser();
 // (with "Continue as a guest"); with no way on offer, or no answer yet, the runner is a guest
 // for this visit and goes straight on (the next open asks again). The server is given a moment
 // to say; a slow or absent answer never holds the runner up.
-openFromLink();
+// A link to a run shared live opens that run and nothing else: whoever follows a runner is
+// not asked to sign up first.
+const sharedId = shareIdIn(location.search);
+if (sharedId) watchSharedRun(sharedId); else openFromLink();
 const waysAsked = account.ways().then((ways) => { signWays = ways; });
 Promise.all([Promise.race([waysAsked, pause(1500)]), pause(400)]).then(() => {
-  if (!profile && !account.signedIn) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
+  if (!profile && !account.signedIn && !watching) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
 });
 // A late answer still counts for the profile page's offer to sign in.
 waysAsked.then(() => refreshAccountBox({ first: !$('profile').hidden && !$('profileSkip').hidden }));
@@ -13658,6 +14080,6 @@ syncLayers(); // whatever opened first (the welcome page, the profile, the cover
 window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
 
 // Arriving somewhere new: try to find the runner right away.
-if (!state.linkStart) locate({ quiet: true });
+if (!state.linkStart && !watching) locate({ quiet: true }); // whoever follows a shared run is not asked where they are
 
 })();

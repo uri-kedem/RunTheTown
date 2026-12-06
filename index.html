@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111315" />
     <title>RunTheTown</title>
     <link rel="icon" type="image/png" href="img/favicon.e34a6874.png" />
-    <link rel="manifest" href="manifest.webmanifest?v=f0cf4b10" />
+    <link rel="manifest" href="manifest.webmanifest?v=0f90b812" />
     <!-- Installed-app (PWA) settings for iPhone: full screen, dark status bar, home-screen icon -->
     <link rel="apple-touch-icon" href="img/icon-180.1901e532.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RunTheTown" />
     <link rel="stylesheet" href="js/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="css/style.css?v=f0cf4b10" />
+    <link rel="stylesheet" href="css/style.css?v=0f90b812" />
   </head>
   <body data-view="home">
     <!-- Artwork lives in img/: logo.png / logo-white.png (the full logo), mark.png / mark-white.png (the R with the runner: Running mode),
@@ -45,7 +45,7 @@
       <button type="button" class="rail-item" data-nav="settings">
         <img class="ic mark" src="img/settings-outline.275165ab.png" alt="" /><span>Settings</span>
       </button>
-      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="f0cf4b10">f0cf4b10</span></div>
+      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="0f90b812">0f90b812</span></div>
     </nav>
 
     <!-- Cover page -->
@@ -118,6 +118,7 @@
         <p>Signing in is optional, and the app works fully without it. As a guest, your name and photo, and every run in your journal (distance, time, the route, the GPS track and a picture of it) are stored only on this device, and none of it is sent to us. In the iPhone app a run you keep is also saved to Apple Health when you allow it, and shown on your Apple Watch when you use one. Delete a run from its page, export them all as a file, or delete the app to remove everything. Downloaded map pieces, elevation data and place details are cached for up to 14 days so a city loads faster the next time.</p>
         <h2>If you sign in</h2>
         <p>You can sign in with Apple, with Google, or with a code sent to your e-mail address; there is no password. Your account then keeps, on RunTheTown's own server at Cloudflare: your e-mail address, the name and photo of your profile, and the runs in your journal (distance, time, the route and the GPS track, without the map picture). It is kept so that your runs are backed up and appear on your other devices, and for nothing else: it is not shared, not sold and not used for advertising. When you sign in with Apple or Google we receive from them your e-mail address, your name and their identifier for you, and never your password. Settings and routes downloaded for later stay on the device. &quot;Delete my account&quot; on the profile page removes the account and everything in it from the server at once. Signing out leaves the account as it is and leaves your runs on the device.</p>
+        <p>If you are signed in you can share a run live. Only when you choose to, and only for that run, RunTheTown's server then keeps your first name, the planned route, where you are and the line you have run, so that whoever has your link can follow the run on a map. Anyone who has the link can look, so send it only to people you trust. The server erases all of it two hours after the run ends, at once when you stop sharing, and after six hours without word from your phone. A run you do not share sends none of this.</p>
         <h2>No tracking</h2>
         <p>No analytics, no advertising and no tracking of any kind. "Report a problem" opens your own e-mail app with a message to us; it is only sent if you press send.</p>
         <h2>Services used</h2>
@@ -541,7 +542,7 @@
           <button type="button" id="endBtn" class="danger"><span>End run</span></button>
         </div>
         <div class="nav-note" id="navNote"></div>
-        <div class="nav-foot"><button type="button" class="link" id="homeBtn">Take me back to the start</button><button type="button" class="link" id="reportRunBtn" hidden>Something wrong here? Report it</button></div>
+        <div class="nav-foot"><button type="button" class="link" id="homeBtn">Take me back to the start</button><button type="button" class="link" id="shareLiveBtn" aria-haspopup="dialog"><i class="share-mark" aria-hidden="true"></i><span>Share my run live</span></button><button type="button" class="link" id="reportRunBtn" hidden>Something wrong here? Report it</button></div>
       </div>
       <div class="nav-finish" id="navFinish" role="dialog" aria-modal="true" aria-labelledby="finishTitle" tabindex="-1" hidden>
         <div class="finish-card">
@@ -557,6 +558,51 @@
           <button type="button" class="link danger" id="finishDelete">Delete run</button>
           <button type="button" class="primary" id="finishDone" hidden>Done</button>
           <button type="button" class="link" id="finishShare" hidden>Share this run</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- A run shared live: what the runner is told before the link goes out, and how to stop -->
+    <div class="ask" id="shareAsk" role="dialog" aria-modal="true" aria-labelledby="shareAskTitle" tabindex="-1" hidden>
+      <div class="ask-card">
+        <div class="ask-title" id="shareAskTitle">Share this run live</div>
+        <div class="ask-sub" id="shareAskSub"></div>
+        <div class="ask-note" id="shareAskNote"></div>
+        <div class="ask-actions" id="shareAskActions">
+          <button type="button" class="ghost" id="shareAskCancel">Cancel</button>
+          <button type="button" class="primary" id="shareAskGo">Send the link</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- A shared run, as whoever opens its link sees it: what is happening on top, the numbers below -->
+    <div class="nav live" id="liveView" hidden>
+      <div class="nav-top">
+        <div class="nav-banner live-banner">
+          <div class="live-dot" id="liveDot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></div>
+          <div class="nav-main">
+            <div class="nav-text" id="liveTitle" aria-live="polite"></div>
+            <div class="live-sub" id="liveSub"></div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="recenter" id="liveRecenter" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 21l8-4 8 4z" /></svg>Re-center
+      </button>
+      <div class="nav-bottom">
+        <div class="nav-progress"><i id="liveProgress"></i></div>
+        <div class="nav-hero" role="text"><b id="liveDist">0.00</b><span id="liveDistLabel">km so far</span></div>
+        <div class="nav-stats two">
+          <div role="text"><b id="liveTime">0:00</b><span>time</span></div>
+          <div role="text"><b id="livePlanned">–</b><span id="livePlannedLabel">km planned</span></div>
+        </div>
+        <div class="nav-foot"><button type="button" class="link" id="liveOwn">Plan a run of your own</button></div>
+      </div>
+      <div class="nav-finish" id="liveGone" role="dialog" aria-modal="true" aria-labelledby="liveGoneTitle" tabindex="-1" hidden>
+        <div class="finish-card">
+          <div class="finish-title" id="liveGoneTitle">This run is no longer shared</div>
+          <div class="finish-sub">A shared run is shown until two hours after it ends, or until the runner stops sharing.</div>
+          <button type="button" class="primary" id="liveGoneOpen">Open RunTheTown</button>
         </div>
       </div>
     </div>
@@ -641,6 +687,6 @@
 
     <script src="js/vendor/maplibre-gl.js"></script>
     <script src="js/vendor/capacitor.js"></script>
-    <script src="js/bundle.js?v=f0cf4b10"></script>
+    <script src="js/bundle.js?v=0f90b812"></script>
   </body>
 </html>

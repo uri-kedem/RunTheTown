@@ -77,3 +77,24 @@ CREATE TABLE IF NOT EXISTS watch (
   alarmed INTEGER NOT NULL DEFAULT 0,
   checked INTEGER NOT NULL DEFAULT 0
 );
+
+-- A run shared live (live.js): one row while a signed-in runner shares a run by a link. The
+-- first name, the planned route, where the runner is, the line run so far. Erased two hours
+-- after the run ends, at once when the runner stops sharing, and after six hours of silence.
+CREATE TABLE IF NOT EXISTS live (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  name TEXT,
+  started INTEGER NOT NULL,
+  updated INTEGER NOT NULL,
+  ended INTEGER NOT NULL DEFAULT 0,
+  state TEXT NOT NULL,
+  lat REAL,
+  lon REAL,
+  km REAL NOT NULL DEFAULT 0,
+  secs INTEGER NOT NULL DEFAULT 0,
+  planned_km REAL NOT NULL DEFAULT 0,
+  route TEXT,
+  trail TEXT
+);
+CREATE INDEX IF NOT EXISTS live_user ON live (user_id);

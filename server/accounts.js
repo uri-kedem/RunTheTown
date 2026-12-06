@@ -20,6 +20,7 @@
 //   PUT    /account/profile        {profile, updated}            the newer of the two is kept
 //   GET    /account/runs                                         every run's id (and whether it was deleted)
 //   GET    /account/runs/<id>      PUT {run}      DELETE         one run
+//   POST   /account/live, PUT and DELETE /account/live/<id>      a run shared live (live.js)
 //   POST   /account/signout                                      forgets this phone's key
 //   DELETE /account                                              deletes the account and everything in it
 //
@@ -29,6 +30,8 @@
 // bundle id) and APPLE_SERVICES_ID (the website) for Apple. A way in whose setting is
 // missing answers 503, and /account/ways tells the app not to offer it: a way is switched
 // on here, with no new version of the app.
+
+import { liveOwner, LIVE_MAX_BYTES } from './live.js';
 
 const CODE_MINUTES = 10; // how long a code works
 const CODE_TRIES = 5; // wrong guesses before the code is thrown away
@@ -73,6 +76,11 @@ export async function accounts(request, env, url, json) {
       if (m === 'GET') return json(await getRun(env, user, id));
       if (m === 'PUT') return json(await putRun(env, user, id, await body(request, MAX_RUN_BYTES + 2000), now()));
       if (m === 'DELETE') return json(await deleteRun(env, user, id, now()));
+    }
+    // A run shared live: only a signed-in runner can share one (live.js).
+    if (path === '/account/live' || path.startsWith('/account/live/')) {
+      const [answer, status] = await liveOwner(env, user, m, path, () => body(request, LIVE_MAX_BYTES), now());
+      return json(answer, status);
     }
     if (m === 'POST' && path === '/account/signout') { await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(session.hash).run(); return json({ ok: true }); }
     if (m === 'DELETE' && path === '/account') return json(await deleteAccount(env, user));
@@ -404,6 +412,7 @@ async function deleteRun(env, user, id, now) {
 async function deleteAccount(env, user) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM runs WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM live WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM codes WHERE email = ?').bind(user.email || ''),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),

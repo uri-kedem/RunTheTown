@@ -149,7 +149,7 @@ body.heading-up .maplibregl-ctrl-attrib { display: none; }
 .map-back { position: fixed; z-index: 1051; inset-inline-start: 16px; /* under the brand pill: on the left in English, on the right in Hebrew */ top: calc(env(safe-area-inset-top, 0px) + 64px); border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--float); min-height: 44px; padding-block: 8px; padding-inline: 12px 16px; font-weight: 700; font-size: 13px; display: none; align-items: center; gap: 8px; }
 .map-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .topbar.start-set ~ .map-back { display: inline-flex; }
-body.navigating .map-back { display: none; }
+body.navigating .topbar ~ .map-back { display: none; } /* as strong as the rule above that shows it: the pill used to peek out under the run's banner */
 .start-line { font-size: 13px; color: var(--ink-2); margin-bottom: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .start-line b { color: var(--ink); font-weight: 600; }
 /* The place name is a link to the search: tap it to pick another start (or finish). */
@@ -1003,3 +1003,32 @@ html[data-theme='dark'] .maplibregl-ctrl-attrib a { color: #c7cbd2; }
 #goBtn.working:disabled { background: var(--signal); color: var(--on-signal); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: progress; }
 #goBtn.working::before { content: ''; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, 0.4); border-top-color: #fff; animation: spin 0.8s linear infinite; flex: none; }
 @media (prefers-reduced-motion: reduce) { #goBtn.working::before { animation-duration: 2.4s; } }
+
+/* A run shared live. On the run screen: one more quiet button under the numbers; while the run
+   is shared it carries a mark in the colour of the runner's own dot on the map (a state is
+   never orange). */
+.nav-foot #shareLiveBtn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.share-mark { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-3); }
+#shareLiveBtn.sharing .share-mark { border-color: var(--me); background: var(--me); }
+.nav-foot:has(#reportRunBtn:not([hidden])) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } /* three buttons: two and one, never three squeezed in a row */
+.nav-foot:has(#reportRunBtn:not([hidden])) #reportRunBtn { grid-column: 1 / -1; }
+#shareAsk .ask-note:empty { display: none; }
+#shareAsk .ask-actions.one { grid-template-columns: 1fr; }
+#shareAsk .ghost.danger { color: var(--danger); }
+/* The page a contact opens: the run screen's own two panels, with the runner's state where
+   the turn arrow is and nothing to press but the way to a run of one's own. */
+body.watching .topbar, body.watching .sheet, body.watching .topbar ~ .map-back, body.watching .map-north, body.watching .saved-routes { display: none; }
+.live-banner { min-height: 72px; }
+.live-sub { font-size: 13px; line-height: 1.35; color: var(--on-panel-2); }
+.live-dot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--on-panel-2); display: grid; place-items: center; margin-inline: 8px; }
+.live-dot svg { width: 14px; height: 14px; fill: none; stroke: var(--panel); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; display: none; }
+.live-dot.running { border: 4px solid #fff; background: #0b5fff; box-shadow: 0 0 0 6px rgba(11, 95, 255, 0.25); } /* the runner's dot, as on the map */
+.live-dot.finished { border-color: var(--on-panel); background: var(--on-panel); }
+.live-dot.finished svg { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot.running { animation: live-beat 2.4s ease-out infinite; }
+  @keyframes live-beat { 0% { box-shadow: 0 0 0 0 rgba(11, 95, 255, 0.45); } 70%, 100% { box-shadow: 0 0 0 12px rgba(11, 95, 255, 0); } }
+}
+.nav-stats.two { grid-template-columns: repeat(2, 1fr); }
+.live .nav-foot { grid-auto-flow: row; }
+.live.gone .nav-top, .live.gone .nav-bottom, .live.gone .recenter { display: none; } /* the link is over: only the card that says so */

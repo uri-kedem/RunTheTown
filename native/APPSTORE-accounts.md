@@ -22,7 +22,7 @@ declared. For every type below: purpose **App Functionality** only; **linked to 
 | Contact Info → Email Address | The address of the account |
 | Contact Info → Name | The profile name |
 | User Content → Photos or Videos | The profile photo |
-| Location → Precise Location | The GPS track of each saved run |
+| Location → Precise Location | The GPS track of each saved run; and, only while a signed-in runner shares a run live (their own choice, per run), where the runner is and the line run, erased two hours after the run ends |
 | Health & Fitness → Fitness | Each saved run: distance, time, pace |
 | Identifiers → User ID | The account's id, and Apple's or Google's id for the person |
 
