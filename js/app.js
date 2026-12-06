@@ -12,6 +12,7 @@ import { isNative, NativeVoice, NativeGps, NativeScreenLock, nativeShare, native
 import { glCreateMap, glMarker, glPolyline, glCircleMarker, glLayerGroup, glBounds, glDivIcon, glSnapshot } from './glmap.js';
 import { fallbackLinks, findStory } from './details.js';
 import { searchUrl, nominatimUrl, directSearchUrl, directNominatimUrl, firstAnswer, PROXY } from './services.js';
+import { loadCities, citiesReady, citiesNamed, cityPlain, cityCount } from './cities.js';
 import { REPORT_TO } from './contact.js';
 import { tr, setLanguage, applyLanguage, watchLanguage, isHebrew, teachLocalForm } from './i18n.js';
 
@@ -500,12 +501,26 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
   // What the list can show before the service has answered for `q`: the streets of the
   // map, then the rows of its last answer that still fit (typing "Givat zeev" letter by
   // letter, the town found at "Givat z" stays on the list while "Givat ze" is asked).
-  // The cities and towns the phone already knows by name that match what was typed (the
-  // labels of the map's widest tiles: see RouteEngine.placesNamed): offered at once, like
-  // the streets, with no search service. A town's row has nothing under its name.
+  // The cities and towns the phone already knows by name that match what was typed:
+  // offered at once, like the streets, with no search service. First those of the map
+  // around the runner (the labels of its widest tiles, down to a village: see
+  // RouteEngine.placesNamed), then the cities of the whole world from the list the app
+  // carries (cities.js), so "Lisbon" is found from Tel Aviv with no service at all. Three
+  // rows at most. A town's row has nothing under its name.
+  const TOWN_ROWS = 3;
   function townsOnThePhone(q) {
-    const near = state.start ? [state.start.lat, state.start.lon] : null;
-    return engine.placesNamed(q, { near, limit: 2 }).map((p) => ({ main: (isHebrew() ? p.local : p.name) || p.name, secondary: '', lat: p.lat, lon: p.lon, icon: ICONS.city, isLocal: true, isPlace: true }));
+    const c = state.start ? { lat: state.start.lat, lng: state.start.lon } : map.getCenter();
+    const near = [c.lat, c.lng];
+    const row = (p) => ({ main: (isHebrew() ? p.local : p.name) || p.name, secondary: '', lat: p.lat, lon: p.lon, icon: ICONS.city, isLocal: true, isPlace: true });
+    const rows = engine.placesNamed(q, { near: state.start ? near : null, limit: 2 }).map(row);
+    for (const p of citiesNamed(q, { near, limit: TOWN_ROWS })) {
+      if (rows.length >= TOWN_ROWS) break;
+      const r = row(p);
+      // The same city from both: one name within a city's breadth, or one spot.
+      const same = (o) => { const d = haversine(o.lat, o.lon, r.lat, r.lon); return d < 2500 || (d < 30000 && cityPlain(o.main) === cityPlain(r.main)); };
+      if (!rows.some(same)) rows.push(r);
+    }
+    return rows;
   }
   // Everything the phone can offer by itself for `q`: towns first, then streets of the map.
   const fromThePhone = (q) => [...townsOnThePhone(q), ...streetsOnTheMap(q)];
@@ -515,8 +530,14 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     return [...near, ...kept].slice(0, 6);
   }
   // A row of the phone's own and a row of the service are the same thing: same name, same
-  // spot (a street within a few hundred metres; a town's two labels may lie kilometres apart).
-  const sameStreet = (a, b) => a.main.toLowerCase() === b.main.toLowerCase() && haversine(a.lat, a.lon, b.lat, b.lon) < (a.isPlace || b.isPlace ? 8000 : 600);
+  // spot (a street within a few hundred metres; a town's two labels may lie kilometres
+  // apart, and one may be the longer form of the other: "Tel Aviv" and "Tel Aviv-Yafo").
+  const sameStreet = (a, b) => {
+    if (!(a.isPlace || b.isPlace)) return a.main.toLowerCase() === b.main.toLowerCase() && haversine(a.lat, a.lon, b.lat, b.lon) < 600;
+    const [x, y] = [cityPlain(a.main), cityPlain(b.main)];
+    const alike = x === y || (!a.secondary && !b.secondary && (x.startsWith(y + ' ') || y.startsWith(x + ' ')));
+    return alike && haversine(a.lat, a.lon, b.lat, b.lon) < 8000;
+  };
 
   // Suggestions for what was typed, in two steps. On the keystroke itself (beginSearch) the
   // runner sees that the search is on its way, with what is known already: any street of
@@ -533,6 +554,8 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     // The towns of the map's streets are read once per map; when they come in while this
     // search is still waiting, its rows are written again with them.
     if (!engine.area?.towns) engine.streetTowns().then(() => { if (ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' }); });
+    // The same for the list of the world's cities, read the first time a search box is used.
+    if (!citiesReady()) loadCities().then((ok) => { if (ok && ac.pending && input.value.trim() === q) renderSuggestions(rowsAtOnce(q), q, { note: 'Searching…' }); });
     // The same for the towns of the region, around the start or, before there is one,
     // around what the map shows.
     if (!engine.region) {
@@ -729,6 +752,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
     ac.timer = setTimeout(() => fetchSuggestions(q), 220);
   });
   input.addEventListener('focus', () => {
+    loadCities(); // the list of the world's cities, ready by the time a letter is typed
     if (!input.value.trim()) renderSuggestions([], '');
     else if (ac.items.length) openList();
   });
@@ -3208,7 +3232,7 @@ applyUnits();
 applyLanguage();
 watchLanguage();
 syncLayers(); // whatever opened first (the welcome page, the profile, the cover) is the only layer in reach
-window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding };
+window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
 
 // Arriving somewhere new: try to find the runner right away.
 if (!state.linkStart) locate({ quiet: true });

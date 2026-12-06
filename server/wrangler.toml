@@ -21,6 +21,12 @@ GOOGLE_IOS_CLIENT_ID = "831114732553-tubndcffnl5uhv3502ltfkstovgtfc40.apps.googl
 # once the secret RESEND_API_KEY exists as well: `npx wrangler secret put RESEND_API_KEY`.
 MAIL_FROM = "RunTheTown <signin@runthetown.app>"
 
+# The search alarm (watch.js): every ten minutes the proxy asks the search service a test
+# question, and writes to CONTACT_EMAIL (or ALERT_EMAIL, when one is set here) when two
+# checks in a row get no answer, and again when it is back. Uri asked for it on Dec 6, 2026.
+[triggers]
+crons = ["*/10 * * * *"]
+
 # ---- Accounts (the optional sign-in; see README.md, "Accounts") ----
 # The database (created Nov 24, 2026 with `npx wrangler d1 create runthetown`, region WEUR).
 [[d1_databases]]

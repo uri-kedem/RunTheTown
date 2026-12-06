@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111315" />
     <title>RunTheTown</title>
     <link rel="icon" type="image/png" href="img/favicon.e34a6874.png" />
-    <link rel="manifest" href="manifest.webmanifest?v=f20717fe" />
+    <link rel="manifest" href="manifest.webmanifest?v=0ff7a136" />
     <!-- Installed-app (PWA) settings for iPhone: full screen, dark status bar, home-screen icon -->
     <link rel="apple-touch-icon" href="img/icon-180.1901e532.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RunTheTown" />
     <link rel="stylesheet" href="js/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="css/style.css?v=f20717fe" />
+    <link rel="stylesheet" href="css/style.css?v=0ff7a136" />
   </head>
   <body data-view="home">
     <!-- Artwork lives in img/: logo.png / logo-white.png (the full logo), mark.png / mark-white.png (the R with the runner: Running mode),
@@ -45,7 +45,7 @@
       <button type="button" class="rail-item" data-nav="settings">
         <img class="ic mark" src="img/settings-outline.275165ab.png" alt="" /><span>Settings</span>
       </button>
-      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="f20717fe">f20717fe</span></div>
+      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="0ff7a136">0ff7a136</span></div>
     </nav>
 
     <!-- Cover page -->
@@ -126,6 +126,7 @@
           <li><b>Microsoft Planetary Computer</b> (ESA WorldCover) for land cover, <b>AWS Terrain Tiles</b> and <b>Open-Meteo</b> for elevation.</li>
           <li><b>Overpass API</b> for traffic lights and crossings, and after dark for the ways without street lights (best effort).</li>
           <li><b>Photon (komoot)</b> and <b>Nominatim</b> for address search and for finding tracks, stadiums and parks.</li>
+          <li><b>GeoNames</b> (geonames.org, CC BY 4.0) for the list of cities and towns that search finds without a connection. The list is kept inside the app and nothing is sent to GeoNames.</li>
           <li><b>Wikidata</b> and <b>Wikipedia</b> for a place's website and article, and for the stories on an Explorer tour.</li>
           <li><b>Cloudflare</b> runs RunTheTown's relay, which stands between the app and Photon, Nominatim and Overpass. It keeps their answers for up to 30 days so the same question is not asked twice, and not who asked. Like any web server it handles your internet address to send the answer back.</li>
           <li>Apple and Google confirm who you are when you sign in with them, and Resend delivers the sign-in code when you sign in by e-mail. They are used only if you sign in.</li>
@@ -639,6 +640,6 @@
 
     <script src="js/vendor/maplibre-gl.js"></script>
     <script src="js/vendor/capacitor.js"></script>
-    <script src="js/bundle.js?v=f20717fe"></script>
+    <script src="js/bundle.js?v=0ff7a136"></script>
   </body>
 </html>

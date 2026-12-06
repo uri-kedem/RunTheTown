@@ -4,7 +4,7 @@
 // IndexedDB), so they are passed straight through here.
 // CACHE_VERSION is stamped by build.py from the bundle's hash: a new build means a
 // new cache, and the old one is dropped on activation.
-const CACHE_VERSION = 'f20717fe';
+const CACHE_VERSION = '0ff7a136';
 const CACHE = `rtt-shell-${CACHE_VERSION}`;
 const SHELL = [
   './',
@@ -59,10 +59,39 @@ const isShell = (url) => {
   return url.hostname === 'unpkg.com'; // no typeface is fetched: the words are in the phone's own face, the numbers' face is in fonts/
 };
 
+// The lists of cities and towns the search box answers from (js/cities.js): three megabytes
+// that change a few times a year, so they are kept in a cache of their own that a new build
+// does not empty. A list is asked for as data/cities.txt?v=<hash of the file> (stamped by
+// build.mjs): the same list is answered from here for good, with or without a connection,
+// and a new list is a new address, fetched once, after which the old copy is dropped.
+const DATA_CACHE = 'rtt-data';
+const LISTS = ['./data/cities.txt?v=cb9301d0', './data/towns.txt?v=92aea7a8'];
+const isList = (url) => url.origin === self.location.origin && /\/data\/[\w-]+\.txt$/.test(url.pathname);
+async function listAnswer(req) {
+  const cache = await caches.open(DATA_CACHE);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  try {
+    const res = await fetch(req);
+    if (res.ok) {
+      await cache.put(req, res.clone());
+      const path = new URL(req.url).pathname;
+      for (const old of await cache.keys()) if (old.url !== req.url && new URL(old.url).pathname === path) cache.delete(old);
+    }
+    return res;
+  } catch (err) {
+    // No connection and no copy of this very list: an older copy of it is as good.
+    const older = await cache.match(req, { ignoreSearch: true });
+    if (older) return older;
+    throw err;
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (isList(url)) return event.respondWith(listAnswer(req));
   if (!isShell(url)) return; // tiles, Overpass, Open-Meteo, Nominatim: straight to the network
 
   // Page and script: network first (so a new build shows up), cache when offline.

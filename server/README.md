@@ -60,6 +60,26 @@ npx wrangler d1 execute runthetown --remote --command "SELECT * FROM health ORDE
 because the service failed, `failed: …` says why, `refused: origin` is a caller that is not
 the app.
 
+## The search alarm
+
+Every ten minutes (the Cron Trigger in `wrangler.toml`) the worker asks the search service a
+test question of its own, a well-known street, three tries a few seconds apart (`watch.js`).
+When two checks in a row get no answer it writes to `CONTACT_EMAIL` (or `ALERT_EMAIL`, when
+one is set in `wrangler.toml`), through the mail service of the accounts, and once more when
+the answer is back. The very first round sends "the search alarm is on". Its state is the one
+row of the table `watch`; every check is counted in the tally as the route `watch`.
+
+```
+cd ~/RunTheTown/server
+npx wrangler d1 execute runthetown --remote --command "SELECT * FROM watch"
+npx wrangler d1 execute runthetown --remote --command "SELECT * FROM health WHERE route = 'watch' ORDER BY hour DESC LIMIT 48"
+```
+
+What an alarm means: the proxy's way to the search service has been shut for some twenty
+minutes. Phones ask the service directly when the proxy fails, and find cities and towns from
+the lists the app carries (`js/cities.js`), so runners may still be served. To stop the alarm,
+remove the `[triggers]` lines from `wrangler.toml` and deploy.
+
 ## Limits worth setting in the dashboard (optional)
 
 Security → WAF → Rate limiting rules: 60 requests per minute per IP on this worker keeps a

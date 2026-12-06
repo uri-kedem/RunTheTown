@@ -70,6 +70,7 @@ export const HE_TEXT = {
   'for elevation.': 'לגבהים.',
   'for traffic lights and crossings, and after dark for the ways without street lights (best effort).': 'לרמזורים ולמעברי חצייה, ואחרי רדת החשכה לדרכים ללא תאורת רחוב (כמיטב היכולת).',
   'for address search and for finding tracks, stadiums and parks.': 'לחיפוש כתובות ולמציאת מסלולי ריצה, אצטדיונים ופארקים.',
+  '(geonames.org, CC BY 4.0) for the list of cities and towns that search finds without a connection. The list is kept inside the app and nothing is sent to GeoNames.': '(geonames.org, CC BY 4.0) לרשימת הערים והיישובים שהחיפוש מוצא גם בלי חיבור. הרשימה שמורה בתוך האפליקציה, ושום דבר לא נשלח אל GeoNames.',
   "for a place's website and article, and for the stories on an Explorer tour.": 'לאתר ולערך של מקום, ולסיפורים בסיור מגלה.',
   'Each of these has its own terms and privacy policy. Map data ©': 'לכל אחד מהם תנאים ומדיניות פרטיות משלו. נתוני מפה ©',
   'OpenStreetMap contributors': 'תורמי OpenStreetMap',

@@ -66,3 +66,14 @@ CREATE TABLE IF NOT EXISTS health (
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (hour, route, outcome)
 );
+
+-- The search alarm (watch.js): one row for the search service, with how many of the proxy's
+-- own test searches have failed in a row, since when, and whether the owner has been written
+-- to about it. Nothing of any runner.
+CREATE TABLE IF NOT EXISTS watch (
+  service TEXT PRIMARY KEY,
+  fails INTEGER NOT NULL DEFAULT 0,
+  since INTEGER NOT NULL DEFAULT 0,
+  alarmed INTEGER NOT NULL DEFAULT 0,
+  checked INTEGER NOT NULL DEFAULT 0
+);

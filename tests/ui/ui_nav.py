@@ -65,6 +65,8 @@ def route(r):
         # Our proxy and the search service itself are told apart: the app asks the service when the proxy fails.
         asked=DIRECT_ASKED if 'photon.komoot.io' in u else SEARCH_ASKED
         if 'zzfail' in u: asked['zzfail']=asked.get('zzfail',0)+1; return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
+        # Both ways down while a city of the app's own list is typed (SEARCH step: "Lisb", "Zerm").
+        if re.search(r'[?&]q=(Lisb|Zerm)', u): return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
         # A search our proxy cannot answer and the service itself can.
         if 'zzdirect' in u:
             asked['zzdirect']=asked.get('zzdirect',0)+1
@@ -506,6 +508,7 @@ with sync_playwright() as p:
     pg.goto('http://127.0.0.1:8766/index.html?start=32.0812,34.7791&name=Test%20Hotel&km=7&mode=tour'); pg.wait_for_timeout(1500)
     if pg.is_visible('#profile'): pg.click('#profileBack'); pg.wait_for_timeout(300)
     print('FROM LINK: view:', pg.evaluate('document.body.dataset.view'), '| mode:', pg.evaluate('window.__rtt.state.mode'), '| start:', pg.text_content('#startLine'), '| km:', pg.evaluate('window.__rtt.state.distanceKm'), '| input:', pg.input_value('#distanceInput'))
+    LISTS=[]; pg.on('request', lambda rq: LISTS.append(rq.url) if '/data/' in rq.url else None)  # the lists of cities, for the SEARCH step
     # Hebrew: the page turns right to left, the texts and the spoken directions are Hebrew, and English comes back intact.
     pg.set_viewport_size({'width':390,'height':844}); pg.goto('http://127.0.0.1:8766/index.html'); pg.wait_for_timeout(1200)
     if pg.is_visible('#profile'): pg.click('#profileBack') if pg.is_visible('#profileBack') else pg.click('#profileSkip'); pg.wait_for_timeout(200)
@@ -521,6 +524,17 @@ with sync_playwright() as p:
     pg.fill('#searchInput', 'Oak Street'); pg.wait_for_timeout(600); streets=rows()
     print('SEARCH streets of the map:', streets)
     assert len([x for x in streets if x.startswith('* Oak Street') and 'Street on your map' in x])==3, streets
+    # A city is found with no search service at all: from the list the app carries (the big cities, then the
+    # smaller towns of Europe and the Americas), while our proxy and the search service both refuse.
+    pg.fill('#searchInput', 'Lisb'); pg.wait_for_timeout(1800); city=rows()
+    print('SEARCH a city, every service down:', city)
+    assert city[0]=='* Lisbon' and any(x.startswith('* Search for') for x in city) and 'Suggestions are not answering right now.' in city[-1], city
+    pg.wait_for_function("window.__rtt.cityCount() > 100000", timeout=15000)
+    pg.fill('#searchInput', 'Zerm'); pg.wait_for_timeout(1800); town=rows()
+    print('SEARCH a small town, every service down:', town, '| places on the phone:', pg.evaluate('window.__rtt.cityCount()'))
+    assert town[0]=='* Zermatt', town
+    # Each list is asked for by what it holds (?v=<hash>), so the page can keep it across builds.
+    assert any(re.search(r'/data/cities\.txt\?v=[0-9a-f]{8}$', u) for u in LISTS) and any(re.search(r'/data/towns\.txt\?v=[0-9a-f]{8}$', u) for u in LISTS), LISTS
     pg.fill('#searchInput', 'zzfail'); pg.wait_for_timeout(1800); failed=rows()
     print('SEARCH service refused:', failed)
     assert failed[0].startswith('* Search for \u201czzfail\u201d') and 'Suggestions are not answering right now.' in failed[-1], failed

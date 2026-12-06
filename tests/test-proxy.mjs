@@ -233,6 +233,79 @@ const fromHost = (a) => new URL(a.url).host;
   check(broken === 200, `a database that is down does not cost the runner the answer (${broken})`);
 }
 
+// The search alarm: the proxy's own test search every ten minutes, a message to the owner
+// when two checks in a row had no answer, and one when it is back.
+{
+  let state = null; // the one row of the table `watch`
+  const counted = [];
+  const DB = {
+    prepare: (sql) => ({
+      bind: (...args) => ({
+        first: async () => (/FROM watch/.test(sql) ? state : null),
+        run: async () => {
+          if (/^INSERT INTO watch/.test(sql)) state = { fails: args[1], since: args[2], alarmed: args[3], checked: args[4] };
+          if (/^INSERT INTO health/.test(sql)) counted.push(`${args[1]} | ${args[2]}`);
+        },
+      }),
+    }),
+  };
+  const mails = [];
+  let mailWorks = true;
+  const watched = { ...env, DB, watchPause: async () => {}, sendMail: async (to, mail) => { if (!mailWorks) throw new Error('mail down'); mails.push({ to, ...mail }); } };
+  const waits = [];
+  let minute = 0;
+  const T0 = Date.UTC(2026, 11, 6, 21, 0);
+  const round = () => worker.scheduled({ scheduledTime: T0 + (minute += 10) * 60000 }, watched, { waitUntil: (p) => waits.push(p) });
+  const up = async () => okJson({ features: [{ properties: { name: 'Rothschild Boulevard' } }] });
+  const down = async () => new Response('down', { status: 521 });
+
+  upstream = up;
+  asked.length = 0;
+  let r = await round();
+  check(r.ok && r.sent === 'on' && mails.length === 1 && mails[0].to === 'runs@example.org' && /alarm is on/.test(mails[0].subject), 'the first round tells the owner the alarm is on');
+  check(asked.length === 1 && fromHost(asked[0]) === 'photon.komoot.io' && /q=[A-Z]/.test(asked[0].url) && !/lat=|lon=/.test(asked[0].url), 'the test search is a question of the proxy itself, asked of the search service');
+  r = await round();
+  check(r.ok && !r.sent && mails.length === 1, 'an answered check sends nothing');
+
+  // Turned away once, answered on the second try: an ordinary refusal, not a failure.
+  let n = 0;
+  upstream = async () => (++n === 1 ? down() : up());
+  r = await round();
+  check(r.ok && r.fails === 0 && mails.length === 1, 'a check answered on its second try is a good check');
+
+  upstream = down;
+  asked.length = 0;
+  r = await round();
+  check(!r.ok && r.fails === 1 && asked.length === 3 && mails.length === 1, 'one failed check (three tries) is not yet an alarm');
+  mailWorks = false;
+  r = await round();
+  check(r.fails === 2 && !r.sent && mails.length === 1, 'a message that could not be sent is not counted as sent');
+  mailWorks = true;
+  r = await round();
+  const alarm = mails[1];
+  check(r.sent === 'down' && mails.length === 2 && /not answering/.test(alarm.subject) && /upstream 521/.test(alarm.text), 'two failed checks in a row: the owner is told, with what the service said');
+  check(/since 6 Dec, 23:40 \(Israel time\)/.test(alarm.text), `the message says since when, in the owner's own time (${alarm.text.match(/since [^.]*/)?.[0]})`);
+  r = await round();
+  r = await round();
+  check(mails.length === 2, 'while it stays down no further message goes out');
+
+  upstream = up;
+  r = await round();
+  check(r.ok && r.sent === 'back' && mails.length === 3 && /answering again/.test(mails[2].subject) && /since 6 Dec, 23:40/.test(mails[2].text), 'the first answered check after an alarm says search is back');
+  r = await round();
+  check(!r.sent && mails.length === 3 && state.fails === 0 && state.alarmed === 0, 'and the alarm is set again for the next time');
+
+  await Promise.all(waits);
+  check(counted.includes('watch | ok') && counted.includes('watch | ok on try 2') && counted.includes('watch | failed: upstream 521'), 'every check is counted in the tally, as the route "watch"');
+  check(mails.every((m) => !/@/.test(m.text)), 'no address is written into a message');
+
+  // No database, or nobody to write to: the round ends quietly.
+  const none = await worker.scheduled({ scheduledTime: T0 }, { ...env }, {});
+  check(none === null, 'without a database there is no alarm, and no error');
+  const broken = await worker.scheduled({ scheduledTime: T0 }, { ...env, DB: { prepare: () => { throw new Error('database down'); } } }, {});
+  check(broken === null, 'a database that is down ends the round, without an error thrown');
+}
+
 globalThis.fetch = realFetch;
 console.log(failures ? `\n${failures} FAILED` : '\nAll proxy tests passed');
 process.exit(failures ? 1 : 0);

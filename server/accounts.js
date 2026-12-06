@@ -221,14 +221,15 @@ function codeMail(code, lang) {
   };
 }
 
-const mailReady = (env) => !!(env.sendMail || (env.MAIL_FROM && env.RESEND_API_KEY));
+// Exported for the search alarm (watch.js), which writes to the owner through the same service.
+export const mailReady = (env) => !!(env.sendMail || (env.MAIL_FROM && env.RESEND_API_KEY));
 
 /**
  * Sends one plain-text message. `env.sendMail` stands in for the mail service in the tests.
  * The service is Resend (an HTTPS call, no library): MAIL_FROM is the sender, for example
  * "RunTheTown <signin@example.org>", on a domain that service has verified.
  */
-async function sendMail(env, to, { subject, text }) {
+export async function sendMail(env, to, { subject, text }) {
   if (env.sendMail) return env.sendMail(to, { subject, text });
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',

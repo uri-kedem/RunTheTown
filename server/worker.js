@@ -14,12 +14,15 @@
 //   /                                      a one-line "ok" for monitoring
 //   /account, /account/...                 the optional sign-in and what an account keeps
 //                                          (accounts.js, which lists its own routes)
+// Every ten minutes it also asks the search service a question of its own and writes to
+// the owner when the answers stop (watch.js, the `scheduled` handler below).
 //
 // Secrets and settings come from wrangler.toml / the dashboard: CONTACT_EMAIL (sent only with
 // Nominatim requests, as its policy asks), ALLOWED_ORIGINS (who may call us), and those of
 // the accounts (accounts.js).
 
 import { accounts } from './accounts.js';
+import { watchSearch } from './watch.js';
 
 const PHOTON = 'https://photon.komoot.io/api/';
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
@@ -72,6 +75,13 @@ export default {
     }
     if (route) tally(env, ctx, route, res.ok ? (res.headers.get('X-Cache') || 'ok').toLowerCase() : `failed: ${await failureOf(res)}`);
     return res;
+  },
+  // The Cron Trigger of wrangler.toml: the search alarm (watch.js). Its outcomes are counted
+  // in the tally as the route "watch", beside what the runners' own searches met.
+  async scheduled(event, env, ctx) {
+    const round = watchSearch(env, { photon: PHOTON, agent: AGENT, tally: (outcome) => tally(env, ctx, 'watch', outcome), now: event?.scheduledTime || Date.now() }).catch(() => null);
+    ctx?.waitUntil?.(round);
+    return round;
   },
 };
 
