@@ -618,7 +618,8 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
       const known = items.filter((it) => mapped.some((n) => sameStreet(n, it)));
       const rest = items.filter((it) => !known.includes(it));
       ac.pending = false;
-      renderSuggestions([...known, ...near, ...rest].slice(0, 6), q, { credit: items.length > 0, manual: !items.length });
+      // The credit names the service that answered: our proxy says so when it was its stand-by.
+      renderSuggestions([...known, ...near, ...rest].slice(0, 6), q, { credit: items.length > 0 && (data.provider === 'geoapify' ? 'Geoapify' : 'Photon'), manual: !items.length });
     } catch (err) {
       if (err.name === 'AbortError' && !late) return; // a newer search took its place
       if (input.value.trim() !== q) return;
@@ -631,7 +632,8 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
   }
 
   // The list under the box. `note`: a quiet line at its end ("Searching…"). `manual`: a row
-  // that looks up exactly what was typed. `credit`: the search service's credit line.
+  // that looks up exactly what was typed. `credit`: the search service to credit under the
+  // list ('Photon' or 'Geoapify'), when the rows are a service's.
   function renderSuggestions(items, q, { note = '', manual = false, credit = false } = {}) {
     ac.items = items.slice();
     ac.query = q;
@@ -657,7 +659,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
       list.appendChild(li);
     });
     if (note) list.insertAdjacentHTML('beforeend', `<li class="muted" role="presentation">${escapeHtml(note)}</li>`);
-    if (q && credit) list.insertAdjacentHTML('beforeend', '<li class="powered" role="presentation">Search by Photon · © OpenStreetMap</li>');
+    if (q && credit) list.insertAdjacentHTML('beforeend', `<li class="powered" role="presentation">${credit === 'Geoapify' ? 'Powered by Geoapify · © OpenStreetMap' : 'Search by Photon · © OpenStreetMap'}</li>`);
     openList();
   }
 

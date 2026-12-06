@@ -21,9 +21,14 @@ GOOGLE_IOS_CLIENT_ID = "831114732553-tubndcffnl5uhv3502ltfkstovgtfc40.apps.googl
 # once the secret RESEND_API_KEY exists as well: `npx wrangler secret put RESEND_API_KEY`.
 MAIL_FROM = "RunTheTown <signin@runthetown.app>"
 
-# The search alarm (watch.js): every ten minutes the proxy asks the search service a test
-# question, and writes to CONTACT_EMAIL (or ALERT_EMAIL, when one is set here) when two
-# checks in a row get no answer, and again when it is back. Uri asked for it on Dec 6, 2026.
+# The stand-by search (worker.js, `standby`): when Photon turns the proxy away, Geoapify is
+# asked instead. It is on once the secret exists: `npx wrangler secret put GEOAPIFY_KEY`
+# (the key of a Geoapify account; never written in this file). Without it nothing changes.
+
+# The search watch (watch.js): every ten minutes the proxy asks the search service a test
+# question and counts whether it was answered; on Sunday morning (Israel time) it writes to
+# CONTACT_EMAIL (or ALERT_EMAIL, when one is set here) how many tests failed that week.
+# Uri asked for it on Dec 6, 2026, first as an alarm at once, then as one message a week.
 [triggers]
 crons = ["*/10 * * * *"]
 

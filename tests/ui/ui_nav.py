@@ -65,6 +65,8 @@ def route(r):
         # Our proxy and the search service itself are told apart: the app asks the service when the proxy fails.
         asked=DIRECT_ASKED if 'photon.komoot.io' in u else SEARCH_ASKED
         if 'zzfail' in u: asked['zzfail']=asked.get('zzfail',0)+1; return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
+        # A search our proxy answered from its stand-by service (Geoapify): the answer says so.
+        if 'zzgeo' in u: return r.fulfill(body=json.dumps({'provider':'geoapify','features':[{'type':'Feature','geometry':{'type':'Point','coordinates':[lon0+0.02,lat0+0.02]},'properties':{'name':'Zzgeo Street','osm_key':'highway','osm_value':'residential','type':'street','city':'Testville'}}]}), content_type='application/json')
         # Both ways down while a city of the app's own list is typed (SEARCH step: "Lisb", "Zerm").
         if re.search(r'[?&]q=(Lisb|Zerm)', u): return r.fulfill(status=502, body=json.dumps({'error':'upstream 521'}), content_type='application/json')
         # A search our proxy cannot answer and the service itself can.
@@ -543,6 +545,10 @@ with sync_playwright() as p:
     pg.fill('#searchInput', 'zzdirect'); pg.wait_for_timeout(2200); straight=rows()
     print('SEARCH proxy down, service asked itself:', straight, DIRECT_ASKED)
     assert straight[0]=='* Zzdirect Town' and DIRECT_ASKED.get('zzdirect')==1 and not any('not answering' in x for x in straight), straight
+    # Answered by the proxy's stand-by service: the list credits that service, as its terms ask.
+    pg.fill('#searchInput', 'zzgeo'); pg.wait_for_timeout(1500); standby=rows()
+    print('SEARCH answered by the stand-by:', standby)
+    assert standby[0]=='* Zzgeo Street Testville' and standby[-1].strip()=='Powered by Geoapify \u00b7 \u00a9 OpenStreetMap', standby
     # Turned away once: the app asks again by itself and the runner only ever sees the answer.
     pg.fill('#searchInput', 'zzonce'); pg.wait_for_timeout(1500); once=rows()
     print('SEARCH turned away once, asked again:', once, SEARCH_ASKED)

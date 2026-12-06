@@ -60,25 +60,43 @@ npx wrangler d1 execute runthetown --remote --command "SELECT * FROM health ORDE
 because the service failed, `failed: …` says why, `refused: origin` is a caller that is not
 the app.
 
-## The search alarm
+## The search watch (one message a week)
 
 Every ten minutes (the Cron Trigger in `wrangler.toml`) the worker asks the search service a
-test question of its own, a well-known street, three tries a few seconds apart (`watch.js`).
-When two checks in a row get no answer it writes to `CONTACT_EMAIL` (or `ALERT_EMAIL`, when
-one is set in `wrangler.toml`), through the mail service of the accounts, and once more when
-the answer is back. The very first round sends "the search alarm is on". Its state is the one
-row of the table `watch`; every check is counted in the tally as the route `watch`.
+test question of its own, a well-known street, three tries a few seconds apart (`watch.js`),
+and counts the outcome in the tally as the route `watch`. On Sunday morning, Israel time, it
+writes one message to `CONTACT_EMAIL` (or `ALERT_EMAIL`, when one is set in `wrangler.toml`)
+through the mail service of the accounts: how many tests were made that week, how many
+failed in total, and the average a day. Nothing is written at the time of a failure (its
+first day it did, and that was three messages in an hour). The row `report` of the table
+`watch` holds when the last message went out.
 
 ```
 cd ~/RunTheTown/server
-npx wrangler d1 execute runthetown --remote --command "SELECT * FROM watch"
 npx wrangler d1 execute runthetown --remote --command "SELECT * FROM health WHERE route = 'watch' ORDER BY hour DESC LIMIT 48"
+npx wrangler d1 execute runthetown --remote --command "SELECT * FROM watch"
 ```
 
-What an alarm means: the proxy's way to the search service has been shut for some twenty
-minutes. Phones ask the service directly when the proxy fails, and find cities and towns from
-the lists the app carries (`js/cities.js`), so runners may still be served. To stop the alarm,
-remove the `[triggers]` lines from `wrangler.toml` and deploy.
+A failed test means Photon gave the proxy no answer in three tries. Phones ask Photon
+directly when the proxy fails, and find cities and towns from the lists the app carries
+(`js/cities.js`), so runners may still be served. To stop the tests and the message, remove
+the `[triggers]` lines from `wrangler.toml` and deploy.
+
+## The stand-by search (Geoapify)
+
+When Photon turns the proxy away and no older answer is kept, the proxy asks Geoapify the
+same question and answers in Photon's shape, marked `provider: "geoapify"` so the app can
+credit it ("Powered by Geoapify", which its free plan requires). Its answers are not kept at
+the edge. In the tally such a search is `search | standby`. It is on once the key exists:
+
+```
+cd ~/RunTheTown/server
+npx wrangler secret put GEOAPIFY_KEY
+```
+
+(Wrangler asks for the key and stores it; it is written in no file.) The key is that of a
+free Geoapify account, 3,000 requests a day. To switch the stand-by off:
+`npx wrangler secret delete GEOAPIFY_KEY`.
 
 ## Limits worth setting in the dashboard (optional)
 

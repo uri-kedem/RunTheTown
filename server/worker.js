@@ -7,25 +7,28 @@
 // without an app update.
 //
 // Routes (GET unless said otherwise, all answer JSON, CORS open):
-//   /search?q=&lat=&lon=&lang=&limit=     place autocomplete (Photon today)
+//   /search?q=&lat=&lon=&lang=&limit=     place autocomplete (Photon; when Photon turns us
+//                                          away and a GEOAPIFY_KEY is set, Geoapify stands in)
 //   /nominatim/search?...  /nominatim/reverse?...  /nominatim/lookup?...   (Nominatim)
 //   /overpass?data=<query>                 street data (the Overpass mirrors, in turn);
 //                                          also POST with the form body data=<query>, as the app sends it
 //   /                                      a one-line "ok" for monitoring
 //   /account, /account/...                 the optional sign-in and what an account keeps
 //                                          (accounts.js, which lists its own routes)
-// Every ten minutes it also asks the search service a question of its own and writes to
-// the owner when the answers stop (watch.js, the `scheduled` handler below).
+// Every ten minutes it also asks the search service a question of its own, counts whether
+// it was answered, and once a week writes the owner the count (watch.js, the `scheduled`
+// handler below).
 //
 // Secrets and settings come from wrangler.toml / the dashboard: CONTACT_EMAIL (sent only with
-// Nominatim requests, as its policy asks), ALLOWED_ORIGINS (who may call us), and those of
-// the accounts (accounts.js).
+// Nominatim requests, as its policy asks), ALLOWED_ORIGINS (who may call us), GEOAPIFY_KEY
+// (a secret; without it there is no stand-by search), and those of the accounts (accounts.js).
 
 import { accounts } from './accounts.js';
 import { watchSearch } from './watch.js';
 
 const PHOTON = 'https://photon.komoot.io/api/';
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
+const GEOAPIFY = 'https://api.geoapify.com/v1/geocode/autocomplete';
 // In the app's own order: the first has been the most dependable.
 const OVERPASS = [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
@@ -66,7 +69,11 @@ export default {
     let res;
     try {
       if (url.pathname === '/') return new Response('RunTheTown proxy ok\n', { headers: cors });
-      if (url.pathname === '/search') res = await proxy(photonUrl(url), TTL.search, cors, { keep: TTL.searchKeep });
+      if (url.pathname === '/search') {
+        res = await proxy(photonUrl(url), TTL.search, cors, { keep: TTL.searchKeep });
+        // Photon gave nothing, not even an older answer: the stand-by, when there is one.
+        if (!res.ok && env.GEOAPIFY_KEY) res = (await standby(url, env, cors)) || res;
+      }
       else if (/^\/nominatim\/(search|reverse|lookup)$/.test(url.pathname)) res = await proxy(nominatimUrl(url, env, request), TTL.nominatim, cors, { contact: env.CONTACT_EMAIL, keep: TTL.nominatimKeep, waitMs: 9000 });
       else if (url.pathname === '/overpass') res = await overpass(posted ? new URLSearchParams(await request.text()).get('data') : url.searchParams.get('data'), cors, env);
       else return json({ error: 'no such route' }, 404, cors);
@@ -76,10 +83,11 @@ export default {
     if (route) tally(env, ctx, route, res.ok ? (res.headers.get('X-Cache') || 'ok').toLowerCase() : `failed: ${await failureOf(res)}`);
     return res;
   },
-  // The Cron Trigger of wrangler.toml: the search alarm (watch.js). Its outcomes are counted
+  // The Cron Trigger of wrangler.toml: the search watch (watch.js). Its outcomes are counted
   // in the tally as the route "watch", beside what the runners' own searches met.
   async scheduled(event, env, ctx) {
-    const round = watchSearch(env, { photon: PHOTON, agent: AGENT, tally: (outcome) => tally(env, ctx, 'watch', outcome), now: event?.scheduledTime || Date.now() }).catch(() => null);
+    const now = event?.scheduledTime || Date.now();
+    const round = watchSearch(env, { photon: PHOTON, agent: AGENT, tally: (outcome) => tally(env, ctx, 'watch', outcome, now), now }).catch(() => null);
     ctx?.waitUntil?.(round);
     return round;
   },
@@ -91,11 +99,11 @@ export default {
 // bad hour of the search service apart from a phone that never reached us, after the fact
 // (on Dec 4, 2026 a demo's searches all failed and nothing recorded which it was). Read it
 // with: npx wrangler d1 execute runthetown --remote --command "SELECT * FROM health ORDER BY hour DESC LIMIT 60"
-function tally(env, ctx, route, outcome) {
+function tally(env, ctx, route, outcome, at = Date.now()) {
   if (!env.DB) return;
   // The tally never costs the runner an answer: whatever goes wrong with it stays here.
   try {
-    const hour = new Date().toISOString().slice(0, 13); // '2026-12-05T21', UTC
+    const hour = new Date(at).toISOString().slice(0, 13); // '2026-12-05T21', UTC
     let work = env.DB.prepare('INSERT INTO health (hour, route, outcome, n) VALUES (?1, ?2, ?3, 1) ON CONFLICT (hour, route, outcome) DO UPDATE SET n = n + 1').bind(hour, route, String(outcome).slice(0, 80)).run();
     // Kept for sixty days; the old hours are cleared now and then, not on every request.
     if (Math.random() < 0.01) work = work.then(() => env.DB.prepare('DELETE FROM health WHERE hour < ?1').bind(new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 13)).run());
@@ -207,6 +215,53 @@ function withCors(res, cors, cacheState) {
   for (const [k, v] of Object.entries(cors)) h.set(k, v);
   h.set('X-Cache', cacheState);
   return new Response(res.body, { status: res.status, headers: h });
+}
+
+// The stand-by search: Geoapify, a second and unrelated service, asked only when Photon has
+// turned the proxy away (and only when the secret GEOAPIFY_KEY is set: Uri opens the account,
+// Dec 2026). Tried on Dec 6, 2026 against the searches that failed at a demo: better than
+// Photon at a street in another town typed in English, weaker in Hebrew, so it stands in
+// and does not replace. Its answer is rewritten into Photon's shape, which is what the app
+// reads (photonToItem in app.js), and marked `provider: 'geoapify'` so the list can credit
+// it, as its free plan requires. It is not kept at the edge: its terms on keeping answers
+// were not found, and it is asked seldom. Returns null when it fails too: the caller then
+// answers with Photon's failure, and the app asks Photon directly.
+async function standby(url, env, cors) {
+  const p = pick(url, ['q', 'lat', 'lon', 'lang', 'limit']);
+  const ask = new URLSearchParams({ text: p.get('q'), limit: String(Math.min(+p.get('limit') || 12, 12)), format: 'json' });
+  if (/^[a-z]{2}$/.test(p.get('lang') || '')) ask.set('lang', p.get('lang'));
+  // The position leans the answers towards the runner, to the nearest kilometre as for Photon.
+  if (Number.isFinite(+p.get('lat')) && Number.isFinite(+p.get('lon')) && p.has('lat') && p.has('lon')) ask.set('bias', `proximity:${(+p.get('lon')).toFixed(2)},${(+p.get('lat')).toFixed(2)}`);
+  ask.set('apiKey', env.GEOAPIFY_KEY);
+  try {
+    const res = await fetch(`${GEOAPIFY}?${ask}`, { signal: AbortSignal.timeout(3500), headers: { Accept: 'application/json', 'User-Agent': AGENT } });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const features = (data?.results || []).filter((r) => Number.isFinite(r?.lat) && Number.isFinite(r?.lon)).map(geoapifyFeature);
+    return new Response(JSON.stringify({ type: 'FeatureCollection', provider: 'geoapify', features }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Cache': 'STANDBY', ...cors } });
+  } catch {
+    return null;
+  }
+}
+// One Geoapify result as a Photon feature. A street is a name with its town; an address is a
+// street and a number; a named place keeps its address under the name; a town is a town.
+function geoapifyFeature(r) {
+  const kind = r.result_type || '';
+  const place = /^(city|suburb|district|county|state|country|postcode)$/.test(kind);
+  const [group = '', sort = ''] = String(r.category || '').split('.');
+  const properties = {
+    name: kind === 'building' ? undefined : r.name || (place ? r.city || r.suburb || r.state || r.country : r.street),
+    street: kind === 'street' ? undefined : r.street,
+    housenumber: r.housenumber,
+    city: kind === 'city' ? undefined : r.city,
+    district: r.district || r.suburb,
+    country: r.country,
+    osm_key: kind === 'street' ? 'highway' : place ? 'place' : group || 'place',
+    osm_value: kind === 'street' ? 'residential' : place ? kind : sort || group,
+    type: kind === 'street' ? 'street' : kind === 'city' ? 'city' : place ? 'district' : 'house',
+  };
+  for (const k of Object.keys(properties)) if (properties[k] === undefined || properties[k] === '') delete properties[k];
+  return { type: 'Feature', geometry: { type: 'Point', coordinates: [r.lon, r.lat] }, properties };
 }
 
 // Overpass: the query goes to the first mirror; when it has not answered in 6 s (or has

@@ -233,18 +233,97 @@ const fromHost = (a) => new URL(a.url).host;
   check(broken === 200, `a database that is down does not cost the runner the answer (${broken})`);
 }
 
-// The search alarm: the proxy's own test search every ten minutes, a message to the owner
-// when two checks in a row had no answer, and one when it is back.
+// The stand-by search: when Photon turns the proxy away, Geoapify is asked (once its key is set)
+// and its answer comes back in Photon's shape.
 {
-  let state = null; // the one row of the table `watch`
-  const counted = [];
+  const KEY = 'test-key-123';
+  const withKey = { ...env, GEOAPIFY_KEY: KEY };
+  const ask = (path, e = withKey) => worker.fetch(new Request(`https://proxy.test${path}`), e);
+  const geo = (results) => okJson({ results });
+  const RESULTS = [
+    { name: 'Rothschild', street: 'Rothschild', city: 'Bat Yam', country: 'Israel', result_type: 'street', lat: 32.0268, lon: 34.7526 },
+    { street: 'Dizengoff', housenumber: '50', city: 'Tel-Aviv', country: 'Israel', result_type: 'building', lat: 32.0755, lon: 34.7748 },
+    { name: 'Hilton Tel Aviv', street: 'Ha-Yarkon St', housenumber: '205', city: 'Tel Aviv', result_type: 'amenity', category: 'accommodation.hotel', lat: 32.0889, lon: 34.7701 },
+    { name: 'Haifa', city: 'Haifa', country: 'Israel', result_type: 'city', lat: 32.8191, lon: 34.9983 },
+    { name: 'No place', result_type: 'street' },
+  ];
+  const photonDown = async (u) => (u.includes('photon.komoot.io') ? new Response('down', { status: 521 }) : geo(RESULTS));
+
+  upstream = photonDown;
+  asked.length = 0;
+  const off = await ask('/search?q=standby%20one&lat=32.0853&lon=34.7818', env);
+  check(off.status === 502 && asked.every((a) => fromHost(a) === 'photon.komoot.io'), 'without a key there is no stand-by: Photon\'s refusal is passed back as before');
+
+  asked.length = 0;
+  const res = await ask('/search?q=standby%20two&lat=32.0853&lon=34.7818&lang=en&limit=12');
+  const body = await res.json();
+  const toGeo = asked.filter((a) => fromHost(a) === 'api.geoapify.com');
+  const sent = toGeo[0] ? new URL(toGeo[0].url).searchParams : new URLSearchParams();
+  check(res.status === 200 && toGeo.length === 1 && asked.filter((a) => fromHost(a) === 'photon.komoot.io').length === 2, 'with a key, Photon is tried first and the stand-by is asked once when it refuses');
+  check(sent.get('text') === 'standby two' && sent.get('lang') === 'en' && sent.get('limit') === '12' && sent.get('bias') === 'proximity:34.78,32.09' && sent.get('apiKey') === KEY, 'it is asked the same question, the position to the nearest kilometre');
+  check(body.provider === 'geoapify' && res.headers.get('X-Cache') === 'STANDBY' && res.headers.get('Cache-Control') === 'no-store', 'the answer says which service gave it, and is not kept');
+  const [street, address, hotel, city] = body.features.map((f) => f.properties);
+  check(body.features.length === 4 && body.features[0].geometry.coordinates[0] === 34.7526 && body.features[0].geometry.coordinates[1] === 32.0268, 'the places come back as Photon writes them, and one without a position is left out');
+  check(street.name === 'Rothschild' && !street.street && street.city === 'Bat Yam' && street.osm_key === 'highway' && street.type === 'street', 'a street is a name with its town');
+  check(!address.name && address.street === 'Dizengoff' && address.housenumber === '50' && address.city === 'Tel-Aviv', 'an address is a street and a number');
+  check(hotel.name === 'Hilton Tel Aviv' && hotel.street === 'Ha-Yarkon St' && hotel.osm_value === 'hotel', 'a named place keeps its address and its kind');
+  check(city.name === 'Haifa' && !city.city && city.osm_key === 'place' && city.osm_value === 'city' && city.type === 'city', 'a town is a town, with nothing under it');
+  check(!JSON.stringify(body).includes(KEY) && ![...res.headers.values()].some((v) => v.includes(KEY)), 'the key is in nothing that goes back to the phone');
+
+  asked.length = 0;
+  await ask('/search?q=standby%20two&lat=32.0853&lon=34.7818&lang=en&limit=12');
+  check(asked.some((a) => fromHost(a) === 'photon.komoot.io') && asked.filter((a) => fromHost(a) === 'api.geoapify.com').length === 1, 'the same question again asks Photon first again: the stand-by\'s answer was not kept in its place');
+
+  upstream = async (u) => (u.includes('photon.komoot.io') ? okJson({ features: [{ properties: { name: 'From Photon' } }] }) : geo(RESULTS));
+  asked.length = 0;
+  const fine = await ask('/search?q=standby%20three');
+  check(fine.headers.get('X-Cache') === 'MISS' && (await fine.json()).features[0].properties.name === 'From Photon' && !asked.some((a) => fromHost(a) === 'api.geoapify.com'), 'when Photon answers, the stand-by is not asked');
+
+  // An older Photon answer is still preferred to asking the stand-by.
+  const realNow = Date.now;
+  Date.now = () => realNow() + 8 * 86400000;
+  upstream = photonDown;
+  asked.length = 0;
+  const stale = await ask('/search?q=standby%20three');
+  check(stale.headers.get('X-Cache') === 'STALE' && !asked.some((a) => fromHost(a) === 'api.geoapify.com'), 'eight days on with Photon down: its older answer is served, the stand-by not asked');
+  Date.now = realNow;
+
+  upstream = async () => new Response('down', { status: 503 });
+  const both = await ask('/search?q=standby%20four');
+  const said = await both.text();
+  check(both.status === 502 && /upstream 503/.test(said) && !said.includes(KEY), 'both down: Photon\'s failure goes back, so the app asks Photon itself');
+
+  // Counted in the tally as its own outcome.
+  const rows = [];
+  const DB = { prepare: (sql) => ({ bind: (...args) => ({ run: async () => { if (/^INSERT INTO health/.test(sql)) rows.push(`${args[1]} | ${args[2]}`); } }) }) };
+  const waits = [];
+  upstream = photonDown;
+  await worker.fetch(new Request('https://proxy.test/search?q=standby%20five'), { ...withKey, DB }, { waitUntil: (p) => waits.push(p) });
+  await Promise.all(waits);
+  check(rows.includes('search | standby'), 'a search the stand-by answered is counted as such');
+}
+
+// The search watch: the proxy's own test search every ten minutes, counted in the tally,
+// and one message a week to the owner with how many failed. No message per failure.
+{
+  const { weeklyMail } = await import('../server/watch.js');
+  const watchRows = new Map(); // service -> { checked }
+  const health = new Map(); // 'hour | route | outcome' -> n
   const DB = {
     prepare: (sql) => ({
       bind: (...args) => ({
-        first: async () => (/FROM watch/.test(sql) ? state : null),
+        first: async () => (/FROM watch/.test(sql) ? watchRows.get(args[0]) || null : null),
+        all: async () => {
+          const sums = new Map();
+          for (const [key, n] of health) {
+            const [hour, route, outcome] = key.split(' | ');
+            if (route === 'watch' && hour >= args[0] && hour < args[1]) sums.set(outcome, (sums.get(outcome) || 0) + n);
+          }
+          return { results: [...sums].map(([outcome, n]) => ({ outcome, n })) };
+        },
         run: async () => {
-          if (/^INSERT INTO watch/.test(sql)) state = { fails: args[1], since: args[2], alarmed: args[3], checked: args[4] };
-          if (/^INSERT INTO health/.test(sql)) counted.push(`${args[1]} | ${args[2]}`);
+          if (/^INSERT INTO watch/.test(sql)) watchRows.set(args[0], { checked: args[1] });
+          if (/^INSERT INTO health/.test(sql)) { const key = `${args[0]} | ${args[1]} | ${args[2]}`; health.set(key, (health.get(key) || 0) + 1); }
         },
       }),
     }),
@@ -253,55 +332,69 @@ const fromHost = (a) => new URL(a.url).host;
   let mailWorks = true;
   const watched = { ...env, DB, watchPause: async () => {}, sendMail: async (to, mail) => { if (!mailWorks) throw new Error('mail down'); mails.push({ to, ...mail }); } };
   const waits = [];
-  let minute = 0;
-  const T0 = Date.UTC(2026, 11, 6, 21, 0);
-  const round = () => worker.scheduled({ scheduledTime: T0 + (minute += 10) * 60000 }, watched, { waitUntil: (p) => waits.push(p) });
+  const round = async (at) => { const r = await worker.scheduled({ scheduledTime: at }, watched, { waitUntil: (p) => waits.push(p) }); await Promise.all(waits); return r; };
   const up = async () => okJson({ features: [{ properties: { name: 'Rothschild Boulevard' } }] });
   const down = async () => new Response('down', { status: 521 });
+  const MIN = 60000;
+  // Sunday Dec 6, 2026, 20:50 in Israel (18:50 UTC): the watch is switched on.
+  const T0 = Date.UTC(2026, 11, 6, 18, 50);
 
   upstream = up;
   asked.length = 0;
-  let r = await round();
-  check(r.ok && r.sent === 'on' && mails.length === 1 && mails[0].to === 'runs@example.org' && /alarm is on/.test(mails[0].subject), 'the first round tells the owner the alarm is on');
+  let r = await round(T0);
+  check(r.ok && !r.sent && mails.length === 0, 'the first round counts its test and writes to nobody');
   check(asked.length === 1 && fromHost(asked[0]) === 'photon.komoot.io' && /q=[A-Z]/.test(asked[0].url) && !/lat=|lon=/.test(asked[0].url), 'the test search is a question of the proxy itself, asked of the search service');
-  r = await round();
-  check(r.ok && !r.sent && mails.length === 1, 'an answered check sends nothing');
 
-  // Turned away once, answered on the second try: an ordinary refusal, not a failure.
+  // Turned away once, answered on the second try: a good check. Three refusals: a failed one.
   let n = 0;
   upstream = async () => (++n === 1 ? down() : up());
-  r = await round();
-  check(r.ok && r.fails === 0 && mails.length === 1, 'a check answered on its second try is a good check');
-
+  r = await round(T0 + 10 * MIN);
+  check(r.ok && health.get('2026-12-06T19 | watch | ok on try 2') === 1, 'a check answered on its second try is a good check');
   upstream = down;
   asked.length = 0;
-  r = await round();
-  check(!r.ok && r.fails === 1 && asked.length === 3 && mails.length === 1, 'one failed check (three tries) is not yet an alarm');
-  mailWorks = false;
-  r = await round();
-  check(r.fails === 2 && !r.sent && mails.length === 1, 'a message that could not be sent is not counted as sent');
-  mailWorks = true;
-  r = await round();
-  const alarm = mails[1];
-  check(r.sent === 'down' && mails.length === 2 && /not answering/.test(alarm.subject) && /upstream 521/.test(alarm.text), 'two failed checks in a row: the owner is told, with what the service said');
-  check(/since 6 Dec, 23:40 \(Israel time\)/.test(alarm.text), `the message says since when, in the owner's own time (${alarm.text.match(/since [^.]*/)?.[0]})`);
-  r = await round();
-  r = await round();
-  check(mails.length === 2, 'while it stays down no further message goes out');
+  for (let i = 2; i <= 6; i++) r = await round(T0 + i * 10 * MIN);
+  check(!r.ok && asked.length === 15 && health.get('2026-12-06T19 | watch | failed: upstream 521') === 5, 'a check with no answer in three tries is counted as failed, with what the service said');
+  check(mails.length === 0, 'and five failed checks in a row send no message: nothing is written at the time');
 
+  // The week goes by: a test every ten minutes, 2 in every 100 failing with a timeout.
+  let made = 0;
+  for (let t = T0 + 70 * MIN; t < Date.UTC(2026, 11, 13, 6, 0); t += 10 * MIN) {
+    upstream = made++ % 50 === 49 ? async () => { throw Object.assign(new Error('late'), { name: 'TimeoutError' }); } : up;
+    r = await round(t);
+    if (r.sent) break;
+  }
+  check(mails.length === 0, 'through the week, and on Saturday night, still no message');
+  // Sunday Dec 13, 08:00 in Israel (06:00 UTC).
   upstream = up;
-  r = await round();
-  check(r.ok && r.sent === 'back' && mails.length === 3 && /answering again/.test(mails[2].subject) && /since 6 Dec, 23:40/.test(mails[2].text), 'the first answered check after an alarm says search is back');
-  r = await round();
-  check(!r.sent && mails.length === 3 && state.fails === 0 && state.alarmed === 0, 'and the alarm is set again for the next time');
+  mailWorks = false;
+  r = await round(Date.UTC(2026, 11, 13, 6, 0));
+  check(!r.sent && mails.length === 0, 'Sunday morning with the mail service down: nothing sent, nothing lost');
+  mailWorks = true;
+  r = await round(Date.UTC(2026, 11, 13, 6, 10));
+  const mail = mails[0] || { subject: '', text: '' };
+  check(r.sent && mails.length === 1 && mail.to === 'runs@example.org', 'ten minutes later the weekly message goes out, once');
+  const tests = Number((mail.text.match(/Tests made: ([\d,]+)/) || [])[1]?.replace(/,/g, ''));
+  const failed = Number((mail.text.match(/Failed in total: ([\d,]+)/) || [])[1]?.replace(/,/g, ''));
+  const perDay = Number((mail.text.match(/Average: ([\d.]+) failed a day/) || [])[1]);
+  // Counted by hand: the hours 18:00 UTC on Dec 6 up to 06:00 on Dec 13 are 6.5 days of six tests an hour, less the 18:00 hour's first five.
+  check(tests === 6.5 * 24 * 6 - 5 && failed === 5 + Math.floor((tests - 7) / 50), `it says how many tests were made and how many failed in total (${failed} of ${tests})`);
+  check(Math.abs(perDay - failed / 6.5) < 0.1 && /\(\d+\.\d% of them\)/.test(mail.text), `and the average a day (${perDay})`);
+  check(mail.subject === `RunTheTown search tests: ${failed} of ${tests.toLocaleString('en-US')} failed this week` && /from 6 Dec, 20:50 to 13 Dec, 08:10 \(Israel time\)/.test(mail.text), 'the subject carries the count, and the message the week in the owner\'s own time');
+  check(/upstream 521 \(5\)/.test(mail.text) && /did not answer in time \(\d+\)/.test(mail.text) && !/@/.test(mail.text), 'it lists what the service said, and holds no address');
+  r = await round(Date.UTC(2026, 11, 13, 6, 20));
+  r = await round(Date.UTC(2026, 11, 13, 15, 0));
+  check(!r.sent && mails.length === 1, 'later the same Sunday nothing more is sent');
+  // The next message counts only what came after the first: every hour lands in one message.
+  for (let t = Date.UTC(2026, 11, 13, 15, 10); mails.length < 2 && t < Date.UTC(2026, 11, 21); t += 10 * MIN) r = await round(t);
+  const second = mails[1] || { text: '', subject: '' };
+  check(mails.length === 2 && /Failed in total: 0 \(0\.0% of them\)/.test(second.text) && /from 13 Dec, 08:10 to 20 Dec, 08:00/.test(second.text), 'a week on, the next message counts that week alone');
 
-  await Promise.all(waits);
-  check(counted.includes('watch | ok') && counted.includes('watch | ok on try 2') && counted.includes('watch | failed: upstream 521'), 'every check is counted in the tally, as the route "watch"');
-  check(mails.every((m) => !/@/.test(m.text)), 'no address is written into a message');
+  // The message by itself: no tests recorded, and the words for it.
+  const none = weeklyMail([], T0, T0 + 7 * 86400000);
+  check(/0 of 0 failed/.test(none.subject) && /No test was recorded/.test(none.text), 'a week with no test at all says so');
 
-  // No database, or nobody to write to: the round ends quietly.
-  const none = await worker.scheduled({ scheduledTime: T0 }, { ...env }, {});
-  check(none === null, 'without a database there is no alarm, and no error');
+  // No database: the round ends quietly.
+  check((await worker.scheduled({ scheduledTime: T0 }, { ...env }, {})) === null, 'without a database there is no watch, and no error');
   const broken = await worker.scheduled({ scheduledTime: T0 }, { ...env, DB: { prepare: () => { throw new Error('database down'); } } }, {});
   check(broken === null, 'a database that is down ends the round, without an error thrown');
 }

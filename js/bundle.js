@@ -146,6 +146,7 @@ const HE_TEXT = {
   'for elevation.': 'לגבהים.',
   'for traffic lights and crossings, and after dark for the ways without street lights (best effort).': 'לרמזורים ולמעברי חצייה, ואחרי רדת החשכה לדרכים ללא תאורת רחוב (כמיטב היכולת).',
   'for address search and for finding tracks, stadiums and parks.': 'לחיפוש כתובות ולמציאת מסלולי ריצה, אצטדיונים ופארקים.',
+  'for address search when Photon does not answer. It receives what you typed and your position to the nearest kilometre, through the relay.': 'לחיפוש כתובות כאשר Photon אינו עונה. הוא מקבל את מה שהקלדת ואת מיקומך בדיוק של קילומטר, דרך שרת התיווך.',
   '(geonames.org, CC BY 4.0) for the list of cities and towns that search finds without a connection. The list is kept inside the app and nothing is sent to GeoNames.': '(geonames.org, CC BY 4.0) לרשימת הערים והיישובים שהחיפוש מוצא גם בלי חיבור. הרשימה שמורה בתוך האפליקציה, ושום דבר לא נשלח אל GeoNames.',
   "for a place's website and article, and for the stories on an Explorer tour.": 'לאתר ולערך של מקום, ולסיפורים בסיור מגלה.',
   'Each of these has its own terms and privacy policy. Map data ©': 'לכל אחד מהם תנאים ומדיניות פרטיות משלו. נתוני מפה ©',
@@ -386,6 +387,7 @@ const HE_TEXT = {
   'Search for “{a}”': 'חפש את “{a}”',
   'Looks up exactly what you typed': 'מחפש בדיוק את מה שהקלדת',
   'Search by Photon · © OpenStreetMap': 'חיפוש על ידי Photon · © OpenStreetMap',
+  'Powered by Geoapify · © OpenStreetMap': 'מופעל על ידי Geoapify · © OpenStreetMap',
   'No places found for that search.': 'לא נמצאו מקומות לחיפוש הזה.',
   'Search is unavailable right now. Tap the map instead.': 'החיפוש לא זמין כרגע. הקש על המפה במקום.',
   'Location is not available in this browser.': 'מיקום לא זמין בדפדפן זה.',
@@ -11037,7 +11039,8 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
       const known = items.filter((it) => mapped.some((n) => sameStreet(n, it)));
       const rest = items.filter((it) => !known.includes(it));
       ac.pending = false;
-      renderSuggestions([...known, ...near, ...rest].slice(0, 6), q, { credit: items.length > 0, manual: !items.length });
+      // The credit names the service that answered: our proxy says so when it was its stand-by.
+      renderSuggestions([...known, ...near, ...rest].slice(0, 6), q, { credit: items.length > 0 && (data.provider === 'geoapify' ? 'Geoapify' : 'Photon'), manual: !items.length });
     } catch (err) {
       if (err.name === 'AbortError' && !late) return; // a newer search took its place
       if (input.value.trim() !== q) return;
@@ -11050,7 +11053,8 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
   }
 
   // The list under the box. `note`: a quiet line at its end ("Searching…"). `manual`: a row
-  // that looks up exactly what was typed. `credit`: the search service's credit line.
+  // that looks up exactly what was typed. `credit`: the search service to credit under the
+  // list ('Photon' or 'Geoapify'), when the rows are a service's.
   function renderSuggestions(items, q, { note = '', manual = false, credit = false } = {}) {
     ac.items = items.slice();
     ac.query = q;
@@ -11076,7 +11080,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
       list.appendChild(li);
     });
     if (note) list.insertAdjacentHTML('beforeend', `<li class="muted" role="presentation">${escapeHtml(note)}</li>`);
-    if (q && credit) list.insertAdjacentHTML('beforeend', '<li class="powered" role="presentation">Search by Photon · © OpenStreetMap</li>');
+    if (q && credit) list.insertAdjacentHTML('beforeend', `<li class="powered" role="presentation">${credit === 'Geoapify' ? 'Powered by Geoapify · © OpenStreetMap' : 'Search by Photon · © OpenStreetMap'}</li>`);
     openList();
   }
 

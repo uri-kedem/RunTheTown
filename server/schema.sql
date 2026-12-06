@@ -67,9 +67,9 @@ CREATE TABLE IF NOT EXISTS health (
   PRIMARY KEY (hour, route, outcome)
 );
 
--- The search alarm (watch.js): one row for the search service, with how many of the proxy's
--- own test searches have failed in a row, since when, and whether the owner has been written
--- to about it. Nothing of any runner.
+-- The search watch (watch.js): the row "report" holds, in `checked`, when the weekly message
+-- about the proxy's own test searches last went out. (The other columns, and a row "search",
+-- are left from its first day, when it was an alarm.) Nothing of any runner.
 CREATE TABLE IF NOT EXISTS watch (
   service TEXT PRIMARY KEY,
   fails INTEGER NOT NULL DEFAULT 0,

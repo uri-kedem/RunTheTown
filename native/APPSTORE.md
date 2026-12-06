@@ -105,7 +105,7 @@ Overpass API, Microsoft Planetary Computer / AWS Terrain tiles for elevation). T
 carry the area being planned, like any map app, and are not linked to an identity. Search
 text (with a position rounded to about a kilometre), place lookups and the traffic-light
 requests pass through the developer's own relay, a Cloudflare Worker (`server/worker.js`): it
-forwards them to Photon, Nominatim and Overpass, caches the answers by the question for up to
+forwards them to Photon (and to Geoapify when Photon refuses a search), Nominatim and Overpass, caches the answers by the question for up to
 30 days, keeps no log of requests (only an hourly count of answered and failed requests,
 with no content and no identifiers), and the developer cannot read who asked what. When the
 relay does not answer, the app sends the search to Photon, or a look-up to Nominatim, itself. Name and photo entered in the profile stay in the app's local storage on the
@@ -162,8 +162,9 @@ Location → used for App Functionality → not linked to the user → not used 
 >
 > Data: runs, the profile and settings stay on the phone. To plan a route the app requests
 > map and street data for the area from map services. Search text and place lookups pass
-> through our own relay (a Cloudflare Worker) that forwards them to the public OpenStreetMap
-> search services and caches the answers; it keeps no log of requests and no identifiers.
+> through our own relay (a Cloudflare Worker) that forwards them to OpenStreetMap-based
+> search services (Photon, with Geoapify as its stand-by, and Nominatim) and caches the
+> answers; it keeps no log of requests and no identifiers.
 > There is no analytics, no advertising and no tracking.
 
 **Attachment (optional):** a 30-second screen recording of a planned route and the first two
