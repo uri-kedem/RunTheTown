@@ -270,6 +270,7 @@ export class Graph {
     this.countryWays = countryWays; // unpaved roads and tracks parsed (used only in country mode)
     this.allowCountry = false; // RouteEngine.plan switches this on when the made network cannot carry the run
     this.lit = Uint8Array.from(elit); // street lighting, where the map says (used for runs after dark)
+    this.locals = new Uint8Array(elit.length); // 1 = a stretch local runners use (setLocals); shown on the route card, not planned by
     this.bike = Uint8Array.from(ebike); // bike routes: continuous made paths (promenades, park paths)
     this.nodeRough = new Uint8Array(n).fill(1); // 1 = the node sits on bare paths only (start points avoid these)
     for (let e = 0; e < m; e++) if (!erough[e]) this.nodeRough[ea[e]] = this.nodeRough[eb[e]] = 0;
@@ -434,6 +435,19 @@ export class Graph {
         this.arcStop[k] = STOP_COST[kind];
       }
     }
+  }
+
+  // Lays the ground local runners use (osm.js wayMarks, from the map's running routes and
+  // from the squares enough added runs crossed) on the graph: a stretch that runs along it
+  // for most of its length is one "locals run". Returns how many stretches were marked.
+  setLocals(marks) {
+    if (!marks) return 0;
+    let n = 0;
+    for (let e = 0; e < this.m; e++) {
+      const a = this.ea[e], b = this.eb[e];
+      if (markAlong(marks, this.x[a], this.y[a], this.x[b], this.y[b]) === 'yes') { this.locals[e] = 1; n++; }
+    }
+    return n;
   }
 
   // Lays the ways the map says are unlit (osm.js wayMarks) on the graph: a stretch of

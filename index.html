@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111315" />
     <title>RunTheTown</title>
     <link rel="icon" type="image/png" href="img/favicon.e34a6874.png" />
-    <link rel="manifest" href="manifest.webmanifest?v=0f90b812" />
+    <link rel="manifest" href="manifest.webmanifest?v=d3d0495d" />
     <!-- Installed-app (PWA) settings for iPhone: full screen, dark status bar, home-screen icon -->
     <link rel="apple-touch-icon" href="img/icon-180.1901e532.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RunTheTown" />
     <link rel="stylesheet" href="js/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="css/style.css?v=0f90b812" />
+    <link rel="stylesheet" href="css/style.css?v=d3d0495d" />
   </head>
   <body data-view="home">
     <!-- Artwork lives in img/: logo.png / logo-white.png (the full logo), mark.png / mark-white.png (the R with the runner: Running mode),
@@ -45,7 +45,7 @@
       <button type="button" class="rail-item" data-nav="settings">
         <img class="ic mark" src="img/settings-outline.275165ab.png" alt="" /><span>Settings</span>
       </button>
-      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="0f90b812">0f90b812</span></div>
+      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="d3d0495d">d3d0495d</span></div>
     </nav>
 
     <!-- Cover page -->
@@ -116,9 +116,13 @@
         <p>Your position is used on your device to set the start point, to follow you along the route and to find running spots around you. While you run it is not sent to us. As a guest, nothing about where you run is stored by us; if you have signed in, the runs you save, with their GPS tracks, are kept in your account (see below). To fetch map data and look up places, the app sends the area you are looking at, and what you type in the search box, to the services below. Search, place lookups and the request for traffic lights go through RunTheTown's own relay, a small server on Cloudflare that passes them on to the public services and keeps no record of who asked. When the relay does not answer, a search goes straight to the search service.</p>
         <h2>Your profile and your runs</h2>
         <p>Signing in is optional, and the app works fully without it. As a guest, your name and photo, and every run in your journal (distance, time, the route, the GPS track and a picture of it) are stored only on this device, and none of it is sent to us. In the iPhone app a run you keep is also saved to Apple Health when you allow it, and shown on your Apple Watch when you use one. Delete a run from its page, export them all as a file, or delete the app to remove everything. Downloaded map pieces, elevation data and place details are cached for up to 14 days so a city loads faster the next time.</p>
+        <p>A route you download to run later is kept on this device, with the map around it, for 14 days or until you delete it in Settings. It is not sent anywhere.</p>
+        <p>When no route comes out for a start, the app offers to tell RunTheTown. Only if you tap it, a note is sent with the place to about a hundred metres, the distance and kind of run you asked for, and what the planner said: no name, no account, nothing you typed. It is kept ninety days.</p>
+        <p>Route cards may say how much of a route is on paths local runners use. That comes from running routes marked on the map and from a count RunTheTown keeps: how many runs passed each stretch of path. A run is added to that count only if you are logged in and turned on “Add my runs” in Settings; it is added without your name and without its first and last 300 metres, and only the count is kept, not the run.</p>
         <h2>If you sign in</h2>
         <p>You can sign in with Apple, with Google, or with a code sent to your e-mail address; there is no password. Your account then keeps, on RunTheTown's own server at Cloudflare: your e-mail address, the name and photo of your profile, and the runs in your journal (distance, time, the route and the GPS track, without the map picture). It is kept so that your runs are backed up and appear on your other devices, and for nothing else: it is not shared, not sold and not used for advertising. When you sign in with Apple or Google we receive from them your e-mail address, your name and their identifier for you, and never your password. Settings and routes downloaded for later stay on the device. &quot;Delete my account&quot; on the profile page removes the account and everything in it from the server at once. Signing out leaves the account as it is and leaves your runs on the device.</p>
         <p>If you are signed in you can share a run live. Only when you choose to, and only for that run, RunTheTown's server then keeps your first name, the planned route, where you are and the line you have run, so that whoever has your link can follow the run on a map. Anyone who has the link can look, so send it only to people you trust. The server erases all of it two hours after the run ends, at once when you stop sharing, and after six hours without word from your phone. A run you do not share sends none of this.</p>
+        <p>A hotel that asks for a card for its guests gives its name, the place of its front door and an e-mail address. RunTheTown's server keeps them so that the code on the card opens routes from that door, and so that we can reach the hotel. A guest who scans the code sends nothing about themselves.</p>
         <h2>No tracking</h2>
         <p>No analytics, no advertising and no tracking of any kind. "Report a problem" opens your own e-mail app with a message to us; it is only sent if you press send.</p>
         <h2>Services used</h2>
@@ -169,6 +173,82 @@
         </div>
         <h2>On a computer</h2>
         <p>Chrome and Edge show an install icon at the right end of the address bar; the app then opens in its own window.</p>
+      </div>
+    </section>
+
+    <!-- For hotels (runthetown.app/hotels): a hotel proves it is the hotel, then gets a card to print whose
+         code opens routes from its front door (server/hotels.js says how a hotel is verified) -->
+    <section class="page" id="hotels" hidden>
+      <div class="page-bar">
+        <button type="button" class="back" id="hotelsBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
+        <div class="page-title" role="heading" aria-level="1" tabindex="-1">For hotels</div>
+      </div>
+      <div class="page-body hotel-page">
+        <p class="hotel-lead">Give your guests running routes from your front door.</p>
+        <p id="hotelPitch">Print a card with a code. A guest scans it and gets running routes from your door, free, with no sign-up. We check that each request comes from the hotel.</p>
+        <p id="hotelState" role="status" tabindex="-1" hidden></p>
+        <div id="hotelForm">
+          <h2>1. Your hotel</h2>
+          <label class="field-label">Hotel name<input id="hotelName" type="text" maxlength="60" autocomplete="organization" spellcheck="false" placeholder="As guests know it" /></label>
+          <label class="field-label alone" for="hotelDoorInput">Front door</label>
+          <div class="search in-sheet" id="hotelDoorSearch">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input id="hotelDoorInput" type="text" placeholder="Search the hotel's address" aria-label="Search the hotel's address"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hotelDoorResults" spellcheck="false" autocomplete="off" enterkeyhint="search" />
+            <button type="button" id="hotelDoorClear" class="clear-btn" aria-label="Clear the address" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+          <ul class="search-results in-sheet" id="hotelDoorResults" role="listbox" hidden></ul>
+          <p class="page-note" id="hotelDoorLine">Routes will start at the address you choose.</p>
+          <h2>2. The run</h2>
+          <div class="field-label alone" id="hotelKmLabel">Distance guests are offered first</div>
+          <div class="chips quick" id="hotelKm" role="group" aria-labelledby="hotelKmLabel">
+            <button type="button" data-km="3" aria-pressed="false">3 km</button>
+            <button type="button" data-km="5" aria-pressed="true">5 km</button>
+            <button type="button" data-km="8" aria-pressed="false">8 km</button>
+            <button type="button" data-km="10" aria-pressed="false">10 km</button>
+          </div>
+          <div class="field-label alone" id="hotelModeLabel">Kind of run</div>
+          <div class="segmented two" id="hotelMode" role="group" aria-labelledby="hotelModeLabel">
+            <button type="button" data-v="run" class="on" aria-pressed="true">Free-flow run</button>
+            <button type="button" data-v="tour" aria-pressed="false">Explorer tour</button>
+          </div>
+          <p class="page-note">A guest can change the distance in the app.</p>
+          <h2>3. Show it is your hotel</h2>
+          <div id="hotelMailBox">
+            <label class="field-label">Your e-mail address at the hotel<input id="hotelEmail" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="name@yourhotel.com" /></label>
+            <p class="page-note">An address at your hotel's own website is checked at once. Any other address is looked at by a person, usually within a day.</p>
+            <button type="button" class="primary" id="hotelSend">Send me a code</button>
+          </div>
+          <div id="hotelCodeBox" hidden>
+            <p id="hotelCodeNote"></p>
+            <label class="field-label">Code<input class="code-input" id="hotelCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" placeholder="000000" /></label>
+            <button type="button" class="primary" id="hotelConfirm">Confirm</button>
+            <div class="route-pop-foot"><button type="button" class="link" id="hotelAgain">Send a new code</button><button type="button" class="link" id="hotelOther">Use another address</button></div>
+          </div>
+          <span id="hotelMsgHome" hidden></span>
+          <p class="hotel-msg" id="hotelMsg" role="alert" hidden></p>
+          <p class="page-note hotel-kept">RunTheTown keeps your hotel's name, the place of its door and this e-mail address, so that the code works and so that we can reach you. Nothing about your guests is kept.</p>
+        </div>
+        <div id="hotelCardBox" hidden>
+          <h2>Your card</h2>
+          <div class="hotel-card" id="hotelCard">
+            <img class="hotel-card-logo" src="img/logo.5e459302.png" alt="RunTheTown" />
+            <div class="hotel-card-title">Run from our door</div>
+            <div class="hotel-card-name" id="hotelCardName" data-no-i18n></div>
+            <div class="hotel-card-qr" id="hotelQr" role="img" aria-label="The code guests scan"></div>
+            <div class="hotel-card-text">Scan with your phone's camera for running routes that start here: promenades, parks and quiet streets, with voice guidance.</div>
+            <div class="hotel-card-foot">Free · No sign-up · runthetown.app</div>
+          </div>
+          <button type="button" class="primary" id="hotelPrint">Print the card</button>
+          <div class="route-pop-foot hotel-links">
+            <button type="button" class="link" id="hotelDownload">Download the code</button>
+            <button type="button" class="link" id="hotelCopy">Copy the link</button>
+            <a class="link" id="hotelTry" target="_blank" rel="noopener">Try it as a guest</a>
+          </div>
+          <p class="page-note">Put the card at the front desk, in the lift or in the rooms. This page was sent to you by e-mail as well, to print the card again another day.</p>
+        </div>
       </div>
     </section>
 
@@ -238,7 +318,7 @@
           <b id="accountState"></b>
           <p id="accountNote"></p>
           <div class="account-ways" id="accountWays"><button type="button" class="ghost" id="accountSignUp">Sign up</button><button type="button" class="ghost" id="accountSignIn">Log in</button></div>
-          <div class="route-pop-foot" id="accountSignedRow"><button type="button" class="link" id="accountSignOut">Log out</button><button type="button" class="link danger-link" id="accountDelete">Delete my account</button></div>
+          <div class="route-pop-foot" id="accountSignedRow"><button type="button" class="link" id="accountSignOut">Log out</button><button type="button" class="link" id="accountSignOutAll">Log out everywhere</button><button type="button" class="link danger-link" id="accountDelete">Delete my account</button></div>
         </div>
       </div>
     </section>
@@ -339,6 +419,9 @@
         <label class="set-row native-only"><span><b>Save runs to Apple Health</b><small>Every run you keep becomes a workout in Health: distance, time and the route</small></span><input type="checkbox" id="setHealth" class="switch" /></label>
         <label class="set-row native-only"><span><b>Run on the Lock Screen</b><small>The next turn, your distance and pace on the locked screen (iOS 16.1 and later)</small></span><input type="checkbox" id="setLockScreen" class="switch" /></label>
         <label class="set-row native-only"><span><b>Apple Watch</b><small>The run shows on your watch, and each turn taps your wrist</small></span><input type="checkbox" id="setWatch" class="switch" /></label>
+
+        <h2>Where locals run</h2>
+        <label class="set-row"><span><b>Add my runs to the count</b><small id="setLocalsLine">No name, and never a run’s first and last 300 m.</small></span><input type="checkbox" id="setLocals" class="switch" /></label>
 
         <h2>Downloaded routes</h2>
         <p class="set-hint" id="setRoutesNone">None on this phone. To keep a route for a run without a connection, choose it and tap Download for later.</p>
@@ -462,7 +545,7 @@
 
         <div class="offline-row"><button type="button" class="link" id="offlineBtn" hidden>Download this area for offline use</button><span class="offline-note" id="offlineNote" hidden></span></div>
         <!-- The one button that matters stays at the foot of the sheet, under the thumb, whatever is scrolled -->
-        <div class="go-bar streets-only"><div class="go-status" id="goStatus" aria-hidden="true"></div><button type="button" class="primary" id="goBtn" disabled>Set a start point first</button></div>
+        <div class="go-bar streets-only"><div class="plan-fail" id="planFail" role="status" hidden><span id="planFailText">No route came out for this start.</span> <button type="button" class="link" id="planFailSend">Tell RunTheTown, without your name</button></div><div class="go-status" id="goStatus" aria-hidden="true"></div><button type="button" class="primary" id="goBtn" disabled>Set a start point first</button></div>
       </div>
 
       <!-- Results -->
@@ -498,6 +581,8 @@
           <button type="button" class="link" id="voiceBtn" data-nav="settings">Voice</button>
           <button type="button" class="link" id="demoRunBtn">Demo run (no GPS)</button>
           <button type="button" class="link" id="reportRouteBtn">Report a problem</button>
+          <!-- The route as a file that Garmin Connect (or another watch's app) opens as a course -->
+          <button type="button" class="link" id="watchRouteBtn">Export GPX for a watch</button>
           <button type="button" class="link" id="routeAskClose">Back to the routes</button>
         </div>
       </div>
@@ -542,7 +627,7 @@
           <button type="button" id="endBtn" class="danger"><span>End run</span></button>
         </div>
         <div class="nav-note" id="navNote"></div>
-        <div class="nav-foot"><button type="button" class="link" id="homeBtn">Take me back to the start</button><button type="button" class="link" id="shareLiveBtn" aria-haspopup="dialog"><i class="share-mark" aria-hidden="true"></i><span>Share my run live</span></button><button type="button" class="link" id="reportRunBtn" hidden>Something wrong here? Report it</button></div>
+        <div class="nav-foot"><button type="button" class="link" id="homeBtn">Take me back to the start</button><button type="button" class="link" id="shareLiveBtn" aria-haspopup="dialog"><i class="share-mark" aria-hidden="true"></i><span>Share live</span></button><button type="button" class="link" id="reportRunBtn" hidden>Something wrong here? Report it</button></div>
       </div>
       <div class="nav-finish" id="navFinish" role="dialog" aria-modal="true" aria-labelledby="finishTitle" tabindex="-1" hidden>
         <div class="finish-card">
@@ -687,6 +772,6 @@
 
     <script src="js/vendor/maplibre-gl.js"></script>
     <script src="js/vendor/capacitor.js"></script>
-    <script src="js/bundle.js?v=0f90b812"></script>
+    <script src="js/bundle.js?v=d3d0495d"></script>
   </body>
 </html>

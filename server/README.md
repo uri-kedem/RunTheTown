@@ -98,6 +98,37 @@ npx wrangler secret put GEOAPIFY_KEY
 free Geoapify account, 3,000 requests a day. To switch the stand-by off:
 `npx wrangler secret delete GEOAPIFY_KEY`.
 
+## Hotel cards
+
+A hotel asks for a card on `runthetown.app/hotels` and must prove it is the hotel
+(`hotels.js`, table `hotels`). It types a work e-mail address and the code sent to it. When
+the address is at the web domain of a hotel the map shows within 150 m of the door, the card
+is approved at once. Otherwise a message goes to `CONTACT_EMAIL` with a link to a page with
+Approve and Decline; the hotel gets its card by e-mail only after Approve. The card's code
+holds `runthetown.app/?hotel=<id>`, which the proxy answers for approved hotels alone.
+
+```
+cd ~/RunTheTown/server
+npx wrangler d1 execute runthetown --remote --command "SELECT id, name, email, status, how, datetime(created/1000, 'unixepoch') AS asked FROM hotels ORDER BY created DESC LIMIT 30"
+```
+
+To take a card back: `UPDATE hotels SET status = 'declined' WHERE id = '<id>'` (its code then
+opens the app's cover and says the code is not active).
+
+## "No route here" and "Where locals run"
+
+`POST /failure` takes the anonymous note a runner may send when planning fails
+(`failures.js`, table `failures`, ninety days):
+
+```
+npx wrangler d1 execute runthetown --remote --command "SELECT datetime(at/1000, 'unixepoch') AS at, lat, lon, km, mode, shape, prefs, reason, build FROM failures ORDER BY at DESC LIMIT 50"
+```
+
+`POST /account/locals` adds a logged-in runner's run to a count per square of ground
+(`locals.js`, table `heat`); `GET /locals` gives the app the squares five or more runs
+crossed. Each added run writes up to a few hundred rows: on the free plan (100,000 rows
+written a day) that is some two hundred runs a day.
+
 ## Limits worth setting in the dashboard (optional)
 
 Security → WAF → Rate limiting rules: 60 requests per minute per IP on this worker keeps a

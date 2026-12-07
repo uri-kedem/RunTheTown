@@ -84,6 +84,9 @@ export function paceShort(secPerKm) {
 // A spoken message is a list of parts so that a Hebrew-only street name can
 // be read by a Hebrew voice in the middle of an English sentence.
 const part = (text) => ({ text, lang: HEBREW.test(text) ? 'he' : 'en' });
+/** The speech locale asked for when a language has no chosen voice, and the languages (beside English and Hebrew) directions can be read in. */
+export const SPEECH_LOCALE = { en: 'en-US', he: 'he-IL', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR' };
+export const SPEECH_OTHERS = ['es', 'fr', 'de', 'pt'];
 const msg = (...bits) => bits.filter(Boolean).map((b) => (typeof b === 'string' ? part(b) : b));
 
 /**
@@ -643,6 +646,8 @@ export class Voice {
         const ranked = chosen ? null : this.options(1)[0];
         this.voices.en = chosen || (ranked && vs.find((v) => v.voiceURI === ranked.uri)) || by(/^en[-_](US|GB)/i) || by(/^en/i) || null;
         this.voices.he = by(/^(he|iw)/i) || null;
+        // The other languages of the interface: the first voice the device has for each.
+        for (const l of SPEECH_OTHERS) this.voices[l] = by(new RegExp(`^${l}([-_]|$)`, 'i')) || null;
       };
       this.pick = pick;
       pick();
@@ -737,8 +742,11 @@ export class Voice {
     // Merge runs of the same language; drop Hebrew parts if there is no Hebrew voice.
     const runs = [];
     for (const p of item.parts) {
-      const lang = p.lang === 'he' && this.voices.he ? 'he' : 'en';
-      if (p.lang === 'he' && !this.voices.he) continue;
+      // A part in another language than English is read by that language's voice, and
+      // left out when the device has none (the app only sends such parts when it has one).
+      const other = p.lang && p.lang !== 'en' ? p.lang : '';
+      if (other && !this.voices[other]) continue;
+      const lang = other || 'en';
       const last = runs[runs.length - 1];
       if (last && last.lang === lang) last.text += p.text;
       else runs.push({ lang, text: p.text });
@@ -750,8 +758,8 @@ export class Voice {
       if (i >= runs.length) return this.next();
       const r = runs[i++];
       const u = new SpeechSynthesisUtterance(r.text);
-      u.lang = r.lang === 'he' ? 'he-IL' : 'en-US';
       const v = this.voices[r.lang];
+      u.lang = v?.lang || SPEECH_LOCALE[r.lang] || 'en-US';
       if (v) u.voice = v;
       u.rate = 1.02;
       u.onend = u.onerror = speakRun;

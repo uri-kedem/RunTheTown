@@ -522,6 +522,23 @@ export async function fetchStops(lat, lon, radius, { long = false, fetchImpl = f
  * route (a way is taken to be lit unless the map says otherwise) and there are five times
  * as many of them.
  */
+/**
+ * The ways the map itself marks as runners' ground: the ways of running routes and fitness
+ * trails (relations), and paths tagged for running. [{ pts }], or null when the servers do
+ * not answer. Thin: few towns have them mapped; the app adds what runners hand in (locals.js).
+ */
+export async function fetchRunnerWays(lat, lon, radius, { fetchImpl = fetch, timeoutMs = 20000 } = {}) {
+  const query = `[out:json][timeout:20][bbox:${gridBboxFor(lat, lon, radius)}];rel["route"~"^(running|fitness_trail)$"]->.runs;(way(r.runs);way["highway"]["sport"~"running"];);out geom qt;`;
+  try {
+    const json = await askOverpass(query, { fetchImpl, timeoutMs });
+    const ways = [];
+    for (const el of json.elements || []) if (el.type === 'way' && el.geometry) ways.push({ pts: el.geometry.filter(Boolean).map((p) => [p.lat, p.lon]) });
+    return ways;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchUnlit(lat, lon, radius, { fetchImpl = fetch, timeoutMs = 30000 } = {}) {
   const query = `[out:json][timeout:25][bbox:${gridBboxFor(lat, lon, radius)}];way["highway"]["lit"~"^(no|disused)$"];out geom qt;`;
   try {

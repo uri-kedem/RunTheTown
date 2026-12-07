@@ -21,7 +21,9 @@
 //   GET    /account/runs                                         every run's id (and whether it was deleted)
 //   GET    /account/runs/<id>      PUT {run}      DELETE         one run
 //   POST   /account/live, PUT and DELETE /account/live/<id>      a run shared live (live.js)
+//   POST   /account/locals         {pts}                         a run added to "where locals run" (locals.js)
 //   POST   /account/signout                                      forgets this phone's key
+//   POST   /account/signout/all                                  forgets every phone's key: logged out everywhere
 //   DELETE /account                                              deletes the account and everything in it
 //
 // Settings (wrangler.toml / secrets): DB (the D1 database, schema.sql); MAIL_FROM and the
@@ -32,6 +34,7 @@
 // on here, with no new version of the app.
 
 import { liveOwner, LIVE_MAX_BYTES } from './live.js';
+import { addLocalRun } from './locals.js';
 
 const CODE_MINUTES = 10; // how long a code works
 const CODE_TRIES = 5; // wrong guesses before the code is thrown away
@@ -81,6 +84,20 @@ export async function accounts(request, env, url, json) {
     if (path === '/account/live' || path.startsWith('/account/live/')) {
       const [answer, status] = await liveOwner(env, user, m, path, () => body(request, LIVE_MAX_BYTES), now());
       return json(answer, status);
+    }
+    // A run the runner chose to add to "where locals run": counted, never kept (locals.js).
+    if (m === 'POST' && path === '/account/locals') {
+      const [answer, status] = await addLocalRun(env, user, await body(request, 400000), now());
+      return json(answer, status);
+    }
+    // Logged out everywhere (a phone lost, a browser left open somewhere): every key of the
+    // account is forgotten, this phone's too. The account and what it holds stay.
+    if (m === 'POST' && path === '/account/signout/all') {
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+        env.DB.prepare('DELETE FROM live WHERE user_id = ?').bind(user.id),
+      ]);
+      return json({ ok: true });
     }
     if (m === 'POST' && path === '/account/signout') { await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(session.hash).run(); return json({ ok: true }); }
     if (m === 'DELETE' && path === '/account') return json(await deleteAccount(env, user));

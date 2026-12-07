@@ -216,9 +216,11 @@ with sync_playwright() as p:
     print('route pop-up:', pg.is_visible('#routeAsk'), '|', pg.text_content('#routeAskName'), '| card:', pg.eval_on_selector('.card.on .card-dist','e=>e.textContent'), pg.eval_on_selector_all('.card.on li','e=>e.map(x=>x.textContent)'))
     # DISTILL (Nov 30, 2026): the sheet of a chosen route says only what the card does not: its name as the title, run it
     # now or download it for later, and one quiet row. The distance and the facts stay on the card, said once.
+    # (Dec 7, 2026: the route's file for a watch is a link in that row, never a third button: "a chosen route offers two things".)
     sheet=pg.evaluate("(() => { const s = document.querySelector('#routeAsk .ask-card'); return { repeats: !!s.querySelector('#routeAskDist, #routeAskFacts, .route-pop-dist, .route-pop-facts'), actions: [...s.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.id) }; })()")
     print('DISTILL route sheet:', sheet)
-    assert not sheet['repeats'] and sheet['actions'][:2]==['startRunBtn','saveRouteBtn'] and sheet['actions'][2:]==['voiceBtn','demoRunBtn','reportRouteBtn','routeAskClose'], sheet
+    assert not sheet['repeats'] and sheet['actions'][:2]==['startRunBtn','saveRouteBtn'] and sheet['actions'][2:]==['voiceBtn','demoRunBtn','reportRouteBtn','watchRouteBtn','routeAskClose'], sheet
+    assert pg.evaluate("[document.getElementById('watchRouteBtn').className, document.getElementById('watchRouteBtn').textContent.trim(), document.querySelectorAll('#routeAsk .ask-card > button').length]")==['link','Export GPX for a watch',2], 'the watch file is a quiet link; the sheet holds two buttons'
     pg.screenshot(path=f'{S}/nav-0e-popup.png')
     print('voice link:', pg.text_content('#voiceBtn'))
     pg.click('#voiceBtn'); pg.wait_for_timeout(200)
@@ -768,6 +770,16 @@ with sync_playwright() as p:
         assert acct['profile']['name']=='Ruth' and len(runs)==1 and not runs[0]['deleted'], 'the name and the run are in the account'
         p1.evaluate("window.__rtt.navigate('profile')"); p1.wait_for_timeout(300)
         assert p1.text_content('#accountState')=='Logged in as ruth@example.org' and p1.is_visible('#accountSignOut') and not p1.is_visible('#accountSignIn') and not p1.is_visible('#accountSignUp')
+        # Logging out and deleting: the two ways of logging out side by side, deleting on a line of its own.
+        row=p1.evaluate("(() => { const r = document.getElementById('accountSignedRow'), y = (id) => Math.round(document.getElementById(id).getBoundingClientRect().top); const d = document.getElementById('accountDelete').getBoundingClientRect(); return { narrow: d.width < r.clientWidth / 2 && d.right <= r.getBoundingClientRect().right, out: y('accountSignOut'), all: y('accountSignOutAll'), del: y('accountDelete') }; })()")
+        print('ACCOUNT the links:', row)
+        assert row['narrow'] and row['out']==row['all'] and row['del'] - row['out'] >= 44, 'Delete my account sits on its own line, a finger\'s height from logging out, and only its words are the button'
+        # "Where locals run": a heading of its own, one short line, and a switch a logged-in runner can use.
+        p1.evaluate("window.__rtt.navigate('settings')"); p1.wait_for_timeout(300)
+        loc=p1.evaluate("(() => { const i = document.getElementById('setLocals'), row = i.closest('.set-row'); return { head: row.previousElementSibling.textContent, title: row.querySelector('b').textContent, line: row.querySelector('small').textContent, off: i.disabled, on: i.checked, lines: Math.round(row.querySelector('small').getBoundingClientRect().height / 18.2) }; })()")
+        print('LOCALS in Settings, logged in:', loc)
+        assert loc=={'head':'Where locals run','title':'Add my runs to the count','line':'No name, and never a run\u2019s first and last 300 m.','off':False,'on':False,'lines':1}, loc
+        p1.evaluate("document.getElementById('settings').hidden = true")
         p1.evaluate("document.getElementById('accountBox').scrollIntoView()"); p1.screenshot(path=f'{S}/nav-9-account.png'); p1.click('#profileBack')
         # SHARE: a signed-in runner shares a run live by a link (the phone's share sheet); whoever opens the link sees
         # the run on the map with no sign-up asked, follows it, and is told when it is finished.
@@ -778,7 +790,9 @@ with sync_playwright() as p:
         if not p1.is_visible('#routeAsk'): p1.click('.card.on'); p1.wait_for_timeout(300)
         rp=p1.evaluate('window.__rtt.state.routes[window.__rtt.state.selected].latlngs'); c1.set_geolocation({'latitude':rp[0][0],'longitude':rp[0][1],'accuracy':5})
         p1.click('#startRunBtn'); p1.wait_for_timeout(300); p1.click('#countdown'); p1.wait_for_selector('#navView:not([hidden])', timeout=8000); p1.wait_for_timeout(1200)
-        assert p1.is_visible('#shareLiveBtn') and p1.text_content('#shareLiveBtn').strip()=='Share my run live', 'a real run offers to share it'
+        assert p1.is_visible('#shareLiveBtn') and p1.text_content('#shareLiveBtn').strip()=='Share live', 'a real run offers to share it'
+        widths=p1.evaluate("['homeBtn','shareLiveBtn'].map((id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })"); print('SHARE the row: way home, share:', widths)
+        assert widths[0][0] > widths[1][0] * 1.4 and widths[0][1]==44 and widths[1][1]==44, 'the way home is the wider button and stays on one line'
         p1.evaluate("(() => { window.__sharedLink = null; navigator.share = async (d) => { window.__sharedLink = d.url; }; })()")
         p1.click('#shareLiveBtn'); p1.wait_for_timeout(300)
         card=p1.text_content('#shareAsk')
@@ -788,6 +802,15 @@ with sync_playwright() as p:
         link=p1.evaluate('window.__sharedLink'); print('SHARE link:', link[:38]+'…', '| button:', p1.text_content('#shareLiveBtn').strip())
         assert re.match(r'^https://runthetown\.app/\?live=[A-Za-z0-9_-]{24}$', link) and p1.text_content('#shareLiveBtn').strip()=='Sharing live' and p1.is_hidden('#shareAsk'), link
         for k in range(1, 7): c1.set_geolocation({'latitude':rp[min(k, len(rp)-1)][0],'longitude':rp[min(k, len(rp)-1)][1],'accuracy':5}); p1.wait_for_timeout(250)
+        mark=p1.evaluate("getComputedStyle(document.querySelector('#shareLiveBtn .share-mark')).backgroundColor")
+        assert mark=='rgb(255, 85, 0)', ('while a run is shared its mark is the orange (Uri, Dec 7, 2026)', mark)
+        dead=lambda r, rq: r.abort() if rq.method=='PUT' else r.fallback()
+        p1.route(PROXY+'/account/live/**', dead)
+        p1.click('#pauseBtn'); p1.wait_for_function("document.getElementById('shareLiveBtn').textContent.trim() === 'Sharing: no signal'", timeout=20000)
+        quiet=p1.evaluate("[document.getElementById('shareLiveBtn').className, getComputedStyle(document.querySelector('#shareLiveBtn .share-mark')).backgroundColor]"); print('SHARE no signal:', quiet)
+        assert 'quiet' in quiet[0] and quiet[1]=='rgba(0, 0, 0, 0)', 'two reports that did not get through: the button says so and its mark empties'
+        p1.unroute(PROXY+'/account/live/**', dead)
+        p1.click('#pauseBtn'); p1.wait_for_function("document.getElementById('shareLiveBtn').textContent.trim() === 'Sharing live'", timeout=20000)
         cv=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2)
         cv.add_init_script(INIT); v=cv.new_page(); v.route('**/*', route); v.route(PROXY+'/live/**', account_route)
         v.on('pageerror', lambda e: logs.append(f'PAGEERROR (share): {e}'))
@@ -804,7 +827,7 @@ with sync_playwright() as p:
         done=v.evaluate("({ sub: document.getElementById('liveSub').textContent, label: document.getElementById('liveDistLabel').textContent, dot: document.getElementById('liveDot').className })")
         print('SHARE after the end:', done, '| runner button:', p1.text_content('#shareLiveBtn').strip())
         assert done['label']=='km in all' and done['dot']=='live-dot finished' and done['sub'].startswith('Finished at') and 'two hours' in done['sub'], done
-        assert p1.text_content('#shareLiveBtn').strip()=='Share my run live', 'the ended run is no longer said to be shared'
+        assert p1.text_content('#shareLiveBtn').strip()=='Share live', 'the ended run is no longer said to be shared'
         # A link that never was (or was erased): only the card that says so.
         v.goto('http://127.0.0.1:8766/index.html?live='+'x'*24); v.wait_for_selector('#liveGone:not([hidden])', timeout=10000)
         assert v.text_content('#liveGoneTitle')=='This run is no longer shared' and v.is_hidden('#liveView .nav-bottom')
@@ -852,6 +875,85 @@ with sync_playwright() as p:
         print('ACCOUNT Hebrew sign-in page, left in English:', english)
         assert english==[], english
         c1.close(); c2.close()
+    finally:
+        dev.terminate()
+    # HOTELS: a hotel proves it is the hotel before it gets a card (runthetown.app/hotels leads to ?hotels), and a guest
+    # who scans the card's code gets routes from the door at once, with no sign-up page. Against the server on this
+    # computer (the real worker; a stand-in says which hotel the map shows at the door).
+    dev=subprocess.Popen(['node', ROOT+'/tests/account-dev-server.mjs', '8791'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL); dev.stdout.readline()
+    try:
+        test=lambda path: urllib.request.urlopen(DEV+path).read().decode()
+        def hotel_page(query):
+            c=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2)
+            c.add_init_script(INIT); q=c.new_page(); q.route('**/*', route); q.route(PROXY+'/hotels/**', account_route)
+            q.on('pageerror', lambda e: logs.append(f'PAGEERROR (hotels): {e}'))
+            q.goto('http://127.0.0.1:8766/index.html'+query); q.wait_for_timeout(900)
+            return c,q
+        def ask(q, name, email):
+            q.fill('#hotelName', name); q.click('#hotelDoorInput'); q.keyboard.type('Central Stadium', delay=20)
+            q.wait_for_selector('#hotelDoorResults li[role=option]', timeout=10000); q.wait_for_timeout(400); q.click('#hotelDoorResults li[role=option]'); q.wait_for_timeout(300)
+            q.fill('#hotelEmail', email); q.click('#hotelSend'); q.wait_for_selector('#hotelCodeBox:not([hidden])', timeout=8000); q.wait_for_timeout(200)
+        ch,h=hotel_page('?hotels')
+        assert h.is_visible('#hotels') and h.is_hidden('#welcome') and h.is_hidden('#hotelCardBox'), 'a hotel is not asked to sign up, and no card is shown before it has proved itself'
+        h.click('#hotelSend'); h.wait_for_timeout(300)
+        assert h.text_content('#hotelMsg')=='Fill in the hotel name and choose its address first.' and h.is_hidden('#hotelCodeBox')
+        empty=h.evaluate("(() => { const m = document.getElementById('hotelMsg').getBoundingClientRect(), n = document.getElementById('hotelName'); return { focus: document.activeElement.id, marked: n.getAttribute('aria-invalid'), door: document.getElementById('hotelDoorSearch').classList.contains('missing'), seen: m.top > 60 && m.bottom < innerHeight, under: m.top >= n.getBoundingClientRect().bottom }; })()")
+        print('HOTELS nothing filled in:', empty)
+        assert empty=={'focus':'hotelName','marked':'true','door':True,'seen':True,'under':True}, 'an empty form leads to the first missing field, marks what is missing and says so there, in view'
+        # A hotel whose address is at its own website, as the map lists it: verified by itself, the card at once.
+        test('/__test/map?site=https://www.grandtest.example/')
+        ask(h, 'Grand Test Hotel', 'desk@grandtest.example')
+        assert 'desk@grandtest.example' in h.text_content('#hotelCodeNote') and h.is_hidden('#hotelMailBox') and h.get_attribute('#hotelCode','class')=='code-input', 'the code step is the sign-up step: the code box takes the address\'s place'
+        assert h.evaluate("[...document.querySelectorAll('#hotels .primary')].filter((e) => e.getClientRects().length).map((e) => e.id)")==['hotelConfirm'], 'one orange button on the page'
+        h.click('#hotelOther'); h.wait_for_timeout(200)
+        assert h.is_visible('#hotelMailBox') and h.is_hidden('#hotelCodeBox') and h.evaluate("document.activeElement.id")=='hotelEmail', '"Use another address" leads back to the address'
+        h.click('#hotelSend'); h.wait_for_selector('#hotelCodeBox:not([hidden])', timeout=8000); h.wait_for_timeout(200)
+        # The sixth digit sends the code: nothing else is tapped.
+        h.fill('#hotelCode', '000000' if test('/__test/code?email=desk@grandtest.example')!='000000' else '111111'); h.wait_for_timeout(700)
+        assert h.text_content('#hotelMsg')=='That code is not right. 4 tries left.' and h.is_hidden('#hotelCardBox'), h.text_content('#hotelMsg')
+        h.fill('#hotelCode', test('/__test/code?email=desk@grandtest.example')); h.wait_for_selector('#hotelCardBox:not([hidden])', timeout=8000); h.wait_for_timeout(300)
+        hl=h.get_attribute('#hotelTry','href'); mods=h.evaluate("(document.querySelector('#hotelQr path').getAttribute('d').match(/M/g) || []).length")
+        print('HOTELS verified by its own address:', h.text_content('#hotelState'), '| card:', h.text_content('#hotelCardName'), '| link:', hl, '| dark modules:', mods)
+        assert re.match(r'^https://runthetown\.app/\?hotel=[A-Za-z0-9]{10}$', hl) and h.text_content('#hotelCardName')=='Grand Test Hotel' and h.is_hidden('#hotelForm') and mods > 150, hl
+        assert h.text_content('#hotelState').startswith('Verified:')
+        page=h.evaluate("({ pitch: document.getElementById('hotelPitch').hidden, box: getComputedStyle(document.getElementById('hotelState')).backgroundColor, shadow: getComputedStyle(document.getElementById('hotelCard')).boxShadow, buttons: [...document.querySelectorAll('#hotelCardBox button, #hotelCardBox a')].map((e) => e.id + ':' + e.className), row: new Set(['hotelDownload','hotelCopy','hotelTry'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().top))).size })")
+        print('HOTELS card page:', page)
+        assert page=={'pitch':True,'box':'rgba(0, 0, 0, 0)','shadow':'none','buttons':['hotelPrint:primary','hotelDownload:link','hotelCopy:link','hotelTry:link'],'row':1}, 'the card page: no introduction left, a plain status line, no shadow on the page, one button and one row of three links'
+        h.screenshot(path=f'{S}/nav-9-hotels.png')
+        own=re.search(r'https://runthetown\.app/(\?hotels=\S+)', test('/__test/mail?email=desk@grandtest.example')).group(1)
+        # The link in the hotel's e-mail opens its card again another day.
+        c2h,h2=hotel_page(own); h2.wait_for_selector('#hotelCardBox:not([hidden])', timeout=8000)
+        assert h2.text_content('#hotelCardName')=='Grand Test Hotel' and h2.get_attribute('#hotelTry','href')==hl and h2.is_hidden('#hotelForm'), 'the e-mailed link opens the same card'
+        c2h.close()
+        # The guest: the link the code holds.
+        cg,g=hotel_page(hl.replace('https://runthetown.app/', ''))
+        g.wait_for_selector('.card', timeout=90000); g.wait_for_timeout(600)
+        guest=g.evaluate("({ welcome: !document.getElementById('welcome').hidden, start: document.getElementById('startLine').textContent, cards: document.querySelectorAll('.card').length, km: window.__rtt.state.distanceKm })")
+        print('HOTELS guest after the scan:', guest)
+        assert not guest['welcome'] and 'Grand Test Hotel' in guest['start'] and guest['cards']>=1 and guest['km']==5, guest
+        cg.close()
+        # A code that is no approved hotel's: the guest stays on the cover, told so.
+        cb,bad=hotel_page('?hotel=NoSuchHotel1'); bad.wait_for_timeout(1200)
+        assert bad.text_content('#toast')=='This hotel code is not active.' and bad.evaluate('document.body.dataset.view')=='home', bad.text_content('#toast')
+        cb.close()
+        # A hotel that cannot prove itself (a free mail address): no card; the owner is written to, and decides on a page.
+        test('/__test/clock?add=120000')
+        c3h,h3=hotel_page('?hotels'); ask(h3, 'Sea Test Inn', 'seatestinn@gmail.com')
+        h3.fill('#hotelCode', test('/__test/code?email=seatestinn@gmail.com')); h3.wait_for_function("!document.getElementById('hotelState').hidden", timeout=8000)
+        said=h3.text_content('#hotelState'); print('HOTELS not verified by itself:', said)
+        assert said.startswith('Thank you. Your address is not at the hotel') and 'seatestinn@gmail.com' in said and h3.is_hidden('#hotelCardBox') and h3.is_hidden('#hotelForm') and h3.is_hidden('#hotelPitch') and h3.evaluate("document.activeElement.id")=='hotelState', said
+        to_owner=test('/__test/mail?email=owner@example.org'); decide=re.search(r'(/hotels/decide\?\S+)', to_owner).group(1)
+        assert 'Sea Test Inn' in to_owner and 'seatestinn@gmail.com' in to_owner
+        page=urllib.request.urlopen(DEV+decide).read().decode()
+        assert 'Approve' in page and 'Decline' in page and 'Sea Test Inn' in page
+        import urllib.parse
+        qs=dict(urllib.parse.parse_qsl(decide.split('?',1)[1]))
+        done=urllib.request.urlopen(urllib.request.Request(DEV+'/hotels/decide', data=urllib.parse.urlencode({**qs,'ok':'1'}).encode(), method='POST')).read().decode()
+        own3=re.search(r'https://runthetown\.app/(\?hotels=\S+)', test('/__test/mail?email=seatestinn@gmail.com')).group(1)
+        c4h,h4=hotel_page(own3); h4.wait_for_selector('#hotelCardBox:not([hidden])', timeout=8000)
+        print('HOTELS approved by the owner:', 'is approved' in done, '| its card:', h4.text_content('#hotelCardName'))
+        assert 'is approved' in done and h4.text_content('#hotelCardName')=='Sea Test Inn'
+        c4h.close(); c3h.close(); ch.close()
     finally:
         dev.terminate()
     # ACCESS: easy to read, easy to tap, and usable with a keyboard or a screen reader (Nov 25, 2026). A fresh phone,
@@ -986,6 +1088,9 @@ with sync_playwright() as p:
     assert n.is_visible('#countdown') and n.text_content('#countNum')=='3' and n.text_content('#countdown span')=='Tap to start now', 'the count is up'
     n.wait_for_timeout(3000)
     assert n.is_hidden('#countdown') and n.evaluate("document.body.classList.contains('navigating')"), 'left alone, the count of three ends and the run starts by itself'
+    foot=n.evaluate("(() => { const h = document.getElementById('homeBtn'), f = h.parentElement; return { share: getComputedStyle(document.getElementById('shareLiveBtn')).display, home: Math.round(h.getBoundingClientRect().width), row: Math.round(f.getBoundingClientRect().width) }; })()")
+    print('SHARE a guest on a run:', foot)
+    assert foot['share']=='none' and foot['home']==foot['row'], 'a guest is not shown a Share button that cannot work mid-run; the way home fills the row'
     print('COUNT ran out and the run started:', n.evaluate("document.body.classList.contains('navigating')"))
     n.evaluate("window.__rtt.state.start.town = { name: 'Haifa', local: 'חיפה' }")
     n.click('#endBtn'); n.click('#endBtn'); n.wait_for_timeout(400)
@@ -1024,6 +1129,24 @@ with sync_playwright() as p:
     small=n.evaluate("({ stripe: getComputedStyle(document.querySelector('.rail-item.on')).boxShadow, tint: getComputedStyle(document.querySelector('.rail-item.on')).backgroundColor !== getComputedStyle(document.querySelector('.rail-item:not(.on)')).backgroundColor, finish: getComputedStyle(document.getElementById('destInput')).fontSize, note: getComputedStyle(document.getElementById('reportNote')).fontSize })")
     print('SMALL things:', small)
     assert small=={'stripe':'none','tint':True,'finish':'16px','note':'16px'}, 'the menu marks the current item with a tint and no stripe; text boxes are 16px so the iPhone does not zoom in'
+    # ---- "Where locals run" for a guest: the switch cannot be turned, and says why ----
+    n.evaluate("window.__rtt.navigate('settings')"); n.wait_for_timeout(300)
+    loc=n.evaluate("(() => { const i = document.getElementById('setLocals'); return [i.disabled, i.checked, i.closest('.set-row').querySelector('small').textContent]; })()")
+    print('LOCALS in Settings, a guest:', loc)
+    assert loc==[True, False, 'Log in to turn this on.'], loc
+    n.evaluate("document.getElementById('settings').hidden = true")
+    # ---- "No route here": said once, at the button, in the planner's words; its link clear of the button under it ----
+    cf=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2); cf.add_init_script(INIT)
+    f=cf.new_page(); f.route('**/*', route); f.goto('http://127.0.0.1:8766/index.html'); f.wait_for_timeout(600)
+    if f.is_visible('#profileSkip'): f.click('#profileSkip'); f.wait_for_timeout(200)
+    f.click('.mode-card[data-nav="run"]'); f.wait_for_timeout(800)
+    f.evaluate("(() => { window.__rtt.engine.plan = async () => { throw new Error('No runnable streets were found around this start.'); }; })()")
+    f.evaluate(f"window.__rtt.setStart({lat0}, {lon0}, 'Test start')"); f.wait_for_timeout(600)
+    f.click('#goBtn'); f.wait_for_selector('#planFail:not([hidden])', timeout=8000); f.wait_for_timeout(300)
+    fail=f.evaluate("(() => { const l = document.getElementById('planFailSend'), strip = getComputedStyle(l, '::after'), t = document.getElementById('toast'); return { line: document.getElementById('planFailText').textContent, twice: !t.hidden && t.textContent.includes('No runnable'), role: document.getElementById('planFail').getAttribute('role'), clear: document.getElementById('goBtn').getBoundingClientRect().top - l.getBoundingClientRect().bottom + parseFloat(strip.bottom) }; })()")
+    print('NO ROUTE:', fail)
+    assert fail['line']=='No runnable streets were found around this start.' and not fail['twice'] and fail['role']=='status' and fail['clear'] >= 0, ('the failure is said once, and the link\'s finger strip ends above the button', fail)
+    cf.close()
     # ---- POLISH: the links of the privacy and support pages can be read (4.5 to 1 at least) ----
     for doc in ('privacy.html','support.html'):
         n.goto('http://127.0.0.1:8766/'+doc); n.wait_for_timeout(200)

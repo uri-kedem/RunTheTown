@@ -37,11 +37,13 @@ export function shareIdIn(search) {
  * it was erased or a newer share took its place; 'signedout').
  */
 export class LiveShare {
-  constructor({ account, now = () => Date.now(), every = SHARE_EVERY_MS, onOver = () => {} }) {
+  constructor({ account, now = () => Date.now(), every = SHARE_EVERY_MS, onOver = () => {}, onQuiet = () => {} }) {
     this.account = account;
     this.now = now;
     this.every = every;
     this.onOver = onOver;
+    this.onQuiet = onQuiet; // called when reports stop getting through, and again when they do
+    this.failed = 0; // reports in a row that did not get through
     this.id = '';
     this.waiting = []; // points of the line run not yet reported
     this.reported = null; // the last point the server has
@@ -55,6 +57,8 @@ export class LiveShare {
   /** Is this run being shared right now? */
   get active() { return !!this.id && !this.over; }
   get link() { return this.id ? shareLink(this.id) : ''; }
+  /** Two reports in a row did not get through: whoever follows sees an old place. */
+  get quiet() { return this.active && this.failed >= 2; }
 
   /**
    * Opens the share and returns its link. `name`: the runner's name as in the profile (the
@@ -102,6 +106,8 @@ export class LiveShare {
       this.waiting = this.waiting.slice(pts.length);
       if (pts.length) this.reported = pts[pts.length - 1];
       this.sentState = what.state;
+      if (this.failed >= 2) { this.failed = 0; this.onQuiet(false); }
+      this.failed = 0;
       if (what.state === 'finished') this.over = true;
       return true;
     }, (err) => {
@@ -110,6 +116,7 @@ export class LiveShare {
       // Anything else (no connection, a busy server): the next report carries it, and that
       // one comes sooner than usual, so the link catches up soon after the phone is in reach.
       this.sentAt = this.now() - this.every + SHARE_RETRY_MS;
+      if (!this.over && ++this.failed === 2) this.onQuiet(true);
       return false;
     }).finally(() => { this.sending = null; });
     return this.sending;

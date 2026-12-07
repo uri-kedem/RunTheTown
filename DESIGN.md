@@ -299,7 +299,9 @@ off-white for the dark hours.
 ### Primary
 - **Blaze Orange** (`signal`): the route being run on the map, and the one primary action of a
   screen ("Find my routes", "Start", "Save run"). Nothing else is orange. It is the same value
-  in both themes.
+  in both themes. One exception, the owner's choice (Dec 7, 2026): the 10px dot on the run
+  screen's Share button while the run is being shared live ("orange, not blue and not black").
+  It is a mark beside the words "Sharing live", never the only sign of the state.
 - **Burnt Blaze** (`signal-ink`, `signal-ink-dark`): orange for words and thin lines on a light
   or dark surface, such as links. The plain signal is too light to be read as small text on white.
 

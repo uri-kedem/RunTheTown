@@ -145,6 +145,16 @@ export class Account {
     this.forget();
   }
 
+  /**
+   * Logged out on every device (a phone lost, a browser left open somewhere): the server
+   * forgets every key of the account, this phone's too. Needs a connection: with none the
+   * other devices would stay signed in, so it throws and this phone stays as it is.
+   */
+  async signOutEverywhere() {
+    await this.api('POST', '/account/signout/all');
+    this.forget();
+  }
+
   /** Deletes the account and everything in it from the server. What is on the phone stays. */
   async deleteAccount() {
     await this.api('DELETE', '/account');

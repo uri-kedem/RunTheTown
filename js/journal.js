@@ -117,6 +117,28 @@ export function makeRun({ route, track, odometer, elapsed, startedAt, start, set
  * time was kept get their time from the distance covered at the run's average pace, so
  * every point carries a timestamp (Strava and Garmin refuse tracks without them).
  */
+/**
+ * A planned route as a GPX file: one track with no times, which a watch's app (Garmin
+ * Connect, Coros, Suunto…) opens as a course to follow. `route`: { name, latlngs }.
+ */
+export function routeGpx(route) {
+  const esc = (s) => String(s || '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+  const name = esc(route.name || 'RunTheTown route');
+  const pts = (route.latlngs || []).map((p) => `   <trkpt lat="${(+p[0]).toFixed(6)}" lon="${(+p[1]).toFixed(6)}"></trkpt>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RunTheTown" xmlns="http://www.topografix.com/GPX/1/1">
+ <metadata><name>${name}</name></metadata>
+ <trk>
+  <name>${name}</name>
+  <type>running</type>
+  <trkseg>
+${pts}
+  </trkseg>
+ </trk>
+</gpx>
+`;
+}
+
 export function runGpx(run) {
   const pts = (run.track?.length > 1 ? run.track : run.latlngs) || [];
   const startMs = Date.parse(run.time) || Date.now();

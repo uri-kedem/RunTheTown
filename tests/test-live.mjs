@@ -157,7 +157,8 @@ let id;
 
   account.arrive(await signIn('noa@example.org'));
   const overs = [];
-  const share = new LiveShare({ account, now: () => clock, onOver: (why) => overs.push(why) });
+  const quiets = [];
+  const share = new LiveShare({ account, now: () => clock, onOver: (why) => overs.push(why), onQuiet: (q) => quiets.push(q) });
   const link = await share.start({ name: 'Noa Levi', route: ROUTE, plannedKm: 5 });
   const id = shareIdIn(new URL(link).search);
   check(share.active && link === shareLink(share.id) && link.startsWith(`${SHARE_SITE}?live=`) && id === share.id, 'a signed-in runner opens a share and gets the link to send');
@@ -183,6 +184,7 @@ let id;
   // No connection: nothing is lost, and the link says the runner has not been heard from.
   online = false;
   for (let s = 1; s <= 120; s++) { clock += 1000; await share.note({ lat: 32.081 + s * 3e-5, lon: 34.77, km: 0.11 + s * 0.0033, secs: 32 + s, state: 'running' }); }
+  check(share.quiet && quiets.join() === 'true', 'the runner\'s own phone is told, once, that its reports are not getting through (the button then says "no signal")');
   online = true;
   run = await view(id);
   const quiet = sharedRunStatus(run);
@@ -190,6 +192,8 @@ let id;
   for (let s = 121; s <= 126; s++) { clock += 1000; await share.note({ lat: 32.081 + s * 3e-5, lon: 34.77, km: 0.11 + s * 0.0033, secs: 32 + s, state: 'running' }); }
   run = await view(id);
   check(sharedRunStatus(run).state === 'running' && run.trail.length >= 45 && Math.abs(run.trail.at(-1)[0] - (32.081 + 126 * 3e-5)) < 2e-4, `back in reach, within seconds, the stretch run meanwhile is drawn too (${run.trail.length} points)`);
+
+  check(!share.quiet && quiets.join() === 'true,false', 'and that they are getting through again');
 
   // The end.
   const ended = await share.finish({ lat: 32.0801, lon: 34.7701, km: 5.01, secs: 1800 }, { pause: async () => {} });

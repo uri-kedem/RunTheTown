@@ -1,6 +1,6 @@
 // The runner's profile and run records (pure parts; the picture and the store need a browser).
 // Run: node tests/test-journal.mjs
-import { loadProfile, saveProfile, simplifyTrack, makeRun, matchShare, runGpx, usualPace } from '../js/journal.js';
+import { loadProfile, saveProfile, simplifyTrack, makeRun, matchShare, runGpx, routeGpx, usualPace } from '../js/journal.js';
 
 let failures = 0;
 const check = (cond, msg) => { console.log(`  ${cond ? 'PASS' : 'FAIL'} ${msg}`); if (!cond) failures++; };
@@ -74,6 +74,14 @@ check(run.onPlan > 0.95, 'the run record carries it');
   const ow = makeRun({ route: { name: 'Best way to the Museum', type: 'oneway', distance: 940, latlngs: line, dest: [32.08, 34.79], destName: 'City Museum' }, track: line, odometer: 950, elapsed: 300000, startedAt: '2026-11-14T06:00:00.000Z', start: { lat: 32.08, lon: 34.78, label: 'Hotel' }, settings: { units: 'km' } });
   check(ow.type === 'oneway' && ow.dest?.lat === 32.08 && ow.dest?.lon === 34.79 && ow.dest?.label === 'City Museum', 'a one-way run keeps its finish and its name');
   check(makeRun({ route: { name: 'Loop', type: 'loop', distance: 1000, latlngs: line }, track: line, odometer: 1000, elapsed: 300000, startedAt: '2026-11-14T06:00:00.000Z', start: null, settings: null }).dest === null, 'a loop has no finish');
+}
+
+// A planned route as a file for a watch: one track, no times, the name made safe.
+{
+  const gpx = routeGpx({ name: 'Along the sea to "Tel-Aviv Marina" & back <5 km>', latlngs: [[32.08, 34.77], [32.0812345678, 34.7712345678], [32.082, 34.772]] });
+  check(gpx.startsWith('<?xml') && (gpx.match(/<trkpt /g) || []).length === 3 && /<trkpt lat="32.081235" lon="34.771235">/.test(gpx) && !/<time>/.test(gpx), 'a planned route becomes one track of its points, without times, for a watch to follow');
+  check(/<name>Along the sea to &quot;Tel-Aviv Marina&quot; &amp; back &lt;5 km&gt;<\/name>/.test(gpx) && /<type>running<\/type>/.test(gpx), 'its name is written safely, and it is marked as a run');
+  check((routeGpx({ latlngs: [] }).match(/<name>RunTheTown route<\/name>/g) || []).length === 2, 'a route with no name gets a plain one');
 }
 
 console.log(failures ? `\n${failures} FAILED` : '\nAll journal tests passed');

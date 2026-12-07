@@ -5,7 +5,8 @@
 // on the device, so coming back to the same city is instant.
 
 import { makeProjection, haversine } from './geo.js';
-import { fetchTiles, tilesFor, parseOverpass, fetchStops, fetchUnlit, applySidewalkTags, wayMarks } from './osm.js';
+import { fetchTiles, tilesFor, parseOverpass, fetchStops, fetchUnlit, fetchRunnerWays, applySidewalkTags, wayMarks } from './osm.js';
+import { fetchLocalSquares } from './locals.js';
 import { vtTilesFor, fetchVectorTiles, osmFromVectorTiles, townAt, townPlaces, regionPlaces, pickTown } from './vectortiles.js';
 import { fetchElevationGrid, ElevationGrid } from './elevation.js';
 import { fetchLandcoverGrid } from './landcover.js';
@@ -24,6 +25,7 @@ const MIN_TILE_SHARE = 0.75;
 // Traffic-light and elevation data never hold routes up for long: wait at most
 // this long after the map is ready (they're saved for next time if they arrive later).
 const STOPS_GRACE_MS = 4000;
+const LOCALS_GRACE_MS = 1500;
 const LANDSCAPE_CELL = 25; // metres; the land-cover grid is sampled on the same cells
 
 // Loops reach ~0.3·D from the start; a little margin lets nearby starts reuse
@@ -41,7 +43,10 @@ export function radiusFor(distanceM) {
 export const packRadius = (distanceKm) => radiusFor(Math.max(10, Math.min(MAX_DISTANCE_KM, distanceKm || 0)) * 1000);
 
 export class RouteEngine {
-  constructor({ fetchImpl = (...a) => fetch(...a), fetchElevationImpl = fetchElevationGrid, fetchLandcoverImpl = fetchLandcoverGrid, useCache = true, scanPauseMs = 1050, cityScan = false } = {}) {
+  constructor({ fetchImpl = (...a) => fetch(...a), fetchElevationImpl = fetchElevationGrid, fetchLandcoverImpl = fetchLandcoverGrid, useCache = true, scanPauseMs = 1050, cityScan = false, locals = false } = {}) {
+    // "Where locals run" is asked for by the app alone (one more question to the street-data
+    // servers and one to our own): the tests plan without it.
+    this.askLocals = locals;
     // The city-wide stadium scan asks Nominatim several times per start. Its usage policy
     // forbids that from an app on many phones, so the scan is off until the queries go
     // through a server of our own; the loaded map still provides the tracks it covers.
@@ -192,6 +197,29 @@ export class RouteEngine {
     return ways;
   }
 
+  // The ground local runners use around a start, from two places asked together: the map's
+  // own running routes, and the squares enough added runs crossed (our server). Kept for the
+  // session, so the next plan from the same place asks nobody. Null when it is not asked for.
+  loadLocals(lat, lon, radius) {
+    if (!this.askLocals) return null;
+    const last = this.localsLast;
+    if (last && haversine(last.lat, last.lon, lat, lon) + radius <= last.radius) return last.ways;
+    const r = Math.round(radius + 1500);
+    const ways = Promise.all([
+      fetchRunnerWays(lat, lon, r, { fetchImpl: this.fetchImpl }).catch(() => null),
+      fetchLocalSquares(lat, lon, r, { fetchImpl: this.fetchImpl }),
+    ]).then(([mapped, squares]) => [...(mapped || []), ...squares.map((p) => ({ pts: [p] }))]);
+    this.localsLast = { lat, lon, radius: r, ways };
+    return ways;
+  }
+  // Laid on the area's graph for the route cards. It only adds a line to a card, so it is
+  // waited for briefly and never holds the routes up: a late answer serves the next plan.
+  async showLocals(area, asked) {
+    if (!asked) return;
+    const ways = await Promise.race([asked, new Promise((r) => setTimeout(() => r(null), LOCALS_GRACE_MS))]).catch(() => null);
+    if (ways?.length) area.graph.setLocals(wayMarks(ways, area.proj));
+  }
+
   // A run after dark (prefs.dark): the unlit ways are laid on the area's graph, so the
   // planner can prefer the lit ones. `asked` is the request started alongside the map
   // download; it is waited for at most STOPS_GRACE_MS more (it is kept on the phone when
@@ -235,8 +263,10 @@ export class RouteEngine {
   async plan({ lat, lon, distanceKm, prefs, terrain, onStatus = () => {}, turnWeight = 1 }) {
     const D = Math.min(MAX_DISTANCE_KM, distanceKm) * 1000;
     const unlit = prefs?.dark ? this.loadUnlit(lat, lon, radiusFor(D)).catch(() => null) : null;
+    const locals = this.loadLocals(lat, lon, radiusFor(D));
     const area = await this.loadArea(lat, lon, radiusFor(D), onStatus);
     await this.lightUp(area, unlit);
+    await this.showLocals(area, locals);
     const g = area.graph;
     g.turnWeight = turnWeight;
     const routes = await this.design(g, prefs, terrain, () => {

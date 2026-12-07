@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ORDER = ['services', 'contact', 'i18n', 'geo', 'cities', 'osm', 'vectortiles', 'landscape', 'elevation', 'landcover', 'placenames', 'graph', 'cues', 'planner', 'places', 'details', 'spots', 'cache', 'offline', 'engine', 'navigation', 'settings', 'journal', 'account', 'liveshare', 'native', 'glmap', 'app'];
+const ORDER = ['services', 'contact', 'i18n-es', 'i18n-fr', 'i18n-de', 'i18n-pt', 'i18n', 'geo', 'cities', 'osm', 'vectortiles', 'landscape', 'elevation', 'landcover', 'placenames', 'graph', 'cues', 'planner', 'places', 'details', 'spots', 'cache', 'offline', 'locals', 'engine', 'navigation', 'settings', 'journal', 'account', 'liveshare', 'qr', 'native', 'glmap', 'app'];
 const root = dirname(fileURLToPath(import.meta.url));
 const at = (...p) => join(root, ...p);
 const read = (p) => readFileSync(at(p), 'utf8');

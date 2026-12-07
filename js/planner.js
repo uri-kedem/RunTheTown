@@ -1229,7 +1229,7 @@ export function scenicOf(g, e, prefs = {}) {
 }
 
 export function routeStats(g, route, D, prefs = {}) {
-  let total = 0, green = 0, water = 0, sea = 0, quiet = 0, busy = 0, trunk = 0, gain = 0, loss = 0, repeated = 0, scenic = 0, prom = 0, rough = 0, country = 0, unlit = 0, land = 0;
+  let total = 0, green = 0, water = 0, sea = 0, quiet = 0, busy = 0, trunk = 0, gain = 0, loss = 0, repeated = 0, scenic = 0, prom = 0, rough = 0, country = 0, unlit = 0, land = 0, locals = 0;
   let signals = 0, crossings = 0;
   const seen = new Set();
   for (let i = 0; i < route.edges.length; i++) {
@@ -1248,6 +1248,7 @@ export function routeStats(g, route, D, prefs = {}) {
     if (g.hw[e] >= HW.SECONDARY) busy += L;
     if (g.hw[e] === HW.TRUNK) trunk += L;
     if (g.lit?.[e] === LIT.NO) unlit += L;
+    if (g.locals?.[e]) locals += L;
     if (seen.has(e)) repeated += L;
     seen.add(e);
     const kind = g.stopOnArc(route.nodes[i], e, route.nodes[i + 1]);
@@ -1279,6 +1280,7 @@ export function routeStats(g, route, D, prefs = {}) {
     roughFrac: rough / total,
     countryFrac: country / total,
     unlitFrac: unlit / total, // on ways the map says have no street lighting
+    localsFrac: locals / total, // on ground local runners use (shown on the card; routes are not chosen by it)
     village: !!g.village,
     signals,
     crossings,
@@ -1400,6 +1402,8 @@ function describe(g, route, start, prefs = {}) {
   // After dark, the stretch the map says has no street lighting (most ways say nothing).
   const unlitM = prefs.dark ? Math.round(((s.unlitFrac || 0) * s.distance) / 50) * 50 : 0;
   if (unlitM >= 100) highlights.push(`${unlitM >= 1000 ? `${(unlitM / 1000).toFixed(1)} km` : `${unlitM} m`} without street lights`);
+  // Where locals run: said when a fair share of the route is on ground runners really use.
+  if ((s.localsFrac || 0) >= 0.2) highlights.push(`${Math.round(s.localsFrac * 20) * 5}% on paths local runners use`);
   const countryM = Math.round((s.countryFrac * s.distance) / 50) * 50;
   if (countryM >= 100) highlights.push(`${countryM >= 1000 ? `${(countryM / 1000).toFixed(1)} km` : `${countryM} m`} on unpaved lanes and tracks`);
 

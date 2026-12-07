@@ -7,6 +7,7 @@ export const DEFAULTS = Object.freeze({
   units: 'km', // 'km' | 'mi'
   splits: true, // say every kilometre / mile with the pace
   landmarks: true, // call out sights on a tour
+  locals: false, // add my saved runs to "where locals run" (only when logged in; off unless the runner turns it on)
   quiet: false, // only turns and off-route warnings
   warnM: 200, // how far ahead a turn is announced: 100 | 200 | 300
   follow: true, // the map follows the runner

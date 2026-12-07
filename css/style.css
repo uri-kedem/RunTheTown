@@ -666,6 +666,10 @@ button.avatar.big { padding: 0; -webkit-appearance: none; appearance: none; }
 .photo-menu { gap: 8px; }
 .photo-menu button { border: 0; border-radius: var(--radius-m); background: var(--well); padding: 12px; font: inherit; font-weight: 700; font-size: 15px; color: var(--ink); }
 .photo-menu .danger-link { color: var(--danger); }
+/* Deleting the account sits on a line of its own, in every language, away from logging out. */
+#accountSignedRow { justify-content: flex-start; gap: 16px 24px; }
+#accountSignedRow::before { content: ''; flex-basis: 100%; order: 1; } /* the line break; the link itself stays as wide as its words, so the empty part of its line is not a button */
+#accountSignedRow .danger-link { order: 2; }
 .photo-menu .ghost { background: transparent; text-decoration: none; color: var(--ink-2); }
 #photoAsk { z-index: 1500; }
 .photo-viewer { position: fixed; inset: 0; z-index: 1600; background: rgba(17, 19, 21, 0.96); display: grid; place-items: center; padding: 24px; }
@@ -791,7 +795,11 @@ body.native .perks .native-only { display: inline-flex !important; }
 .plan-head .hint { justify-self: end; }
 .plan-by button { min-height: 44px; font-size: 13px; }
 /* The run screen's small links: take me back, report a problem. */
-.nav-foot { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.nav-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav-foot .link { flex: 1 1 0; }
+/* The way home is the wider of the two: it stays on one line beside "Share live". */
+.nav-foot #homeBtn { flex-grow: 1.6; }
+.nav-foot #reportRunBtn { flex: 1 0 100%; }
 
 /* ---------- Hebrew (right to left) ---------- */
 /* The page's direction does most of the work: rows, text and grids mirror by themselves.
@@ -1009,9 +1017,9 @@ html[data-theme='dark'] .maplibregl-ctrl-attrib a { color: #c7cbd2; }
    never orange). */
 .nav-foot #shareLiveBtn { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .share-mark { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-3); }
-#shareLiveBtn.sharing .share-mark { border-color: var(--me); background: var(--me); }
-.nav-foot:has(#reportRunBtn:not([hidden])) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } /* three buttons: two and one, never three squeezed in a row */
-.nav-foot:has(#reportRunBtn:not([hidden])) #reportRunBtn { grid-column: 1 / -1; }
+/* Shared: the mark is the orange (Uri's choice, Dec 7, 2026: "orange not blue and not black"), the one exception to DESIGN.md's rule for it. */
+#shareLiveBtn.sharing .share-mark { border-color: var(--signal); background: var(--signal); }
+#shareLiveBtn.sharing.quiet .share-mark { background: transparent; } /* reports are not getting through: the mark empties, and the words say so */
 #shareAsk .ask-note:empty { display: none; }
 #shareAsk .ask-actions.one { grid-template-columns: 1fr; }
 #shareAsk .ghost.danger { color: var(--danger); }
@@ -1032,3 +1040,43 @@ body.watching .topbar, body.watching .sheet, body.watching .topbar ~ .map-back, 
 .nav-stats.two { grid-template-columns: repeat(2, 1fr); }
 .live .nav-foot { grid-auto-flow: row; }
 .live.gone .nav-top, .live.gone .nav-bottom, .live.gone .recenter { display: none; } /* the link is over: only the card that says so */
+
+/* For hotels: a form of three steps and the card it makes. The card is paper: white with dark
+   writing in either theme, since it is a preview of what the printer puts out. */
+.hotel-lead { font-size: 22px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); margin: 8px 0 12px; }
+.hotel-page .search.in-sheet { margin: 0; }
+.hotel-page .field-label.alone { margin-bottom: 8px; }
+.hotel-page .field-label input[aria-invalid='true'], .hotel-page .search.missing { border-color: var(--danger); }
+.hotel-page .chips.quick { margin-bottom: 16px; }
+.hotel-page .chips.quick button { min-height: 44px; }
+[dir='rtl'] .hotel-lead, [dir='rtl'] .hotel-card-title { letter-spacing: 0; }
+.hotel-card { --paper: #ffffff; --paper-ink: #111315; --paper-ink-2: #41464d; background: var(--paper); color: var(--paper-ink); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 32px 24px 24px; margin: 16px auto; max-width: 360px; display: grid; justify-items: center; gap: 8px; text-align: center; }
+.hotel-card-logo { width: 132px; height: auto; margin-bottom: 8px; }
+.hotel-card-title { font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
+.hotel-card-name { font-size: 17px; font-weight: 600; color: var(--paper-ink-2); unicode-bidi: plaintext; }
+.hotel-card-qr { width: 216px; max-width: 100%; margin: 12px 0 8px; }
+.hotel-card-qr svg { display: block; width: 100%; height: auto; }
+.hotel-card-text { font-size: 15px; line-height: 1.4; color: var(--paper-ink-2); max-width: 30ch; }
+.hotel-card-foot { font-size: 13px; font-weight: 700; margin-top: 8px; }
+#hotelCardBox .primary { width: 100%; margin: 8px 0 0; }
+/* Printing the card: the card alone, in the middle of the sheet, at a size for a counter. */
+@media print {
+  body.print-card * { visibility: hidden !important; }
+  body.print-card .hotel-card, body.print-card .hotel-card * { visibility: visible !important; }
+  body.print-card .hotel-card { position: fixed; inset: 0; margin: auto; width: 105mm; height: 148mm; max-width: none; border: 0; border-radius: 0; box-shadow: none; align-content: center; }
+  body.print-card .hotel-card-qr { width: 62mm; }
+}
+.hotel-page .primary { width: 100%; margin: 12px 0 0; }
+/* What the page has to say about the request: a plain line, no tinted box. */
+#hotelState { font-size: 15px; font-weight: 600; color: var(--ink); }
+#hotelState:focus { outline: none; }
+.hotel-page .route-pop-foot { margin: 16px 0 24px; }
+.hotel-links { justify-content: flex-start; gap: 32px 24px; }
+.hotel-links a.link { color: var(--ink-2); }
+.hotel-kept { margin-top: 12px; }
+.field-label + .hotel-msg { margin: 0 0 12px; }
+.hotel-msg { color: var(--danger); font-size: 15px; font-weight: 600; margin: 12px 0 0; }
+.plan-fail { font-size: 13px; line-height: 1.4; color: var(--ink-2); text-align: center; margin-bottom: 16px; } /* the link's finger strip ends above the button under it */
+.plan-fail .link { font-size: 13px; }
+#planFailText { display: block; color: var(--ink); font-weight: 600; } /* what went wrong, said once and in Ink; the offer to tell us under it */
+.segmented.many { grid-template-columns: repeat(3, 1fr); row-gap: 4px; } /* six languages: two rows of three */

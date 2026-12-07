@@ -10,12 +10,26 @@
 // every text the app writes later, so the rest of the code needs no change to speak Hebrew.
 // The English is kept on each node, so switching back is exact.
 
+//
+// Since Dec 6, 2026 the same machinery carries more languages: each has a table of its own
+// with the same keys as the Hebrew one (i18n-es.js, i18n-fr.js, i18n-de.js, i18n-pt.js), and
+// `I18N_TABLES` below says which table a language reads. Only Hebrew is written right to left.
+
+import { ES_TEXT } from './i18n-es.js';
+import { FR_TEXT } from './i18n-fr.js';
+import { DE_TEXT } from './i18n-de.js';
+import { PT_TEXT } from './i18n-pt.js';
+
 let uiLang = 'en';
-export const LANGUAGES = ['en', 'he'];
+export const LANGUAGES = ['en', 'he', 'es', 'fr', 'de', 'pt'];
+/** Each language under its own name, for the Settings page. */
+export const LANGUAGE_NAMES = { en: 'English', he: 'עברית', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português' };
 
 export function currentLanguage() { return uiLang; }
 export function setLanguage(l) { uiLang = LANGUAGES.includes(l) ? l : 'en'; }
 export const isHebrew = () => uiLang === 'he';
+// The table of the language that is on (null in English, which is what the code writes).
+const i18nTable = () => I18N_TABLES[uiLang] || null;
 
 // ---- The table: English → Hebrew. Templates use {a}, {b}, {d}… as placeholders for any text,
 // and {n}, {m}, {s} for numbers only. A template is matched without the spaces around it. ----
@@ -143,7 +157,7 @@ export const HE_TEXT = {
   'Logged in as {a}': 'מחובר בתור {a}',
   'Logged in': 'מחובר',
   'Not logged in': 'לא מחובר',
-  'Your runs are only on this phone. Sign up to back them up and see them on your other devices, or log in if you already have an account.': 'הריצות שלך נמצאות רק בטלפון הזה. הירשם כדי לגבות אותן ולראות אותן במכשירים האחרים שלך, או היכנס אם כבר יש לך חשבון.',
+  'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'הריצות שלך נמצאות רק בטלפון הזה. הירשם כדי לגבות אותן, לראות אותן במכשירים האחרים שלך ולשתף ריצה בשידור חי, או היכנס אם כבר יש לך חשבון.',
   'Logged out. Your runs stay on this phone.': 'יצאת מהחשבון. הריצות נשארות בטלפון הזה.',
   'Sign in with Apple': 'כניסה עם Apple',
   'Sign in with Google': 'כניסה עם Google',
@@ -552,6 +566,7 @@ export const HE_TEXT = {
   '{n} traffic lights': '{n} רמזורים',
   '{a} · {b}': '{a} · {b}',
   'no traffic lights': 'ללא רמזורים',
+  'No traffic lights': 'ללא רמזורים',
   'no road crossings': 'ללא חציות כביש',
   '{n}% on {a}, {m}% on {b}': '{n}% על {a}, {m}% על {b}',
   '{n}% on {a}, the rest on {b}': '{n}% על {a}, השאר על {b}',
@@ -643,9 +658,78 @@ export const HE_TEXT = {
   'Tap again to end': 'הקש שוב לסיום',
   'Take me back to the start': 'קח אותי חזרה להתחלה',
   "If you are signed in you can share a run live. Only when you choose to, and only for that run, RunTheTown's server then keeps your first name, the planned route, where you are and the line you have run, so that whoever has your link can follow the run on a map. Anyone who has the link can look, so send it only to people you trust. The server erases all of it two hours after the run ends, at once when you stop sharing, and after six hours without word from your phone. A run you do not share sends none of this.": 'אם התחברת, אפשר לשתף ריצה בשידור חי. רק כשבוחרים בכך, ורק לאותה ריצה, השרת של RunTheTown שומר את שמך הפרטי, את המסלול המתוכנן, את מיקומך ואת הקו שרצת, כדי שמי שמחזיק בקישור שלך יוכל לעקוב אחרי הריצה על מפה. כל מי שמחזיק בקישור יכול לצפות, ולכן כדאי לשלוח אותו רק לאנשים שסומכים עליהם. השרת מוחק את הכול שעתיים אחרי סיום הריצה, מיד כשמפסיקים לשתף, ואחרי שש שעות בלי עדכון מהטלפון. ריצה שלא שותפה אינה שולחת דבר מכל זה.',
+  // The directions' voice in a language other than Hebrew (Hebrew has its own lines).
+  'Directions are read by {name}.': 'ההנחיות מוקראות על ידי {name}.',
+  'No voice for this language was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices.': 'לא נמצא במכשיר קול לשפה הזאת, ולכן ההנחיות נאמרות באנגלית. באייפון: הגדרות ← נגישות ← תוכן מוקרא ← קולות.',
+  // Where locals run.
+  '{n}% on paths local runners use': '{n}% בשבילים שרצים מקומיים משתמשים בהם',
+  'Add my runs to the count': 'הוסף את הריצות שלי לספירה',
+  'No name, and never a run’s first and last 300 m.': 'בלי שם, ולעולם בלי 300 המטרים הראשונים והאחרונים של ריצה.',
+  'Route cards may say how much of a route is on paths local runners use. That comes from running routes marked on the map and from a count RunTheTown keeps: how many runs passed each stretch of path. A run is added to that count only if you are logged in and turned on “Add my runs” in Settings; it is added without your name and without its first and last 300 metres, and only the count is kept, not the run.': 'כרטיסי המסלול עשויים לציין כמה מהמסלול עובר בשבילים שרצים מקומיים משתמשים בהם. המידע מגיע ממסלולי ריצה המסומנים במפה ומספירה ש-RunTheTown שומרת: כמה ריצות עברו בכל קטע שביל. ריצה מתווספת לספירה רק אם אתה מחובר והפעלת את "הוסף את הריצות שלי" בהגדרות; היא מתווספת בלי שמך ובלי 300 המטרים הראשונים והאחרונים שלה, ונשמרת רק הספירה, לא הריצה.',
+  // "No route here", log out everywhere, a route onto a watch, and what the Terms say of them.
+  'No route came out for this start.': 'לא נמצא מסלול מנקודת ההתחלה הזאת.',
+  'Tell RunTheTown, without your name': 'ספר על כך ל-RunTheTown, בלי שמך',
+  'Thank you. Sent without your name: the place, what you asked for, and what the planner said.': 'תודה. נשלח בלי שמך: המקום, מה שביקשת ומה שהמתכנן השיב.',
+  'The note could not be sent just now.': 'לא ניתן היה לשלוח את ההודעה כרגע.',
+  'Log out everywhere': 'התנתק מכל המכשירים',
+  'Logged out on every device. Your runs stay on this phone.': 'התנתקת מכל המכשירים. הריצות שלך נשארות בטלפון הזה.',
+  'Export GPX for a watch': 'ייצוא GPX לשעון',
+  'Where locals run': 'היכן רצים המקומיים',
+  'Log in to turn this on.': 'היכנס כדי להפעיל.',
+  'In the share sheet choose Garmin Connect, or your watch’s own app: the route opens there as a course.': 'בחר בגיליון השיתוף את Garmin Connect, או את האפליקציה של השעון שלך: המסלול ייפתח שם כמסלול לריצה.',
+  'The route is in your downloads as a GPX file. Open it with Garmin Connect, or your watch’s own app, to send it to the watch.': 'המסלול נמצא בהורדות כקובץ GPX. פתח אותו ב-Garmin Connect, או באפליקציה של השעון שלך, כדי לשלוח אותו לשעון.',
+  'The route could not be made into a file.': 'לא ניתן היה ליצור קובץ מהמסלול.',
+  'A route you download to run later is kept on this device, with the map around it, for 14 days or until you delete it in Settings. It is not sent anywhere.': 'מסלול שהורדת כדי לרוץ בו מאוחר יותר נשמר במכשיר הזה, עם המפה שסביבו, למשך 14 יום או עד שתמחק אותו בהגדרות. הוא אינו נשלח לשום מקום.',
+  'When no route comes out for a start, the app offers to tell RunTheTown. Only if you tap it, a note is sent with the place to about a hundred metres, the distance and kind of run you asked for, and what the planner said: no name, no account, nothing you typed. It is kept ninety days.': 'כשלא נמצא מסלול מנקודת התחלה, האפליקציה מציעה לספר על כך ל-RunTheTown. רק אם תקיש, תישלח הודעה עם המקום בדיוק של כמאה מטרים, המרחק וסוג הריצה שביקשת ומה שהמתכנן השיב: בלי שם, בלי חשבון ובלי דבר שהקלדת. היא נשמרת תשעים יום.',
+  // For hotels: the page a hotel asks for its card on.
+  'For hotels': 'למלונות',
+  'Give your guests running routes from your front door.': 'תנו לאורחים שלכם מסלולי ריצה מפתח המלון.',
+  'Print a card with a code. A guest scans it and gets running routes from your door, free, with no sign-up. We check that each request comes from the hotel.': 'הדפיסו כרטיס עם קוד. אורח סורק אותו ומקבל מסלולי ריצה מפתח המלון, בחינם וללא הרשמה. אנחנו בודקים שכל בקשה מגיעה מהמלון.',
+  '1. Your hotel': '1. המלון שלכם',
+  'Hotel name': 'שם המלון',
+  'As guests know it': 'כפי שהאורחים מכירים אותו',
+  'Front door': 'פתח המלון',
+  "Search the hotel's address": 'חפשו את כתובת המלון',
+  'Clear the address': 'נקה את הכתובת',
+  'Routes will start at the address you choose.': 'המסלולים יתחילו בכתובת שתבחרו.',
+  'Routes will start at {a}, {b}.': 'המסלולים יתחילו כאן: {a}, {b}.',
+  'Routes will start at {a}.': 'המסלולים יתחילו כאן: {a}.',
+  '2. The run': '2. הריצה',
+  'Distance guests are offered first': 'המרחק שיוצע לאורחים תחילה',
+  'Kind of run': 'סוג הריצה',
+  'A guest can change the distance in the app.': 'האורח יכול לשנות את המרחק באפליקציה.',
+  '3. Show it is your hotel': '3. הראו שזה המלון שלכם',
+  'Your e-mail address at the hotel': 'כתובת הדוא"ל שלכם במלון',
+  "An address at your hotel's own website is checked at once. Any other address is looked at by a person, usually within a day.": 'כתובת באתר של המלון עצמו נבדקת מיד. כל כתובת אחרת נבדקת על ידי אדם, בדרך כלל בתוך יום.',
+  'Send me a code': 'שלחו לי קוד',
+  'Send a new code': 'שלחו קוד חדש',
+  'Code': 'קוד',
+  'Confirm': 'אישור',
+  'We sent a code to {email}. Type it here.': 'שלחנו קוד אל {email}. הקלידו אותו כאן.',
+  'Fill in the hotel name and choose its address first.': 'מלאו תחילה את שם המלון ובחרו את כתובתו.',
+  "RunTheTown keeps your hotel's name, the place of its door and this e-mail address, so that the code works and so that we can reach you. Nothing about your guests is kept.": 'RunTheTown שומרת את שם המלון, את מקום הפתח ואת כתובת הדוא"ל הזאת, כדי שהקוד יפעל וכדי שנוכל ליצור אתכם קשר. דבר על האורחים אינו נשמר.',
+  'Your card': 'הכרטיס שלכם',
+  'Opening your card…': 'פותח את הכרטיס שלכם…',
+  'Verified: your address is at the hotel’s own website. Here is your card.': 'אומת: הכתובת שלכם נמצאת באתר של המלון עצמו. הנה הכרטיס שלכם.',
+  'Thank you. Your address is not at the hotel’s own website, so a person will check the request. Your card will come to {email}, usually within a day.': 'תודה. הכתובת שלכם אינה באתר של המלון עצמו, ולכן אדם יבדוק את הבקשה. הכרטיס יישלח אל {email}, בדרך כלל בתוך יום.',
+  'This request is still being checked. Your card will come by e-mail.': 'הבקשה עדיין בבדיקה. הכרטיס יישלח בדוא"ל.',
+  'This request was not approved, so there is no card.': 'הבקשה לא אושרה, ולכן אין כרטיס.',
+  'This card link is not valid. You can ask for a new card below.': 'הקישור לכרטיס אינו תקף. אפשר לבקש כרטיס חדש למטה.',
+  'Run from our door': 'ריצה מפתח המלון',
+  'The code guests scan': 'הקוד שהאורחים סורקים',
+  "Scan with your phone's camera for running routes that start here: promenades, parks and quiet streets, with voice guidance.": 'סרקו במצלמת הטלפון וקבלו מסלולי ריצה שמתחילים כאן: טיילות, פארקים ורחובות שקטים, עם הנחיה קולית.',
+  'Free · No sign-up · runthetown.app': 'חינם · בלי הרשמה · runthetown.app',
+  'Print the card': 'הדפיסו את הכרטיס',
+  'Download the code': 'הורידו את הקוד',
+  'Copy the link': 'העתיקו את הקישור',
+  'Try it as a guest': 'נסו כמו אורח',
+  'Put the card at the front desk, in the lift or in the rooms. This page was sent to you by e-mail as well, to print the card again another day.': 'הניחו את הכרטיס בקבלה, במעלית או בחדרים. הדף הזה נשלח אליכם גם בדוא"ל, כדי להדפיס את הכרטיס שוב ביום אחר.',
+  'This hotel code is not active.': 'הקוד של המלון הזה אינו פעיל.',
+  "A hotel that asks for a card for its guests gives its name, the place of its front door and an e-mail address. RunTheTown's server keeps them so that the code on the card opens routes from that door, and so that we can reach the hotel. A guest who scans the code sends nothing about themselves.": 'מלון שמבקש כרטיס לאורחיו מוסר את שמו, את מקום פתח המלון וכתובת דוא"ל. השרת של RunTheTown שומר אותם כדי שהקוד שעל הכרטיס יפתח מסלולים מאותו פתח, וכדי שנוכל ליצור קשר עם המלון. אורח שסורק את הקוד אינו שולח דבר על עצמו.',
   // A run shared live: the runner's side.
-  'Share my run live': 'שתף את הריצה בשידור חי',
   'Sharing live': 'משותפת בשידור חי',
+  'Share live': 'שתף בשידור חי',
+  'Sharing: no signal': 'שיתוף: אין קליטה',
   'Share this run live': 'שיתוף הריצה בשידור חי',
   'This run is shared live': 'הריצה משותפת בשידור חי',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'שלח קישור למישהו שאתה סומך עליו. מי שמחזיק בקישור רואה היכן אתה על המפה עד שתסיים את הריצה, ובמשך שעתיים לאחר מכן רואה שסיימת. אחר כך הכול נמחק.',
@@ -875,11 +959,15 @@ HE_TEXT['{a}, {n} times'] = '{a}, {n} פעמים';
 for (const k of ['{a}, both ways', '{a}, twice', '{a}, {n} times']) ROUTE_BRACKETS.add(k);
 
 // ---- Lookup ----
-let i18nTemplates = null; // [{ re, out, names }], built on first use
+// Which table each language reads. A language is offered (LANGUAGES) once its table is here.
+const I18N_TABLES = { he: HE_TEXT, es: ES_TEXT, fr: FR_TEXT, de: DE_TEXT, pt: PT_TEXT };
+const I18N_DECIMAL_COMMA = new Set(['es', 'fr', 'de', 'pt']);
+const I18N_SMALL_AFTER = new Set(['es', 'fr', 'pt']);
+const i18nCompiled = {}; // language -> [{ re, out, names }], built on first use
 const i18nEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function i18nCompile() {
-  i18nTemplates = [];
-  for (const [en, he] of Object.entries(HE_TEXT)) {
+  const i18nTemplates = (i18nCompiled[uiLang] = []);
+  for (const [en, he] of Object.entries(i18nTable())) {
     if (!/\{[a-z]+\}/.test(en)) continue;
     const names = [];
     const re = new RegExp('^' + i18nEsc(en).replace(/\\\{([a-z]+)\\\}/g, (_, k) => { names.push(k); return /^[nms]$/.test(k) ? '(\\d[\\d.,]*)' : '(.+?)'; }) + '$', 's');
@@ -909,29 +997,36 @@ export function teachLocalForm(text, local) {
  * back unchanged.
  */
 export function tr(text, depth = 0) {
-  if (text == null || uiLang === 'en') return text;
+  const table = i18nTable();
+  if (text == null || !table) return text;
   const s = String(text);
-  if (Object.hasOwn(HE_TEXT, s)) return HE_TEXT[s];
+  if (Object.hasOwn(table, s)) return table[s];
   // The page's own texts carry line breaks and indentation: matched without them.
   const norm = s.replace(/\s+/g, ' ').trim();
   if (!norm || !/[A-Za-z]/.test(norm)) return s;
   const keepEdges = (he) => s.replace(/^(\s*)[\s\S]*?(\s*)$/, (_, a, b) => a + he + b);
-  if (Object.hasOwn(HE_TEXT, norm)) return keepEdges(HE_TEXT[norm]);
+  if (Object.hasOwn(table, norm)) return keepEdges(table[norm]);
   if (depth > 6) return s;
-  if (i18nLocalForms.has(norm)) return keepEdges(tr(i18nLocalForms.get(norm), depth + 1));
-  if (!i18nTemplates) i18nCompile();
-  for (const { re, out, names } of i18nTemplates) {
+  // A place as it is written locally stands in a Hebrew sentence only: the other languages
+  // are written in the letters the map's English names are in.
+  if (uiLang === 'he' && i18nLocalForms.has(norm)) return keepEdges(tr(i18nLocalForms.get(norm), depth + 1));
+  if (!i18nCompiled[uiLang]) i18nCompile();
+  for (const { re, out, names } of i18nCompiled[uiLang]) {
     const m = norm.match(re);
     if (!m) continue;
     const got = {};
-    names.forEach((k, i) => { got[k] = tr(m[i + 1], depth + 1); });
+    // A number caught from an English sentence has a point; the languages written with a
+    // decimal comma get the comma, so a voice says "5,2 kilómetros" as its speakers do.
+    names.forEach((k, i) => { got[k] = /^[nms]$/.test(k) && I18N_DECIMAL_COMMA.has(uiLang) ? m[i + 1].replace(/^(\d+)\.(\d+)$/, '$1,$2') : tr(m[i + 1], depth + 1); });
     return keepEdges(fillText(out, got));
   }
   // A direction said after another begins with a small letter ("Bear right, then bear right"):
   // Hebrew has no capitals, so the entry of the capitalised words is the one that answers.
   if (/^[a-z]/.test(norm)) {
     const cap = norm[0].toUpperCase() + norm.slice(1), he = tr(cap, depth + 1);
-    if (he !== cap) return keepEdges(he);
+    // Spanish, French and Portuguese go on in small letters as the English did ("…, luego
+    // gira a la derecha"). German is left as the table has it: its nouns keep their capital.
+    if (he !== cap) return keepEdges(I18N_SMALL_AFTER.has(uiLang) ? he[0].toLowerCase() + he.slice(1) : he);
   }
   return s;
 }
@@ -941,14 +1036,21 @@ const I18N_SKIP = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE']);
 const I18N_ATTRS = ['placeholder', 'aria-label', 'title'];
 const i18nSkipped = (el) => !el || I18N_SKIP.has(el.tagName) || !!el.closest?.('[data-no-i18n]');
 
-// One text node: Hebrew on → remember the English and show the Hebrew; off → put the English back.
+// One text node: a language on → remember the English and show the translation; English →
+// put the English back. (`__he` holds the translation shown, whatever the language; `__lang`
+// which language it is in, so a switch from one language to another translates the English
+// kept, not the translation.)
 function translateTextNode(n) {
   if (i18nSkipped(n.parentElement)) return;
-  if (uiLang === 'he') {
-    if (n.__he === n.nodeValue) return; // already ours
-    if (!/[A-Za-z]/.test(n.nodeValue)) return;
-    n.__en = n.nodeValue;
+  if (uiLang !== 'en') {
+    if (n.__he === n.nodeValue && n.__en != null) {
+      if (n.__lang === uiLang) return; // already ours
+    } else {
+      if (!/[A-Za-z]/.test(n.nodeValue)) return;
+      n.__en = n.nodeValue;
+    }
     n.__he = tr(n.__en);
+    n.__lang = uiLang;
     if (n.__he !== n.nodeValue) n.nodeValue = n.__he;
   } else if (n.__en != null) {
     if (n.nodeValue === n.__he) n.nodeValue = n.__en;
@@ -959,11 +1061,11 @@ function translateAttrs(el) {
   if (i18nSkipped(el)) return;
   for (const attr of I18N_ATTRS) {
     if (!el.hasAttribute(attr)) continue;
-    const en = `__en_${attr}`, he = `__he_${attr}`, now = el.getAttribute(attr);
-    if (uiLang === 'he') {
-      if (el[he] === now) continue;
-      el[en] = now;
-      el[he] = tr(now);
+    const en = `__en_${attr}`, he = `__he_${attr}`, lang = `__lang_${attr}`, now = el.getAttribute(attr);
+    if (uiLang !== 'en') {
+      if (el[he] === now && el[en] != null) { if (el[lang] === uiLang) continue; } else el[en] = now;
+      el[he] = tr(el[en]);
+      el[lang] = uiLang;
       if (el[he] !== now) el.setAttribute(attr, el[he]);
     } else if (el[en] != null) {
       if (now === el[he]) el.setAttribute(attr, el[en]);
@@ -1000,9 +1102,9 @@ export function watchLanguage(root = globalThis.document?.body) {
       if (r.type === 'childList') { for (const n of r.addedNodes) translateTree(n); }
       else if (r.type === 'characterData') {
         // Rewritten in place: in English the remembered copy is stale; in Hebrew it is new English to translate.
-        if (uiLang === 'he') translateTextNode(r.target);
+        if (uiLang !== 'en') translateTextNode(r.target);
         else if (r.target.__en != null && r.target.nodeValue !== r.target.__en) r.target.__en = r.target.__he = null;
-      } else if (r.type === 'attributes' && uiLang === 'he') translateAttrs(r.target);
+      } else if (r.type === 'attributes' && uiLang !== 'en') translateAttrs(r.target);
     }
   });
   obs.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });

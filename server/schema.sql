@@ -98,3 +98,57 @@ CREATE TABLE IF NOT EXISTS live (
   trail TEXT
 );
 CREATE INDEX IF NOT EXISTS live_user ON live (user_id);
+
+-- Hotel cards (hotels.js): a hotel that asked for a card. Its name, the place of its door,
+-- the distance and kind of run it chose, the e-mail address that asked, and whether it is
+-- approved (by its own web domain, or by the owner). The card's code holds only `id`, which
+-- is answered for approved hotels alone. Nothing about any guest.
+CREATE TABLE IF NOT EXISTS hotels (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  lat REAL NOT NULL,
+  lon REAL NOT NULL,
+  km REAL NOT NULL,
+  mode TEXT NOT NULL,
+  address TEXT,
+  email TEXT NOT NULL,
+  lang TEXT,
+  status TEXT NOT NULL,
+  how TEXT,
+  code_hash TEXT,
+  code_expires INTEGER NOT NULL DEFAULT 0,
+  code_tries INTEGER NOT NULL DEFAULT 0,
+  key_hash TEXT NOT NULL DEFAULT '',
+  admin_hash TEXT NOT NULL DEFAULT '',
+  created INTEGER NOT NULL,
+  decided INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS hotels_email ON hotels (email);
+
+-- "No route here" (failures.js): a place where planning failed, sent only when a runner taps
+-- to send it. The place to about a hundred metres, what was asked for, what the planner said,
+-- the app's build. No account, no name, nothing typed. Kept ninety days.
+CREATE TABLE IF NOT EXISTS failures (
+  at INTEGER NOT NULL,
+  lat REAL NOT NULL,
+  lon REAL NOT NULL,
+  km REAL NOT NULL DEFAULT 0,
+  mode TEXT,
+  shape TEXT,
+  prefs TEXT,
+  reason TEXT,
+  build TEXT,
+  lang TEXT
+);
+CREATE INDEX IF NOT EXISTS failures_at ON failures (at);
+
+-- "Where locals run" (locals.js): a count per square of ground (about twenty metres a side)
+-- of how many added runs crossed it. No run, no runner, no time of day: counts only.
+CREATE TABLE IF NOT EXISTS heat (
+  cell TEXT PRIMARY KEY,
+  lat5 INTEGER NOT NULL,
+  lon5 INTEGER NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  updated INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS heat_place ON heat (lat5, lon5);

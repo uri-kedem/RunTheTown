@@ -6,16 +6,18 @@ import { rejoinRoute, backRoute, outbackReroute, homeRoute } from './planner.js'
 import { haversine, darkForRun } from './geo.js';
 import { Navigator, Voice, ScreenLock, GpsSource, SimulatedRun, paceShort, lenText, MILE, wristCue, spokenLength } from './navigation.js';
 import { loadSettings, saveSettings, houseVoices } from './settings.js';
-import { loadProfile, saveProfile, makeRun, drawRunPicture, drawShareCard, runGpx, usualPace, journal } from './journal.js';
-import { Account, accountMessage } from './account.js';
+import { loadProfile, saveProfile, makeRun, drawRunPicture, drawShareCard, runGpx, routeGpx, usualPace, journal } from './journal.js';
+import { Account, AccountError, accountMessage } from './account.js';
 import { isNative, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn, nativeShareLink } from './native.js';
 import { glCreateMap, glMarker, glPolyline, glCircleMarker, glLayerGroup, glBounds, glDivIcon, glSnapshot } from './glmap.js';
 import { fallbackLinks, findStory } from './details.js';
 import { searchUrl, nominatimUrl, directSearchUrl, directNominatimUrl, firstAnswer, PROXY } from './services.js';
 import { loadCities, citiesReady, citiesNamed, cityPlain, cityCount } from './cities.js';
-import { LiveShare, sharedRun, sharedRunStatus, shareIdIn } from './liveshare.js';
+import { LiveShare, sharedRun, sharedRunStatus, shareIdIn, SHARE_SITE } from './liveshare.js';
+import { qrSvg } from './qr.js';
+import { addRunToLocals } from './locals.js';
 import { REPORT_TO } from './contact.js';
-import { tr, setLanguage, applyLanguage, watchLanguage, isHebrew, teachLocalForm } from './i18n.js';
+import { tr, setLanguage, applyLanguage, watchLanguage, isHebrew, teachLocalForm, currentLanguage, LANGUAGES, LANGUAGE_NAMES } from './i18n.js';
 
 // The routes offered side by side, on the map and (as --route-1 to 6 in style.css, lighter in
 // the dark theme) on their cards. None is orange: orange is the route being run and the one
@@ -85,7 +87,7 @@ const state = {
 
 // The city-wide look for tracks and stadiums asks Nominatim, whose rules do not allow an
 // app's phones to do that themselves: it runs only through our own proxy.
-const engine = new RouteEngine({ cityScan: !!PROXY });
+const engine = new RouteEngine({ cityScan: !!PROXY, locals: !!PROXY });
 let busy = false; // a route search is running
 const isDesktop = () => window.matchMedia('(min-width: 900px)').matches;
 
@@ -947,6 +949,7 @@ $('goBtn').addEventListener('click', async () => {
   if (!state.start || busy || (!oneWay && !state.distanceValid)) return;
   if (oneWay && !state.dest) return toast('Pick where the run should end: search a place or tap the map.', 'error');
   busy = true;
+  $('planFail').hidden = true;
   planStatus('Getting ready…');
   try {
     const ask = {
@@ -971,11 +974,40 @@ $('goBtn').addEventListener('click', async () => {
     console.error(err);
     // No connection and no saved area: say that, not "the servers are overloaded".
     if (navigator.onLine === false && !offlinePackAt(state.start.lat, state.start.lon)) toast('You are offline, and this area is not saved on the phone. Download it while you have a connection.', 'error');
-    else toast(err.message || 'Something went wrong. Please try again.', 'error');
+    else if (!offerFailNote(err)) toast(err.message || 'Something went wrong. Please try again.', 'error');
   } finally {
     busy = false;
     planStatus(null);
   }
+});
+// "No route here": when planning comes up empty the app offers to say so to RunTheTown. Only
+// a tap sends it, and what goes is said under the button's own words: the place to about a
+// hundred metres, what was asked for, what the planner said. No name, no account, nothing typed
+// (server/failures.js). Without it nobody learns where the planner fails.
+let failNote = null;
+function offerFailNote(err) {
+  if (!PROXY || !state.start) return false;
+  failNote = {
+    lat: state.start.lat, lon: state.start.lon, km: state.distanceKm, mode: state.mode, shape: state.runStyle || 'loop',
+    prefs: Object.keys(state.prefs).filter((k) => state.prefs[k]).join(','), reason: String(err?.message || 'failed').slice(0, 80),
+    build: $('buildTag')?.dataset.build || 'dev', lang: currentLanguage(),
+  };
+  // Said once, here at the button, in the planner's own words: no red box over the map as well.
+  $('planFailText').textContent = err?.message || 'No route came out for this start.';
+  $('planFailSend').hidden = false;
+  $('planFail').hidden = false;
+  return true;
+}
+$('planFailSend').addEventListener('click', async () => {
+  if (!failNote) return;
+  $('planFailSend').hidden = true;
+  try {
+    const res = await fetch(`${PROXY}/failure`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(failNote) });
+    $('planFailText').textContent = res.ok ? 'Thank you. Sent without your name: the place, what you asked for, and what the planner said.' : 'The note could not be sent just now.';
+  } catch {
+    $('planFailText').textContent = 'The note could not be sent just now.';
+  }
+  failNote = null;
 });
 // While routes are sought the button itself says so, and a line above it says what is being
 // done: no box in the middle of the map. A screen reader hears the same words.
@@ -1373,11 +1405,17 @@ function escapeHtml(s) {
 // Inside the native app (Capacitor) the phone's own speech engine, background GPS and
 // keep-awake take over from the browser pieces.
 const voice = isNative() ? new NativeVoice() : new Voice();
-// Directions are spoken in the interface language: in Hebrew when it is on and the device has
-// a Hebrew voice. Without one they stay in English, which beats silence.
-const hebrewSpeech = () => isHebrew() && !!voice.voices?.he;
+// Directions are spoken in the interface language when the device has a voice for it.
+// Without one they stay in English, which beats silence.
+const speechLang = () => { const l = currentLanguage(); return l !== 'en' && voice.voices?.[l] ? l : ''; };
+const hebrewSpeech = () => speechLang() === 'he';
 function say(parts, opts) {
-  if (hebrewSpeech()) parts = parts.map((p) => { const he = tr(p.text); return he === p.text ? p : { text: he, lang: 'he' }; });
+  const l = speechLang();
+  // Hebrew: what the table does not turn into Hebrew (a street's name in Latin letters) is
+  // left to the English voice. The other languages share those letters, so their own voice
+  // reads the whole sentence, names included.
+  if (l === 'he') parts = parts.map((p) => { const he = tr(p.text); return he === p.text ? p : { text: he, lang: 'he' }; });
+  else if (l) parts = parts.map((p) => (p.lang === 'he' ? p : { text: tr(p.text), lang: l }));
   return voice.say(parts, opts);
 }
 
@@ -1500,6 +1538,35 @@ function renderSavedRoutes() {
   $('setRoutesNone').hidden = !!list.length;
   $('setRoutes').innerHTML = list.map((r) => `<div class="set-row"><span><b>${escapeHtml(nameOf(r))}</b><small>${escapeHtml(line(r))}</small></span><button type="button" class="delete" data-del="${escapeHtml(r.id)}">Delete</button></div>`).join('');
 }
+// The chosen route onto a watch: a GPX file handed to the phone's share sheet, where Garmin
+// Connect (or another watch's app) opens it as a course. In a browser with no share sheet
+// for files, the file is downloaded. (Sending straight into a Garmin account needs Garmin's
+// developer programme: not applied for yet.)
+$('watchRouteBtn').addEventListener('click', async () => {
+  const route = state.routes[state.selected];
+  if (!route) return;
+  const name = nameOf(route);
+  const bytes = new TextEncoder().encode(routeGpx({ name, latlngs: route.latlngs }));
+  const fileName = `runthetown-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'route'}.gpx`;
+  const said = (text) => { $('saveRouteNote').textContent = text; $('saveRouteNote').hidden = false; };
+  try {
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    if (isNative() && (await nativeShare({ dataUrl: `data:application/gpx+xml;base64,${btoa(bin)}`, fileName, text: name }).catch(() => false))) return said('In the share sheet choose Garmin Connect, or your watch\u2019s own app: the route opens there as a course.');
+    const file = new File([bytes], fileName, { type: 'application/gpx+xml' });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return said('In the share sheet choose Garmin Connect, or your watch\u2019s own app: the route opens there as a course.'); }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/gpx+xml' }));
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    said('The route is in your downloads as a GPX file. Open it with Garmin Connect, or your watch\u2019s own app, to send it to the watch.');
+  } catch (err) {
+    if (err?.name !== 'AbortError') toast('The route could not be made into a file.', 'error');
+  }
+});
 $('saveRouteBtn').addEventListener('click', async () => {
   const route = state.routes[state.selected];
   if (!route || busy || nav.active) return;
@@ -1658,13 +1725,22 @@ function renderSettings() {
   for (const b of $('setWarn').querySelectorAll('button')) b.textContent = U.mi ? `${Math.round(Number(b.dataset.v) / 0.3048 / 10) * 10} ft` : `${b.dataset.v} m`;
   setSegment('setLang', settings.language);
   setSegment('setTheme', settings.theme);
-  // Hebrew: who reads the directions, or why they stay in English.
-  $('langHint').hidden = !(isHebrew() && voice.available);
+  // Who reads the directions in the chosen language, or why they stay in English.
+  $('langHint').hidden = !(currentLanguage() !== 'en' && voice.available);
+  if (currentLanguage() !== 'en' && !isHebrew()) {
+    const v = voice.voices?.[currentLanguage()];
+    $('langHint').textContent = v
+      ? `Directions are read by ${String(v.name || 'the voice of this language').replace(/\s*\((enhanced|premium|compact)\)/i, '')}.`
+      : 'No voice for this language was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices.';
+  }
   if (isHebrew()) $('langHint').textContent = voice.voices?.he
     ? `Directions are read in Hebrew by ${String(voice.voices.he.name || 'the Hebrew voice').replace(/\s*\((enhanced|premium|compact)\)/i, '')}. The voice chosen above reads names that are written in English.`
     : 'No Hebrew voice was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices → Hebrew.';
   $('setSplits').checked = settings.splits;
   $('setLandmarks').checked = settings.landmarks;
+  $('setLocals').checked = settings.locals && account.signedIn;
+  $('setLocals').disabled = !account.signedIn;
+  $('setLocalsLine').textContent = account.signedIn ? 'No name, and never a run\u2019s first and last 300 m.' : 'Log in to turn this on.';
   $('setQuiet').checked = settings.quiet;
   $('setSplits').disabled = $('setLandmarks').disabled = settings.quiet;
   $('setFollow').checked = settings.follow;
@@ -1695,6 +1771,10 @@ $('setTheme').addEventListener('click', (e) => {
   renderSettings();
 });
 // The language: the whole page switches at once (and its direction: Hebrew reads right to left).
+// The choices are drawn from the languages that have a table (i18n.js), each under its own name.
+$('setLang').innerHTML = LANGUAGES.map((l) => `<button type="button" data-v="${l}" role="radio" aria-checked="false" data-no-i18n>${LANGUAGE_NAMES[l] || l}</button>`).join('');
+$('setLang').classList.toggle('two', LANGUAGES.length === 2);
+$('setLang').classList.toggle('many', LANGUAGES.length > 3);
 $('setLang').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]');
   if (!b || b.dataset.v === settings.language) return;
@@ -1712,7 +1792,7 @@ $('setWarn').addEventListener('click', (e) => {
   saveSettings(settings);
   setSegment('setWarn', settings.warnM);
 });
-for (const [id, key] of [['setSplits', 'splits'], ['setLandmarks', 'landmarks'], ['setQuiet', 'quiet'], ['setFollow', 'follow'], ['setHeading', 'headingUp'], ['setDark', 'darkMap'], ['setHealth', 'health'], ['setLockScreen', 'lockScreen'], ['setWatch', 'watch']]) {
+for (const [id, key] of [['setSplits', 'splits'], ['setLandmarks', 'landmarks'], ['setLocals', 'locals'], ['setQuiet', 'quiet'], ['setFollow', 'follow'], ['setHeading', 'headingUp'], ['setDark', 'darkMap'], ['setHealth', 'health'], ['setLockScreen', 'lockScreen'], ['setWatch', 'watch']]) {
   $(id).addEventListener('change', (e) => {
     settings[key] = e.target.checked;
     saveSettings(settings);
@@ -1889,7 +1969,7 @@ async function startRun({ demo }) {
   $('navDemo').textContent = `DEMO ×${n.rate}`;
   $('navCaption').textContent = '';
   setPaused(false);
-  $('shareLiveBtn').hidden = demo; // a demo run goes nowhere: there is nothing to follow
+  $('shareLiveBtn').hidden = demo || !account.signedIn; // only a signed-in runner can share: a guest is not shown a button that cannot work mid-run // a demo run goes nowhere: there is nothing to follow
   showSharing();
   map.removeLayer(routeLayer);
   navLayer.clearLayers().addTo(map);
@@ -2227,6 +2307,8 @@ $('finishSave').addEventListener('click', async () => {
   if (!n) return;
   $('finishSave').disabled = true;
   await saveRun(n, { finished: n.navigator.routeDone });
+  // "Where locals run": handed in only by a logged-in runner who switched it on in Settings.
+  if (n.savedRun && settings.locals && account.signedIn) addRunToLocals(account, n.track);
   $('finishSave').disabled = false;
   $('finishSave').hidden = true;
   $('finishHome').hidden = true;
@@ -2347,6 +2429,187 @@ function endRun() {
   showFinish();
 }
 
+// ---------- For hotels: a card whose code opens routes from the hotel's door ----------
+// Uri's decisions (Dec 6, 2026): any hotel asks for its card on this page, reached by its
+// address alone (runthetown.app/hotels; nothing in the app links to it); a hotel must prove
+// it is the hotel before it gets one ("not just any weirdo with a name"), which server/hotels.js
+// does: a code to an e-mail address, approved at once when the address is at the hotel's own
+// website, else by Uri; a guest who scans the code gets routes at once, with no sign-up page.
+// The code on the card holds only the hotel's number (?hotel=<id>), which the server answers
+// for approved hotels alone, and is drawn here, on the device (qr.js).
+const hotel = { name: '', door: null, address: '', km: 5, mode: 'run', email: '', id: '', key: '' };
+const hotelLink = () => `${SHARE_SITE}?hotel=${hotel.id}`;
+async function hotelApi(method, path, body) {
+  let res;
+  try {
+    res = await fetch(`${PROXY}${path}`, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new AccountError(0, 'offline');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new AccountError(res.status, data.error || 'failed', data);
+  return data;
+}
+// What is wrong is said where the hotel is looking: under the field named by `at`, or (a
+// refusal from the server) under the step's button, where the message lives.
+const hotelSay = (msg, at) => { (at || $('hotelMsgHome')).after($('hotelMsg')); $('hotelMsg').textContent = msg || ''; $('hotelMsg').hidden = !msg; };
+const hotelState = (msg) => { $('hotelState').textContent = msg || ''; $('hotelState').hidden = !msg; };
+// The card, for an approved hotel: its name, and the code that opens its routes.
+function showHotelCard(note) {
+  $('hotelForm').hidden = true;
+  $('hotelPitch').hidden = true;
+  $('hotelCardBox').hidden = false;
+  hotelState(note);
+  $('hotelQr').innerHTML = qrSvg(hotelLink());
+  $('hotelCardName').textContent = hotel.name;
+  $('hotelTry').href = hotelLink();
+  $('hotels').scrollTop = 0;
+}
+// The page: empty for a new request, or (from the link in the hotel's e-mail, ?hotels=<id>~<key>)
+// that hotel's own card.
+async function openHotels(own = '') {
+  $('hotels').hidden = false;
+  const [id, key] = own.split('~');
+  if (!id || !key) return;
+  $('hotelForm').hidden = true;
+  $('hotelPitch').hidden = true;
+  hotelState('Opening your card…');
+  try {
+    const card = await hotelApi('GET', `/hotels/card?id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`);
+    Object.assign(hotel, { id: card.id, key, name: card.name, km: card.km, mode: card.mode });
+    if (card.status === 'approved') return showHotelCard('');
+    hotelState(card.status === 'pending' ? 'This request is still being checked. Your card will come by e-mail.' : 'This request was not approved, so there is no card.');
+  } catch (err) {
+    $('hotelForm').hidden = false;
+    $('hotelPitch').hidden = false;
+    hotelState(err.status === 404 ? 'This card link is not valid. You can ask for a new card below.' : accountMessage(err));
+  }
+}
+$('hotelsBack').addEventListener('click', () => { location.href = location.pathname; }); // to the app itself
+$('hotelName').addEventListener('input', () => { hotel.name = $('hotelName').value.trim(); $('hotelName').removeAttribute('aria-invalid'); });
+attachSearch({
+  input: $('hotelDoorInput'), list: $('hotelDoorResults'), clearBtn: $('hotelDoorClear'),
+  onPick: (it) => {
+    hotel.door = { lat: it.lat, lon: it.lon };
+    $('hotelDoorSearch').classList.remove('missing');
+    hotel.address = [it.main, it.secondary].filter(Boolean).join(', ');
+    $('hotelDoorLine').textContent = it.secondary ? `Routes will start at ${it.main}, ${it.secondary}.` : `Routes will start at ${it.main}.`;
+  },
+  onClear: () => { hotel.door = null; hotel.address = ''; $('hotelDoorLine').textContent = 'Routes will start at the address you choose.'; },
+});
+$('hotelKm').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-km]');
+  if (!b) return;
+  hotel.km = Number(b.dataset.km);
+  for (const x of $('hotelKm').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+});
+$('hotelMode').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]');
+  if (!b) return;
+  hotel.mode = b.dataset.v;
+  for (const x of $('hotelMode').querySelectorAll('button')) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }
+});
+// The proof: a code to the address, typed back. The server then says whether the address is
+// the hotel's own (the card at once) or a person must look (the card comes by e-mail). The
+// step looks and behaves as the app's own sign-up step does: the code box takes the place of
+// the address, the sixth digit sends it, and two quiet links lead back.
+async function sendHotelCode() {
+  hotelSay('');
+  hotel.email = $('hotelEmail').value.trim();
+  const noName = hotel.name.length < 2;
+  $('hotelName').setAttribute('aria-invalid', String(noName));
+  $('hotelDoorSearch').classList.toggle('missing', !hotel.door);
+  if (noName || !hotel.door) {
+    const first = noName ? $('hotelName') : $('hotelDoorInput');
+    first.focus();
+    hotelSay('Fill in the hotel name and choose its address first.', noName ? $('hotelName').closest('label') : $('hotelDoorLine'));
+    first.scrollIntoView({ block: 'center' }); // clear of the page's bar, which stays at the top
+    return;
+  }
+  $('hotelSend').disabled = true;
+  try {
+    await hotelApi('POST', '/hotels/start', { name: hotel.name, lat: hotel.door.lat, lon: hotel.door.lon, address: hotel.address, km: hotel.km, mode: hotel.mode, email: hotel.email, lang: isHebrew() ? 'he' : 'en' });
+    $('hotelMailBox').hidden = true;
+    $('hotelCodeBox').hidden = false;
+    $('hotelCodeNote').textContent = `We sent a code to ${hotel.email}. Type it here.`;
+    $('hotelCode').value = '';
+    $('hotelCode').focus();
+  } catch (err) {
+    hotelSay(accountMessage(err));
+  }
+  $('hotelSend').disabled = false;
+}
+$('hotelSend').addEventListener('click', sendHotelCode);
+$('hotelAgain').addEventListener('click', sendHotelCode);
+$('hotelOther').addEventListener('click', () => { hotelSay(''); $('hotelCodeBox').hidden = true; $('hotelMailBox').hidden = false; $('hotelEmail').focus(); });
+async function confirmHotelCode() {
+  if ($('hotelConfirm').disabled) return;
+  hotelSay('');
+  $('hotelConfirm').disabled = true;
+  try {
+    const answer = await hotelApi('POST', '/hotels/verify', { email: hotel.email, code: $('hotelCode').value });
+    if (answer.status === 'approved') {
+      Object.assign(hotel, { id: answer.id, key: answer.key });
+      showHotelCard('Verified: your address is at the hotel’s own website. Here is your card.');
+    } else {
+      $('hotelForm').hidden = true;
+      $('hotelPitch').hidden = true;
+      hotelState(`Thank you. Your address is not at the hotel’s own website, so a person will check the request. Your card will come to ${hotel.email}, usually within a day.`);
+      $('hotels').scrollTop = 0;
+      $('hotelState').focus();
+    }
+  } catch (err) {
+    hotelSay(accountMessage(err));
+  }
+  $('hotelConfirm').disabled = false;
+}
+$('hotelConfirm').addEventListener('click', confirmHotelCode);
+$('hotelCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmHotelCode(); });
+$('hotelCode').addEventListener('input', () => { if ($('hotelCode').value.replace(/\D/g, '').length === 6) confirmHotelCode(); });
+$('hotelPrint').addEventListener('click', () => {
+  document.body.classList.add('print-card');
+  const done = () => { document.body.classList.remove('print-card'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+});
+// The code alone, as a picture a hotel can place on its own leaflet: drawn large, on white.
+$('hotelDownload').addEventListener('click', () => {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1200;
+    c.getContext('2d').drawImage(img, 0, 0, 1200, 1200);
+    c.toBlob((blob) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'runthetown-code.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }, 'image/png');
+  };
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(hotelLink()))}`;
+});
+$('hotelCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(hotelLink()); toast('Link copied. Paste it in a message.'); } catch { toast(hotelLink()); }
+});
+// A guest who scanned a hotel's code (?hotel=<id>): the server says which hotel, and the app
+// opens at its door and plans at once, with no button to find first. A code that is not
+// (or no longer) an approved hotel's leaves the guest on the cover, told so.
+async function openHotelGuest(id) {
+  let place;
+  try { place = await hotelApi('GET', `/hotels/place/${encodeURIComponent(id)}`); } catch (err) {
+    toast(err.status === 404 ? 'This hotel code is not active.' : accountMessage(err), 'error');
+    return;
+  }
+  state.linkStart = true; // the start comes from the hotel, not from the phone's GPS
+  navigate(place.mode === 'tour' ? 'tour' : 'run');
+  if (Number.isFinite(place.km) && place.km >= MIN_KM && place.km <= MAX_DISTANCE_KM) setDistanceKm(place.km);
+  setStart(place.lat, place.lon, place.name);
+  let tries = 0;
+  const go = () => { if (state.routes.length || document.body.classList.contains('navigating')) return; if (!$('goBtn').disabled) $('goBtn').click(); else if (++tries < 40) setTimeout(go, 250); };
+  setTimeout(go, 400);
+}
+
 // ---------- A run shared live (liveshare.js; the server's side, and Uri's decisions, in server/live.js) ----------
 // The runner's side: one quiet button on the run screen. It opens a card that says what the
 // link shows and for how long, before anything leaves the phone; while the run is shared the
@@ -2354,8 +2617,10 @@ function endRun() {
 const sharing = () => !!nav.active?.share?.active;
 function showSharing() {
   const on = sharing();
+  const quiet = on && nav.active.share.quiet;
   $('shareLiveBtn').classList.toggle('sharing', on);
-  $('shareLiveBtn').querySelector('span').textContent = on ? 'Sharing live' : 'Share my run live';
+  $('shareLiveBtn').classList.toggle('quiet', quiet);
+  $('shareLiveBtn').querySelector('span').textContent = quiet ? 'Sharing: no signal' : on ? 'Sharing live' : 'Share live';
 }
 // The run is over (ended, or left): the link is told, and shows "finished" from then on.
 function endSharing(n) {
@@ -2413,7 +2678,7 @@ $('shareAskGo').addEventListener('click', async () => {
   if (!n) return;
   if (!n.share?.active) {
     $('shareAskGo').disabled = true;
-    const share = new LiveShare({ account, onOver: () => { if (nav.active === n) { showSharing(); toast('Sharing has stopped.'); } } });
+    const share = new LiveShare({ account, onQuiet: () => { if (nav.active === n) showSharing(); }, onOver: () => { if (nav.active === n) { showSharing(); toast('Sharing has stopped.'); } } });
     try {
       await share.start({ name: profile?.name || '', route: n.route.latlngs, plannedKm: (n.route.distance || 0) / 1000 });
     } catch {
@@ -3222,7 +3487,7 @@ function refreshAccountBox({ first = false } = {}) {
   const who = account.who;
   $('accountBox').hidden = first || (!who && !anyWay());
   $('accountState').textContent = who ? (who.email ? `Logged in as ${who.email}` : 'Logged in') : 'Not logged in';
-  $('accountNote').textContent = who ? 'Your profile and your runs are saved to your account, and stay on this phone too.' : 'Your runs are only on this phone. Sign up to back them up and see them on your other devices, or log in if you already have an account.';
+  $('accountNote').textContent = who ? 'Your profile and your runs are saved to your account, and stay on this phone too.' : 'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.';
   $('accountWays').hidden = !!who;
   $('accountSignedRow').hidden = !who;
   delete $('accountDelete').dataset.armed;
@@ -3233,6 +3498,14 @@ $('accountSignIn').addEventListener('click', () => { $('profile').hidden = true;
 $('accountSignOut').addEventListener('click', async () => {
   await account.signOut();
   toast('Logged out. Your runs stay on this phone.');
+});
+$('accountSignOutAll').addEventListener('click', async () => {
+  try {
+    await account.signOutEverywhere();
+    toast('Logged out on every device. Your runs stay on this phone.');
+  } catch (err) {
+    toast(accountMessage(err), 'error');
+  }
 });
 $('accountDelete').addEventListener('click', async () => {
   const btn = $('accountDelete');
@@ -3402,10 +3675,13 @@ refreshRailUser();
 // A link to a run shared live opens that run and nothing else: whoever follows a runner is
 // not asked to sign up first.
 const sharedId = shareIdIn(location.search);
-if (sharedId) watchSharedRun(sharedId); else openFromLink();
+const linkQuery = new URLSearchParams(location.search);
+const forHotels = !sharedId && linkQuery.has('hotels'); // the page a hotel asks for its card on
+const hotelGuest = !sharedId && !forHotels && /^[A-Za-z0-9]{6,20}$/.test(linkQuery.get('hotel') || '') ? linkQuery.get('hotel') : ''; // a guest who scanned a hotel's code
+if (sharedId) watchSharedRun(sharedId); else if (forHotels) openHotels(linkQuery.get('hotels') || ''); else if (hotelGuest) openHotelGuest(hotelGuest); else openFromLink();
 const waysAsked = account.ways().then((ways) => { signWays = ways; });
 Promise.all([Promise.race([waysAsked, pause(1500)]), pause(400)]).then(() => {
-  if (!profile && !account.signedIn && !watching) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
+  if (!profile && !account.signedIn && !watching && !forHotels && !hotelGuest) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
 });
 // A late answer still counts for the profile page's offer to sign in.
 waysAsked.then(() => refreshAccountBox({ first: !$('profile').hidden && !$('profileSkip').hidden }));
@@ -3424,4 +3700,4 @@ syncLayers(); // whatever opened first (the welcome page, the profile, the cover
 window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
 
 // Arriving somewhere new: try to find the runner right away.
-if (!state.linkStart && !watching) locate({ quiet: true }); // whoever follows a shared run is not asked where they are
+if (!state.linkStart && !watching && !forHotels && !hotelGuest) locate({ quiet: true }); // whoever follows a shared run is not asked where they are

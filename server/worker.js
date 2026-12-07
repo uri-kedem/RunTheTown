@@ -16,6 +16,9 @@
 //   /account, /account/...                 the optional sign-in and what an account keeps
 //                                          (accounts.js, which lists its own routes)
 //   /live/<id>                             a run shared live, for whoever has its link (live.js)
+//   /hotels/...                            hotel cards: a hotel proves itself, then gets a card (hotels.js)
+//   POST /failure                          "no route here": an anonymous note a runner chose to send (failures.js)
+//   /locals?lat=&lon=&r=                   "where locals run": the ground enough added runs crossed (locals.js)
 // Every ten minutes it also asks the search service a question of its own, counts whether
 // it was answered, and once a week writes the owner the count (watch.js, the `scheduled`
 // handler below).
@@ -27,6 +30,9 @@
 import { accounts } from './accounts.js';
 import { watchSearch } from './watch.js';
 import { liveView, sweepLive } from './live.js';
+import { hotels } from './hotels.js';
+import { failureNote } from './failures.js';
+import { localSquares } from './locals.js';
 
 const PHOTON = 'https://photon.komoot.io/api/';
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
@@ -58,6 +64,44 @@ export default {
       const answer = (body, status = 200) => json(body, status, { ...cors, 'Cache-Control': 'no-store' });
       if (!originAllowed(origin, env)) return answer({ error: 'origin not allowed' }, 403);
       return accounts(request, env, url, answer);
+    }
+    // "Where locals run" (locals.js): counts, the same for everyone, so kept at the edge for some hours.
+    if (request.method === 'GET' && url.pathname === '/locals') {
+      if (!originAllowed(origin, env)) return json({ error: 'origin not allowed' }, 403, cors);
+      try {
+        const [body, status] = await localSquares(env, url);
+        return json(body, status, { ...cors, 'Cache-Control': status === 200 ? 'public, max-age=21600' : 'no-store' });
+      } catch {
+        return json({ per: 5000, cells: [] }, 200, { ...cors, 'Cache-Control': 'no-store' });
+      }
+    }
+    // "No route here" (failures.js): a note the runner chose to send, with nothing of who sent it.
+    if (request.method === 'POST' && url.pathname === '/failure') {
+      const answer = (body, status = 200) => json(body, status, { ...cors, 'Cache-Control': 'no-store' });
+      if (!originAllowed(origin, env)) return answer({ error: 'origin not allowed' }, 403);
+      try {
+        const text = await request.text();
+        const [body, status] = await failureNote(env, text.length <= 2000 ? JSON.parse(text || '{}') : null, request.headers.get('CF-Connecting-IP') || 'local', env.now ? env.now() : Date.now());
+        return answer(body, status);
+      } catch {
+        return answer({ error: 'not taken' }, 400);
+      }
+    }
+    // Hotel cards (hotels.js): never cached. The owner's page to approve a hotel is opened
+    // from an e-mail, so it comes with no Origin. Its two buttons post a form from a page
+    // that sends no referrer, and a browser then writes the Origin as the word "null": that
+    // is let through, since what proves the owner is the key the form carries, not where it
+    // came from. Another site's page is still turned away. The rest is the app's.
+    if (url.pathname.startsWith('/hotels/')) {
+      const deciding = url.pathname === '/hotels/decide';
+      const plain = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' };
+      const answer = (body, status = 200) => json(body, status, { ...cors, ...plain });
+      const page = (text, status = 200) => new Response(text, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...plain } });
+      if (!deciding && !originAllowed(origin, env)) return answer({ error: 'origin not allowed' }, 403);
+      if (deciding && origin && origin !== 'null' && origin !== url.origin) {
+        return page('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Not from here · RunTheTown</title></head><body style="margin:0;padding:24px 16px;background:#faf9f6;color:#111315;font:16px/1.5 -apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif"><main style="max-width:520px;margin:0 auto"><h1 style="font-size:22px;margin:0 0 16px">Not from here</h1><p>This page answers only the link in the message RunTheTown sent you. Open that message and use its link again.</p></main></body></html>', 403);
+      }
+      return hotels(request, env, url, { json: answer, html: page, overpass: (query) => overpass(query, cors, env) });
     }
     // A run shared live, read by whoever has its link: never cached, and only for the app's own page.
     if (request.method === 'GET' && url.pathname.startsWith('/live/')) {

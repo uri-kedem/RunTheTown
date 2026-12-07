@@ -73,6 +73,3778 @@ const OVERPASS_HOMES = PROXY ? 1 : 2;
 // code carries no address (tools that guard personal data then leave the other files alone).
 const REPORT_TO = 'uri.kedem1@gmail.com';
 
+// ---- i18n-es.js ----
+// The interface in Spanish. This is the Spanish table: it has the same keys as HE_TEXT in
+// i18n.js, in the same order, each with its Spanish text. A key missing here shows in
+// English, as a key missing from the Hebrew table does.
+//
+// The Spanish is neutral, international and informal ("tú"). It was translated by Claude on
+// Dec 6, 2026 and has not yet been read by a native speaker.
+//
+// A key that HE_TEXT writes twice (the last one wins there) is written once here, at its
+// first place.
+
+// ---- The table: English → Spanish. Templates use {a}, {b}, {d}… as placeholders for any text,
+// and {n}, {m}, {s} for numbers only. A template is matched without the spaces around it. ----
+const ES_TEXT = {
+  // Menu and cover
+  'Set up your profile': 'Configura tu perfil',
+  'name, photo': 'nombre, foto',
+  'My runs': 'Mis carreras',
+  'Free-flow run': 'Carrera libre',
+  'Explorer tour': 'Ruta turística',
+  'Install on your phone': 'Instalar en tu teléfono',
+  'Settings': 'Ajustes',
+  'Terms & policy': 'Términos y política',
+  'Map data © OpenStreetMap': 'Datos del mapa © OpenStreetMap',
+  'Version': 'Versión',
+  'Explore every corner.': 'Explora cada rincón.',
+  'Run the town.': 'Corre la ciudad.',
+  'Set your distance, we’ll map the perfect run through parks, waterfronts, and hidden gems.': 'Elige tu distancia y trazaremos la carrera perfecta por parques, paseos junto al agua y rincones escondidos.',
+  'Custom routes on pedestrian-friendly paths, parks, and natural urban routes with turn-by-turn voice guidance': 'Rutas a medida por caminos peatonales, parques y recorridos urbanos naturales, con guía por voz giro a giro',
+  'A scenic journey through iconic landmarks, historical spots, and viewpoint, each called out by voice as you pass': 'Un recorrido panorámico por lugares emblemáticos, sitios históricos y miradores, cada uno anunciado por voz al pasar',
+  'Start Run': 'Empezar carrera',
+  'Plan Tour': 'Planificar ruta turística',
+  'No sign-up required': 'Sin registro',
+  'Any city worldwide': 'Cualquier ciudad del mundo',
+  'Free voice guidance': 'Guía por voz gratis',
+  '· Map data © OpenStreetMap contributors': '· Datos del mapa © colaboradores de OpenStreetMap',
+  'Main menu': 'Menú principal',
+  'RunTheTown home': 'Inicio de RunTheTown',
+  'Menu': 'Menú',
+  'Back': 'Atrás',
+
+  // Terms
+  'What RunTheTown does with your data and what you agree to by using it. The full privacy policy and support page:': 'Qué hace RunTheTown con tus datos y qué aceptas al usarla. La política de privacidad completa y la página de ayuda:',
+  'privacy policy': 'política de privacidad',
+  'support': 'ayuda',
+  'Run at your own risk': 'Corres por tu cuenta y riesgo',
+  'Routes are drawn automatically from OpenStreetMap data, which can be wrong or out of date. A path may be closed, unlit, unsafe or private, and a track or stadium may not be open to the public. Check the route makes sense before you set off, obey traffic rules and signals, and use your own judgement at all times. Voice guidance is a convenience, not a substitute for looking where you are going. You use RunTheTown entirely at your own risk; it comes with no warranty of any kind.': 'Las rutas se trazan automáticamente a partir de los datos de OpenStreetMap, que pueden ser erróneos o estar desactualizados. Un camino puede estar cerrado, sin iluminación, ser inseguro o privado, y una pista o un estadio pueden no estar abiertos al público. Comprueba que la ruta tiene sentido antes de salir, respeta las normas de tráfico y los semáforos, y usa siempre tu propio criterio. La guía por voz es una comodidad, no un sustituto de mirar por dónde vas. Usas RunTheTown enteramente por tu cuenta y riesgo; se ofrece sin garantía de ningún tipo.',
+  'Your location': 'Tu ubicación',
+  "Your position is used on your device to set the start point, to follow you along the route and to find running spots around you. While you run it is not sent to us. As a guest, nothing about where you run is stored by us; if you have signed in, the runs you save, with their GPS tracks, are kept in your account (see below). To fetch map data and look up places, the app sends the area you are looking at, and what you type in the search box, to the services below. Search, place lookups and the request for traffic lights go through RunTheTown's own relay, a small server on Cloudflare that passes them on to the public services and keeps no record of who asked. When the relay does not answer, a search goes straight to the search service.": 'Tu posición se usa en tu dispositivo para fijar el punto de salida, seguirte a lo largo de la ruta y encontrar lugares para correr a tu alrededor. Mientras corres no se nos envía. Como invitado, no guardamos nada sobre dónde corres; si has iniciado sesión, las carreras que guardas, con sus trazados GPS, se conservan en tu cuenta (ver más abajo). Para obtener los datos del mapa y buscar lugares, la app envía la zona que estás viendo, y lo que escribes en el cuadro de búsqueda, a los servicios indicados abajo. La búsqueda, las consultas de lugares y la petición de semáforos pasan por el servidor intermediario de RunTheTown, un pequeño servidor en Cloudflare que las reenvía a los servicios públicos y no guarda registro de quién preguntó. Cuando el servidor intermediario no responde, la búsqueda va directamente al servicio de búsqueda.',
+  'Your profile and your runs': 'Tu perfil y tus carreras',
+  'If you sign in': 'Si inicias sesión',
+  'You can sign in with Apple, with Google, or with a code sent to your e-mail address; there is no password. Your account then keeps, on RunTheTown\'s own server at Cloudflare: your e-mail address, the name and photo of your profile, and the runs in your journal (distance, time, the route and the GPS track, without the map picture). It is kept so that your runs are backed up and appear on your other devices, and for nothing else: it is not shared, not sold and not used for advertising. When you sign in with Apple or Google we receive from them your e-mail address, your name and their identifier for you, and never your password. Settings and routes downloaded for later stay on the device. "Delete my account" on the profile page removes the account and everything in it from the server at once. Signing out leaves the account as it is and leaves your runs on the device.': 'Puedes iniciar sesión con Apple, con Google o con un código enviado a tu dirección de correo electrónico; no hay contraseña. Tu cuenta guarda entonces, en el servidor propio de RunTheTown en Cloudflare: tu dirección de correo electrónico, el nombre y la foto de tu perfil, y las carreras de tu diario (distancia, tiempo, la ruta y el trazado GPS, sin la imagen del mapa). Se guarda para que tus carreras tengan copia de seguridad y aparezcan en tus otros dispositivos, y para nada más: no se comparte, no se vende y no se usa para publicidad. Cuando inicias sesión con Apple o Google recibimos de ellos tu dirección de correo electrónico, tu nombre y su identificador para ti, y nunca tu contraseña. Los ajustes y las rutas descargadas para después se quedan en el dispositivo. "Eliminar mi cuenta", en la página del perfil, borra de inmediato del servidor la cuenta y todo lo que contiene. Cerrar sesión deja la cuenta como está y deja tus carreras en el dispositivo.',
+  'Apple and Google confirm who you are when you sign in with them, and Resend delivers the sign-in code when you sign in by e-mail. They are used only if you sign in.': 'Apple y Google confirman quién eres cuando inicias sesión con ellos, y Resend entrega el código de acceso cuando inicias sesión por correo electrónico. Solo se usan si inicias sesión.',
+  'Signing in is optional, and the app works fully without it. As a guest, your name and photo, and every run in your journal (distance, time, the route, the GPS track and a picture of it) are stored only on this device, and none of it is sent to us. In the iPhone app a run you keep is also saved to Apple Health when you allow it, and shown on your Apple Watch when you use one. Delete a run from its page, export them all as a file, or delete the app to remove everything. Downloaded map pieces, elevation data and place details are cached for up to 14 days so a city loads faster the next time.': 'Iniciar sesión es opcional, y la app funciona por completo sin ello. Como invitado, tu nombre y tu foto, y cada carrera de tu diario (distancia, tiempo, la ruta, el trazado GPS y una imagen de este) se guardan solo en este dispositivo, y nada de ello se nos envía. En la app para iPhone, una carrera que guardas se guarda también en Apple Health si lo permites, y se muestra en tu Apple Watch si usas uno. Elimina una carrera desde su página, expórtalas todas como archivo o elimina la app para borrarlo todo. Las piezas de mapa descargadas, los datos de elevación y los detalles de lugares se conservan hasta 14 días para que una ciudad cargue más rápido la próxima vez.',
+  'No tracking': 'Sin rastreo',
+  'No analytics, no advertising and no tracking of any kind. "Report a problem" opens your own e-mail app with a message to us; it is only sent if you press send.': 'Sin analíticas, sin publicidad y sin rastreo de ningún tipo. "Informar de un problema" abre tu propia app de correo con un mensaje para nosotros; solo se envía si pulsas enviar.',
+  'Services used': 'Servicios utilizados',
+  'for the map and for the street and park data.': 'para el mapa y para los datos de calles y parques.',
+  'and': 'y',
+  "runs RunTheTown's relay, which stands between the app and Photon, Nominatim and Overpass. It keeps their answers for up to 30 days so the same question is not asked twice, and not who asked. Like any web server it handles your internet address to send the answer back.": 'gestiona el servidor intermediario de RunTheTown, que se sitúa entre la app y Photon, Nominatim y Overpass. Guarda sus respuestas hasta 30 días para no hacer dos veces la misma pregunta, pero no quién preguntó. Como cualquier servidor web, maneja tu dirección de internet para devolver la respuesta.',
+  '(ESA WorldCover) for land cover,': '(ESA WorldCover) para la cobertura del suelo,',
+  'for elevation.': 'para la elevación.',
+  'for traffic lights and crossings, and after dark for the ways without street lights (best effort).': 'para los semáforos y los cruces y, de noche, para las vías sin alumbrado (en la medida de lo posible).',
+  'for address search and for finding tracks, stadiums and parks.': 'para la búsqueda de direcciones y para encontrar pistas, estadios y parques.',
+  'for address search when Photon does not answer. It receives what you typed and your position to the nearest kilometre, through the relay.': 'para la búsqueda de direcciones cuando Photon no responde. Recibe lo que escribiste y tu posición con una precisión de un kilómetro, a través del servidor intermediario.',
+  '(geonames.org, CC BY 4.0) for the list of cities and towns that search finds without a connection. The list is kept inside the app and nothing is sent to GeoNames.': '(geonames.org, CC BY 4.0) para la lista de ciudades y pueblos que la búsqueda encuentra sin conexión. La lista se guarda dentro de la app y no se envía nada a GeoNames.',
+  "for a place's website and article, and for the stories on an Explorer tour.": 'para el sitio web y el artículo de un lugar, y para las historias de una ruta turística.',
+  'Each of these has its own terms and privacy policy. Map data ©': 'Cada uno de ellos tiene sus propios términos y política de privacidad. Datos del mapa ©',
+  'OpenStreetMap contributors': 'colaboradores de OpenStreetMap',
+  ', available under the Open Database License.': ', disponibles bajo la Open Database License.',
+  'Fair use': 'Uso razonable',
+  'Most of these are free public services with usage limits. Please use the app as a runner would, not for bulk downloads or automated queries.': 'La mayoría son servicios públicos gratuitos con límites de uso. Usa la app como lo haría un corredor, no para descargas masivas ni consultas automatizadas.',
+  'Changes': 'Cambios',
+  'This page may change as the app grows. Continued use after a change means you accept the new version.': 'Esta página puede cambiar a medida que la app crece. Seguir usándola después de un cambio significa que aceptas la nueva versión.',
+
+  // Install page. Two lines are built from pieces around a name in bold: "Tap the [Share]
+  // button [icon] at the bottom of the screen." reads "Toca el botón [Compartir] con el
+  // icono [icon] en la parte inferior de la pantalla.", and "Tap the [⋮] menu at the top
+  // right of Chrome." reads "Toca el botón [⋮] del menú, arriba a la derecha en Chrome."
+  'You are running the installed app. Nothing more to do.': 'Estás usando la app instalada. No hay nada más que hacer.',
+  'RunTheTown installs straight from the browser, with no app store: it gets its own icon on your home screen, opens full screen, keeps the map pieces you downloaded, and voice guidance and GPS work as in any app.': 'RunTheTown se instala directamente desde el navegador, sin tienda de apps: tiene su propio icono en tu pantalla de inicio, se abre a pantalla completa, conserva las piezas de mapa que descargaste, y la guía por voz y el GPS funcionan como en cualquier app.',
+  'iPhone and iPad (Safari)': 'iPhone y iPad (Safari)',
+  'Open this page in': 'Abre esta página en',
+  '(other browsers on iPhone cannot install apps).': '(los demás navegadores del iPhone no pueden instalar apps).',
+  'Tap the': 'Toca el botón',
+  'Share': 'Compartir',
+  'button': 'con el icono',
+  'at the bottom of the screen.': 'en la parte inferior de la pantalla.',
+  'Scroll down and tap': 'Desplázate hacia abajo y toca',
+  'Add to Home Screen': 'Añadir a pantalla de inicio',
+  ', then': ', luego',
+  '), then': '), luego',
+  'Map': 'Mapa',
+  'Add': 'Añadir',
+  'Keep the screen on while you run: an installed web app on iPhone stops receiving GPS when the phone is locked. The app asks the phone to keep the screen awake during a run.': 'Mantén la pantalla encendida mientras corres: una app web instalada en el iPhone deja de recibir GPS cuando el teléfono está bloqueado. La app pide al teléfono que mantenga la pantalla activa durante la carrera.',
+  'Android (Chrome)': 'Android (Chrome)',
+  'Install RunTheTown': 'Instalar RunTheTown',
+  'menu at the top right of Chrome.': 'del menú, arriba a la derecha en Chrome.',
+  'Tap': 'Toca',
+  'Add to Home screen': 'Añadir a pantalla de inicio',
+  '(or': '(o',
+  'Install app': 'Instalar aplicación',
+  'Install': 'Instalar',
+  'On a computer': 'En una computadora',
+  'Chrome and Edge show an install icon at the right end of the address bar; the app then opens in its own window.': 'Chrome y Edge muestran un icono de instalación en el extremo derecho de la barra de direcciones; la app se abre entonces en su propia ventana.',
+
+  // Profile and journal
+  'Your profile': 'Tu perfil',
+  'Welcome to RunTheTown': 'Te damos la bienvenida a RunTheTown',
+  'Tell RunTheTown who you are. Everything stays on this phone: your runs are logged in your own journal, nothing is sent anywhere.': 'Cuéntale a RunTheTown quién eres. Todo se queda en este teléfono: tus carreras se registran en tu propio diario y no se envía nada a ningún sitio.',
+  'Photo': 'Foto',
+  'Tap to pick one from your photos (optional)': 'Toca para elegir una de tus fotos (opcional)',
+  'Name': 'Nombre',
+  'Your name': 'Tu nombre',
+  'Your photo': 'Tu foto',
+  'Pick a photo': 'Elegir una foto',
+  'Save': 'Guardar',
+  'Start running': 'Empezar a correr',
+  'Skip for now': 'Omitir por ahora',
+  // The account (optional sign-in)
+  'Sign up': 'Registrarse',
+  'Log in': 'Iniciar sesión',
+  'Log out': 'Cerrar sesión',
+  'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.': 'Crea una cuenta para mantener tus carreras a salvo: tienen copia de seguridad y te acompañan a un teléfono nuevo y al sitio web.',
+  'Welcome back. Log in the same way you signed up, and your runs appear on this device.': 'Te damos la bienvenida de nuevo. Inicia sesión de la misma forma en que te registraste y tus carreras aparecerán en este dispositivo.',
+  'Sign up with Apple': 'Registrarse con Apple',
+  'Sign up with Google': 'Registrarse con Google',
+  'Sign up with e-mail': 'Registrarse con correo electrónico',
+  'Log in with e-mail': 'Iniciar sesión con correo electrónico',
+  'Choose another way': 'Elegir otra forma',
+  'As a guest everything stays on this phone, and you can sign up or log in later from your profile. No password is ever asked for.': 'Como invitado, todo se queda en este teléfono, y puedes registrarte o iniciar sesión más tarde desde tu perfil. Nunca se pide contraseña.',
+  'Logging you in…': 'Iniciando sesión…',
+  'Account created. Your runs are backed up to your account.': 'Cuenta creada. Tus carreras se guardan en tu cuenta.',
+  'Logged in. Your runs are backed up to your account.': 'Sesión iniciada. Tus carreras se guardan en tu cuenta.',
+  'There was no account for this address yet, so a new one was created.': 'Aún no había una cuenta para esta dirección, así que se creó una nueva.',
+  'You already have an account, so you are logged in to it.': 'Ya tienes una cuenta, así que has iniciado sesión en ella.',
+  'Could not log in with {a}. Please try again.': 'No se pudo iniciar sesión con {a}. Inténtalo de nuevo.',
+  'Logged in as {a}': 'Sesión iniciada como {a}',
+  'Logged in': 'Sesión iniciada',
+  'Not logged in': 'Sin sesión iniciada',
+  'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'Tus carreras están solo en este teléfono. Regístrate para tener una copia de seguridad, verlas en tus otros dispositivos y compartir una carrera en vivo, o inicia sesión si ya tienes una cuenta.',
+  'Logged out. Your runs stay on this phone.': 'Sesión cerrada. Tus carreras se quedan en este teléfono.',
+  'Sign in with Apple': 'Iniciar sesión con Apple',
+  'Sign in with Google': 'Iniciar sesión con Google',
+  'E-mail': 'Correo electrónico',
+  'Send me a code': 'Envíame un código',
+  'Code': 'Código',
+  'Send a new code': 'Enviar un código nuevo',
+  'Use another address': 'Usar otra dirección',
+  'Continue as a guest': 'Continuar como invitado',
+  'Delete my account': 'Eliminar mi cuenta',
+  'We sent a 6-digit code to {a}. Type it here; it works for 10 minutes.': 'Enviamos un código de 6 dígitos a {a}. Escríbelo aquí; es válido durante 10 minutos.',
+  'A new code is on its way.': 'Un código nuevo está en camino.',
+  'Please type your e-mail address.': 'Escribe tu dirección de correo electrónico.',
+  'Please type the 6 digits of the code.': 'Escribe los 6 dígitos del código.',
+  'Your profile and your runs are saved to your account, and stay on this phone too.': 'Tu perfil y tus carreras se guardan en tu cuenta, y también se quedan en este teléfono.',
+  'Tell RunTheTown who you are. Your name, your photo and your runs are saved to your account.': 'Cuéntale a RunTheTown quién eres. Tu nombre, tu foto y tus carreras se guardan en tu cuenta.',
+  'Tap again to delete your account': 'Toca otra vez para eliminar tu cuenta',
+  'This deletes your account and the runs saved in it from our server. The runs on this phone stay.': 'Esto elimina de nuestro servidor tu cuenta y las carreras guardadas en ella. Las carreras de este teléfono se quedan.',
+  'Your account was deleted. The runs on this phone are still here.': 'Tu cuenta se eliminó. Las carreras de este teléfono siguen aquí.',
+  'No connection. Try again when you are online.': 'Sin conexión. Inténtalo de nuevo cuando tengas conexión.',
+  'That does not look like an e-mail address.': 'Eso no parece una dirección de correo electrónico.',
+  'Too many tries. Try again in a minute.': 'Demasiados intentos. Inténtalo de nuevo en un minuto.',
+  'Too many tries. Try again in {n} minutes.': 'Demasiados intentos. Inténtalo de nuevo en {n} minutos.',
+  'That code is not right. One try left.': 'Ese código no es correcto. Queda un intento.',
+  'That code is not right. {n} tries left.': 'Ese código no es correcto. Quedan {n} intentos.',
+  'This code no longer works. Ask for a new one.': 'Este código ya no sirve. Pide uno nuevo.',
+  'The code could not be sent. Try again in a minute.': 'No se pudo enviar el código. Inténtalo de nuevo en un minuto.',
+  'This way of signing in is not available right now.': 'Esta forma de iniciar sesión no está disponible ahora mismo.',
+  'Something went wrong. Please try again.': 'Algo salió mal. Inténtalo de nuevo.',
+  'Please type your name.': 'Escribe tu nombre.',
+  'Welcome, {a}. Your runs will be saved to your journal.': 'Hola, {a}. Tus carreras se guardarán en tu diario.',
+  'runs': 'carreras',
+  'time': 'tiempo',
+  'No runs yet': 'Aún no hay carreras',
+  'Every run you finish, or stop after 500 m, is kept here with the route you ran.': 'Cada carrera que termines, o que detengas después de 500 m, se guarda aquí con la ruta que corriste.',
+  'Plan a run': 'Planificar una carrera',
+  'in {n} run · {d}': 'en {n} carrera · {d}',
+  'in {n} runs · {d}': 'en {n} carreras · {d}',
+  'Town run': 'Ciudad recorrida',
+  '{n} towns run': '{n} ciudades recorridas',
+  'Tap to start now': 'Toca para empezar ya',
+  'Starting the run. Tap to start now': 'La carrera va a empezar. Toca para empezar ya',
+  'Finding your routes…': 'Buscando tus rutas…',
+  '{n} run · {d}': '{n} carrera · {d}',
+  '{n} runs · {d}': '{n} carreras · {d}',
+  'Export': 'Exportar',
+  'Run': 'Carrera',
+  'Tap to explore the route': 'Toca para explorar la ruta',
+  'See the route on the map': 'Ver la ruta en el mapa',
+  'Run this route again': 'Correr esta ruta otra vez',
+  'Export GPX': 'Exportar GPX',
+  'Delete this run': 'Eliminar esta carrera',
+  'Tap again to delete': 'Toca otra vez para eliminar',
+  'Route': 'Ruta',
+  'stopped early': 'detenida antes de tiempo',
+  'From {a}': 'Desde {a}',
+  'One way to {a}': 'Solo ida hasta {a}',
+  'the finish': 'la llegada',
+  'Planned {d}, completed': 'Previsto: {d}, completado',
+  'Planned {d}, stopped early': 'Previsto: {d}, detenido antes de tiempo',
+  '{n}% of the run on the planned line; the picture shows where you actually went': '{n}% de la carrera sobre la línea prevista; la imagen muestra por dónde fuiste en realidad',
+  'Laps at {a}': 'Vueltas en {a}',
+  'Loop in {a}': 'Circuito en {a}',
+  'Rerouted or turned around on the way': 'Con cambio de ruta o media vuelta por el camino',
+  'Country run (unpaved lanes and tracks)': 'Carrera por el campo (caminos y pistas sin asfaltar)',
+  'This run has no start point saved.': 'Esta carrera no tiene un punto de salida guardado.',
+  'Saved start': 'Salida guardada',
+  'Saved finish': 'Llegada guardada',
+  'Pick {a} in the list to plan the laps again.': 'Elige {a} en la lista para planificar las vueltas otra vez.',
+  'Could not export the journal.': 'No se pudo exportar el diario.',
+  'Could not export this run.': 'No se pudo exportar esta carrera.',
+  'Could not share this run.': 'No se pudo compartir esta carrera.',
+  '· orange: where you ran': '· naranja: por donde corriste',
+  '· grey: the planned route (no GPS track)': '· gris: la ruta prevista (sin trazado GPS)',
+  '{a}: {b} in {c} with RunTheTown': '{a}: {b} en {c} con RunTheTown',
+  'No photo came through. Please try again.': 'No llegó ninguna foto. Inténtalo de nuevo.',
+  'Opening {a} ({n} KB)…': 'Abriendo {a} ({n} KB)…',
+  'Could not open that photo ({a}). Try a JPEG from your camera roll.': 'No se pudo abrir esa foto ({a}). Prueba con un JPEG de tu galería de fotos.',
+  'View photo': 'Ver foto',
+  'Choose another photo': 'Elegir otra foto',
+  'Remove photo': 'Quitar foto',
+  'Tap to close': 'Toca para cerrar',
+  'Drag to move, slide to zoom. Only the circle is kept.': 'Arrastra para mover, desliza para ampliar. Solo se conserva el círculo.',
+  'Use this photo': 'Usar esta foto',
+  'Cancel': 'Cancelar',
+  'Zoom': 'Zoom',
+
+  // Settings
+  'Voice': 'Voz',
+  'Who reads your directions. Tap Play to hear a sample.': 'Quién lee tus indicaciones. Toca Reproducir para oír una muestra.',
+  'More voices on this phone': 'Más voces en este teléfono',
+  'Fewer voices': 'Menos voces',
+  'What this phone reports': 'Lo que informa este teléfono',
+  'Female': 'Femenina',
+  'Male': 'Masculina',
+  'not offered by this browser': 'no disponible en este navegador',
+  'standard': 'estándar', 'enhanced': 'mejorada', 'premium': 'premium',
+  '{a} English': 'Inglés {a}',
+  'American': 'americano', 'British': 'británico', 'Australian': 'australiano', 'Irish': 'irlandés', 'South African': 'sudafricano', 'Indian': 'indio', 'Canadian': 'canadiense', 'New Zealand': 'neozelandés',
+  'Play {a}': 'Reproducir {a}',
+  '{a} are not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → {b}.': '{a} no están en este dispositivo. En el iPhone: Ajustes → Accesibilidad → Contenido leído → Voces → Inglés → {b}.',
+  '{a} is not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → {b}.': '{a} no está en este dispositivo. En el iPhone: Ajustes → Accesibilidad → Contenido leído → Voces → Inglés → {b}.',
+  "{a} are not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.": '{a} no están disponibles aquí: en el iPhone, Safari y las apps de la pantalla de inicio solo reciben las voces integradas, no las que descargas (norma de Apple). Leerán tus indicaciones en la versión del App Store. Hasta entonces, elige una de las voces de abajo.',
+  "{a} is not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.": '{a} no está disponible aquí: en el iPhone, Safari y las apps de la pantalla de inicio solo reciben las voces integradas, no las que descargas (norma de Apple). Leerá tus indicaciones en la versión del App Store. Hasta entonces, elige una de las voces de abajo.',
+  'Directions are read in Hebrew by {a}. The voice chosen above reads names that are written in English.': 'Las indicaciones las lee en hebreo {a}. La voz elegida arriba lee los nombres escritos en inglés.',
+  'Voice: {a}': 'Voz: {a}',
+  'default': 'predeterminada',
+  'Units': 'Unidades',
+  'Kilometers': 'Kilómetros',
+  'Miles': 'Millas',
+  'Announcements': 'Avisos',
+  'Splits': 'Parciales',
+  'Every kilometer or mile: the distance and your pace': 'Cada kilómetro o milla: la distancia y tu ritmo',
+  'Running spots nearby': 'Lugares para correr cerca',
+  'Landmarks': 'Lugares de interés',
+  'Sights called out as you pass them on a tour, with a line or two about each from Wikipedia': 'Lugares anunciados al pasar por ellos en una ruta turística, con una o dos frases de Wikipedia sobre cada uno',
+  'Quiet mode': 'Modo silencioso',
+  'Warn before a turn': 'Avisar antes de un giro',
+  'How far ahead the next turn is announced': 'Con cuánta antelación se anuncia el próximo giro',
+  'Appearance': 'Apariencia',
+  'Bright': 'Claro',
+  'Dark': 'Oscuro',
+  'Dark keeps the map dark by day too.': 'En Oscuro, el mapa también se mantiene oscuro de día.',
+  'Language': 'Idioma',
+  'English': 'English',
+  'No Hebrew voice was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices → Hebrew.': 'No se encontró ninguna voz en hebreo en este dispositivo, así que las indicaciones se dicen en inglés. En el iPhone: Ajustes → Accesibilidad → Contenido leído → Voces → Hebreo.',
+  'Map during the run': 'El mapa durante la carrera',
+  'Follow me': 'Sígueme',
+  'The map moves with you; drag it to look around, tap Re-center to come back': 'El mapa se mueve contigo; arrástralo para mirar alrededor y toca Centrar para volver',
+  'Map turns with you': 'El mapa gira contigo',
+  'The way ahead is always up, like a car navigator. Off: north stays up': 'El camino por delante siempre queda arriba, como en un navegador GPS. Desactivado: el norte queda arriba',
+  'Dark map at night': 'Mapa oscuro de noche',
+  'Between 7 pm and 6 am the map goes dark, easier on the eyes': 'Entre las 19:00 y las 6:00 el mapa se oscurece, más cómodo para la vista',
+  'Save runs to Apple Health': 'Guardar carreras en Apple Health',
+  'Every run you keep becomes a workout in Health: distance, time and the route': 'Cada carrera que guardas se convierte en un entrenamiento en Apple Health: distancia, tiempo y la ruta',
+  'Run on the Lock Screen': 'La carrera en la pantalla de bloqueo',
+  'The next turn, your distance and pace on the locked screen (iOS 16.1 and later)': 'El próximo giro, tu distancia y tu ritmo en la pantalla bloqueada (iOS 16.1 y posteriores)',
+  'Apple Watch': 'Apple Watch',
+  'The run shows on your watch, and each turn taps your wrist': 'La carrera se muestra en tu reloj, y cada giro te da un toque en la muñeca',
+  'About': 'Acerca de',
+  'Check for update': 'Buscar actualización',
+  'Checking for a new version…': 'Buscando una versión nueva…',
+  'Version {a} is out. It loads the next time you open the app (or reload now).': 'Ya está disponible la versión {a}. Se cargará la próxima vez que abras la app (o recarga ahora).',
+  'You have the latest version ({a}).': 'Tienes la última versión ({a}).',
+  'Could not check right now.': 'No se pudo comprobar ahora mismo.',
+
+  // Planner
+  'Start point': 'Punto de salida',
+  'Tap the map or search to set your start point': 'Toca el mapa o busca para fijar tu punto de salida',
+  'Search hotel, address or place': 'Buscar hotel, dirección o lugar',
+  'Search for a start point': 'Buscar un punto de salida',
+  'Clear search': 'Borrar búsqueda',
+  'Use my location': 'Usar mi ubicación',
+  'Change the start point': 'Cambiar el punto de salida',
+  'Put north up': 'Poner el norte arriba',
+  'Use GPS': 'Usar GPS',
+  'Dropped pin': 'Marcador colocado', // the name a tapped pin had until Nov 2026: runs and routes saved then still carry it
+  'Starting from': 'Salida desde',
+  'Finishing at': 'Llegada en',
+  'Unnamed place': 'Lugar sin nombre',
+  'No matching places': 'No hay lugares que coincidan',
+  'Searching…': 'Buscando…',
+  'Suggestions are not answering right now.': 'Las sugerencias no responden ahora mismo.',
+  'Street on your map': 'Calle de tu mapa',
+  'Search for “{a}”': 'Buscar “{a}”',
+  'Looks up exactly what you typed': 'Busca exactamente lo que escribiste',
+  'Search by Photon · © OpenStreetMap': 'Búsqueda de Photon · © OpenStreetMap',
+  'Powered by Geoapify · © OpenStreetMap': 'Con tecnología de Geoapify · © OpenStreetMap',
+  'No places found for that search.': 'No se encontraron lugares para esa búsqueda.',
+  'Search is unavailable right now. Tap the map instead.': 'La búsqueda no está disponible ahora mismo. Toca el mapa en su lugar.',
+  'Location is not available in this browser.': 'La ubicación no está disponible en este navegador.',
+  "Couldn't get your location. Search for a place or tap the map instead.": 'No se pudo obtener tu ubicación. Busca un lugar o toca el mapa.',
+  'How do you want to run?': '¿Cómo quieres correr?',
+  'Streets': 'Calles',
+  'Loops from here on promenades, parks and quiet streets': 'Circuitos desde aquí por paseos, parques y calles tranquilas',
+  'A track, stadium or park loop nearby, with the way there and back': 'Una pista, un estadio o un circuito de parque cercano, con el camino de ida y de vuelta',
+  'From here to a place you choose: a landmark, the beach, your hotel': 'Desde aquí hasta un lugar que elijas: un monumento, la playa, tu hotel',
+  'Where to?': '¿Adónde?',
+  'Search a place, or tap the map': 'Busca un lugar o toca el mapa',
+  'Search for the finish': 'Buscar la llegada',
+  'Clear the finish': 'Borrar la llegada',
+  'Tap the map to drop the finish pin, or search above': 'Toca el mapa para colocar el marcador de llegada, o busca arriba',
+  'Looking for running tracks and parks nearby…': 'Buscando pistas de atletismo y parques cerca…',
+  '{n} running spot nearby · tap one to plan your laps': '{n} lugar para correr cerca · tócalo para planificar tus vueltas',
+  '{n} running spots nearby · tap one to plan your laps': '{n} lugares para correr cerca · toca uno para planificar tus vueltas',
+  'No athletics tracks or stadiums near here': 'No hay pistas de atletismo ni estadios cerca de aquí',
+  'No athletics track, stadium or park loop was found within 8 km of this start. Try another start, or run the streets.': 'No se encontró ninguna pista de atletismo, estadio ni circuito de parque a menos de 8 km de esta salida. Prueba con otra salida o corre por las calles.',
+  'Distance': 'Distancia',
+  'Time': 'Tiempo',
+  'Plan by distance or by time': 'Planificar por distancia o por tiempo',
+  'Distance in kilometers': 'Distancia en kilómetros',
+  'Distance in miles': 'Distancia en millas',
+  'Time in minutes': 'Tiempo en minutos',
+  'km': 'km',
+  'mi': 'mi',
+  'min': 'min',
+  'min/km': 'min/km',
+  'min/mi': 'min/mi',
+  '{n} km': '{n} km',
+  '{n} m': '{n} m',
+  '{n} mi': '{n} mi',
+  '{n} ft': '{n} ft',
+  // A range of numbers needs no care in Spanish: it is written left to right like the rest.
+  '{a}–{b} km': '{a}–{b} km',
+  '{a}–{b} mi': '{a}–{b} mi',
+  '{a}–{b} min': '{a}–{b} min',
+  '{a}–{b} min/km': '{a}–{b} min/km',
+  '{a}–{b} min/mi': '{a}–{b} min/mi',
+  '{a} min/km': '{a} min/km',
+  '{a} min/mi': '{a} min/mi',
+  'Type how many kilometers you want to run': 'Escribe cuántos kilómetros quieres correr',
+  'Type how many miles you want to run': 'Escribe cuántas millas quieres correr',
+  'Enter a distance between {a} and {b} {c}': 'Introduce una distancia entre {a} y {b} {c}',
+  'Long run: the first map download for this area takes a few seconds longer.': 'Carrera larga: la primera descarga del mapa de esta zona tarda unos segundos más.',
+  'Type how many minutes you want to run': 'Escribe cuántos minutos quieres correr',
+  'Enter a time between {a} and {b} minutes': 'Introduce un tiempo entre {a} y {b} minutos',
+  'Pick the pace you want to run at': 'Elige el ritmo al que quieres correr',
+  'About {d} at {p} {u}': 'Aprox. {d} a {p} {u}',
+  'About {d} at {p} {u}. Long run: the first map download takes a few seconds longer': 'Aprox. {d} a {p} {u}. Carrera larga: la primera descarga del mapa tarda unos segundos más',
+  'About {a}–{b} at that pace; routes are planned for {d}': 'Aprox. {a}–{b} a ese ritmo; las rutas se planifican para {d}',
+  'About {a}–{b} at that pace; routes are planned for {d}. Long run: the first map download takes a few seconds longer': 'Aprox. {a}–{b} a ese ritmo; las rutas se planifican para {d}. Carrera larga: la primera descarga del mapa tarda unos segundos más',
+  'Pace': 'Ritmo',
+  'Easy': 'Suave',
+  'Steady': 'Constante',
+  'Brisk': 'Vivo',
+  'Fast': 'Rápido',
+  'My usual pace': 'Mi ritmo habitual',
+  'Landscape': 'Paisaje',
+  'pick any': 'elige los que quieras',
+  'Parks & green': 'Parques y zonas verdes',
+  'Waterfront': 'Junto al agua',
+  'Quiet streets': 'Calles tranquilas',
+  'Sightseeing': 'Turismo',
+  'Routes pass the city’s monumental landmarks, named on the map and announced on the run.': 'Las rutas pasan por los grandes monumentos de la ciudad, nombrados en el mapa y anunciados durante la carrera.',
+  'Terrain': 'Terreno',
+  'Flat': 'Llano',
+  'Any': 'Cualquiera',
+  'Hilly': 'Con cuestas',
+  'Find my routes': 'Buscar mis rutas',
+  'Getting ready…': 'Preparando…',
+  'Download this area for offline use': 'Descargar esta zona para usarla sin conexión',
+  'Download this area again': 'Descargar esta zona otra vez',
+  'Saved on this phone until {a}: the map and the streets within {d}': 'Guardado en este teléfono hasta el {a}: el mapa y las calles en un radio de {d}',
+  'Saved for offline use: the map and the streets within {d} of your start, for 14 days.': 'Guardado para usar sin conexión: el mapa y las calles en un radio de {d} desde tu salida, durante 14 días.',
+  'Saved for offline use: the map and the streets within {d} of your start, for 14 days. A few map pieces did not load; the rest is saved.': 'Guardado para usar sin conexión: el mapa y las calles en un radio de {d} desde tu salida, durante 14 días. Algunas piezas del mapa no se cargaron; el resto está guardado.',
+  'You are offline. Download the area while you have a connection.': 'Estás sin conexión. Descarga la zona cuando tengas conexión.',
+  'Download for later': 'Descargar para después',
+  'Downloaded routes': 'Rutas descargadas',
+  'None on this phone. To keep a route for a run without a connection, choose it and tap Download for later.': 'No hay ninguna en este teléfono. Para guardar una ruta y correrla sin conexión, elígela y toca Descargar para después.',
+  'Downloaded: on this phone until {a}': 'Descargada: en este teléfono hasta el {a}',
+  '{d} · on this phone until {a}': '{d} · en este teléfono hasta el {a}',
+  'Delete': 'Eliminar',
+  'Deleted from this phone.': 'Eliminada de este teléfono.',
+  'You are offline. Download the route while you have a connection.': 'Estás sin conexión. Descarga la ruta cuando tengas conexión.',
+  'Downloaded with its map, for 14 days. When you are ready to run, open it from Downloaded routes.': 'Descargada con su mapa, durante 14 días. Cuando quieras correrla, ábrela desde Rutas descargadas.',
+  'Downloaded with its map, for 14 days. When you are ready to run, open it from Downloaded routes. A few map pieces did not load; the rest is saved.': 'Descargada con su mapa, durante 14 días. Cuando quieras correrla, ábrela desde Rutas descargadas. Algunas piezas del mapa no se cargaron; el resto está guardado.',
+  'This route is no longer on the phone.': 'Esta ruta ya no está en el teléfono.',
+  'You have {n} downloaded routes, which is the most the app keeps. Delete one in Settings first.': 'Tienes {n} rutas descargadas, el máximo que guarda la app. Elimina primero una en Ajustes.',
+  'You are offline, and this area is not saved on the phone. Download it while you have a connection.': 'Estás sin conexión y esta zona no está guardada en el teléfono. Descárgala cuando tengas conexión.',
+  'The download did not finish. Try again on a better connection.': 'La descarga no terminó. Inténtalo de nuevo con una conexión mejor.',
+  'This area is too large to download in one go. Pick a shorter distance.': 'Esta zona es demasiado grande para descargarla de una vez. Elige una distancia más corta.',
+  'Downloading the map style…': 'Descargando el estilo del mapa…',
+  'Downloading map fonts and icons… {n} of {m}': 'Descargando fuentes e iconos del mapa… {n} de {m}',
+  'Downloading the map… {n} of {m}': 'Descargando el mapa… {n} de {m}',
+  'Map downloaded': 'Mapa descargado',
+  'Designing routes…': 'Diseñando rutas…',
+  'Designing routes… {n}%': 'Diseñando rutas… {n}%',
+  'Designing the way there…': 'Diseñando el camino de ida…',
+  'Looking for running tracks and parks…': 'Buscando pistas de atletismo y parques…',
+  'Map tiles unavailable, trying backup map servers…': 'El mapa no está disponible, probando servidores de mapas de reserva…',
+  'Reading the landscape…': 'Leyendo el paisaje…',
+  'Downloading map… {n} of {m} pieces': 'Descargando mapa… {n} de {m} piezas',
+  'Downloading map (backup)… {n} of {m} pieces': 'Descargando mapa (reserva)… {n} de {m} piezas',
+  "Couldn't build a route here. Try a shorter distance or another start point.": 'No se pudo crear una ruta aquí. Prueba con una distancia más corta o con otro punto de salida.',
+  "Couldn't find a way from the start to the finish on the map. Try another finish.": 'No se encontró en el mapa un camino de la salida a la llegada. Prueba con otra llegada.',
+  'No runnable paths found near the start point. Try moving the pin onto a street.': 'No se encontraron caminos para correr cerca del punto de salida. Prueba a mover el marcador a una calle.',
+  'No runnable way reaches the finish from this start. Try moving the finish pin onto a street.': 'Ningún camino para correr alcanza la llegada desde esta salida. Prueba a mover el marcador de llegada a una calle.',
+  'The map servers are overloaded ({n} of {m} map pieces loaded). Press "Find my routes" again: pieces that loaded are saved, so the next try is faster.': 'Los servidores de mapas están saturados (se cargaron {n} de {m} piezas del mapa). Pulsa "Buscar mis rutas" otra vez: las piezas cargadas quedan guardadas, así que el siguiente intento será más rápido.',
+  'No streets or paths found around here.': 'No se encontraron calles ni caminos por aquí.',
+  'The finish is right at the start. Pick a place further away.': 'La llegada está justo en la salida. Elige un lugar más lejano.',
+  'The finish is {n} km away, further than the longest run ({m} km). Pick a nearer one.': 'La llegada está a {n} km, más lejos que la carrera más larga ({m} km). Elige una más cercana.',
+  'Working…': 'Trabajando…',
+  'Pick where the run should end: search a place or tap the map.': 'Elige dónde debe terminar la carrera: busca un lugar o toca el mapa.',
+  'A few edge pieces of the map didn’t load, so routes stay within the part that did.': 'Algunas piezas del borde del mapa no se cargaron, así que las rutas se quedan dentro de la parte cargada.',
+  'Country run: there is no paved network here, so unpaved lanes and tracks are included. Watch your footing.': 'Carrera por el campo: aquí no hay red asfaltada, así que se incluyen caminos y pistas sin asfaltar. Cuidado con dónde pisas.',
+  'Still working on the last search — one moment.': 'Aún trabajando en la última búsqueda: un momento.',
+  'Loading the map to the track…': 'Cargando el mapa hasta la pista…',
+  'The map could not be loaded. Please try again.': 'No se pudo cargar el mapa. Inténtalo de nuevo.',
+  'The map around this spot isn’t loaded yet. Set your start closer to it and try again.': 'El mapa alrededor de este lugar aún no está cargado. Fija tu salida más cerca e inténtalo de nuevo.',
+
+  // Results
+  'Your routes': 'Tus rutas',
+  'One way': 'Solo ida',
+  'parks': 'parques',
+  'waterfront': 'junto al agua',
+  'quiet': 'tranquilo',
+  'sightseeing': 'turismo',
+  'flat': 'llano',
+  'hilly': 'con cuestas',
+  '{a} · from {b}': '{a} · desde {b}',
+  '{a} · from {b} to {c}': '{a} · de {b} a {c}',
+  'Tap a route to see it on the map, then choose it.': 'Toca una ruta para verla en el mapa y luego elígela.',
+  'Choose this route': 'Elegir esta ruta',
+  'Set a start point first': 'Primero fija un punto de salida',
+  'Find my tour routes': 'Buscar mis rutas turísticas',
+  'Landmarks on the way': 'Lugares de interés en el camino',
+  'your pin on the map': 'tu marcador en el mapa',
+  'Only turns and the off-route chime': 'Solo los giros y el aviso sonoro de fuera de ruta',
+  'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. Tap a route to see it on the map, then choose it.': 'Solo se muestran las carreras de paisaje: senderos de parque, pasarelas y paseos durante la mayor parte del camino. Toca una ruta para verla en el mapa y luego elígela.',
+  'Out & back': 'Ida y vuelta',
+  'Laps': 'Vueltas',
+  'Start run with voice guidance': 'Empezar carrera con guía por voz',
+  'Back to the routes': 'Volver a las rutas',
+  'Report a problem': 'Informar de un problema',
+  'Demo run (no GPS)': 'Carrera de demostración (sin GPS)',
+  'Back to preferences': 'Volver a las preferencias',
+  'Finish': 'Llegada',
+  'Turn around': 'Da media vuelta',
+  'Elevation profile, {a}–{b} m': 'Perfil de elevación, {a}–{b} m',
+  '{a} into the run': 'a {a} de la salida',
+
+  // Route names (planner) and their card lines
+  'City loop': 'Circuito urbano',
+  'Seaside loop': 'Circuito junto al mar',
+  'Waterfront loop': 'Circuito junto al agua',
+  'Park loop': 'Circuito por el parque',
+  'Promenade loop': 'Circuito por el paseo',
+  'Quiet streets loop': 'Circuito por calles tranquilas',
+  'Country loop': 'Circuito por el campo',
+  'Sightseeing loop': 'Circuito turístico',
+  'Sightseeing out & back': 'Ida y vuelta turística',
+  'Out & back along the sea': 'Ida y vuelta junto al mar',
+  'Out & back along the water': 'Ida y vuelta junto al agua',
+  'Out & back through the green': 'Ida y vuelta por zonas verdes',
+  'Hilly city loop': 'Circuito urbano con cuestas',
+  'Hilly seaside loop': 'Circuito con cuestas junto al mar',
+  'Hilly waterfront loop': 'Circuito con cuestas junto al agua',
+  'Hilly park loop': 'Circuito con cuestas por el parque',
+  'Hilly promenade loop': 'Circuito con cuestas por el paseo',
+  'Hilly quiet streets loop': 'Circuito con cuestas por calles tranquilas',
+  'Hilly country loop': 'Circuito con cuestas por el campo',
+  // Routes named for a place on the map ({a}, {b} = names as the map writes them). "To" is
+  // "hasta" and "past" is "pasando por"; "along the {a}" is said of a river, which is
+  // masculine in Spanish ("junto al Spree"), and "along {a}" of any other water. The loop
+  // names that begin with a theme ("Seaside loop to {a}") are added below the table.
+  'Along the sea to {a} and back': 'Junto al mar hasta {a} y vuelta',
+  'Along the sea past {a} and back': 'Junto al mar pasando por {a} y vuelta',
+  'Along the water to {a} and back': 'Junto al agua hasta {a} y vuelta',
+  'Along the water past {a} and back': 'Junto al agua pasando por {a} y vuelta',
+  'Through the green to {a} and back': 'Por zonas verdes hasta {a} y vuelta',
+  'Through the green past {a} and back': 'Por zonas verdes pasando por {a} y vuelta',
+  'Along the {a} to {b} and back': 'Junto al {a} hasta {b} y vuelta',
+  'Along the {a} past {b} and back': 'Junto al {a} pasando por {b} y vuelta',
+  'Along the {a} and back': 'Junto al {a} y vuelta',
+  'Along {a} to {b} and back': 'Junto a {a} hasta {b} y vuelta',
+  'Along {a} past {b} and back': 'Junto a {a} pasando por {b} y vuelta',
+  'Along {a} and back': 'Junto a {a} y vuelta',
+  'Through {a} to {b} and back': 'Por {a} hasta {b} y vuelta',
+  'Through {a} past {b} and back': 'Por {a} pasando por {b} y vuelta',
+  'Through {a} and back': 'Por {a} y vuelta',
+  'Out & back to {a}': 'Ida y vuelta hasta {a}',
+  'Out & back past {a}': 'Ida y vuelta pasando por {a}',
+  'Turns around at {a} and {b}': 'Media vuelta tras {a} y tras {b}',
+  'Turns around {n} times: first at {a}, then every {b}': '{n} medias vueltas: la primera tras {a}, luego cada {b}',
+  'Sightseeing out & back to {a}': 'Ida y vuelta turística hasta {a}',
+  'Sightseeing out & back past {a}': 'Ida y vuelta turística pasando por {a}',
+  'Loop': 'Circuito',
+  'Hilly loop': 'Circuito con cuestas',
+  'Best way to {a}': 'El mejor camino a {a}',
+  'Shortest safe way to {a}': 'El camino seguro más corto a {a}',
+  'Scenic way to {a}': 'El camino panorámico a {a}',
+  'Best way': 'El mejor camino',
+  'Shortest safe way': 'El camino seguro más corto',
+  'Scenic way': 'El camino panorámico',
+  'north': 'norte', 'south': 'sur', 'east': 'este', 'west': 'oeste',
+  'northeast': 'noreste', 'northwest': 'noroeste', 'southeast': 'sureste', 'southwest': 'suroeste',
+  'north-northeast': 'nornoreste', 'east-northeast': 'estenoreste', 'east-southeast': 'estesureste', 'south-southeast': 'sursureste',
+  'south-southwest': 'sursuroeste', 'west-southwest': 'oestesuroeste', 'west-northwest': 'oestenoroeste', 'north-northwest': 'nornoroeste',
+  '{a} to the north': '{a} hacia el norte',
+  '{a} to the south': '{a} hacia el sur',
+  '{a} to the east': '{a} hacia el este',
+  '{a} to the west': '{a} hacia el oeste',
+  '{a} to the northeast': '{a} hacia el noreste',
+  '{a} to the northwest': '{a} hacia el noroeste',
+  '{a} to the southeast': '{a} hacia el sureste',
+  '{a} to the southwest': '{a} hacia el suroeste',
+  '{a} to the north-northeast': '{a} hacia el nornoreste',
+  '{a} to the east-northeast': '{a} hacia el estenoreste',
+  '{a} to the east-southeast': '{a} hacia el estesureste',
+  '{a} to the south-southeast': '{a} hacia el sursureste',
+  '{a} to the south-southwest': '{a} hacia el sursuroeste',
+  '{a} to the west-southwest': '{a} hacia el oestesuroeste',
+  '{a} to the west-northwest': '{a} hacia el oestenoroeste',
+  '{a} to the north-northwest': '{a} hacia el nornoroeste',
+  '{a} loops': 'Circuitos: {a}',
+  '{a} loop': 'Circuito: {a}',
+  'Same way there and back': 'Mismo camino de ida y de vuelta',
+  'One way: finishes at {a}, not back at the start': 'Solo ida: termina en {a}, no vuelve a la salida',
+  'your destination': 'tu destino',
+  'Takes the long way round for your distance: the direct way is {d}': 'Da un rodeo para completar tu distancia: el camino directo mide {d}',
+  '{a} climb · {b} descent': '{a} de subida · {b} de bajada',
+  'No road crossings': 'Sin cruces de calle',
+  '{n} road crossing': '{n} cruce de calle',
+  '{n} road crossings': '{n} cruces de calle',
+  '{n} traffic light': '{n} semáforo',
+  '{n} traffic lights': '{n} semáforos',
+  '{a} · {b}': '{a} · {b}',
+  'no traffic lights': 'sin semáforos',
+  'No traffic lights': 'Sin semáforos',
+  'no road crossings': 'sin cruces de calle',
+  '{n}% on {a}, {m}% on {b}': '{n}% por {a}, {m}% por {b}',
+  '{n}% on {a}, the rest on {b}': '{n}% por {a}, el resto por {b}',
+  'All of it on {a}': 'Todo por {a}',
+  'park paths': 'senderos de parque',
+  'waterfront paths': 'senderos junto al agua',
+  'the seafront promenade': 'el paseo marítimo',
+  'car-free paths': 'caminos sin tráfico',
+  'quiet streets': 'calles tranquilas',
+  'streets': 'calles',
+  'City streets': 'Calles de la ciudad',
+  'Mostly quiet streets': 'Sobre todo calles tranquilas',
+  'City streets near the green': 'Calles de la ciudad cerca de zonas verdes',
+  'City streets near the water': 'Calles de la ciudad cerca del agua',
+  'Mostly quiet streets near the green': 'Sobre todo calles tranquilas cerca de zonas verdes',
+  'Mostly quiet streets near the water': 'Sobre todo calles tranquilas cerca del agua',
+  '{n}% on unpaved lanes and tracks': '{n}% por caminos y pistas sin asfaltar',
+  '{d} on unpaved lanes and tracks': '{d} por caminos y pistas sin asfaltar',
+  '{d} on a road with no sidewalk': '{d} por una carretera sin acera',
+  '{d} without street lights': '{d} sin alumbrado',
+  'Passes {n} sight: {a}': 'Pasa por {n} lugar de interés: {a}',
+  'Passes {n} sights: {a}': 'Pasa por {n} lugares de interés: {a}',
+  ' +{n} more': ' +{n} más',
+  'Longer than asked: the way there alone is {d}': 'Más larga de lo pedido: el camino de ida ya mide {d}',
+  'No street found near your start: starts at the track': 'No se encontró ninguna calle cerca de tu salida: empieza en la pista',
+  'No way in found on the map: starts at {a}': 'No se encontró una entrada en el mapa: empieza en {a}',
+  'Starts at {a}': 'Empieza en {a}',
+  'Car-free and flat': 'Sin tráfico y llano',
+  'Passes {n} sight': 'Pasa por {n} lugar de interés',
+  'Passes {n} sights': 'Pasa por {n} lugares de interés',
+  'Laps done. Head back the same way': 'Vueltas completadas. Regresa por el mismo camino',
+  'Head back the same way': 'Regresa por el mismo camino',
+  'In {d}, laps done. Head back the same way': 'En {d}, terminan las vueltas. Regresa por el mismo camino',
+  'In {d}, head back the same way': 'En {d}, regresa por el mismo camino',
+  '{n} laps of the {a} track': '{n} vueltas a la pista de {a}',
+  '{n} lap of the {a} track': '{n} vuelta a la pista de {a}',
+  '{n} loops of {a} inside the park': '{n} vueltas de {a} dentro del parque',
+  '{n} loop of {a} inside the park': '{n} vuelta de {a} dentro del parque',
+  '{d} to get there and back the same way': '{d} para ir y volver por el mismo camino',
+  '{d} to get there and back': '{d} para ir y volver',
+  'Laps plus the way there and back from your start': 'Vueltas más el camino de ida y de vuelta desde tu salida',
+  '{a} · {b} · {d} in total': '{a} · {b} · {d} en total',
+  'One lap is {d}': 'Una vuelta mide {d}',
+  'One loop is {d}': 'El circuito mide {d}',
+  'How many kilometers do you want to run?': '¿Cuántos kilómetros quieres correr?',
+  'How many miles do you want to run?': '¿Cuántas millas quieres correr?',
+  'Plan laps': 'Planificar vueltas',
+  'Loops in {a}': 'Circuitos en {a}',
+  'Run loops here': 'Correr el circuito aquí',
+  'Run laps here': 'Dar vueltas aquí',
+  'No running track outline on the map for this stadium': 'El mapa no tiene el contorno de una pista de atletismo para este estadio',
+  '{a} athletics track': 'pista de atletismo de {a}',
+  '{a} stadium': 'estadio de {a}',
+  'stadium': 'estadio',
+  'park loop of {a}': 'circuito de parque de {a}',
+  '{a} · {b} away': '{a} · a {b}',
+  '{a} · {b} from your start': '{a} · a {b} de tu salida',
+  'Looking up its website…': 'Buscando su sitio web…',
+  'Website · {a}': 'Sitio web · {a}',
+  'Wikipedia': 'Wikipedia',
+  'Search the web': 'Buscar en la web',
+  'Google Maps': 'Google Maps',
+  'Hours: {a}': 'Horario: {a}',
+  'Free entry': 'Entrada gratuita',
+  'Entry fee': 'Entrada de pago',
+  'Members only': 'Solo socios',
+
+  // Run screen
+  'Starting…': 'Empezando…',
+  'To the route': 'Hacia la ruta',
+  'Your run starts where you meet the line': 'Tu carrera empieza donde llegues a la línea',
+  'Off route': 'Fuera de ruta',
+  'Head back to the colored line': 'Vuelve a la línea de color',
+  'Route complete': 'Ruta completada',
+  'Keep going if you like. End run when you’re done.': 'Sigue si quieres. Termina la carrera cuando acabes.',
+  'Keep going, or end the run': 'Sigue o termina la carrera',
+  'Run ended': 'Carrera terminada',
+  '{d} away': 'a {d}',
+  'Re-center': 'Centrar',
+  'km run': 'km recorridos',
+  'mi run': 'mi recorridas',
+  'km to go': 'km restantes',
+  'mi to go': 'mi restantes',
+  'Mute': 'Silenciar',
+  'Unmute': 'Activar sonido',
+  'Pause': 'Pausar',
+  'Resume': 'Reanudar',
+  'End run': 'Terminar carrera',
+  'Tap again to end': 'Toca otra vez para terminar',
+  'Take me back to the start': 'Llévame al punto de salida',
+  "If you are signed in you can share a run live. Only when you choose to, and only for that run, RunTheTown's server then keeps your first name, the planned route, where you are and the line you have run, so that whoever has your link can follow the run on a map. Anyone who has the link can look, so send it only to people you trust. The server erases all of it two hours after the run ends, at once when you stop sharing, and after six hours without word from your phone. A run you do not share sends none of this.": 'Si has iniciado sesión, puedes compartir una carrera en vivo. Solo cuando tú lo eliges, y solo para esa carrera, el servidor de RunTheTown guarda tu nombre de pila, la ruta prevista, dónde estás y la línea que has corrido, para que quien tenga tu enlace pueda seguir la carrera en un mapa. Cualquiera que tenga el enlace puede verla, así que envíalo solo a personas de tu confianza. El servidor lo borra todo dos horas después de que termine la carrera, de inmediato cuando dejas de compartir, y tras seis horas sin noticias de tu teléfono. Una carrera que no compartes no envía nada de esto.',
+  // The directions' voice in a language other than Hebrew (Hebrew has its own lines).
+  'Directions are read by {name}.': 'Las indicaciones las lee {name}.',
+  'No voice for this language was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices.': 'No se encontró ninguna voz para este idioma en este dispositivo, así que las indicaciones se dicen en inglés. En el iPhone: Ajustes → Accesibilidad → Contenido leído → Voces.',
+  // Where locals run.
+  '{n}% on paths local runners use': '{n}% por caminos que usan los corredores locales',
+  'Add my runs to the count': 'Añadir mis carreras al recuento',
+  'No name, and never a run’s first and last 300 m.': 'Sin nombre, y nunca los primeros y últimos 300 m de una carrera.',
+  'Route cards may say how much of a route is on paths local runners use. That comes from running routes marked on the map and from a count RunTheTown keeps: how many runs passed each stretch of path. A run is added to that count only if you are logged in and turned on “Add my runs” in Settings; it is added without your name and without its first and last 300 metres, and only the count is kept, not the run.': 'Las tarjetas de ruta pueden indicar qué parte de una ruta va por caminos que usan los corredores locales. Eso sale de las rutas para correr marcadas en el mapa y de un recuento que guarda RunTheTown: cuántas carreras pasaron por cada tramo de camino. Una carrera se suma a ese recuento solo si has iniciado sesión y activaste “Añadir mis carreras” en Ajustes; se suma sin tu nombre y sin sus primeros y últimos 300 metros, y solo se guarda el recuento, no la carrera.',
+  // "No route here", log out everywhere, a route onto a watch, and what the Terms say of them.
+  'No route came out for this start.': 'No se encontró ninguna ruta desde este punto de salida.',
+  'Tell RunTheTown, without your name': 'Avisar a RunTheTown, sin tu nombre',
+  'Thank you. Sent without your name: the place, what you asked for, and what the planner said.': 'Gracias. Enviado sin tu nombre: el lugar, lo que pediste y lo que respondió el planificador.',
+  'The note could not be sent just now.': 'No se pudo enviar el aviso en este momento.',
+  'Log out everywhere': 'Cerrar sesión en todos los dispositivos',
+  'Logged out on every device. Your runs stay on this phone.': 'Sesión cerrada en todos los dispositivos. Tus carreras se quedan en este teléfono.',
+  'Export GPX for a watch': 'Exportar GPX para un reloj',
+  'Where locals run': 'Por dónde corren los locales',
+  'Log in to turn this on.': 'Inicia sesión para activarlo.',
+  'In the share sheet choose Garmin Connect, or your watch’s own app: the route opens there as a course.': 'En el menú de compartir, elige Garmin Connect o la app de tu reloj: la ruta se abre allí como un trayecto.',
+  'The route is in your downloads as a GPX file. Open it with Garmin Connect, or your watch’s own app, to send it to the watch.': 'La ruta está en tus descargas como archivo GPX. Ábrelo con Garmin Connect, o con la app de tu reloj, para enviarla al reloj.',
+  'The route could not be made into a file.': 'No se pudo convertir la ruta en un archivo.',
+  'A route you download to run later is kept on this device, with the map around it, for 14 days or until you delete it in Settings. It is not sent anywhere.': 'Una ruta que descargas para correrla más tarde se guarda en este dispositivo, con el mapa de su entorno, durante 14 días o hasta que la elimines en Ajustes. No se envía a ningún sitio.',
+  'When no route comes out for a start, the app offers to tell RunTheTown. Only if you tap it, a note is sent with the place to about a hundred metres, the distance and kind of run you asked for, and what the planner said: no name, no account, nothing you typed. It is kept ninety days.': 'Cuando no se encuentra ninguna ruta desde un punto de salida, la app ofrece avisar a RunTheTown. Solo si lo tocas, se envía un aviso con el lugar con una precisión de unos cien metros, la distancia y el tipo de carrera que pediste y lo que respondió el planificador: sin nombre, sin cuenta, nada de lo que escribiste. Se conserva noventa días.',
+  // For hotels: the page a hotel asks for its card on. ('Send me a code', 'Send a new code'
+  // and 'Code' are the account's keys above: one Spanish text serves both pages.)
+  'For hotels': 'Para hoteles',
+  'Give your guests running routes from your front door.': 'Ofrece a tus huéspedes rutas para correr desde la puerta de tu hotel.',
+  'Print a card with a code. A guest scans it and gets running routes from your door, free, with no sign-up. We check that each request comes from the hotel.': 'Imprime una tarjeta con un código. El huésped lo escanea y recibe rutas para correr desde tu puerta, gratis y sin registrarse. Comprobamos que cada solicitud viene del hotel.',
+  '1. Your hotel': '1. Tu hotel',
+  'Hotel name': 'Nombre del hotel',
+  'As guests know it': 'Como lo conocen los huéspedes',
+  'Front door': 'Puerta principal',
+  "Search the hotel's address": 'Busca la dirección del hotel',
+  'Clear the address': 'Borrar la dirección',
+  'Routes will start at the address you choose.': 'Las rutas empezarán en la dirección que elijas.',
+  'Routes will start at {a}, {b}.': 'Las rutas empezarán en {a}, {b}.',
+  'Routes will start at {a}.': 'Las rutas empezarán en {a}.',
+  '2. The run': '2. La carrera',
+  'Distance guests are offered first': 'Distancia que se ofrece primero a los huéspedes',
+  'Kind of run': 'Tipo de carrera',
+  'A guest can change the distance in the app.': 'El huésped puede cambiar la distancia en la app.',
+  '3. Show it is your hotel': '3. Demuestra que es tu hotel',
+  'Your e-mail address at the hotel': 'Tu dirección de correo electrónico del hotel',
+  "An address at your hotel's own website is checked at once. Any other address is looked at by a person, usually within a day.": 'Una dirección del propio sitio web de tu hotel se comprueba al instante. Cualquier otra dirección la revisa una persona, normalmente en un día.',
+  'Confirm': 'Confirmar',
+  'We sent a code to {email}. Type it here.': 'Enviamos un código a {email}. Escríbelo aquí.',
+  'Fill in the hotel name and choose its address first.': 'Primero escribe el nombre del hotel y elige su dirección.',
+  "RunTheTown keeps your hotel's name, the place of its door and this e-mail address, so that the code works and so that we can reach you. Nothing about your guests is kept.": 'RunTheTown guarda el nombre de tu hotel, la ubicación de su puerta y esta dirección de correo electrónico, para que el código funcione y para que podamos contactarte. No se guarda nada sobre tus huéspedes.',
+  'Your card': 'Tu tarjeta',
+  'Opening your card…': 'Abriendo tu tarjeta…',
+  'Verified: your address is at the hotel’s own website. Here is your card.': 'Verificado: tu dirección pertenece al propio sitio web del hotel. Aquí tienes tu tarjeta.',
+  'Thank you. Your address is not at the hotel’s own website, so a person will check the request. Your card will come to {email}, usually within a day.': 'Gracias. Tu dirección no es del sitio web del propio hotel, así que una persona revisará la solicitud. Tu tarjeta llegará a {email}, normalmente en un día.',
+  'This request is still being checked. Your card will come by e-mail.': 'Esta solicitud aún se está revisando. Tu tarjeta llegará por correo electrónico.',
+  'This request was not approved, so there is no card.': 'Esta solicitud no fue aprobada, así que no hay tarjeta.',
+  'This card link is not valid. You can ask for a new card below.': 'Este enlace de tarjeta no es válido. Puedes pedir una tarjeta nueva más abajo.',
+  'Run from our door': 'Corre desde nuestra puerta',
+  'The code guests scan': 'El código que escanean los huéspedes',
+  "Scan with your phone's camera for running routes that start here: promenades, parks and quiet streets, with voice guidance.": 'Escanea con la cámara de tu teléfono y obtén rutas para correr que empiezan aquí: paseos, parques y calles tranquilas, con guía por voz.',
+  'Free · No sign-up · runthetown.app': 'Gratis · Sin registro · runthetown.app',
+  'Print the card': 'Imprimir la tarjeta',
+  'Download the code': 'Descargar el código',
+  'Copy the link': 'Copiar el enlace',
+  'Try it as a guest': 'Probar como huésped',
+  'Put the card at the front desk, in the lift or in the rooms. This page was sent to you by e-mail as well, to print the card again another day.': 'Pon la tarjeta en la recepción, en el ascensor o en las habitaciones. Esta página también se te envió por correo electrónico, para imprimir la tarjeta de nuevo otro día.',
+  'This hotel code is not active.': 'El código de este hotel no está activo.',
+  "A hotel that asks for a card for its guests gives its name, the place of its front door and an e-mail address. RunTheTown's server keeps them so that the code on the card opens routes from that door, and so that we can reach the hotel. A guest who scans the code sends nothing about themselves.": 'Un hotel que pide una tarjeta para sus huéspedes da su nombre, la ubicación de su puerta principal y una dirección de correo electrónico. El servidor de RunTheTown los guarda para que el código de la tarjeta abra rutas desde esa puerta y para que podamos contactar con el hotel. Un huésped que escanea el código no envía nada sobre sí mismo.',
+  // A run shared live: the runner's side.
+  'Sharing live': 'Compartiendo en vivo',
+  'Share live': 'Compartir en vivo',
+  'Sharing: no signal': 'Compartiendo: sin señal',
+  'Share this run live': 'Compartir esta carrera en vivo',
+  'This run is shared live': 'Esta carrera se comparte en vivo',
+  'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'Envía un enlace a alguien de tu confianza. Quien tenga el enlace ve dónde estás en el mapa hasta que termines la carrera, y durante las dos horas siguientes ve que has terminado. Luego se borra.',
+  'Whoever has the link sees where you are until you end the run.': 'Quien tenga el enlace ve dónde estás hasta que termines la carrera.',
+  'Sharing a run live needs an account, so that only you can show where you are. Sign up or log in from your profile before the run.': 'Compartir una carrera en vivo requiere una cuenta, para que solo tú puedas mostrar dónde estás. Regístrate o inicia sesión desde tu perfil antes de la carrera.',
+  'You are shown as {name}.': 'Apareces como {name}.',
+  'No name is shown: your profile has none.': 'No se muestra ningún nombre: tu perfil no tiene.',
+  'Send the link': 'Enviar el enlace',
+  'Send the link again': 'Enviar el enlace otra vez',
+  'Stop sharing': 'Dejar de compartir',
+  'Got it': 'Entendido',
+  'Follow my run live on RunTheTown': 'Sigue mi carrera en vivo en RunTheTown',
+  'Link copied. Paste it in a message.': 'Enlace copiado. Pégalo en un mensaje.',
+  'Sharing has stopped.': 'Se dejó de compartir.',
+  'Sharing could not start. Check your connection and try again.': 'No se pudo empezar a compartir. Comprueba tu conexión e inténtalo de nuevo.',
+  // A run shared live: what the contact sees. No gender is given to the runner.
+  'Opening the run…': 'Abriendo la carrera…',
+  '{name} is about to start': '{name} está a punto de empezar',
+  'The run is about to start': 'La carrera está a punto de empezar',
+  '{name} is running': '{name} está corriendo',
+  'A runner is on a run': 'Hay una carrera en curso',
+  '{name} has paused': '{name} está en pausa',
+  'The runner has paused': 'La carrera está en pausa',
+  '{name} finished the run': '{name} terminó la carrera',
+  'The run is finished': 'La carrera terminó',
+  'No word from {name} for {n} minutes': 'Sin noticias de {name} desde hace {n} minutos',
+  'No word from the runner for {n} minutes': 'Sin noticias de la carrera desde hace {n} minutos',
+  'The map moves when the run begins.': 'El mapa se moverá cuando empiece la carrera.',
+  'Updated just now': 'Actualizado ahora mismo',
+  'Updated {n} seconds ago': 'Actualizado hace {n} segundos',
+  'Finished at {time}. This page closes two hours after the run.': 'Terminó a las {time}. Esta página se cierra dos horas después de la carrera.',
+  'The phone may have no signal. The line shows the way run so far.': 'Puede que el teléfono no tenga señal. La línea muestra el camino recorrido hasta ahora.',
+  'No connection. Trying again…': 'Sin conexión. Reintentando…',
+  'km so far': 'km hasta ahora',
+  'mi so far': 'mi hasta ahora',
+  'km in all': 'km en total',
+  'mi in all': 'mi en total',
+  'km planned': 'km previstos',
+  'mi planned': 'mi previstas',
+  'Plan a run of your own': 'Planifica tu propia carrera',
+  'This run is no longer shared': 'Esta carrera ya no se comparte',
+  'A shared run is shown until two hours after it ends, or until the runner stops sharing.': 'Una carrera compartida se muestra hasta dos horas después de terminar, o hasta que quien corre deja de compartirla.',
+  'Open RunTheTown': 'Abrir RunTheTown',
+  'Tap again to head back now': 'Toca otra vez para volver ahora',
+  'Something wrong here? Report it': '¿Algo va mal aquí? Infórmanos',
+  'Tap to change the demo speed': 'Toca para cambiar la velocidad de la demostración',
+  'Waiting for your position…': 'Esperando tu posición…',
+  'No way back was found from here. Keep following the route, or end the run.': 'No se encontró un camino de vuelta desde aquí. Sigue la ruta o termina la carrera.',
+  'The route now leads back to the start by the shortest safe way.': 'La ruta ahora te lleva de vuelta a la salida por el camino seguro más corto.',
+  'New route from here. The way back now follows the way you ran out.': 'Nueva ruta desde aquí. El regreso sigue ahora el camino que hiciste a la ida.',
+  'New route from here: it joins your run a little further on.': 'Nueva ruta desde aquí: se une a tu carrera un poco más adelante.',
+  'Turned around: the route now leads back to the start the way you came.': 'Media vuelta: la ruta ahora te lleva a la salida por donde viniste.',
+  'Directions keep coming with the screen locked or the phone in your pocket.': 'Las indicaciones siguen llegando con la pantalla bloqueada o el teléfono en el bolsillo.',
+  'Screen stays on during the run. Keep this page open; directions stop if you lock the phone or switch apps.': 'La pantalla se queda encendida durante la carrera. Mantén esta página abierta; las indicaciones se detienen si bloqueas el teléfono o cambias de app.',
+  'Keep the screen on and this page open, or directions stop. Turn off auto-lock for the run if you can.': 'Mantén la pantalla encendida y esta página abierta, o las indicaciones se detendrán. Si puedes, desactiva el bloqueo automático durante la carrera.',
+  'This browser can’t speak, so directions are shown on screen only.': 'Este navegador no puede hablar, así que las indicaciones solo se muestran en pantalla.',
+  'Location access is needed for live directions. Allow it in your browser settings, or try the demo run.': 'Las indicaciones en vivo necesitan acceso a la ubicación. Permítelo en los ajustes de tu navegador o prueba la carrera de demostración.',
+  'Waiting for GPS… Go outside with a clear view of the sky.': 'Esperando el GPS… Sal al exterior, a cielo abierto.',
+  'Run complete': 'Carrera completada',
+  'Keep this run in your journal?': '¿Guardar esta carrera en tu diario?',
+  'Demo runs are not kept.': 'Las carreras de demostración no se guardan.',
+  'Save run': 'Guardar carrera',
+  'Delete run': 'Eliminar carrera',
+  'Done': 'Listo',
+  'Share this run': 'Compartir esta carrera',
+  'Saved to My runs.': 'Guardada en Mis carreras.',
+  'The run could not be saved.': 'No se pudo guardar la carrera.',
+  'Run saved to your journal.': 'Carrera guardada en tu diario.',
+  'Run saved to your journal (no map picture this time).': 'Carrera guardada en tu diario (esta vez sin imagen del mapa).',
+  'Could not save this run on the phone.': 'No se pudo guardar esta carrera en el teléfono.',
+  'Saved to Apple Health too.': 'Guardada también en Apple Health.',
+  'Run discarded.': 'Carrera descartada.',
+
+  // Report
+  'What went wrong with this route?': '¿Qué falló en esta ruta?',
+  'What went wrong with “{a}”?': '¿Qué falló en “{a}”?',
+  'What is wrong here? Your position is included.': '¿Qué va mal aquí? Se incluye tu posición.',
+  'Closed or private': 'Cerrado o privado',
+  'Road with no sidewalk': 'Carretera sin acera',
+  'Felt unsafe': 'Parecía inseguro',
+  'Wrong directions': 'Indicaciones incorrectas',
+  'Not the scenery promised': 'No era el paisaje prometido',
+  'Something else': 'Otra cosa',
+  'Where exactly, and what did you see? (optional)': '¿Dónde exactamente, y qué viste? (opcional)',
+  'Opens your e-mail app with the report filled in. The route and your position go with it, nothing else.': 'Abre tu app de correo con el informe ya rellenado. Se adjuntan la ruta y tu posición, nada más.',
+  'Send report': 'Enviar informe',
+  'Thanks. Your e-mail app opens with the report; just send it.': 'Gracias. Tu app de correo se abre con el informe; solo tienes que enviarlo.',
+
+  // Spoken directions (navigation.js builds these in English; they are translated piece by
+  // piece). A street name follows ' onto ' and ' on ' as the map writes it, so "Gira a la
+  // izquierda" + " hacia " + "Calle Mayor" and "Dirígete al norte" + " por " + "Calle Mayor".
+  // The kind of a sight (', a {a}.') is said without an article, which would need its gender.
+  'In {d}, turn left': 'En {d}, gira a la izquierda',
+  'In {d}, turn right': 'En {d}, gira a la derecha',
+  'Turn left': 'Gira a la izquierda',
+  'Turn right': 'Gira a la derecha',
+  'In {d}, bear left': 'En {d}, gira ligeramente a la izquierda',
+  'In {d}, bear right': 'En {d}, gira ligeramente a la derecha',
+  'Bear left': 'Gira ligeramente a la izquierda',
+  'Bear right': 'Gira ligeramente a la derecha',
+  'In {d}, make a sharp left': 'En {d}, haz un giro cerrado a la izquierda',
+  'In {d}, make a sharp right': 'En {d}, haz un giro cerrado a la derecha',
+  'Make a sharp left': 'Haz un giro cerrado a la izquierda',
+  'Make a sharp right': 'Haz un giro cerrado a la derecha',
+  'Sharp left': 'Giro cerrado a la izquierda',
+  'Sharp right': 'Giro cerrado a la derecha',
+  'In {d}, turn around': 'En {d}, da media vuelta',
+  'Turn around and head back the same way': 'Da media vuelta y regresa por el mismo camino',
+  "In {d}, you'll be back at the start": 'En {d}, estarás de vuelta en el punto de salida',
+  'You have arrived back at the start': 'Has vuelto al punto de salida',
+  "In {d}, you'll reach your destination": 'En {d}, llegarás a tu destino',
+  'You have arrived at your destination': 'Has llegado a tu destino',
+  ' onto ': ' hacia ',
+  ' on ': ' por ',
+  'Lap {n} of {m}.': 'Vuelta {n} de {m}.',
+  'Lap {n} of {m}': 'Vuelta {n} de {m}',
+  'In {d}, onto the track': 'En {d}, entra en la pista',
+  'Onto the track': 'Entra en la pista',
+  'In {d}, into {a}': 'En {d}, entra en {a}',
+  'Into {a}': 'Entra en {a}',
+  'Head north': 'Dirígete al norte', 'Head south': 'Dirígete al sur', 'Head east': 'Dirígete al este', 'Head west': 'Dirígete al oeste',
+  'Head northeast': 'Dirígete al noreste', 'Head northwest': 'Dirígete al noroeste', 'Head southeast': 'Dirígete al sureste', 'Head southwest': 'Dirígete al suroeste',
+  'Head out': 'En marcha',
+  'Follow the new route': 'Sigue la nueva ruta',
+  'Starting your {a} kilometer run.': 'Empieza tu carrera de {a} kilómetros.',
+  'Starting your {a} mile run.': 'Empieza tu carrera de {a} millas.',
+  'Run paused.': 'Carrera en pausa.',
+  'Resuming.': 'Continuamos.',
+  'Back on route.': 'De nuevo en la ruta.',
+  "Turned around? Following the route back from here. {d} to go.": '¿Media vuelta? Sigo la ruta de regreso desde aquí. Quedan {d}.',
+  "Head to the start of the route. It's {d} ahead of you.": 'Ve al inicio de la ruta. Está a {d}, delante de ti.',
+  "Head to the start of the route. It's {d} behind you.": 'Ve al inicio de la ruta. Está a {d}, detrás de ti.',
+  "Head to the start of the route. It's {d} to your right.": 'Ve al inicio de la ruta. Está a {d}, a tu derecha.',
+  "Head to the start of the route. It's {d} to your left.": 'Ve al inicio de la ruta. Está a {d}, a tu izquierda.',
+  "Head to the start of the route. It's {d} to the {a}.": 'Ve al inicio de la ruta. Está a {d} al {a}.',
+  "You're off the route. It's {d} ahead of you.": 'Estás fuera de la ruta. Está a {d}, delante de ti.',
+  "You're off the route. It's {d} behind you.": 'Estás fuera de la ruta. Está a {d}, detrás de ti.',
+  "You're off the route. It's {d} to your right.": 'Estás fuera de la ruta. Está a {d}, a tu derecha.',
+  "You're off the route. It's {d} to your left.": 'Estás fuera de la ruta. Está a {d}, a tu izquierda.',
+  "You're off the route. It's {d} to the {a}.": 'Estás fuera de la ruta. Está a {d} al {a}.',
+  'On your left: ': 'A tu izquierda: ',
+  'On your right: ': 'A tu derecha: ',
+  'Just ahead: ': 'Justo delante: ',
+  ', a {a}.': ', {a}.',
+  'museum': 'museo', 'castle': 'castillo', 'palace': 'palacio', 'fort': 'fuerte', 'city gate': 'puerta de la ciudad', 'monument': 'monumento',
+  'historic site': 'sitio histórico', 'cathedral': 'catedral', 'ruins': 'ruinas', 'attraction': 'atracción', 'lighthouse': 'faro',
+  'viewpoint': 'mirador', 'theatre': 'teatro', 'memorial': 'memorial', 'aquarium': 'acuario', 'zoo': 'zoológico',
+  'clock tower': 'torre del reloj', 'town hall': 'ayuntamiento', 'artwork': 'obra de arte',
+  '{n} kilometer.': '{n} kilómetro.',
+  '{n} kilometers.': '{n} kilómetros.',
+  '{n} mile.': '{n} milla.',
+  '{n} miles.': '{n} millas.',
+  '{a}. Last kilometer {p}.': '{a}. Último kilómetro: {p}.',
+  '{a}. Last mile {p}.': '{a}. Última milla: {p}.',
+  '{m} minutes {s} seconds per kilometer': '{m} minutos {s} segundos por kilómetro',
+  '{m} minutes per kilometer': '{m} minutos por kilómetro',
+  '{m} minutes {s} seconds per mile': '{m} minutos {s} segundos por milla',
+  '{m} minutes per mile': '{m} minutos por milla',
+  "Route complete, you're back at the start. Keep going if you like; press End run when you're done.": 'Ruta completada, estás de vuelta en el punto de salida. Sigue si quieres; pulsa Terminar carrera cuando acabes.',
+  "Route complete, you're at your destination. Keep going if you like; press End run when you're done.": 'Ruta completada, has llegado a tu destino. Sigue si quieres; pulsa Terminar carrera cuando acabes.',
+  'Run finished. {a} in {n} minute.': 'Carrera terminada. {a} en {n} minuto.',
+  'Run finished. {a} in {n} minutes.': 'Carrera terminada. {a} en {n} minutos.',
+  'Run finished. {a} in {n} minute. Average pace {p}.': 'Carrera terminada. {a} en {n} minuto. Ritmo medio: {p}.',
+  'Run finished. {a} in {n} minutes. Average pace {p}.': 'Carrera terminada. {a} en {n} minutos. Ritmo medio: {p}.',
+  '{n} kilometers': '{n} kilómetros',
+  '{n} kilometer': '{n} kilómetro',
+  '{n} mile': '{n} milla',
+  '{n} meters': '{n} metros',
+  '{n} miles': '{n} millas',
+  'one mile': 'una milla',
+  'three quarters of a mile': 'tres cuartos de milla',
+  'half a mile': 'media milla',
+  'a quarter mile': 'un cuarto de milla',
+  '{n} feet': '{n} pies',
+  'Taking you back to the start: {d} to go.': 'Te llevo de vuelta al punto de salida: quedan {d}.',
+  'Taking you back to the start: {d} to go. Head {a}.': 'Te llevo de vuelta al punto de salida: quedan {d}. Dirígete al {a}.',
+  'Taking you back to the start: {d} to go. Head {a} on {b}.': 'Te llevo de vuelta al punto de salida: quedan {d}. Dirígete al {a} por {b}.',
+  'Turned around? Heading back the way you came. {d} to the start.': '¿Media vuelta? Regresamos por donde viniste. {d} hasta el punto de salida.',
+};
+
+// A loop named for a place keeps its theme and adds the place: "Seaside loop to {a}",
+// "Loop through {a}", "Hilly park loop along the {a}". One entry per theme and joining
+// word, built from the themes' own Spanish, in the order i18n.js builds the Hebrew ones.
+// The names of these lists begin with ES_ because all modules share one scope in the bundle.
+const ES_ROUTE_LOOP_THEMES = ['Loop', 'Hilly loop', 'City loop', 'Seaside loop', 'Waterfront loop', 'Park loop', 'Promenade loop', 'Quiet streets loop', 'Country loop', 'Sightseeing loop',
+  'Hilly city loop', 'Hilly seaside loop', 'Hilly waterfront loop', 'Hilly park loop', 'Hilly promenade loop', 'Hilly quiet streets loop', 'Hilly country loop'];
+const ES_ROUTE_BACK_THEMES = ['Out & back', 'Out & back along the sea', 'Out & back along the water', 'Out & back through the green', 'Sightseeing out & back'];
+const ES_ROUTE_LOOP_JOINS = { 'to': 'hasta', 'past': 'pasando por', 'through': 'por', 'along the': 'junto al', 'along': 'junto a', 'around': 'alrededor de' };
+const ES_ROUTE_HEADINGS = ['north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest',
+  'north-northeast', 'east-northeast', 'east-southeast', 'south-southeast', 'south-southwest', 'west-southwest', 'west-northwest', 'north-northwest'];
+for (const theme of ES_ROUTE_LOOP_THEMES) {
+  for (const [en, es] of Object.entries(ES_ROUTE_LOOP_JOINS)) ES_TEXT[`${theme} ${en} {a}`] = `${ES_TEXT[theme]} ${es} {a}`;
+}
+// The compass names, each written out whole: "Circuito por calles tranquilas hacia el norte".
+for (const theme of [...ES_ROUTE_LOOP_THEMES, ...ES_ROUTE_BACK_THEMES]) {
+  for (const d of ES_ROUTE_HEADINGS) ES_TEXT[`${theme} to the ${d}`] = `${ES_TEXT[theme]} hacia el ${ES_TEXT[d]}`;
+}
+// Two routes of one search that would carry the same name: the later one says where it
+// heads, in brackets ("Circuito junto al Spree (norte)"), or that it is another way.
+for (const d of ES_ROUTE_HEADINGS) ES_TEXT[`{a} (${d})`] = `{a} (${ES_TEXT[d]})`;
+ES_TEXT['{a} (alt)'] = '{a} (alternativa)';
+
+// Several out-and-backs on one promenade. Two different ones are named for both far ends:
+// "Junto al mar hasta {a} y hasta {b} y vuelta", each end with "hasta" or "pasando por",
+// one entry for every way such a name begins.
+const ES_ROUTE_DOUBLE_LEADS = [['Along the sea', 'Junto al mar'], ['Along the water', 'Junto al agua'], ['Through the green', 'Por zonas verdes'],
+  ['Along the {a}', 'Junto al {a}'], ['Along {a}', 'Junto a {a}'], ['Through {a}', 'Por {a}']];
+const ES_ROUTE_DOUBLE_VERBS = { to: 'hasta', past: 'pasando por' };
+for (const [v, vEs] of Object.entries(ES_ROUTE_DOUBLE_VERBS)) {
+  for (const [w, wEs] of Object.entries(ES_ROUTE_DOUBLE_VERBS)) {
+    for (const [lead, leadEs] of ES_ROUTE_DOUBLE_LEADS) {
+      const [x, y] = lead.includes('{a}') ? ['{b}', '{c}'] : ['{a}', '{b}'];
+      ES_TEXT[`${lead} ${v} ${x} and ${w} ${y} and back`] = `${leadEs} ${vEs} ${x} y ${wEs} ${y} y vuelta`;
+    }
+    ES_TEXT[`Out & back ${v} {a} and ${w} {b}`] = `Ida y vuelta ${vEs} {a} y ${wEs} {b}`;
+  }
+}
+// The end of such a name closes the whole of it: both ways (two out-and-backs the map names
+// no place for), twice, three times (one run again).
+ES_TEXT['{a}, both ways'] = '{a}, en ambos sentidos';
+ES_TEXT['{a}, twice'] = '{a}, dos veces';
+ES_TEXT['{a}, {n} times'] = '{a}, {n} veces';
+
+// ---- i18n-fr.js ----
+// The interface in French. This is the French table: it has the same keys as HE_TEXT in
+// i18n.js (the English text of the app), in the same order, each with its French. A key
+// that is missing here shows in English, so a gap is never a crash, only an untranslated line.
+// The runner is addressed as "vous". Place names are never given an article or an elided
+// preposition by the table ("jusqu'à {a}", "le long de {a}"), because a name comes as the
+// map writes it.
+//
+// Translated by Claude on Dec 6, 2026. It has not yet been read by a native speaker.
+
+// ---- The table: English → French. Templates use {a}, {b}, {d}… as placeholders for any text,
+// and {n}, {m}, {s} for numbers only. A template is matched without the spaces around it. ----
+const FR_TEXT = {
+  // Menu and cover
+  'Set up your profile': 'Configurez votre profil',
+  'name, photo': 'nom, photo',
+  'My runs': 'Mes courses',
+  'Free-flow run': 'Course libre',
+  'Explorer tour': 'Parcours découverte',
+  'Install on your phone': 'Installer sur votre téléphone',
+  'Settings': 'Réglages',
+  'Terms & policy': 'Conditions et confidentialité',
+  'Map data © OpenStreetMap': 'Données cartographiques © OpenStreetMap',
+  'Version': 'Version',
+  'Explore every corner.': 'Explorez chaque recoin.',
+  'Run the town.': 'Courez la ville.',
+  'Set your distance, we’ll map the perfect run through parks, waterfronts, and hidden gems.': "Choisissez votre distance, nous traçons la course idéale à travers parcs, bords de l'eau et trésors cachés.",
+  'Custom routes on pedestrian-friendly paths, parks, and natural urban routes with turn-by-turn voice guidance': 'Des itinéraires sur mesure sur des chemins adaptés aux piétons, dans les parcs et sur des voies urbaines naturelles, avec guidage vocal à chaque virage',
+  'A scenic journey through iconic landmarks, historical spots, and viewpoint, each called out by voice as you pass': 'Un parcours panoramique entre monuments emblématiques, lieux historiques et points de vue, chacun annoncé à voix haute à votre passage',
+  'Start Run': 'Lancer une course',
+  'Plan Tour': 'Préparer un parcours',
+  'No sign-up required': 'Sans inscription',
+  'Any city worldwide': 'Dans toutes les villes du monde',
+  'Free voice guidance': 'Guidage vocal gratuit',
+  '· Map data © OpenStreetMap contributors': "· Données cartographiques © les contributeurs d'OpenStreetMap",
+  'Main menu': 'Menu principal',
+  'RunTheTown home': 'Accueil de RunTheTown',
+  'Menu': 'Menu',
+  'Back': 'Retour',
+
+  // Terms
+  'What RunTheTown does with your data and what you agree to by using it. The full privacy policy and support page:': "Ce que RunTheTown fait de vos données et ce que vous acceptez en l'utilisant. La politique de confidentialité complète et la page d'assistance :",
+  'privacy policy': 'politique de confidentialité',
+  'support': 'assistance',
+  'Run at your own risk': 'Vous courez à vos risques et périls',
+  'Routes are drawn automatically from OpenStreetMap data, which can be wrong or out of date. A path may be closed, unlit, unsafe or private, and a track or stadium may not be open to the public. Check the route makes sense before you set off, obey traffic rules and signals, and use your own judgement at all times. Voice guidance is a convenience, not a substitute for looking where you are going. You use RunTheTown entirely at your own risk; it comes with no warranty of any kind.': "Les itinéraires sont tracés automatiquement à partir des données d'OpenStreetMap, qui peuvent être erronées ou dépassées. Un chemin peut être fermé, non éclairé, dangereux ou privé, et une piste ou un stade peut ne pas être ouvert au public. Vérifiez que l'itinéraire est cohérent avant de partir, respectez le code de la route et la signalisation, et faites preuve de discernement à tout moment. Le guidage vocal est une aide, il ne dispense pas de regarder où vous allez. Vous utilisez RunTheTown entièrement à vos risques et périls ; l'application est fournie sans garantie d'aucune sorte.",
+  'Your location': 'Votre position',
+  "Your position is used on your device to set the start point, to follow you along the route and to find running spots around you. While you run it is not sent to us. As a guest, nothing about where you run is stored by us; if you have signed in, the runs you save, with their GPS tracks, are kept in your account (see below). To fetch map data and look up places, the app sends the area you are looking at, and what you type in the search box, to the services below. Search, place lookups and the request for traffic lights go through RunTheTown's own relay, a small server on Cloudflare that passes them on to the public services and keeps no record of who asked. When the relay does not answer, a search goes straight to the search service.": "Votre position est utilisée sur votre appareil pour fixer le point de départ, vous suivre le long de l'itinéraire et trouver des lieux où courir autour de vous. Pendant que vous courez, elle ne nous est pas envoyée. En tant qu'invité, nous ne conservons rien sur les endroits où vous courez ; si vous êtes connecté, les courses que vous enregistrez, avec leurs traces GPS, sont conservées dans votre compte (voir ci-dessous). Pour récupérer les données cartographiques et rechercher des lieux, l'application envoie la zone que vous regardez, et ce que vous saisissez dans le champ de recherche, aux services ci-dessous. La recherche, la consultation des lieux et la demande des feux de circulation passent par le relais de RunTheTown, un petit serveur chez Cloudflare qui les transmet aux services publics et ne garde aucune trace de qui a demandé. Quand le relais ne répond pas, la recherche s'adresse directement au service de recherche.",
+  'Your profile and your runs': 'Votre profil et vos courses',
+  'If you sign in': 'Si vous vous connectez',
+  'You can sign in with Apple, with Google, or with a code sent to your e-mail address; there is no password. Your account then keeps, on RunTheTown\'s own server at Cloudflare: your e-mail address, the name and photo of your profile, and the runs in your journal (distance, time, the route and the GPS track, without the map picture). It is kept so that your runs are backed up and appear on your other devices, and for nothing else: it is not shared, not sold and not used for advertising. When you sign in with Apple or Google we receive from them your e-mail address, your name and their identifier for you, and never your password. Settings and routes downloaded for later stay on the device. "Delete my account" on the profile page removes the account and everything in it from the server at once. Signing out leaves the account as it is and leaves your runs on the device.': "Vous pouvez vous connecter avec Apple, avec Google ou avec un code envoyé à votre adresse e-mail ; il n'y a pas de mot de passe. Votre compte conserve alors, sur le serveur de RunTheTown chez Cloudflare : votre adresse e-mail, le nom et la photo de votre profil, et les courses de votre journal (distance, durée, l'itinéraire et la trace GPS, sans l'image de la carte). Ces données sont conservées pour que vos courses soient sauvegardées et apparaissent sur vos autres appareils, et pour rien d'autre : elles ne sont ni partagées, ni vendues, ni utilisées pour de la publicité. Quand vous vous connectez avec Apple ou Google, nous recevons de leur part votre adresse e-mail, votre nom et l'identifiant qu'ils vous attribuent, jamais votre mot de passe. Les réglages et les itinéraires téléchargés pour plus tard restent sur l'appareil. « Supprimer mon compte », sur la page du profil, efface aussitôt du serveur le compte et tout ce qu'il contient. Se déconnecter laisse le compte tel quel et laisse vos courses sur l'appareil.",
+  'Apple and Google confirm who you are when you sign in with them, and Resend delivers the sign-in code when you sign in by e-mail. They are used only if you sign in.': 'Apple et Google confirment votre identité quand vous vous connectez par leur intermédiaire, et Resend achemine le code de connexion quand vous vous connectez par e-mail. Ils ne sont utilisés que si vous vous connectez.',
+  'Signing in is optional, and the app works fully without it. As a guest, your name and photo, and every run in your journal (distance, time, the route, the GPS track and a picture of it) are stored only on this device, and none of it is sent to us. In the iPhone app a run you keep is also saved to Apple Health when you allow it, and shown on your Apple Watch when you use one. Delete a run from its page, export them all as a file, or delete the app to remove everything. Downloaded map pieces, elevation data and place details are cached for up to 14 days so a city loads faster the next time.': "La connexion est facultative, et l'application fonctionne entièrement sans elle. En tant qu'invité, votre nom et votre photo, ainsi que chaque course de votre journal (distance, durée, l'itinéraire, la trace GPS et une image de celle-ci), ne sont stockés que sur cet appareil, et rien de tout cela ne nous est envoyé. Dans l'application iPhone, une course que vous gardez est aussi enregistrée dans Apple Santé si vous l'autorisez, et affichée sur votre Apple Watch si vous en utilisez une. Supprimez une course depuis sa page, exportez-les toutes dans un fichier, ou supprimez l'application pour tout effacer. Les morceaux de carte téléchargés, les données d'altitude et les informations sur les lieux sont gardés en cache jusqu'à 14 jours pour qu'une ville se charge plus vite la fois suivante.",
+  'No tracking': 'Aucun suivi',
+  'No analytics, no advertising and no tracking of any kind. "Report a problem" opens your own e-mail app with a message to us; it is only sent if you press send.': "Aucune mesure d'audience, aucune publicité et aucun suivi d'aucune sorte. « Signaler un problème » ouvre votre propre application de messagerie avec un message à notre intention ; il n'est envoyé que si vous appuyez sur Envoyer.",
+  'Services used': 'Services utilisés',
+  'for the map and for the street and park data.': 'pour la carte et pour les données des rues et des parcs.',
+  'and': 'et',
+  "runs RunTheTown's relay, which stands between the app and Photon, Nominatim and Overpass. It keeps their answers for up to 30 days so the same question is not asked twice, and not who asked. Like any web server it handles your internet address to send the answer back.": "fait fonctionner le relais de RunTheTown, placé entre l'application et Photon, Nominatim et Overpass. Il conserve leurs réponses jusqu'à 30 jours pour que la même question ne soit pas posée deux fois, mais pas l'identité de qui l'a posée. Comme tout serveur web, il traite votre adresse internet pour renvoyer la réponse.",
+  '(ESA WorldCover) for land cover,': "(ESA WorldCover) pour l'occupation du sol,",
+  'for elevation.': "pour l'altitude.",
+  'for traffic lights and crossings, and after dark for the ways without street lights (best effort).': 'pour les feux de circulation et les passages piétons et, de nuit, pour les voies sans éclairage public (dans la mesure du possible).',
+  'for address search and for finding tracks, stadiums and parks.': "pour la recherche d'adresses et pour trouver les pistes, les stades et les parcs.",
+  'for address search when Photon does not answer. It receives what you typed and your position to the nearest kilometre, through the relay.': "pour la recherche d'adresses quand Photon ne répond pas. Il reçoit ce que vous avez saisi et votre position au kilomètre près, par l'intermédiaire du relais.",
+  '(geonames.org, CC BY 4.0) for the list of cities and towns that search finds without a connection. The list is kept inside the app and nothing is sent to GeoNames.': "(geonames.org, CC BY 4.0) pour la liste des villes que la recherche trouve sans connexion. La liste est conservée dans l'application et rien n'est envoyé à GeoNames.",
+  "for a place's website and article, and for the stories on an Explorer tour.": "pour le site web et l'article d'un lieu, et pour les récits d'un Parcours découverte.",
+  'Each of these has its own terms and privacy policy. Map data ©': 'Chacun de ces services a ses propres conditions et sa propre politique de confidentialité. Données cartographiques ©',
+  'OpenStreetMap contributors': "les contributeurs d'OpenStreetMap",
+  ', available under the Open Database License.': ', disponibles sous la licence Open Database License.',
+  'Fair use': 'Usage raisonnable',
+  'Most of these are free public services with usage limits. Please use the app as a runner would, not for bulk downloads or automated queries.': "La plupart de ces services sont publics et gratuits, avec des limites d'utilisation. Merci d'utiliser l'application comme le ferait un coureur, et non pour des téléchargements en masse ou des requêtes automatisées.",
+  'Changes': 'Modifications',
+  'This page may change as the app grows. Continued use after a change means you accept the new version.': "Cette page peut évoluer à mesure que l'application grandit. Continuer à l'utiliser après une modification vaut acceptation de la nouvelle version.",
+
+  // Install page. A step is written in pieces around a name in bold ("Tap the" + Share +
+  // "button" + the icon + "at the bottom of the screen."), so the French pieces are cut to
+  // read as one sentence in French order: "Touchez Partager (le bouton … en bas de l'écran)."
+  'You are running the installed app. Nothing more to do.': "Vous utilisez l'application installée. Il n'y a rien d'autre à faire.",
+  'RunTheTown installs straight from the browser, with no app store: it gets its own icon on your home screen, opens full screen, keeps the map pieces you downloaded, and voice guidance and GPS work as in any app.': "RunTheTown s'installe directement depuis le navigateur, sans passer par une boutique d'applications : elle a sa propre icône sur votre écran d'accueil, s'ouvre en plein écran, conserve les morceaux de carte que vous avez téléchargés, et le guidage vocal et le GPS fonctionnent comme dans n'importe quelle application.",
+  'iPhone and iPad (Safari)': 'iPhone et iPad (Safari)',
+  'Open this page in': 'Ouvrez cette page dans',
+  '(other browsers on iPhone cannot install apps).': "(les autres navigateurs sur iPhone ne peuvent pas installer d'applications).",
+  'Tap the': 'Touchez',
+  'Share': 'Partager',
+  'button': '(le bouton',
+  'at the bottom of the screen.': "en bas de l'écran).",
+  'Scroll down and tap': 'Faites défiler vers le bas et touchez',
+  'Add to Home Screen': "Sur l'écran d'accueil",
+  ', then': ', puis',
+  '), then': '), puis',
+  'Map': 'Carte',
+  'Add': 'Ajouter',
+  'Keep the screen on while you run: an installed web app on iPhone stops receiving GPS when the phone is locked. The app asks the phone to keep the screen awake during a run.': "Gardez l'écran allumé pendant que vous courez : sur iPhone, une application web installée ne reçoit plus le GPS quand le téléphone est verrouillé. L'application demande au téléphone de garder l'écran allumé pendant une course.",
+  'Android (Chrome)': 'Android (Chrome)',
+  'Install RunTheTown': 'Installer RunTheTown',
+  'menu at the top right of Chrome.': '(le menu en haut à droite de Chrome).',
+  'Tap': 'Touchez',
+  'Add to Home screen': "Ajouter à l'écran d'accueil",
+  '(or': '(ou',
+  'Install app': "Installer l'application",
+  'Install': 'Installer',
+  'On a computer': 'Sur un ordinateur',
+  'Chrome and Edge show an install icon at the right end of the address bar; the app then opens in its own window.': "Chrome et Edge affichent une icône d'installation à droite de la barre d'adresse ; l'application s'ouvre ensuite dans sa propre fenêtre.",
+
+  // Profile and journal
+  'Your profile': 'Votre profil',
+  'Welcome to RunTheTown': 'Bienvenue sur RunTheTown',
+  'Tell RunTheTown who you are. Everything stays on this phone: your runs are logged in your own journal, nothing is sent anywhere.': "Dites à RunTheTown qui vous êtes. Tout reste sur ce téléphone : vos courses sont notées dans votre propre journal, rien n'est envoyé nulle part.",
+  'Photo': 'Photo',
+  'Tap to pick one from your photos (optional)': 'Touchez pour en choisir une parmi vos photos (facultatif)',
+  'Name': 'Nom',
+  'Your name': 'Votre nom',
+  'Your photo': 'Votre photo',
+  'Pick a photo': 'Choisir une photo',
+  'Save': 'Enregistrer',
+  'Start running': 'Commencer à courir',
+  'Skip for now': 'Plus tard',
+  // The account (optional sign-in)
+  'Sign up': "S'inscrire",
+  'Log in': 'Se connecter',
+  'Log out': 'Se déconnecter',
+  'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.': "Créez un compte pour mettre vos courses à l'abri : elles sont sauvegardées et vous suivent sur un nouveau téléphone et sur le site web.",
+  'Welcome back. Log in the same way you signed up, and your runs appear on this device.': 'Bon retour. Connectez-vous de la même façon que lors de votre inscription, et vos courses apparaîtront sur cet appareil.',
+  'Sign up with Apple': "S'inscrire avec Apple",
+  'Sign up with Google': "S'inscrire avec Google",
+  'Sign up with e-mail': "S'inscrire par e-mail",
+  'Log in with e-mail': 'Se connecter par e-mail',
+  'Choose another way': 'Choisir une autre méthode',
+  'As a guest everything stays on this phone, and you can sign up or log in later from your profile. No password is ever asked for.': "En tant qu'invité, tout reste sur ce téléphone, et vous pourrez vous inscrire ou vous connecter plus tard depuis votre profil. Aucun mot de passe n'est jamais demandé.",
+  'Logging you in…': 'Connexion en cours…',
+  'Account created. Your runs are backed up to your account.': 'Compte créé. Vos courses sont sauvegardées dans votre compte.',
+  'Logged in. Your runs are backed up to your account.': 'Connexion réussie. Vos courses sont sauvegardées dans votre compte.',
+  'There was no account for this address yet, so a new one was created.': "Il n'y avait pas encore de compte pour cette adresse, un nouveau a donc été créé.",
+  'You already have an account, so you are logged in to it.': "Vous avez déjà un compte : la connexion s'est faite sur celui-ci.",
+  'Could not log in with {a}. Please try again.': 'La connexion avec {a} a échoué. Veuillez réessayer.',
+  'Logged in as {a}': 'Connecté en tant que {a}',
+  'Logged in': 'Connecté',
+  'Not logged in': 'Non connecté',
+  'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'Vos courses ne sont que sur ce téléphone. Inscrivez-vous pour les sauvegarder, les retrouver sur vos autres appareils et partager une course en direct, ou connectez-vous si vous avez déjà un compte.',
+  'Logged out. Your runs stay on this phone.': 'Déconnexion effectuée. Vos courses restent sur ce téléphone.',
+  'Sign in with Apple': 'Se connecter avec Apple',
+  'Sign in with Google': 'Se connecter avec Google',
+  'E-mail': 'E-mail',
+  'Send me a code': 'Envoyez-moi un code',
+  'Code': 'Code',
+  'Send a new code': 'Envoyer un nouveau code',
+  'Use another address': 'Utiliser une autre adresse',
+  'Continue as a guest': "Continuer en tant qu'invité",
+  'Delete my account': 'Supprimer mon compte',
+  'We sent a 6-digit code to {a}. Type it here; it works for 10 minutes.': 'Nous avons envoyé un code à 6 chiffres à {a}. Saisissez-le ici ; il est valable 10 minutes.',
+  'A new code is on its way.': 'Un nouveau code est en route.',
+  'Please type your e-mail address.': 'Veuillez saisir votre adresse e-mail.',
+  'Please type the 6 digits of the code.': 'Veuillez saisir les 6 chiffres du code.',
+  'Your profile and your runs are saved to your account, and stay on this phone too.': 'Votre profil et vos courses sont enregistrés dans votre compte, et restent aussi sur ce téléphone.',
+  'Tell RunTheTown who you are. Your name, your photo and your runs are saved to your account.': 'Dites à RunTheTown qui vous êtes. Votre nom, votre photo et vos courses sont enregistrés dans votre compte.',
+  'Tap again to delete your account': 'Touchez à nouveau pour supprimer votre compte',
+  'This deletes your account and the runs saved in it from our server. The runs on this phone stay.': 'Cela supprime de notre serveur votre compte et les courses qui y sont enregistrées. Les courses présentes sur ce téléphone restent.',
+  'Your account was deleted. The runs on this phone are still here.': 'Votre compte a été supprimé. Les courses de ce téléphone sont toujours là.',
+  'No connection. Try again when you are online.': 'Pas de connexion. Réessayez quand vous serez en ligne.',
+  'That does not look like an e-mail address.': 'Cela ne ressemble pas à une adresse e-mail.',
+  'Too many tries. Try again in a minute.': 'Trop de tentatives. Réessayez dans une minute.',
+  'Too many tries. Try again in {n} minutes.': 'Trop de tentatives. Réessayez dans {n} minutes.',
+  'That code is not right. One try left.': "Ce code n'est pas le bon. Il reste un essai.",
+  'That code is not right. {n} tries left.': "Ce code n'est pas le bon. Il reste {n} essais.",
+  'This code no longer works. Ask for a new one.': "Ce code n'est plus valable. Demandez-en un nouveau.",
+  'The code could not be sent. Try again in a minute.': "Le code n'a pas pu être envoyé. Réessayez dans une minute.",
+  'This way of signing in is not available right now.': "Cette méthode de connexion n'est pas disponible pour le moment.",
+  'Something went wrong. Please try again.': "Une erreur s'est produite. Veuillez réessayer.",
+  'Please type your name.': 'Veuillez saisir votre nom.',
+  'Welcome, {a}. Your runs will be saved to your journal.': 'Bienvenue, {a}. Vos courses seront enregistrées dans votre journal.',
+  'runs': 'courses',
+  'time': 'durée',
+  'No runs yet': 'Pas encore de course',
+  'Every run you finish, or stop after 500 m, is kept here with the route you ran.': "Chaque course que vous terminez, ou arrêtez après 500 m, est conservée ici avec l'itinéraire parcouru.",
+  'Plan a run': 'Préparer une course',
+  'in {n} run · {d}': 'en {n} course · {d}',
+  'in {n} runs · {d}': 'en {n} courses · {d}',
+  'Town run': 'Ville parcourue',
+  '{n} towns run': '{n} villes parcourues',
+  'Tap to start now': 'Touchez pour démarrer maintenant',
+  'Starting the run. Tap to start now': 'La course démarre. Touchez pour démarrer maintenant',
+  'Finding your routes…': 'Recherche de vos itinéraires…',
+  '{n} run · {d}': '{n} course · {d}',
+  '{n} runs · {d}': '{n} courses · {d}',
+  'Export': 'Exporter',
+  'Run': 'Course',
+  'Tap to explore the route': "Touchez pour explorer l'itinéraire",
+  'See the route on the map': "Voir l'itinéraire sur la carte",
+  'Run this route again': 'Refaire cet itinéraire',
+  'Export GPX': 'Exporter en GPX',
+  'Delete this run': 'Supprimer cette course',
+  'Tap again to delete': 'Touchez à nouveau pour supprimer',
+  'Route': 'Itinéraire',
+  'stopped early': 'arrêtée avant la fin',
+  'From {a}': 'Départ : {a}',
+  'One way to {a}': 'Aller simple vers {a}',
+  'the finish': "l'arrivée",
+  'Planned {d}, completed': 'Prévu : {d}, terminé',
+  'Planned {d}, stopped early': 'Prévu : {d}, arrêté avant la fin',
+  '{n}% of the run on the planned line; the picture shows where you actually went': "{n} % de la course sur le tracé prévu ; l'image montre où vous êtes réellement passé",
+  'Laps at {a}': 'Tours de piste : {a}',
+  'Loop in {a}': 'Boucle : {a}',
+  'Rerouted or turned around on the way': 'Itinéraire recalculé ou demi-tour en chemin',
+  'Country run (unpaved lanes and tracks)': 'Course à la campagne (chemins et pistes non revêtus)',
+  'This run has no start point saved.': "Aucun point de départ n'est enregistré pour cette course.",
+  'Saved start': 'Départ enregistré',
+  'Saved finish': 'Arrivée enregistrée',
+  'Pick {a} in the list to plan the laps again.': 'Choisissez {a} dans la liste pour préparer à nouveau les tours.',
+  'Could not export the journal.': "Impossible d'exporter le journal.",
+  'Could not export this run.': "Impossible d'exporter cette course.",
+  'Could not share this run.': 'Impossible de partager cette course.',
+  '· orange: where you ran': '· orange : là où vous avez couru',
+  '· grey: the planned route (no GPS track)': "· gris : l'itinéraire prévu (pas de trace GPS)",
+  '{a}: {b} in {c} with RunTheTown': '{a} : {b} en {c} avec RunTheTown',
+  'No photo came through. Please try again.': "Aucune photo n'a été reçue. Veuillez réessayer.",
+  'Opening {a} ({n} KB)…': 'Ouverture : {a} ({n} Ko)…',
+  'Could not open that photo ({a}). Try a JPEG from your camera roll.': "Impossible d'ouvrir cette photo ({a}). Essayez un JPEG de votre photothèque.",
+  'View photo': 'Voir la photo',
+  'Choose another photo': 'Choisir une autre photo',
+  'Remove photo': 'Supprimer la photo',
+  'Tap to close': 'Touchez pour fermer',
+  'Drag to move, slide to zoom. Only the circle is kept.': 'Faites glisser pour déplacer, utilisez le curseur pour zoomer. Seul le cercle est conservé.',
+  'Use this photo': 'Utiliser cette photo',
+  'Cancel': 'Annuler',
+  'Zoom': 'Zoom',
+
+  // Settings
+  'Voice': 'Voix',
+  'Who reads your directions. Tap Play to hear a sample.': 'La voix qui lit vos indications. Touchez Écouter pour entendre un extrait.',
+  'More voices on this phone': 'Plus de voix sur ce téléphone',
+  'Fewer voices': 'Moins de voix',
+  'What this phone reports': 'Ce que ce téléphone indique',
+  'Female': 'Voix féminine',
+  'Male': 'Voix masculine',
+  'not offered by this browser': 'non proposée par ce navigateur',
+  'standard': 'standard', 'enhanced': 'améliorée', 'premium': 'premium',
+  '{a} English': 'Anglais {a}',
+  'American': 'américain', 'British': 'britannique', 'Australian': 'australien', 'Irish': 'irlandais', 'South African': 'sud-africain', 'Indian': 'indien', 'Canadian': 'canadien', 'New Zealand': 'néo-zélandais',
+  'Play {a}': 'Écouter {a}',
+  '{a} are not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → {b}.': '{a} ne sont pas sur cet appareil. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Anglais → {b}.',
+  '{a} is not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → {b}.': "{a} n'est pas sur cet appareil. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Anglais → {b}.",
+  "{a} are not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.": "{a} ne sont pas disponibles ici : sur iPhone, Safari et les applications de l'écran d'accueil n'ont accès qu'aux voix intégrées, pas à celles que vous téléchargez (règle d'Apple). Elles liront vos indications dans la version App Store. En attendant, choisissez l'une des voix ci-dessous.",
+  "{a} is not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.": "{a} n'est pas disponible ici : sur iPhone, Safari et les applications de l'écran d'accueil n'ont accès qu'aux voix intégrées, pas à celles que vous téléchargez (règle d'Apple). Elle lira vos indications dans la version App Store. En attendant, choisissez l'une des voix ci-dessous.",
+  'Directions are read in Hebrew by {a}. The voice chosen above reads names that are written in English.': 'Les indications sont lues en hébreu par {a}. La voix choisie ci-dessus lit les noms écrits en anglais.',
+  'Voice: {a}': 'Voix : {a}',
+  'default': 'par défaut',
+  'Units': 'Unités',
+  'Kilometers': 'Kilomètres',
+  'Miles': 'Miles',
+  'Announcements': 'Annonces',
+  'Splits': 'Temps de passage',
+  'Every kilometer or mile: the distance and your pace': 'À chaque kilomètre ou mile : la distance et votre allure',
+  'Running spots nearby': 'Lieux où courir à proximité',
+  'Landmarks': "Points d'intérêt",
+  'Sights called out as you pass them on a tour, with a line or two about each from Wikipedia': "Les sites sont annoncés à votre passage lors d'un parcours, avec une ou deux phrases de Wikipédia sur chacun",
+  'Quiet mode': 'Mode discret',
+  'Warn before a turn': 'Prévenir avant un virage',
+  'How far ahead the next turn is announced': 'À quelle distance le prochain virage est annoncé',
+  'Appearance': 'Apparence',
+  'Bright': 'Clair',
+  'Dark': 'Sombre',
+  'Dark keeps the map dark by day too.': 'En mode sombre, la carte reste sombre aussi en journée.',
+  'Language': 'Langue',
+  'English': 'English',
+  'No Hebrew voice was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices → Hebrew.': "Aucune voix en hébreu n'a été trouvée sur cet appareil, les indications sont donc dites en anglais. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix → Hébreu.",
+  'Map during the run': 'La carte pendant la course',
+  'Follow me': 'Me suivre',
+  'The map moves with you; drag it to look around, tap Re-center to come back': 'La carte se déplace avec vous ; faites-la glisser pour regarder autour, touchez Recentrer pour revenir',
+  'Map turns with you': 'La carte tourne avec vous',
+  'The way ahead is always up, like a car navigator. Off: north stays up': 'Le chemin à suivre est toujours vers le haut, comme sur un GPS de voiture. Désactivé : le nord reste en haut',
+  'Dark map at night': 'Carte sombre la nuit',
+  'Between 7 pm and 6 am the map goes dark, easier on the eyes': 'Entre 19 h et 6 h, la carte passe en sombre, plus reposante pour les yeux',
+  'Save runs to Apple Health': 'Enregistrer les courses dans Apple Santé',
+  'Every run you keep becomes a workout in Health: distance, time and the route': 'Chaque course que vous gardez devient un entraînement dans Santé : distance, durée et itinéraire',
+  'Run on the Lock Screen': "La course sur l'écran verrouillé",
+  'The next turn, your distance and pace on the locked screen (iOS 16.1 and later)': "Le prochain virage, votre distance et votre allure sur l'écran verrouillé (iOS 16.1 et versions ultérieures)",
+  'Apple Watch': 'Apple Watch',
+  'The run shows on your watch, and each turn taps your wrist': "La course s'affiche sur votre montre, et chaque virage se signale par une tape au poignet",
+  'About': 'À propos',
+  'Check for update': 'Rechercher une mise à jour',
+  'Checking for a new version…': "Recherche d'une nouvelle version…",
+  'Version {a} is out. It loads the next time you open the app (or reload now).': "La version {a} est disponible. Elle se chargera à la prochaine ouverture de l'application (ou rechargez maintenant).",
+  'You have the latest version ({a}).': 'Vous avez la dernière version ({a}).',
+  'Could not check right now.': 'Vérification impossible pour le moment.',
+
+  // Planner
+  'Start point': 'Point de départ',
+  'Tap the map or search to set your start point': 'Touchez la carte ou faites une recherche pour fixer votre point de départ',
+  'Search hotel, address or place': 'Rechercher un hôtel, une adresse ou un lieu',
+  'Search for a start point': 'Rechercher un point de départ',
+  'Clear search': 'Effacer la recherche',
+  'Use my location': 'Utiliser ma position',
+  'Change the start point': 'Changer le point de départ',
+  'Put north up': 'Mettre le nord en haut',
+  'Use GPS': 'Utiliser le GPS',
+  'Dropped pin': 'Repère placé', // the name a tapped pin had until Nov 2026: runs and routes saved then still carry it
+  'Starting from': 'Départ :',
+  'Finishing at': 'Arrivée :',
+  'Unnamed place': 'Lieu sans nom',
+  'No matching places': 'Aucun lieu correspondant',
+  'Searching…': 'Recherche…',
+  'Suggestions are not answering right now.': 'Les suggestions ne répondent pas pour le moment.',
+  'Street on your map': 'Rue de votre carte',
+  'Search for “{a}”': 'Rechercher « {a} »',
+  'Looks up exactly what you typed': 'Recherche exactement ce que vous avez saisi',
+  'Search by Photon · © OpenStreetMap': 'Recherche par Photon · © OpenStreetMap',
+  'Powered by Geoapify · © OpenStreetMap': 'Fourni par Geoapify · © OpenStreetMap',
+  'No places found for that search.': 'Aucun lieu trouvé pour cette recherche.',
+  'Search is unavailable right now. Tap the map instead.': 'La recherche est indisponible pour le moment. Touchez plutôt la carte.',
+  'Location is not available in this browser.': "La localisation n'est pas disponible dans ce navigateur.",
+  "Couldn't get your location. Search for a place or tap the map instead.": "Impossible d'obtenir votre position. Recherchez un lieu ou touchez plutôt la carte.",
+  'How do you want to run?': 'Comment voulez-vous courir ?',
+  'Streets': 'Rues',
+  'Loops from here on promenades, parks and quiet streets': "Des boucles au départ d'ici, par les promenades, les parcs et les rues calmes",
+  'A track, stadium or park loop nearby, with the way there and back': 'Une piste, un stade ou une boucle de parc à proximité, avec le trajet aller et retour',
+  'From here to a place you choose: a landmark, the beach, your hotel': "D'ici à un lieu de votre choix : un monument, la plage, votre hôtel",
+  'Where to?': 'Où allez-vous ?',
+  'Search a place, or tap the map': 'Recherchez un lieu, ou touchez la carte',
+  'Search for the finish': "Rechercher l'arrivée",
+  'Clear the finish': "Effacer l'arrivée",
+  'Tap the map to drop the finish pin, or search above': "Touchez la carte pour placer le repère d'arrivée, ou faites une recherche ci-dessus",
+  'Looking for running tracks and parks nearby…': 'Recherche de pistes et de parcs à proximité…',
+  '{n} running spot nearby · tap one to plan your laps': '{n} lieu où courir à proximité · touchez-le pour préparer vos tours',
+  '{n} running spots nearby · tap one to plan your laps': '{n} lieux où courir à proximité · touchez-en un pour préparer vos tours',
+  'No athletics tracks or stadiums near here': "Aucune piste d'athlétisme ni stade près d'ici",
+  'No athletics track, stadium or park loop was found within 8 km of this start. Try another start, or run the streets.': "Aucune piste d'athlétisme, aucun stade ni boucle de parc n'a été trouvé à moins de 8 km de ce départ. Essayez un autre départ, ou courez dans les rues.",
+  'Distance': 'Distance',
+  'Time': 'Durée',
+  'Plan by distance or by time': 'Préparer par distance ou par durée',
+  'Distance in kilometers': 'Distance en kilomètres',
+  'Distance in miles': 'Distance en miles',
+  'Time in minutes': 'Durée en minutes',
+  'km': 'km',
+  'mi': 'mi',
+  'min': 'min',
+  'min/km': 'min/km',
+  'min/mi': 'min/mi',
+  '{n} km': '{n} km',
+  '{n} m': '{n} m',
+  '{n} mi': '{n} mi',
+  '{n} ft': '{n} ft',
+  // A range of numbers needs no special care in French: it is written as in English.
+  '{a}–{b} km': '{a}–{b} km',
+  '{a}–{b} mi': '{a}–{b} mi',
+  '{a}–{b} min': '{a}–{b} min',
+  '{a}–{b} min/km': '{a}–{b} min/km',
+  '{a}–{b} min/mi': '{a}–{b} min/mi',
+  '{a} min/km': '{a} min/km',
+  '{a} min/mi': '{a} min/mi',
+  'Type how many kilometers you want to run': 'Saisissez le nombre de kilomètres que vous voulez courir',
+  'Type how many miles you want to run': 'Saisissez le nombre de miles que vous voulez courir',
+  'Enter a distance between {a} and {b} {c}': 'Saisissez une distance entre {a} et {b} {c}',
+  'Long run: the first map download for this area takes a few seconds longer.': 'Sortie longue : le premier téléchargement de la carte de cette zone prend quelques secondes de plus.',
+  'Type how many minutes you want to run': 'Saisissez le nombre de minutes que vous voulez courir',
+  'Enter a time between {a} and {b} minutes': 'Saisissez une durée entre {a} et {b} minutes',
+  'Pick the pace you want to run at': "Choisissez l'allure à laquelle vous voulez courir",
+  'About {d} at {p} {u}': 'Environ {d} à {p} {u}',
+  'About {d} at {p} {u}. Long run: the first map download takes a few seconds longer': 'Environ {d} à {p} {u}. Sortie longue : le premier téléchargement de la carte prend quelques secondes de plus',
+  'About {a}–{b} at that pace; routes are planned for {d}': 'Environ {a}–{b} à cette allure ; les itinéraires sont prévus pour {d}',
+  'About {a}–{b} at that pace; routes are planned for {d}. Long run: the first map download takes a few seconds longer': 'Environ {a}–{b} à cette allure ; les itinéraires sont prévus pour {d}. Sortie longue : le premier téléchargement de la carte prend quelques secondes de plus',
+  'Pace': 'Allure',
+  'Easy': 'Facile',
+  'Steady': 'Régulière',
+  'Brisk': 'Soutenue',
+  'Fast': 'Rapide',
+  'My usual pace': 'Mon allure habituelle',
+  'Landscape': 'Paysage',
+  'pick any': 'au choix',
+  'Parks & green': 'Parcs et verdure',
+  'Waterfront': "Bord de l'eau",
+  'Quiet streets': 'Rues calmes',
+  'Sightseeing': 'Découverte',
+  'Routes pass the city’s monumental landmarks, named on the map and announced on the run.': 'Les itinéraires passent par les grands monuments de la ville, nommés sur la carte et annoncés pendant la course.',
+  'Terrain': 'Relief',
+  'Flat': 'Plat',
+  'Any': 'Indifférent',
+  'Hilly': 'Vallonné',
+  'Find my routes': 'Trouver mes itinéraires',
+  'Getting ready…': 'Préparation…',
+  'Download this area for offline use': "Télécharger cette zone pour l'utiliser hors connexion",
+  'Download this area again': 'Télécharger à nouveau cette zone',
+  'Saved on this phone until {a}: the map and the streets within {d}': "Enregistré sur ce téléphone jusqu'au {a} : la carte et les rues dans un rayon de {d}",
+  'Saved for offline use: the map and the streets within {d} of your start, for 14 days.': 'Enregistré pour une utilisation hors connexion : la carte et les rues dans un rayon de {d} autour de votre départ, pour 14 jours.',
+  'Saved for offline use: the map and the streets within {d} of your start, for 14 days. A few map pieces did not load; the rest is saved.': 'Enregistré pour une utilisation hors connexion : la carte et les rues dans un rayon de {d} autour de votre départ, pour 14 jours. Quelques morceaux de carte ne se sont pas chargés ; le reste est enregistré.',
+  'You are offline. Download the area while you have a connection.': 'Vous êtes hors connexion. Téléchargez la zone quand vous avez une connexion.',
+  'Download for later': 'Télécharger pour plus tard',
+  'Downloaded routes': 'Itinéraires téléchargés',
+  'None on this phone. To keep a route for a run without a connection, choose it and tap Download for later.': "Aucun sur ce téléphone. Pour garder un itinéraire en vue d'une course sans connexion, choisissez-le et touchez Télécharger pour plus tard.",
+  'Downloaded: on this phone until {a}': "Téléchargé : sur ce téléphone jusqu'au {a}",
+  '{d} · on this phone until {a}': "{d} · sur ce téléphone jusqu'au {a}",
+  'Delete': 'Supprimer',
+  'Deleted from this phone.': 'Supprimé de ce téléphone.',
+  'You are offline. Download the route while you have a connection.': "Vous êtes hors connexion. Téléchargez l'itinéraire quand vous avez une connexion.",
+  'Downloaded with its map, for 14 days. When you are ready to run, open it from Downloaded routes.': 'Téléchargé avec sa carte, pour 14 jours. Quand vous serez prêt à courir, ouvrez-le depuis Itinéraires téléchargés.',
+  'Downloaded with its map, for 14 days. When you are ready to run, open it from Downloaded routes. A few map pieces did not load; the rest is saved.': 'Téléchargé avec sa carte, pour 14 jours. Quand vous serez prêt à courir, ouvrez-le depuis Itinéraires téléchargés. Quelques morceaux de carte ne se sont pas chargés ; le reste est enregistré.',
+  'This route is no longer on the phone.': "Cet itinéraire n'est plus sur le téléphone.",
+  'You have {n} downloaded routes, which is the most the app keeps. Delete one in Settings first.': "Vous avez {n} itinéraires téléchargés, le maximum que l'application conserve. Supprimez-en d'abord un dans Réglages.",
+  'You are offline, and this area is not saved on the phone. Download it while you have a connection.': "Vous êtes hors connexion, et cette zone n'est pas enregistrée sur le téléphone. Téléchargez-la quand vous avez une connexion.",
+  'The download did not finish. Try again on a better connection.': "Le téléchargement n'a pas abouti. Réessayez avec une meilleure connexion.",
+  'This area is too large to download in one go. Pick a shorter distance.': 'Cette zone est trop grande pour être téléchargée en une fois. Choisissez une distance plus courte.',
+  'Downloading the map style…': 'Téléchargement du style de carte…',
+  'Downloading map fonts and icons… {n} of {m}': 'Téléchargement des polices et des icônes de la carte… {n} sur {m}',
+  'Downloading the map… {n} of {m}': 'Téléchargement de la carte… {n} sur {m}',
+  'Map downloaded': 'Carte téléchargée',
+  'Designing routes…': 'Conception des itinéraires…',
+  'Designing routes… {n}%': 'Conception des itinéraires… {n} %',
+  'Designing the way there…': 'Conception du trajet aller…',
+  'Looking for running tracks and parks…': 'Recherche de pistes et de parcs…',
+  'Map tiles unavailable, trying backup map servers…': 'Tuiles de carte indisponibles, essai des serveurs de secours…',
+  'Reading the landscape…': 'Lecture du paysage…',
+  'Downloading map… {n} of {m} pieces': 'Téléchargement de la carte… {n} morceaux sur {m}',
+  'Downloading map (backup)… {n} of {m} pieces': 'Téléchargement de la carte (secours)… {n} morceaux sur {m}',
+  "Couldn't build a route here. Try a shorter distance or another start point.": 'Impossible de construire un itinéraire ici. Essayez une distance plus courte ou un autre point de départ.',
+  "Couldn't find a way from the start to the finish on the map. Try another finish.": "Aucun chemin trouvé sur la carte entre le départ et l'arrivée. Essayez une autre arrivée.",
+  'No runnable paths found near the start point. Try moving the pin onto a street.': 'Aucun chemin praticable trouvé près du point de départ. Essayez de déplacer le repère sur une rue.',
+  'No runnable way reaches the finish from this start. Try moving the finish pin onto a street.': "Aucun chemin praticable ne rejoint l'arrivée depuis ce départ. Essayez de déplacer le repère d'arrivée sur une rue.",
+  'The map servers are overloaded ({n} of {m} map pieces loaded). Press "Find my routes" again: pieces that loaded are saved, so the next try is faster.': 'Les serveurs de cartes sont surchargés ({n} morceaux de carte chargés sur {m}). Appuyez à nouveau sur « Trouver mes itinéraires » : les morceaux déjà chargés sont enregistrés, le prochain essai sera donc plus rapide.',
+  'No streets or paths found around here.': 'Aucune rue ni aucun chemin trouvé par ici.',
+  'The finish is right at the start. Pick a place further away.': "L'arrivée se trouve au point de départ. Choisissez un lieu plus éloigné.",
+  'The finish is {n} km away, further than the longest run ({m} km). Pick a nearer one.': "L'arrivée est à {n} km, plus loin que la course la plus longue ({m} km). Choisissez-en une plus proche.",
+  'Working…': 'En cours…',
+  'Pick where the run should end: search a place or tap the map.': 'Choisissez où la course doit se terminer : recherchez un lieu ou touchez la carte.',
+  'A few edge pieces of the map didn’t load, so routes stay within the part that did.': 'Quelques morceaux en bordure de carte ne se sont pas chargés, les itinéraires restent donc dans la partie chargée.',
+  'Country run: there is no paved network here, so unpaved lanes and tracks are included. Watch your footing.': "Course à la campagne : il n'y a pas de réseau revêtu ici, des chemins et pistes non revêtus sont donc inclus. Attention où vous posez les pieds.",
+  // ('Something went wrong. Please try again.' stands once, in the account's texts above.)
+  'Still working on the last search — one moment.': 'La dernière recherche est encore en cours, un instant.',
+  'Loading the map to the track…': "Chargement de la carte jusqu'à la piste…",
+  'The map could not be loaded. Please try again.': "La carte n'a pas pu être chargée. Veuillez réessayer.",
+  'The map around this spot isn’t loaded yet. Set your start closer to it and try again.': "La carte autour de ce lieu n'est pas encore chargée. Placez votre départ plus près et réessayez.",
+
+  // Results
+  'Your routes': 'Vos itinéraires',
+  'One way': 'Aller simple',
+  'parks': 'parcs',
+  'waterfront': "bord de l'eau",
+  'quiet': 'calme',
+  'sightseeing': 'découverte',
+  'flat': 'plat',
+  'hilly': 'vallonné',
+  '{a} · from {b}': '{a} · départ : {b}',
+  '{a} · from {b} to {c}': '{a} · départ : {b} · arrivée : {c}',
+  'Tap a route to see it on the map, then choose it.': 'Touchez un itinéraire pour le voir sur la carte, puis choisissez-le.',
+  'Choose this route': 'Choisir cet itinéraire',
+  'Set a start point first': "Fixez d'abord un point de départ",
+  'Find my tour routes': 'Trouver mes parcours découverte',
+  'Landmarks on the way': "Points d'intérêt en chemin",
+  'your pin on the map': 'votre repère sur la carte',
+  'Only turns and the off-route chime': "Seulement les virages et le signal de sortie d'itinéraire",
+  'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. Tap a route to see it on the map, then choose it.': "Seuls les itinéraires paysagers sont affichés : allées de parc, promenades et fronts de mer sur l'essentiel du trajet. Touchez un itinéraire pour le voir sur la carte, puis choisissez-le.",
+  'Out & back': 'Aller-retour',
+  'Laps': 'Tours',
+  'Start run with voice guidance': 'Démarrer la course avec guidage vocal',
+  'Back to the routes': 'Retour aux itinéraires',
+  'Report a problem': 'Signaler un problème',
+  'Demo run (no GPS)': 'Course de démonstration (sans GPS)',
+  'Back to preferences': 'Retour aux préférences',
+  'Finish': 'Arrivée',
+  'Turn around': 'Demi-tour',
+  'Elevation profile, {a}–{b} m': "Profil d'altitude, {a}–{b} m",
+  '{a} into the run': 'à {a} du départ',
+
+  // Route names (planner) and their card lines
+  'City loop': 'Boucle en ville',
+  'Seaside loop': 'Boucle en bord de mer',
+  'Waterfront loop': "Boucle au bord de l'eau",
+  'Park loop': 'Boucle par les parcs',
+  'Promenade loop': 'Boucle sur la promenade',
+  'Quiet streets loop': 'Boucle par les rues calmes',
+  'Country loop': 'Boucle à la campagne',
+  'Sightseeing loop': 'Boucle découverte',
+  'Sightseeing out & back': 'Aller-retour découverte',
+  'Out & back along the sea': 'Aller-retour le long de la mer',
+  'Out & back along the water': "Aller-retour au bord de l'eau",
+  'Out & back through the green': 'Aller-retour dans la verdure',
+  'Hilly city loop': 'Boucle vallonnée en ville',
+  'Hilly seaside loop': 'Boucle vallonnée en bord de mer',
+  'Hilly waterfront loop': "Boucle vallonnée au bord de l'eau",
+  'Hilly park loop': 'Boucle vallonnée par les parcs',
+  'Hilly promenade loop': 'Boucle vallonnée sur la promenade',
+  'Hilly quiet streets loop': 'Boucle vallonnée par les rues calmes',
+  'Hilly country loop': 'Boucle vallonnée à la campagne',
+  // Routes named for a place on the map ({a}, {b} = names as the map writes them; a name is
+  // never given an article or an elided word, so "to" is "jusqu'à", "past" is "via" and a
+  // river is "le long de {a}" with nothing before its name). The loop names that begin with
+  // a theme ("Seaside loop to {a}") are added below the table.
+  'Along the sea to {a} and back': "Le long de la mer jusqu'à {a} et retour",
+  'Along the sea past {a} and back': 'Le long de la mer via {a} et retour',
+  'Along the water to {a} and back': "Au bord de l'eau jusqu'à {a} et retour",
+  'Along the water past {a} and back': "Au bord de l'eau via {a} et retour",
+  'Through the green to {a} and back': "Dans la verdure jusqu'à {a} et retour",
+  'Through the green past {a} and back': 'Dans la verdure via {a} et retour',
+  'Along the {a} to {b} and back': "Le long de {a} jusqu'à {b} et retour",
+  'Along the {a} past {b} and back': 'Le long de {a} via {b} et retour',
+  'Along the {a} and back': 'Le long de {a} et retour',
+  'Along {a} to {b} and back': "Le long de {a} jusqu'à {b} et retour",
+  'Along {a} past {b} and back': 'Le long de {a} via {b} et retour',
+  'Along {a} and back': 'Le long de {a} et retour',
+  'Through {a} to {b} and back': "À travers {a} jusqu'à {b} et retour",
+  'Through {a} past {b} and back': 'À travers {a} via {b} et retour',
+  'Through {a} and back': 'À travers {a} et retour',
+  'Out & back to {a}': "Aller-retour jusqu'à {a}",
+  'Out & back past {a}': 'Aller-retour via {a}',
+  'Turns around at {a} and {b}': 'Demi-tours à {a} et à {b}',
+  'Turns around {n} times: first at {a}, then every {b}': '{n} demi-tours : le premier à {a}, puis tous les {b}',
+  'Sightseeing out & back to {a}': "Aller-retour découverte jusqu'à {a}",
+  'Sightseeing out & back past {a}': 'Aller-retour découverte via {a}',
+  'Loop': 'Boucle',
+  'Hilly loop': 'Boucle vallonnée',
+  'Best way to {a}': 'Meilleur chemin vers {a}',
+  'Shortest safe way to {a}': 'Chemin sûr le plus court vers {a}',
+  'Scenic way to {a}': 'Chemin panoramique vers {a}',
+  'Best way': 'Meilleur chemin',
+  'Shortest safe way': 'Chemin sûr le plus court',
+  'Scenic way': 'Chemin panoramique',
+  'north': 'nord', 'south': 'sud', 'east': 'est', 'west': 'ouest',
+  'northeast': 'nord-est', 'northwest': 'nord-ouest', 'southeast': 'sud-est', 'southwest': 'sud-ouest',
+  'north-northeast': 'nord-nord-est', 'east-northeast': 'est-nord-est', 'east-southeast': 'est-sud-est', 'south-southeast': 'sud-sud-est',
+  'south-southwest': 'sud-sud-ouest', 'west-southwest': 'ouest-sud-ouest', 'west-northwest': 'ouest-nord-ouest', 'north-northwest': 'nord-nord-ouest',
+  '{a} to the north': '{a} vers le nord',
+  '{a} to the south': '{a} vers le sud',
+  '{a} to the east': "{a} vers l'est",
+  '{a} to the west': "{a} vers l'ouest",
+  '{a} to the northeast': '{a} vers le nord-est',
+  '{a} to the northwest': '{a} vers le nord-ouest',
+  '{a} to the southeast': '{a} vers le sud-est',
+  '{a} to the southwest': '{a} vers le sud-ouest',
+  '{a} to the north-northeast': '{a} vers le nord-nord-est',
+  '{a} to the east-northeast': "{a} vers l'est-nord-est",
+  '{a} to the east-southeast': "{a} vers l'est-sud-est",
+  '{a} to the south-southeast': '{a} vers le sud-sud-est',
+  '{a} to the south-southwest': '{a} vers le sud-sud-ouest',
+  '{a} to the west-southwest': "{a} vers l'ouest-sud-ouest",
+  '{a} to the west-northwest': "{a} vers l'ouest-nord-ouest",
+  '{a} to the north-northwest': '{a} vers le nord-nord-ouest',
+  '{a} loops': 'Boucles : {a}',
+  '{a} loop': 'Boucle : {a}',
+  'Same way there and back': "Même chemin à l'aller et au retour",
+  'One way: finishes at {a}, not back at the start': 'Aller simple : arrivée à {a}, sans retour au départ',
+  'your destination': 'votre destination',
+  'Takes the long way round for your distance: the direct way is {d}': 'Fait un détour pour atteindre votre distance : le chemin direct fait {d}',
+  '{a} climb · {b} descent': '{a} de montée · {b} de descente',
+  'No road crossings': 'Aucune traversée de route',
+  '{n} road crossing': '{n} traversée de route',
+  '{n} road crossings': '{n} traversées de route',
+  '{n} traffic light': '{n} feu tricolore',
+  '{n} traffic lights': '{n} feux tricolores',
+  '{a} · {b}': '{a} · {b}',
+  'no traffic lights': 'aucun feu tricolore',
+  'No traffic lights': 'Aucun feu tricolore',
+  'no road crossings': 'aucune traversée de route',
+  // The grounds below carry their article, because they only ever fill these three lines.
+  '{n}% on {a}, {m}% on {b}': '{n} % sur {a}, {m} % sur {b}',
+  '{n}% on {a}, the rest on {b}': '{n} % sur {a}, le reste sur {b}',
+  'All of it on {a}': 'Entièrement sur {a}',
+  'park paths': 'des allées de parc',
+  'waterfront paths': "des chemins au bord de l'eau",
+  'the seafront promenade': 'la promenade du front de mer',
+  'car-free paths': 'des voies sans voitures',
+  'quiet streets': 'des rues calmes',
+  'streets': 'des rues',
+  'City streets': 'Rues de la ville',
+  'Mostly quiet streets': 'Surtout des rues calmes',
+  'City streets near the green': 'Rues de la ville près de la verdure',
+  'City streets near the water': "Rues de la ville près de l'eau",
+  'Mostly quiet streets near the green': 'Surtout des rues calmes près de la verdure',
+  'Mostly quiet streets near the water': "Surtout des rues calmes près de l'eau",
+  '{n}% on unpaved lanes and tracks': '{n} % sur des chemins et pistes non revêtus',
+  '{d} on unpaved lanes and tracks': '{d} sur des chemins et pistes non revêtus',
+  '{d} on a road with no sidewalk': '{d} sur une route sans trottoir',
+  '{d} without street lights': '{d} sans éclairage public',
+  'Passes {n} sight: {a}': 'Passe par {n} site : {a}',
+  'Passes {n} sights: {a}': 'Passe par {n} sites : {a}',
+  ' +{n} more': ' +{n} autres',
+  'Longer than asked: the way there alone is {d}': 'Plus long que demandé : le trajet aller fait à lui seul {d}',
+  'No street found near your start: starts at the track': 'Aucune rue trouvée près de votre départ : commence à la piste',
+  'No way in found on the map: starts at {a}': 'Aucune entrée trouvée sur la carte : départ : {a}',
+  'Starts at {a}': 'Départ : {a}',
+  'Car-free and flat': 'Sans voitures et plat',
+  'Passes {n} sight': 'Passe par {n} site',
+  'Passes {n} sights': 'Passe par {n} sites',
+  'Laps done. Head back the same way': 'Tours terminés. Revenez par le même chemin',
+  'Head back the same way': 'Revenez par le même chemin',
+  'In {d}, laps done. Head back the same way': 'Dans {d}, tours terminés. Revenez par le même chemin',
+  'In {d}, head back the same way': 'Dans {d}, revenez par le même chemin',
+  '{n} laps of the {a} track': '{n} tours de la piste de {a}',
+  '{n} lap of the {a} track': '{n} tour de la piste de {a}',
+  '{n} loops of {a} inside the park': '{n} boucles de {a} dans le parc',
+  '{n} loop of {a} inside the park': '{n} boucle de {a} dans le parc',
+  '{d} to get there and back the same way': '{d} pour y aller et revenir par le même chemin',
+  '{d} to get there and back': "{d} pour l'aller et le retour",
+  'Laps plus the way there and back from your start': "Les tours, plus l'aller et le retour depuis votre départ",
+  '{a} · {b} · {d} in total': '{a} · {b} · {d} au total',
+  'One lap is {d}': 'Un tour fait {d}',
+  'One loop is {d}': 'Une boucle fait {d}',
+  'How many kilometers do you want to run?': 'Combien de kilomètres voulez-vous courir ?',
+  'How many miles do you want to run?': 'Combien de miles voulez-vous courir ?',
+  'Plan laps': 'Préparer les tours',
+  'Loops in {a}': 'Boucles : {a}',
+  'Run loops here': 'Courir des boucles ici',
+  'Run laps here': 'Courir des tours ici',
+  'No running track outline on the map for this stadium': "La carte n'indique pas le tracé d'une piste pour ce stade",
+  '{a} athletics track': "piste d'athlétisme de {a}",
+  '{a} stadium': 'stade de {a}',
+  'stadium': 'stade',
+  'park loop of {a}': 'boucle de parc de {a}',
+  '{a} · {b} away': '{a} · à {b}',
+  '{a} · {b} from your start': '{a} · à {b} de votre départ',
+  'Looking up its website…': 'Recherche de son site web…',
+  'Website · {a}': 'Site web · {a}',
+  'Wikipedia': 'Wikipédia',
+  'Search the web': 'Rechercher sur le web',
+  'Google Maps': 'Google Maps',
+  'Hours: {a}': 'Horaires : {a}',
+  'Free entry': 'Entrée gratuite',
+  'Entry fee': 'Entrée payante',
+  'Members only': 'Réservé aux membres',
+
+  // Run screen
+  'Starting…': 'Démarrage…',
+  'To the route': "Vers l'itinéraire",
+  'Your run starts where you meet the line': 'Votre course commence là où vous rejoignez le tracé',
+  'Off route': 'Hors itinéraire',
+  'Head back to the colored line': 'Revenez vers la ligne de couleur',
+  'Route complete': 'Itinéraire terminé',
+  'Keep going if you like. End run when you’re done.': 'Continuez si vous voulez. Terminez la course quand vous avez fini.',
+  'Keep going, or end the run': 'Continuez, ou terminez la course',
+  'Run ended': 'Course terminée',
+  '{d} away': 'à {d}',
+  'Re-center': 'Recentrer',
+  'km run': 'km parcourus',
+  'mi run': 'mi parcourus',
+  'km to go': 'km restants',
+  'mi to go': 'mi restants',
+  'Mute': 'Couper le son',
+  'Unmute': 'Rétablir le son',
+  'Pause': 'Pause',
+  'Resume': 'Reprendre',
+  'End run': 'Terminer la course',
+  'Tap again to end': 'Touchez à nouveau pour terminer',
+  'Take me back to the start': 'Ramenez-moi au départ',
+  "If you are signed in you can share a run live. Only when you choose to, and only for that run, RunTheTown's server then keeps your first name, the planned route, where you are and the line you have run, so that whoever has your link can follow the run on a map. Anyone who has the link can look, so send it only to people you trust. The server erases all of it two hours after the run ends, at once when you stop sharing, and after six hours without word from your phone. A run you do not share sends none of this.": "Si vous êtes connecté, vous pouvez partager une course en direct. Uniquement quand vous le choisissez, et uniquement pour cette course, le serveur de RunTheTown conserve alors votre prénom, l'itinéraire prévu, l'endroit où vous êtes et le tracé que vous avez couru, afin que toute personne disposant de votre lien puisse suivre la course sur une carte. Quiconque a le lien peut regarder : ne l'envoyez qu'à des personnes de confiance. Le serveur efface tout deux heures après la fin de la course, immédiatement quand vous arrêtez le partage, et après six heures sans nouvelles de votre téléphone. Une course que vous ne partagez pas n'envoie rien de tout cela.",
+  // The directions' voice in a language other than Hebrew (Hebrew has its own lines).
+  'Directions are read by {name}.': 'Les indications sont lues par {name}.',
+  'No voice for this language was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices.': "Aucune voix pour cette langue n'a été trouvée sur cet appareil, les indications sont donc dites en anglais. Sur iPhone : Réglages → Accessibilité → Contenu énoncé → Voix.",
+  // Where locals run.
+  '{n}% on paths local runners use': '{n} % sur des chemins fréquentés par les coureurs locaux',
+  'Add my runs to the count': 'Ajouter mes courses au décompte',
+  'No name, and never a run’s first and last 300 m.': "Sans nom, et jamais les 300 premiers ni les 300 derniers mètres d'une course.",
+  'Route cards may say how much of a route is on paths local runners use. That comes from running routes marked on the map and from a count RunTheTown keeps: how many runs passed each stretch of path. A run is added to that count only if you are logged in and turned on “Add my runs” in Settings; it is added without your name and without its first and last 300 metres, and only the count is kept, not the run.': "Les fiches des itinéraires peuvent indiquer quelle part d'un itinéraire emprunte des chemins fréquentés par les coureurs locaux. Cette information vient des parcours de course à pied tracés sur la carte et d'un décompte que RunTheTown tient : combien de courses sont passées par chaque tronçon de chemin. Une course n'est ajoutée à ce décompte que si vous êtes connecté et avez activé « Ajouter mes courses » dans Réglages ; elle est ajoutée sans votre nom et sans ses 300 premiers ni ses 300 derniers mètres, et seul le décompte est conservé, pas la course.",
+  // "No route here", log out everywhere, a route onto a watch, and what the Terms say of them.
+  'No route came out for this start.': 'Aucun itinéraire trouvé pour ce départ.',
+  'Tell RunTheTown, without your name': 'Le signaler à RunTheTown, sans votre nom',
+  'Thank you. Sent without your name: the place, what you asked for, and what the planner said.': 'Merci. Envoyé sans votre nom : le lieu, ce que vous avez demandé et ce que le planificateur a répondu.',
+  'The note could not be sent just now.': "Le message n'a pas pu être envoyé pour le moment.",
+  'Log out everywhere': 'Se déconnecter partout',
+  'Logged out on every device. Your runs stay on this phone.': 'Déconnexion effectuée sur tous les appareils. Vos courses restent sur ce téléphone.',
+  'Export GPX for a watch': 'Exporter en GPX pour une montre',
+  'Where locals run': 'Là où courent les habitants',
+  'Log in to turn this on.': "Connectez-vous pour l'activer.",
+  'In the share sheet choose Garmin Connect, or your watch’s own app: the route opens there as a course.': "Dans la feuille de partage, choisissez Garmin Connect, ou l'application de votre montre : l'itinéraire s'y ouvre comme un parcours.",
+  'The route is in your downloads as a GPX file. Open it with Garmin Connect, or your watch’s own app, to send it to the watch.': "L'itinéraire est dans vos téléchargements, sous forme de fichier GPX. Ouvrez-le avec Garmin Connect, ou l'application de votre montre, pour l'envoyer vers la montre.",
+  'The route could not be made into a file.': "L'itinéraire n'a pas pu être converti en fichier.",
+  'A route you download to run later is kept on this device, with the map around it, for 14 days or until you delete it in Settings. It is not sent anywhere.': "Un itinéraire que vous téléchargez pour le courir plus tard est conservé sur cet appareil, avec la carte qui l'entoure, pendant 14 jours ou jusqu'à ce que vous le supprimiez dans Réglages. Il n'est envoyé nulle part.",
+  'When no route comes out for a start, the app offers to tell RunTheTown. Only if you tap it, a note is sent with the place to about a hundred metres, the distance and kind of run you asked for, and what the planner said: no name, no account, nothing you typed. It is kept ninety days.': "Quand aucun itinéraire n'est trouvé pour un départ, l'application propose de le signaler à RunTheTown. Seulement si vous touchez ce bouton, un message est envoyé avec le lieu à une centaine de mètres près, la distance et le type de course demandés, et ce que le planificateur a répondu : ni nom, ni compte, ni rien de ce que vous avez saisi. Il est conservé quatre-vingt-dix jours.",
+  // For hotels: the page a hotel asks for its card on. The card is "la fiche", so that it
+  // is never taken for the map ("la carte").
+  'For hotels': 'Pour les hôtels',
+  'Give your guests running routes from your front door.': 'Offrez à vos clients des itinéraires de course au départ de votre porte.',
+  'Print a card with a code. A guest scans it and gets running routes from your door, free, with no sign-up. We check that each request comes from the hotel.': "Imprimez une fiche avec un code. Un client le scanne et obtient des itinéraires de course au départ de votre porte, gratuitement et sans inscription. Nous vérifions que chaque demande vient de l'hôtel.",
+  '1. Your hotel': '1. Votre hôtel',
+  'Hotel name': "Nom de l'hôtel",
+  'As guests know it': 'Tel que les clients le connaissent',
+  'Front door': "Porte d'entrée",
+  "Search the hotel's address": "Rechercher l'adresse de l'hôtel",
+  'Clear the address': "Effacer l'adresse",
+  'Routes will start at the address you choose.': "Les itinéraires partiront de l'adresse que vous choisissez.",
+  'Routes will start at {a}, {b}.': "Les itinéraires partiront d'ici : {a}, {b}.",
+  'Routes will start at {a}.': "Les itinéraires partiront d'ici : {a}.",
+  '2. The run': '2. La course',
+  'Distance guests are offered first': "Distance proposée d'abord aux clients",
+  'Kind of run': 'Type de course',
+  'A guest can change the distance in the app.': "Un client peut changer la distance dans l'application.",
+  '3. Show it is your hotel': "3. Montrez qu'il s'agit de votre hôtel",
+  'Your e-mail address at the hotel': "Votre adresse e-mail à l'hôtel",
+  "An address at your hotel's own website is checked at once. Any other address is looked at by a person, usually within a day.": 'Une adresse au nom du site web de votre hôtel est vérifiée immédiatement. Toute autre adresse est examinée par une personne, en général sous un jour.',
+  // ('Send me a code', 'Send a new code' and 'Code' stand once, in the account's texts above:
+  // "vous" serves one runner and one hotel alike.)
+  'Confirm': 'Confirmer',
+  'We sent a code to {email}. Type it here.': 'Nous avons envoyé un code à {email}. Saisissez-le ici.',
+  'Fill in the hotel name and choose its address first.': "Indiquez d'abord le nom de l'hôtel et choisissez son adresse.",
+  "RunTheTown keeps your hotel's name, the place of its door and this e-mail address, so that the code works and so that we can reach you. Nothing about your guests is kept.": "RunTheTown conserve le nom de votre hôtel, l'emplacement de sa porte et cette adresse e-mail, pour que le code fonctionne et que nous puissions vous joindre. Rien n'est conservé au sujet de vos clients.",
+  'Your card': 'Votre fiche',
+  'Opening your card…': 'Ouverture de votre fiche…',
+  'Verified: your address is at the hotel’s own website. Here is your card.': "Vérifié : votre adresse est au nom du site web de l'hôtel. Voici votre fiche.",
+  'Thank you. Your address is not at the hotel’s own website, so a person will check the request. Your card will come to {email}, usually within a day.': "Merci. Votre adresse n'est pas celle du site web de l'hôtel, une personne va donc examiner la demande. Votre fiche arrivera à {email}, en général sous un jour.",
+  'This request is still being checked. Your card will come by e-mail.': 'Cette demande est encore en cours de vérification. Votre fiche arrivera par e-mail.',
+  'This request was not approved, so there is no card.': "Cette demande n'a pas été approuvée, il n'y a donc pas de fiche.",
+  'This card link is not valid. You can ask for a new card below.': "Ce lien de fiche n'est pas valide. Vous pouvez demander une nouvelle fiche ci-dessous.",
+  'Run from our door': 'Courez au départ de notre porte',
+  'The code guests scan': 'Le code que les clients scannent',
+  "Scan with your phone's camera for running routes that start here: promenades, parks and quiet streets, with voice guidance.": "Scannez avec l'appareil photo de votre téléphone pour obtenir des itinéraires de course au départ d'ici : promenades, parcs et rues calmes, avec guidage vocal.",
+  'Free · No sign-up · runthetown.app': 'Gratuit · Sans inscription · runthetown.app',
+  'Print the card': 'Imprimer la fiche',
+  'Download the code': 'Télécharger le code',
+  'Copy the link': 'Copier le lien',
+  'Try it as a guest': 'Essayer comme un client',
+  'Put the card at the front desk, in the lift or in the rooms. This page was sent to you by e-mail as well, to print the card again another day.': "Placez la fiche à la réception, dans l'ascenseur ou dans les chambres. Cette page vous a aussi été envoyée par e-mail, pour réimprimer la fiche un autre jour.",
+  'This hotel code is not active.': "Ce code d'hôtel n'est pas actif.",
+  "A hotel that asks for a card for its guests gives its name, the place of its front door and an e-mail address. RunTheTown's server keeps them so that the code on the card opens routes from that door, and so that we can reach the hotel. A guest who scans the code sends nothing about themselves.": "Un hôtel qui demande une fiche pour ses clients donne son nom, l'emplacement de sa porte d'entrée et une adresse e-mail. Le serveur de RunTheTown les conserve pour que le code de la fiche ouvre des itinéraires au départ de cette porte, et pour que nous puissions joindre l'hôtel. Un client qui scanne le code n'envoie rien sur lui-même.",
+  // A run shared live: the runner's side.
+  'Sharing live': 'Partage en direct',
+  'Share live': 'Partager en direct',
+  'Sharing: no signal': 'Partage : pas de signal',
+  'Share this run live': 'Partager cette course en direct',
+  'This run is shared live': 'Cette course est partagée en direct',
+  'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': "Envoyez un lien à une personne de confiance. Toute personne qui a le lien voit où vous êtes sur la carte jusqu'à ce que vous terminiez la course, puis voit pendant deux heures que vous avez terminé. Ensuite, tout est effacé.",
+  'Whoever has the link sees where you are until you end the run.': "Toute personne qui a le lien voit où vous êtes jusqu'à ce que vous terminiez la course.",
+  'Sharing a run live needs an account, so that only you can show where you are. Sign up or log in from your profile before the run.': 'Partager une course en direct nécessite un compte, pour que vous seul puissiez montrer où vous êtes. Inscrivez-vous ou connectez-vous depuis votre profil avant la course.',
+  'You are shown as {name}.': 'Vous apparaissez sous le nom {name}.',
+  'No name is shown: your profile has none.': "Aucun nom n'est affiché : votre profil n'en contient pas.",
+  'Send the link': 'Envoyer le lien',
+  'Send the link again': 'Renvoyer le lien',
+  'Stop sharing': 'Arrêter le partage',
+  'Got it': 'Compris',
+  'Follow my run live on RunTheTown': 'Suivez ma course en direct sur RunTheTown',
+  'Link copied. Paste it in a message.': 'Lien copié. Collez-le dans un message.',
+  'Sharing has stopped.': 'Le partage est arrêté.',
+  'Sharing could not start. Check your connection and try again.': "Le partage n'a pas pu démarrer. Vérifiez votre connexion et réessayez.",
+  // A run shared live: what the contact sees. French without a gender for the runner.
+  'Opening the run…': 'Ouverture de la course…',
+  '{name} is about to start': '{name} est sur le point de partir',
+  'The run is about to start': 'La course est sur le point de commencer',
+  '{name} is running': '{name} est en train de courir',
+  'A runner is on a run': 'Une course est en cours',
+  '{name} has paused': '{name} fait une pause',
+  'The runner has paused': 'La course est en pause',
+  '{name} finished the run': '{name} a terminé la course',
+  'The run is finished': 'La course est terminée',
+  'No word from {name} for {n} minutes': 'Aucune nouvelle de {name} depuis {n} minutes',
+  'No word from the runner for {n} minutes': 'Aucune nouvelle de la course depuis {n} minutes',
+  'The map moves when the run begins.': 'La carte bougera quand la course commencera.',
+  'Updated just now': "Mis à jour à l'instant",
+  'Updated {n} seconds ago': 'Mis à jour il y a {n} secondes',
+  'Finished at {time}. This page closes two hours after the run.': 'Terminée à {time}. Cette page se ferme deux heures après la course.',
+  'The phone may have no signal. The line shows the way run so far.': "Le téléphone n'a peut-être pas de réseau. Le tracé montre le chemin parcouru jusqu'ici.",
+  'No connection. Trying again…': 'Pas de connexion. Nouvel essai…',
+  'km so far': "km jusqu'ici",
+  'mi so far': "mi jusqu'ici",
+  'km in all': 'km au total',
+  'mi in all': 'mi au total',
+  'km planned': 'km prévus',
+  'mi planned': 'mi prévus',
+  'Plan a run of your own': 'Préparez votre propre course',
+  'This run is no longer shared': "Cette course n'est plus partagée",
+  'A shared run is shown until two hours after it ends, or until the runner stops sharing.': "Une course partagée reste affichée jusqu'à deux heures après sa fin, ou jusqu'à ce que la personne qui court arrête le partage.",
+  'Open RunTheTown': 'Ouvrir RunTheTown',
+  'Tap again to head back now': 'Touchez à nouveau pour rentrer maintenant',
+  'Something wrong here? Report it': 'Un problème ici ? Signalez-le',
+  'Tap to change the demo speed': 'Touchez pour changer la vitesse de la démonstration',
+  'Waiting for your position…': 'En attente de votre position…',
+  'No way back was found from here. Keep following the route, or end the run.': "Aucun chemin de retour trouvé d'ici. Continuez à suivre l'itinéraire, ou terminez la course.",
+  'The route now leads back to the start by the shortest safe way.': "L'itinéraire ramène maintenant au départ par le chemin sûr le plus court.",
+  'New route from here. The way back now follows the way you ran out.': "Nouvel itinéraire à partir d'ici. Le retour suit maintenant le chemin que vous avez pris à l'aller.",
+  'New route from here: it joins your run a little further on.': "Nouvel itinéraire à partir d'ici : il rejoint votre course un peu plus loin.",
+  'Turned around: the route now leads back to the start the way you came.': "Demi-tour : l'itinéraire ramène maintenant au départ par le chemin de l'aller.",
+  'Directions keep coming with the screen locked or the phone in your pocket.': 'Les indications continuent, écran verrouillé ou téléphone dans la poche.',
+  'Screen stays on during the run. Keep this page open; directions stop if you lock the phone or switch apps.': "L'écran reste allumé pendant la course. Gardez cette page ouverte ; les indications s'arrêtent si vous verrouillez le téléphone ou changez d'application.",
+  'Keep the screen on and this page open, or directions stop. Turn off auto-lock for the run if you can.': "Gardez l'écran allumé et cette page ouverte, sinon les indications s'arrêtent. Désactivez le verrouillage automatique pendant la course si vous le pouvez.",
+  'This browser can’t speak, so directions are shown on screen only.': "Ce navigateur ne peut pas parler, les indications sont donc seulement affichées à l'écran.",
+  'Location access is needed for live directions. Allow it in your browser settings, or try the demo run.': "L'accès à la position est nécessaire pour les indications en direct. Autorisez-le dans les réglages de votre navigateur, ou essayez la course de démonstration.",
+  'Waiting for GPS… Go outside with a clear view of the sky.': 'En attente du GPS… Sortez à un endroit où le ciel est dégagé.',
+  'Run complete': 'Course terminée',
+  'Keep this run in your journal?': 'Garder cette course dans votre journal ?',
+  'Demo runs are not kept.': 'Les courses de démonstration ne sont pas conservées.',
+  'Save run': 'Enregistrer la course',
+  'Delete run': 'Supprimer la course',
+  'Done': 'Terminé',
+  'Share this run': 'Partager cette course',
+  'Saved to My runs.': 'Enregistrée dans Mes courses.',
+  'The run could not be saved.': "La course n'a pas pu être enregistrée.",
+  'Run saved to your journal.': 'Course enregistrée dans votre journal.',
+  'Run saved to your journal (no map picture this time).': 'Course enregistrée dans votre journal (sans image de la carte cette fois).',
+  'Could not save this run on the phone.': "Impossible d'enregistrer cette course sur le téléphone.",
+  'Saved to Apple Health too.': 'Enregistrée aussi dans Apple Santé.',
+  'Run discarded.': 'Course supprimée.',
+
+  // Report
+  'What went wrong with this route?': "Qu'est-ce qui n'allait pas sur cet itinéraire ?",
+  'What went wrong with “{a}”?': "Qu'est-ce qui n'allait pas sur « {a} » ?",
+  'What is wrong here? Your position is included.': "Qu'est-ce qui ne va pas ici ? Votre position est jointe.",
+  'Closed or private': 'Fermé ou privé',
+  'Road with no sidewalk': 'Route sans trottoir',
+  'Felt unsafe': "Sentiment d'insécurité",
+  'Wrong directions': 'Indications erronées',
+  'Not the scenery promised': 'Pas le paysage annoncé',
+  'Something else': 'Autre chose',
+  'Where exactly, and what did you see? (optional)': "Où exactement, et qu'avez-vous vu ? (facultatif)",
+  'Opens your e-mail app with the report filled in. The route and your position go with it, nothing else.': "Ouvre votre application de messagerie avec le signalement déjà rempli. L'itinéraire et votre position y sont joints, rien d'autre.",
+  'Send report': 'Envoyer le signalement',
+  'Thanks. Your e-mail app opens with the report; just send it.': "Merci. Votre application de messagerie s'ouvre avec le signalement ; il ne reste qu'à l'envoyer.",
+
+  // Spoken directions (navigation.js builds these in English; they are translated piece by piece).
+  // They are written to be heard: short, and with no brackets or quotation marks.
+  'In {d}, turn left': 'Dans {d}, tournez à gauche',
+  'In {d}, turn right': 'Dans {d}, tournez à droite',
+  'Turn left': 'Tournez à gauche',
+  'Turn right': 'Tournez à droite',
+  'In {d}, bear left': 'Dans {d}, tournez légèrement à gauche',
+  'In {d}, bear right': 'Dans {d}, tournez légèrement à droite',
+  'Bear left': 'Tournez légèrement à gauche',
+  'Bear right': 'Tournez légèrement à droite',
+  'In {d}, make a sharp left': 'Dans {d}, tournez franchement à gauche',
+  'In {d}, make a sharp right': 'Dans {d}, tournez franchement à droite',
+  'Make a sharp left': 'Tournez franchement à gauche',
+  'Make a sharp right': 'Tournez franchement à droite',
+  'Sharp left': 'Franchement à gauche',
+  'Sharp right': 'Franchement à droite',
+  'In {d}, turn around': 'Dans {d}, faites demi-tour',
+  'Turn around and head back the same way': 'Faites demi-tour et revenez par le même chemin',
+  "In {d}, you'll be back at the start": 'Dans {d}, vous serez de retour au départ',
+  'You have arrived back at the start': 'Vous êtes de retour au départ',
+  "In {d}, you'll reach your destination": 'Dans {d}, vous arriverez à destination',
+  'You have arrived at your destination': 'Vous êtes arrivé à destination',
+  ' onto ': ' sur ',
+  ' on ': ' sur ',
+  'Lap {n} of {m}.': 'Tour {n} sur {m}.',
+  'Lap {n} of {m}': 'Tour {n} sur {m}',
+  'In {d}, onto the track': 'Dans {d}, entrez sur la piste',
+  'Onto the track': 'Entrez sur la piste',
+  'In {d}, into {a}': 'Dans {d}, entrez dans {a}',
+  'Into {a}': 'Entrez dans {a}',
+  'Head north': 'Partez vers le nord', 'Head south': 'Partez vers le sud', 'Head east': "Partez vers l'est", 'Head west': "Partez vers l'ouest",
+  'Head northeast': 'Partez vers le nord-est', 'Head northwest': 'Partez vers le nord-ouest', 'Head southeast': 'Partez vers le sud-est', 'Head southwest': 'Partez vers le sud-ouest',
+  'Head out': "C'est parti",
+  'Follow the new route': 'Suivez le nouvel itinéraire',
+  'Starting your {a} kilometer run.': 'Début de votre course de {a} kilomètres.',
+  'Starting your {a} mile run.': 'Début de votre course de {a} miles.',
+  'Run paused.': 'Course en pause.',
+  'Resuming.': 'Reprise de la course.',
+  'Back on route.': "De retour sur l'itinéraire.",
+  "Turned around? Following the route back from here. {d} to go.": "Demi-tour ? L'itinéraire vous ramène à partir d'ici. Encore {d}.",
+  "Head to the start of the route. It's {d} ahead of you.": "Rejoignez le départ de l'itinéraire. Il est à {d} devant vous.",
+  "Head to the start of the route. It's {d} behind you.": "Rejoignez le départ de l'itinéraire. Il est à {d} derrière vous.",
+  "Head to the start of the route. It's {d} to your right.": "Rejoignez le départ de l'itinéraire. Il est à {d} sur votre droite.",
+  "Head to the start of the route. It's {d} to your left.": "Rejoignez le départ de l'itinéraire. Il est à {d} sur votre gauche.",
+  "Head to the start of the route. It's {d} to the {a}.": "Rejoignez le départ de l'itinéraire. Il est à {d}, direction {a}.",
+  "You're off the route. It's {d} ahead of you.": "Vous êtes hors de l'itinéraire. Il est à {d} devant vous.",
+  "You're off the route. It's {d} behind you.": "Vous êtes hors de l'itinéraire. Il est à {d} derrière vous.",
+  "You're off the route. It's {d} to your right.": "Vous êtes hors de l'itinéraire. Il est à {d} sur votre droite.",
+  "You're off the route. It's {d} to your left.": "Vous êtes hors de l'itinéraire. Il est à {d} sur votre gauche.",
+  "You're off the route. It's {d} to the {a}.": "Vous êtes hors de l'itinéraire. Il est à {d}, direction {a}.",
+  'On your left: ': 'À votre gauche : ',
+  'On your right: ': 'À votre droite : ',
+  'Just ahead: ': 'Juste devant vous : ',
+  // The kind of a sight is said without an article ("…, musée."): the same word labels the
+  // sight on the map, and French would need "un" or "une" by the word.
+  ', a {a}.': ', {a}.',
+  'museum': 'musée', 'castle': 'château', 'palace': 'palais', 'fort': 'fort', 'city gate': 'porte de ville', 'monument': 'monument',
+  'historic site': 'site historique', 'cathedral': 'cathédrale', 'ruins': 'ruines', 'attraction': 'attraction', 'lighthouse': 'phare',
+  'viewpoint': 'point de vue', 'theatre': 'théâtre', 'memorial': 'mémorial', 'aquarium': 'aquarium', 'zoo': 'zoo',
+  'clock tower': "tour de l'horloge", 'town hall': 'hôtel de ville', 'artwork': "œuvre d'art",
+  '{n} kilometer.': '{n} kilomètre.',
+  '{n} kilometers.': '{n} kilomètres.',
+  '{n} mile.': '{n} mile.',
+  '{n} miles.': '{n} miles.',
+  '{a}. Last kilometer {p}.': '{a}. Dernier kilomètre à {p}.',
+  '{a}. Last mile {p}.': '{a}. Dernier mile à {p}.',
+  '{m} minutes {s} seconds per kilometer': '{m} minutes {s} au kilomètre',
+  '{m} minutes per kilometer': '{m} minutes au kilomètre',
+  '{m} minutes {s} seconds per mile': '{m} minutes {s} au mile',
+  '{m} minutes per mile': '{m} minutes au mile',
+  "Route complete, you're back at the start. Keep going if you like; press End run when you're done.": 'Itinéraire terminé, vous êtes de retour au départ. Continuez si vous voulez ; appuyez sur Terminer la course quand vous avez fini.',
+  "Route complete, you're at your destination. Keep going if you like; press End run when you're done.": 'Itinéraire terminé, vous êtes à destination. Continuez si vous voulez ; appuyez sur Terminer la course quand vous avez fini.',
+  'Run finished. {a} in {n} minute.': 'Course terminée. {a} en {n} minute.',
+  'Run finished. {a} in {n} minutes.': 'Course terminée. {a} en {n} minutes.',
+  'Run finished. {a} in {n} minute. Average pace {p}.': 'Course terminée. {a} en {n} minute. Allure moyenne : {p}.',
+  'Run finished. {a} in {n} minutes. Average pace {p}.': 'Course terminée. {a} en {n} minutes. Allure moyenne : {p}.',
+  '{n} kilometers': '{n} kilomètres',
+  '{n} kilometer': '{n} kilomètre',
+  '{n} mile': '{n} mile',
+  '{n} meters': '{n} mètres',
+  '{n} miles': '{n} miles',
+  'one mile': 'un mile',
+  'three quarters of a mile': 'trois quarts de mile',
+  'half a mile': 'un demi-mile',
+  'a quarter mile': 'un quart de mile',
+  '{n} feet': '{n} pieds',
+  // The compass word comes into {a} as the table gives it ("nord", "est"), so the sentence
+  // says "direction {a}": "vers le {a}" would be wrong before "est" and "ouest".
+  'Taking you back to the start: {d} to go.': 'Retour au départ : encore {d}.',
+  'Taking you back to the start: {d} to go. Head {a}.': 'Retour au départ : encore {d}. Direction {a}.',
+  'Taking you back to the start: {d} to go. Head {a} on {b}.': 'Retour au départ : encore {d}. Direction {a}, sur {b}.',
+  'Turned around? Heading back the way you came. {d} to the start.': "Demi-tour ? Retour par le chemin de l'aller. {d} jusqu'au départ.",
+};
+
+// The names below are built as in i18n.js, in the same order, so that this table has every
+// key of HE_TEXT. They stand inside a block: the bundle puts every module in one scope, and
+// the lists must not meet those of i18n.js there.
+{
+  // A loop named for a place keeps its theme and adds the place: "Seaside loop to {a}",
+  // "Loop through {a}", "Hilly park loop along the {a}". One entry per theme and joining
+  // word, built from the themes' own French.
+  const loopThemes = ['Loop', 'Hilly loop', 'City loop', 'Seaside loop', 'Waterfront loop', 'Park loop', 'Promenade loop', 'Quiet streets loop', 'Country loop', 'Sightseeing loop',
+    'Hilly city loop', 'Hilly seaside loop', 'Hilly waterfront loop', 'Hilly park loop', 'Hilly promenade loop', 'Hilly quiet streets loop', 'Hilly country loop'];
+  const backThemes = ['Out & back', 'Out & back along the sea', 'Out & back along the water', 'Out & back through the green', 'Sightseeing out & back'];
+  const loopJoins = { 'to': "jusqu'à", 'past': 'via', 'through': 'à travers', 'along the': 'le long de', 'along': 'le long de', 'around': 'autour de' };
+  const headings = ['north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest',
+    'north-northeast', 'east-northeast', 'east-southeast', 'south-southeast', 'south-southwest', 'west-southwest', 'west-northwest', 'north-northwest'];
+  for (const theme of loopThemes) {
+    for (const [en, fr] of Object.entries(loopJoins)) FR_TEXT[`${theme} ${en} {a}`] = `${FR_TEXT[theme]} ${fr} {a}`;
+  }
+  // The compass names, each written out whole: "vers le nord", but "vers l'est" and
+  // "vers l'ouest-sud-ouest".
+  const towards = (d) => (/^[eo]/.test(FR_TEXT[d]) ? `vers l'${FR_TEXT[d]}` : `vers le ${FR_TEXT[d]}`);
+  for (const theme of [...loopThemes, ...backThemes]) {
+    for (const d of headings) FR_TEXT[`${theme} to the ${d}`] = `${FR_TEXT[theme]} ${towards(d)}`;
+  }
+  // Two routes of one search that would carry the same name: the later one says where it
+  // heads, in brackets ("Boucle le long de Spree (nord)"), or that it is another way.
+  for (const d of headings) FR_TEXT[`{a} (${d})`] = `{a} (${FR_TEXT[d]})`;
+  FR_TEXT['{a} (alt)'] = '{a} (variante)';
+
+  // Several out-and-backs on one promenade. Two different ones are named for both far ends:
+  // "Along the sea to {a} and to {b} and back", each end with "to" or "past", one entry
+  // for every way such a name begins.
+  const doubleLeads = [['Along the sea', 'Le long de la mer'], ['Along the water', "Au bord de l'eau"], ['Through the green', 'Dans la verdure'],
+    ['Along the {a}', 'Le long de {a}'], ['Along {a}', 'Le long de {a}'], ['Through {a}', 'À travers {a}']];
+  const doubleVerbs = { to: "jusqu'à", past: 'via' };
+  for (const [v, vFr] of Object.entries(doubleVerbs)) {
+    for (const [w, wFr] of Object.entries(doubleVerbs)) {
+      for (const [lead, leadFr] of doubleLeads) {
+        const [x, y] = lead.includes('{a}') ? ['{b}', '{c}'] : ['{a}', '{b}'];
+        FR_TEXT[`${lead} ${v} ${x} and ${w} ${y} and back`] = `${leadFr} ${vFr} ${x} et ${wFr} ${y} et retour`;
+      }
+      FR_TEXT[`Out & back ${v} {a} and ${w} {b}`] = `Aller-retour ${vFr} {a} et ${wFr} {b}`;
+    }
+  }
+  // The end of such a name closes the whole of it: both ways (two out-and-backs the map
+  // names no place for), twice, three times (one run again).
+  FR_TEXT['{a}, both ways'] = '{a}, dans les deux sens';
+  FR_TEXT['{a}, twice'] = '{a}, deux fois';
+  FR_TEXT['{a}, {n} times'] = '{a}, {n} fois';
+}
+
+// ---- i18n-de.js ----
+// The interface in German: the German table. It has the same keys as HE_TEXT in i18n.js,
+// in the same order, and each key is the English text the code writes. A key missing here
+// shows in English. Translated by Claude on Dec 6, 2026 and not yet read by a native speaker.
+//
+// The runner is addressed as "du"; the page for hotels addresses the hotel as "Sie".
+// German words change with their place in the sentence, and a piece put into a template
+// cannot know where it lands. So the pieces below that only ever land in one place are
+// written in the form that place needs, and the comment above each group says so: the
+// spoken distances ("300 Metern", "einer halben Meile") and the grounds of a route card
+// ("Parkwegen") are in the dative. A new English text that takes one of these pieces
+// needs a German sentence that keeps it in the dative too.
+
+// ---- The table: English → German. Templates use {a}, {b}, {d}… as placeholders for any text,
+// and {n}, {m}, {s} for numbers only. A template is matched without the spaces around it. ----
+const DE_TEXT = {
+  // Menu and cover
+  'Set up your profile': 'Profil einrichten',
+  'name, photo': 'Name, Foto',
+  'My runs': 'Meine Läufe',
+  'Free-flow run': 'Freier Lauf',
+  'Explorer tour': 'Entdeckertour',
+  'Install on your phone': 'Auf dem Handy installieren',
+  'Settings': 'Einstellungen',
+  'Terms & policy': 'Bedingungen & Datenschutz',
+  'Map data © OpenStreetMap': 'Kartendaten © OpenStreetMap',
+  'Version': 'Version',
+  'Explore every corner.': 'Entdecke jede Ecke.',
+  'Run the town.': 'Erlauf dir die Stadt.',
+  'Set your distance, we’ll map the perfect run through parks, waterfronts, and hidden gems.': 'Wähle deine Distanz, wir planen den perfekten Lauf durch Parks, am Wasser entlang und zu Geheimtipps.',
+  'Custom routes on pedestrian-friendly paths, parks, and natural urban routes with turn-by-turn voice guidance': 'Individuelle Routen auf fußgängerfreundlichen Wegen, durch Parks und das Grün der Stadt, mit Sprachansagen für jede Abbiegung',
+  'A scenic journey through iconic landmarks, historical spots, and viewpoint, each called out by voice as you pass': 'Eine Tour zu Wahrzeichen, historischen Orten und Aussichtspunkten, jeweils angesagt, wenn du vorbeiläufst',
+  'Start Run': 'Lauf starten',
+  'Plan Tour': 'Tour planen',
+  'No sign-up required': 'Ohne Registrierung',
+  'Any city worldwide': 'Jede Stadt weltweit',
+  'Free voice guidance': 'Kostenlose Sprachansagen',
+  '· Map data © OpenStreetMap contributors': '· Kartendaten © OpenStreetMap-Mitwirkende',
+  'Main menu': 'Hauptmenü',
+  'RunTheTown home': 'RunTheTown Startseite',
+  'Menu': 'Menü',
+  'Back': 'Zurück',
+
+  // Terms
+  'What RunTheTown does with your data and what you agree to by using it. The full privacy policy and support page:': 'Was RunTheTown mit deinen Daten macht und womit du dich durch die Nutzung einverstanden erklärst. Die vollständige Datenschutzerklärung und die Support-Seite:',
+  'privacy policy': 'Datenschutzerklärung',
+  'support': 'Support',
+  'Run at your own risk': 'Laufen auf eigene Gefahr',
+  'Routes are drawn automatically from OpenStreetMap data, which can be wrong or out of date. A path may be closed, unlit, unsafe or private, and a track or stadium may not be open to the public. Check the route makes sense before you set off, obey traffic rules and signals, and use your own judgement at all times. Voice guidance is a convenience, not a substitute for looking where you are going. You use RunTheTown entirely at your own risk; it comes with no warranty of any kind.': 'Die Routen werden automatisch aus OpenStreetMap-Daten erstellt, die falsch oder veraltet sein können. Ein Weg kann gesperrt, unbeleuchtet, unsicher oder privat sein, und eine Laufbahn oder ein Stadion ist vielleicht nicht öffentlich zugänglich. Prüfe vor dem Start, ob die Route sinnvoll ist, halte dich an Verkehrsregeln und Ampeln und verlass dich jederzeit auf dein eigenes Urteil. Die Sprachansagen sind eine Hilfe und kein Ersatz dafür, selbst auf den Weg zu achten. Du nutzt RunTheTown ganz auf eigene Gefahr; es gibt keinerlei Gewährleistung.',
+  'Your location': 'Dein Standort',
+  "Your position is used on your device to set the start point, to follow you along the route and to find running spots around you. While you run it is not sent to us. As a guest, nothing about where you run is stored by us; if you have signed in, the runs you save, with their GPS tracks, are kept in your account (see below). To fetch map data and look up places, the app sends the area you are looking at, and what you type in the search box, to the services below. Search, place lookups and the request for traffic lights go through RunTheTown's own relay, a small server on Cloudflare that passes them on to the public services and keeps no record of who asked. When the relay does not answer, a search goes straight to the search service.": 'Dein Standort wird auf deinem Gerät verwendet, um den Startpunkt festzulegen, dir entlang der Route zu folgen und Laufspots in deiner Nähe zu finden. Während du läufst, wird er nicht an uns gesendet. Bist du Gast, speichern wir nichts darüber, wo du läufst; bist du angemeldet, werden die Läufe, die du speicherst, mit ihren GPS-Tracks in deinem Konto aufbewahrt (siehe unten). Um Kartendaten zu laden und Orte nachzuschlagen, sendet die App den Kartenausschnitt, den du ansiehst, und das, was du ins Suchfeld tippst, an die unten genannten Dienste. Die Suche, das Nachschlagen von Orten und die Abfrage der Ampeln laufen über das eigene Relay von RunTheTown, einen kleinen Server bei Cloudflare, der sie an die öffentlichen Dienste weiterreicht und nicht festhält, wer gefragt hat. Antwortet das Relay nicht, geht eine Suche direkt an den Suchdienst.',
+  'Your profile and your runs': 'Dein Profil und deine Läufe',
+  'If you sign in': 'Wenn du dich anmeldest',
+  'You can sign in with Apple, with Google, or with a code sent to your e-mail address; there is no password. Your account then keeps, on RunTheTown\'s own server at Cloudflare: your e-mail address, the name and photo of your profile, and the runs in your journal (distance, time, the route and the GPS track, without the map picture). It is kept so that your runs are backed up and appear on your other devices, and for nothing else: it is not shared, not sold and not used for advertising. When you sign in with Apple or Google we receive from them your e-mail address, your name and their identifier for you, and never your password. Settings and routes downloaded for later stay on the device. "Delete my account" on the profile page removes the account and everything in it from the server at once. Signing out leaves the account as it is and leaves your runs on the device.': 'Du kannst dich mit Apple, mit Google oder mit einem Code anmelden, der an deine E-Mail-Adresse geschickt wird; ein Passwort gibt es nicht. Dein Konto speichert dann auf dem eigenen Server von RunTheTown bei Cloudflare: deine E-Mail-Adresse, den Namen und das Foto deines Profils und die Läufe in deinem Lauftagebuch (Distanz, Zeit, die Route und den GPS-Track, ohne das Kartenbild). Das wird gespeichert, damit deine Läufe gesichert sind und auf deinen anderen Geräten erscheinen, und für nichts sonst: Es wird nicht weitergegeben, nicht verkauft und nicht für Werbung genutzt. Wenn du dich mit Apple oder Google anmeldest, erhalten wir von ihnen deine E-Mail-Adresse, deinen Namen und ihre Kennung für dich, aber nie dein Passwort. Einstellungen und Routen, die du für später heruntergeladen hast, bleiben auf dem Gerät. „Mein Konto löschen“ auf der Profilseite entfernt das Konto und alles darin sofort vom Server. Beim Abmelden bleibt das Konto, wie es ist, und deine Läufe bleiben auf dem Gerät.',
+  'Apple and Google confirm who you are when you sign in with them, and Resend delivers the sign-in code when you sign in by e-mail. They are used only if you sign in.': 'Apple und Google bestätigen, wer du bist, wenn du dich über sie anmeldest, und Resend stellt den Anmeldecode zu, wenn du dich per E-Mail anmeldest. Sie werden nur genutzt, wenn du dich anmeldest.',
+  'Signing in is optional, and the app works fully without it. As a guest, your name and photo, and every run in your journal (distance, time, the route, the GPS track and a picture of it) are stored only on this device, and none of it is sent to us. In the iPhone app a run you keep is also saved to Apple Health when you allow it, and shown on your Apple Watch when you use one. Delete a run from its page, export them all as a file, or delete the app to remove everything. Downloaded map pieces, elevation data and place details are cached for up to 14 days so a city loads faster the next time.': 'Die Anmeldung ist freiwillig, und die App funktioniert auch ohne sie vollständig. Bist du Gast, werden dein Name und dein Foto sowie jeder Lauf in deinem Lauftagebuch (Distanz, Zeit, die Route, der GPS-Track und ein Bild davon) nur auf diesem Gerät gespeichert, und nichts davon wird an uns gesendet. In der iPhone-App wird ein Lauf, den du behältst, auch in Apple Health gesichert, wenn du es erlaubst, und auf deiner Apple Watch angezeigt, wenn du eine nutzt. Lösche einen Lauf auf seiner Seite, exportiere alle als Datei oder lösche die App, um alles zu entfernen. Heruntergeladene Kartenteile, Höhendaten und Ortsdetails werden bis zu 14 Tage zwischengespeichert, damit eine Stadt beim nächsten Mal schneller lädt.',
+  'No tracking': 'Kein Tracking',
+  'No analytics, no advertising and no tracking of any kind. "Report a problem" opens your own e-mail app with a message to us; it is only sent if you press send.': 'Keine Analyse, keine Werbung und kein Tracking irgendeiner Art. „Problem melden“ öffnet deine eigene E-Mail-App mit einer Nachricht an uns; sie wird nur gesendet, wenn du auf Senden tippst.',
+  'Services used': 'Genutzte Dienste',
+  'for the map and for the street and park data.': 'für die Karte und für die Straßen- und Parkdaten.',
+  'and': 'und',
+  "runs RunTheTown's relay, which stands between the app and Photon, Nominatim and Overpass. It keeps their answers for up to 30 days so the same question is not asked twice, and not who asked. Like any web server it handles your internet address to send the answer back.": 'betreibt das Relay von RunTheTown, das zwischen der App und Photon, Nominatim und Overpass steht. Es bewahrt deren Antworten bis zu 30 Tage auf, damit dieselbe Frage nicht zweimal gestellt wird, aber nicht, wer gefragt hat. Wie jeder Webserver verarbeitet es deine Internetadresse, um die Antwort zurückzuschicken.',
+  '(ESA WorldCover) for land cover,': '(ESA WorldCover) für die Bodenbedeckung,',
+  'for elevation.': 'für die Höhendaten.',
+  'for traffic lights and crossings, and after dark for the ways without street lights (best effort).': 'für Ampeln und Übergänge und nach Einbruch der Dunkelheit für die Wege ohne Straßenbeleuchtung (soweit verfügbar).',
+  'for address search and for finding tracks, stadiums and parks.': 'für die Adresssuche und zum Finden von Laufbahnen, Stadien und Parks.',
+  'for address search when Photon does not answer. It receives what you typed and your position to the nearest kilometre, through the relay.': 'für die Adresssuche, wenn Photon nicht antwortet. Es erhält über das Relay das, was du getippt hast, und deinen Standort auf einen Kilometer genau.',
+  '(geonames.org, CC BY 4.0) for the list of cities and towns that search finds without a connection. The list is kept inside the app and nothing is sent to GeoNames.': '(geonames.org, CC BY 4.0) für die Liste der Städte und Orte, die die Suche auch ohne Verbindung findet. Die Liste steckt in der App, und an GeoNames wird nichts gesendet.',
+  "for a place's website and article, and for the stories on an Explorer tour.": 'für die Website und den Artikel eines Ortes und für die Geschichten auf einer Entdeckertour.',
+  'Each of these has its own terms and privacy policy. Map data ©': 'Jeder dieser Dienste hat eigene Bedingungen und eine eigene Datenschutzerklärung. Kartendaten ©',
+  'OpenStreetMap contributors': 'OpenStreetMap-Mitwirkende',
+  ', available under the Open Database License.': ', verfügbar unter der Open Database License.',
+  'Fair use': 'Faire Nutzung',
+  'Most of these are free public services with usage limits. Please use the app as a runner would, not for bulk downloads or automated queries.': 'Die meisten davon sind kostenlose öffentliche Dienste mit Nutzungsgrenzen. Bitte nutze die App so, wie man sie zum Laufen braucht, nicht für Massendownloads oder automatisierte Abfragen.',
+  'Changes': 'Änderungen',
+  'This page may change as the app grows. Continued use after a change means you accept the new version.': 'Diese Seite kann sich ändern, wenn die App wächst. Nutzt du die App nach einer Änderung weiter, akzeptierst du die neue Fassung.',
+
+  // Install page
+  'You are running the installed app. Nothing more to do.': 'Du nutzt bereits die installierte App. Mehr ist nicht zu tun.',
+  'RunTheTown installs straight from the browser, with no app store: it gets its own icon on your home screen, opens full screen, keeps the map pieces you downloaded, and voice guidance and GPS work as in any app.': 'RunTheTown lässt sich direkt aus dem Browser installieren, ohne App Store: Die App bekommt ein eigenes Symbol auf deinem Home-Bildschirm, öffnet sich im Vollbild und behält die heruntergeladenen Kartenteile, und Sprachansagen und GPS funktionieren wie in jeder App.',
+  'iPhone and iPad (Safari)': 'iPhone und iPad (Safari)',
+  'Open this page in': 'Öffne diese Seite in',
+  '(other browsers on iPhone cannot install apps).': '(andere Browser auf dem iPhone können keine Apps installieren).',
+  // The steps are written around a bold name and a small picture, word by word in the English
+  // order: "Tippe auf [Teilen] – das Symbol [picture] unten am Bildschirm."
+  'Tap the': 'Tippe auf',
+  'Share': 'Teilen',
+  'button': '– das Symbol',
+  'at the bottom of the screen.': 'unten am Bildschirm.',
+  'Scroll down and tap': 'Scrolle nach unten und tippe auf',
+  'Add to Home Screen': 'Zum Home-Bildschirm',
+  ', then': ', dann',
+  '), then': '), dann',
+  'Map': 'Karte',
+  'Add': 'Hinzufügen',
+  'Keep the screen on while you run: an installed web app on iPhone stops receiving GPS when the phone is locked. The app asks the phone to keep the screen awake during a run.': 'Lass den Bildschirm beim Laufen an: Eine installierte Web-App auf dem iPhone bekommt kein GPS mehr, sobald das Handy gesperrt ist. Die App bittet das Handy, den Bildschirm während eines Laufs wach zu halten.',
+  'Android (Chrome)': 'Android (Chrome)',
+  'Install RunTheTown': 'RunTheTown installieren',
+  'menu at the top right of Chrome.': 'oben rechts in Chrome, um das Menü zu öffnen.',
+  'Tap': 'Tippe auf',
+  'Add to Home screen': 'Zum Startbildschirm hinzufügen',
+  '(or': '(oder',
+  'Install app': 'App installieren',
+  'Install': 'Installieren',
+  'On a computer': 'Am Computer',
+  'Chrome and Edge show an install icon at the right end of the address bar; the app then opens in its own window.': 'Chrome und Edge zeigen rechts in der Adressleiste ein Installationssymbol; die App öffnet sich dann in einem eigenen Fenster.',
+
+  // Profile and journal
+  'Your profile': 'Dein Profil',
+  'Welcome to RunTheTown': 'Willkommen bei RunTheTown',
+  'Tell RunTheTown who you are. Everything stays on this phone: your runs are logged in your own journal, nothing is sent anywhere.': 'Sag RunTheTown, wer du bist. Alles bleibt auf diesem Handy: Deine Läufe stehen in deinem eigenen Lauftagebuch, nichts wird irgendwohin gesendet.',
+  'Photo': 'Foto',
+  'Tap to pick one from your photos (optional)': 'Tippe, um eins aus deinen Fotos zu wählen (optional)',
+  'Name': 'Name',
+  'Your name': 'Dein Name',
+  'Your photo': 'Dein Foto',
+  'Pick a photo': 'Foto wählen',
+  'Save': 'Speichern',
+  'Start running': 'Loslaufen',
+  'Skip for now': 'Vorerst überspringen',
+  // The account (optional sign-in). "Sign up" is "Registrieren", "Log in" is "Anmelden".
+  'Sign up': 'Registrieren',
+  'Log in': 'Anmelden',
+  'Log out': 'Abmelden',
+  'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.': 'Erstelle ein Konto, damit deine Läufe sicher sind: Sie werden gesichert und kommen mit auf ein neues Handy und auf die Website.',
+  'Welcome back. Log in the same way you signed up, and your runs appear on this device.': 'Willkommen zurück. Melde dich auf demselben Weg an, auf dem du dich registriert hast, und deine Läufe erscheinen auf diesem Gerät.',
+  'Sign up with Apple': 'Mit Apple registrieren',
+  'Sign up with Google': 'Mit Google registrieren',
+  'Sign up with e-mail': 'Mit E-Mail registrieren',
+  'Log in with e-mail': 'Mit E-Mail anmelden',
+  'Choose another way': 'Anderen Weg wählen',
+  'As a guest everything stays on this phone, and you can sign up or log in later from your profile. No password is ever asked for.': 'Als Gast bleibt alles auf diesem Handy, und du kannst dich später im Profil registrieren oder anmelden. Nach einem Passwort wird nie gefragt.',
+  'Logging you in…': 'Du wirst angemeldet…',
+  'Account created. Your runs are backed up to your account.': 'Konto erstellt. Deine Läufe werden in deinem Konto gesichert.',
+  'Logged in. Your runs are backed up to your account.': 'Angemeldet. Deine Läufe werden in deinem Konto gesichert.',
+  'There was no account for this address yet, so a new one was created.': 'Für diese Adresse gab es noch kein Konto, deshalb wurde ein neues erstellt.',
+  'You already have an account, so you are logged in to it.': 'Du hast schon ein Konto, deshalb bist du jetzt dort angemeldet.',
+  'Could not log in with {a}. Please try again.': 'Die Anmeldung mit {a} hat nicht geklappt. Bitte versuche es noch einmal.',
+  'Logged in as {a}': 'Angemeldet als {a}',
+  'Logged in': 'Angemeldet',
+  'Not logged in': 'Nicht angemeldet',
+  'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'Deine Läufe sind nur auf diesem Handy. Registriere dich, um sie zu sichern, auf deinen anderen Geräten zu sehen und einen Lauf live zu teilen, oder melde dich an, wenn du schon ein Konto hast.',
+  'Logged out. Your runs stay on this phone.': 'Abgemeldet. Deine Läufe bleiben auf diesem Handy.',
+  'Sign in with Apple': 'Mit Apple anmelden',
+  'Sign in with Google': 'Mit Google anmelden',
+  'E-mail': 'E-Mail',
+  'Send me a code': 'Code senden',
+  'Code': 'Code',
+  'Send a new code': 'Neuen Code senden',
+  'Use another address': 'Andere Adresse',
+  'Continue as a guest': 'Als Gast weiter',
+  'Delete my account': 'Mein Konto löschen',
+  'We sent a 6-digit code to {a}. Type it here; it works for 10 minutes.': 'Wir haben einen 6-stelligen Code an {a} geschickt. Gib ihn hier ein; er gilt 10 Minuten.',
+  'A new code is on its way.': 'Ein neuer Code ist unterwegs.',
+  'Please type your e-mail address.': 'Bitte gib deine E-Mail-Adresse ein.',
+  'Please type the 6 digits of the code.': 'Bitte gib die 6 Ziffern des Codes ein.',
+  'Your profile and your runs are saved to your account, and stay on this phone too.': 'Dein Profil und deine Läufe sind in deinem Konto gespeichert und bleiben auch auf diesem Handy.',
+  'Tell RunTheTown who you are. Your name, your photo and your runs are saved to your account.': 'Sag RunTheTown, wer du bist. Dein Name, dein Foto und deine Läufe werden in deinem Konto gespeichert.',
+  'Tap again to delete your account': 'Zum Löschen des Kontos erneut tippen',
+  'This deletes your account and the runs saved in it from our server. The runs on this phone stay.': 'Damit werden dein Konto und die darin gespeicherten Läufe von unserem Server gelöscht. Die Läufe auf diesem Handy bleiben.',
+  'Your account was deleted. The runs on this phone are still here.': 'Dein Konto wurde gelöscht. Die Läufe auf diesem Handy sind noch da.',
+  'No connection. Try again when you are online.': 'Keine Verbindung. Versuche es noch einmal, wenn du online bist.',
+  'That does not look like an e-mail address.': 'Das sieht nicht nach einer E-Mail-Adresse aus.',
+  'Too many tries. Try again in a minute.': 'Zu viele Versuche. Versuche es in einer Minute noch einmal.',
+  'Too many tries. Try again in {n} minutes.': 'Zu viele Versuche. Versuche es in {n} Minuten noch einmal.',
+  'That code is not right. One try left.': 'Der Code stimmt nicht. Noch ein Versuch.',
+  'That code is not right. {n} tries left.': 'Der Code stimmt nicht. Noch {n} Versuche.',
+  'This code no longer works. Ask for a new one.': 'Dieser Code gilt nicht mehr. Fordere einen neuen an.',
+  'The code could not be sent. Try again in a minute.': 'Der Code konnte nicht gesendet werden. Versuche es in einer Minute noch einmal.',
+  'This way of signing in is not available right now.': 'Diese Art der Anmeldung ist gerade nicht verfügbar.',
+  'Something went wrong. Please try again.': 'Etwas ist schiefgegangen. Bitte versuche es noch einmal.',
+  'Please type your name.': 'Bitte gib deinen Namen ein.',
+  'Welcome, {a}. Your runs will be saved to your journal.': 'Willkommen, {a}. Deine Läufe werden in deinem Lauftagebuch gespeichert.',
+  'runs': 'Läufe',
+  'time': 'Zeit',
+  'No runs yet': 'Noch keine Läufe',
+  'Every run you finish, or stop after 500 m, is kept here with the route you ran.': 'Jeder Lauf, den du beendest oder nach mehr als 500 m abbrichst, wird hier mit der gelaufenen Route festgehalten.',
+  'Plan a run': 'Lauf planen',
+  'in {n} run · {d}': 'in {n} Lauf · {d}',
+  'in {n} runs · {d}': 'in {n} Läufen · {d}',
+  'Town run': 'Erlaufene Stadt',
+  '{n} towns run': '{n} erlaufene Städte',
+  'Tap to start now': 'Tippen, um jetzt zu starten',
+  'Starting the run. Tap to start now': 'Der Lauf beginnt. Tippen, um jetzt zu starten',
+  'Finding your routes…': 'Routen werden gesucht…',
+  '{n} run · {d}': '{n} Lauf · {d}',
+  '{n} runs · {d}': '{n} Läufe · {d}',
+  'Export': 'Exportieren',
+  'Run': 'Lauf',
+  'Tap to explore the route': 'Tippen, um die Route anzusehen',
+  'See the route on the map': 'Route auf der Karte ansehen',
+  'Run this route again': 'Diese Route noch einmal laufen',
+  'Export GPX': 'GPX exportieren',
+  'Delete this run': 'Diesen Lauf löschen',
+  'Tap again to delete': 'Zum Löschen erneut tippen',
+  'Route': 'Route',
+  'stopped early': 'vorzeitig beendet',
+  'From {a}': 'Start: {a}',
+  'One way to {a}': 'Einfache Strecke bis {a}',
+  'the finish': 'Ziel',
+  'Planned {d}, completed': 'Geplant: {d}, vollständig gelaufen',
+  'Planned {d}, stopped early': 'Geplant: {d}, vorzeitig beendet',
+  '{n}% of the run on the planned line; the picture shows where you actually went': '{n} % des Laufs auf der geplanten Linie; das Bild zeigt, wo du wirklich gelaufen bist',
+  'Laps at {a}': 'Bahnrunden: {a}',
+  'Loop in {a}': 'Runde: {a}',
+  'Rerouted or turned around on the way': 'Unterwegs umgeleitet oder umgekehrt',
+  'Country run (unpaved lanes and tracks)': 'Lauf über Land (unbefestigte Wege und Feldwege)',
+  'This run has no start point saved.': 'Für diesen Lauf ist kein Startpunkt gespeichert.',
+  'Saved start': 'Gespeicherter Start',
+  'Saved finish': 'Gespeichertes Ziel',
+  'Pick {a} in the list to plan the laps again.': 'Wähle {a} in der Liste, um die Runden noch einmal zu planen.',
+  'Could not export the journal.': 'Das Lauftagebuch konnte nicht exportiert werden.',
+  'Could not export this run.': 'Dieser Lauf konnte nicht exportiert werden.',
+  'Could not share this run.': 'Dieser Lauf konnte nicht geteilt werden.',
+  '· orange: where you ran': '· Orange: wo du gelaufen bist',
+  '· grey: the planned route (no GPS track)': '· Grau: die geplante Route (kein GPS-Track)',
+  '{a}: {b} in {c} with RunTheTown': '{a}: {b} in {c} mit RunTheTown',
+  'No photo came through. Please try again.': 'Es kam kein Foto an. Bitte versuche es noch einmal.',
+  'Opening {a} ({n} KB)…': '{a} wird geöffnet ({n} KB)…',
+  'Could not open that photo ({a}). Try a JPEG from your camera roll.': 'Das Foto ließ sich nicht öffnen ({a}). Versuche ein JPEG aus deinen Aufnahmen.',
+  'View photo': 'Foto ansehen',
+  'Choose another photo': 'Anderes Foto wählen',
+  'Remove photo': 'Foto entfernen',
+  'Tap to close': 'Zum Schließen tippen',
+  'Drag to move, slide to zoom. Only the circle is kept.': 'Ziehen zum Verschieben, Regler zum Zoomen. Nur der Kreis wird übernommen.',
+  'Use this photo': 'Dieses Foto verwenden',
+  'Cancel': 'Abbrechen',
+  'Zoom': 'Zoom',
+
+  // Settings
+  'Voice': 'Stimme',
+  'Who reads your directions. Tap Play to hear a sample.': 'Wer dir die Ansagen vorliest. Tippe auf Abspielen, um eine Probe zu hören.',
+  'More voices on this phone': 'Mehr Stimmen auf diesem Handy',
+  'Fewer voices': 'Weniger Stimmen',
+  'What this phone reports': 'Was dieses Handy meldet',
+  'Female': 'Weiblich',
+  'Male': 'Männlich',
+  'not offered by this browser': 'in diesem Browser nicht verfügbar',
+  'standard': 'Standard', 'enhanced': 'Erweitert', 'premium': 'Premium',
+  // The accent is an adjective before "Englisch": "Britisches Englisch".
+  '{a} English': '{a} Englisch',
+  'American': 'Amerikanisches', 'British': 'Britisches', 'Australian': 'Australisches', 'Irish': 'Irisches', 'South African': 'Südafrikanisches', 'Indian': 'Indisches', 'Canadian': 'Kanadisches', 'New Zealand': 'Neuseeländisches',
+  'Play {a}': '{a} abspielen',
+  '{a} are not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → {b}.': '{a} sind nicht auf diesem Gerät. Auf dem iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → {b}.',
+  '{a} is not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → {b}.': '{a} ist nicht auf diesem Gerät. Auf dem iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → {b}.',
+  "{a} are not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.": '{a} sind hier nicht verfügbar: Auf dem iPhone bekommen Safari und Apps vom Home-Bildschirm nur die eingebauten Stimmen, nicht die heruntergeladenen (eine Vorgabe von Apple). In der App-Store-Version lesen sie deine Ansagen vor. Wähle bis dahin eine der Stimmen unten.',
+  "{a} is not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.": '{a} ist hier nicht verfügbar: Auf dem iPhone bekommen Safari und Apps vom Home-Bildschirm nur die eingebauten Stimmen, nicht die heruntergeladenen (eine Vorgabe von Apple). In der App-Store-Version liest diese Stimme deine Ansagen vor. Wähle bis dahin eine der Stimmen unten.',
+  'Directions are read in Hebrew by {a}. The voice chosen above reads names that are written in English.': 'Die Ansagen liest {a} auf Hebräisch. Die oben gewählte Stimme liest Namen, die auf Englisch geschrieben sind.',
+  'Voice: {a}': 'Stimme: {a}',
+  'default': 'Standard',
+  'Units': 'Einheiten',
+  'Kilometers': 'Kilometer',
+  'Miles': 'Meilen',
+  'Announcements': 'Ansagen',
+  'Splits': 'Zwischenzeiten',
+  'Every kilometer or mile: the distance and your pace': 'Jeden Kilometer oder jede Meile: die Distanz und dein Tempo',
+  'Running spots nearby': 'Laufspots in der Nähe',
+  'Landmarks': 'Sehenswürdigkeiten',
+  'Sights called out as you pass them on a tour, with a line or two about each from Wikipedia': 'Sehenswürdigkeiten werden auf einer Tour angesagt, wenn du vorbeiläufst, mit ein, zwei Sätzen aus Wikipedia',
+  'Quiet mode': 'Ruhemodus',
+  'Warn before a turn': 'Vorwarnung vor dem Abbiegen',
+  'How far ahead the next turn is announced': 'Wie weit im Voraus die nächste Abbiegung angesagt wird',
+  'Appearance': 'Darstellung',
+  'Bright': 'Hell',
+  'Dark': 'Dunkel',
+  'Dark keeps the map dark by day too.': 'Bei Dunkel bleibt die Karte auch tagsüber dunkel.',
+  'Language': 'Sprache',
+  'English': 'English',
+  'No Hebrew voice was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices → Hebrew.': 'Auf diesem Gerät wurde keine hebräische Stimme gefunden, deshalb werden die Ansagen auf Englisch gesprochen. Auf dem iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Hebräisch.',
+  'Map during the run': 'Karte während des Laufs',
+  'Follow me': 'Mir folgen',
+  'The map moves with you; drag it to look around, tap Re-center to come back': 'Die Karte bewegt sich mit dir; zieh sie, um dich umzusehen, und tippe auf Zentrieren, um zurückzukehren',
+  'Map turns with you': 'Karte dreht sich mit',
+  'The way ahead is always up, like a car navigator. Off: north stays up': 'Der Weg vor dir zeigt immer nach oben, wie beim Navi im Auto. Aus: Norden bleibt oben',
+  'Dark map at night': 'Dunkle Karte bei Nacht',
+  'Between 7 pm and 6 am the map goes dark, easier on the eyes': 'Zwischen 19 und 6 Uhr wird die Karte dunkel, das schont die Augen',
+  'Save runs to Apple Health': 'Läufe in Apple Health sichern',
+  'Every run you keep becomes a workout in Health: distance, time and the route': 'Jeder Lauf, den du behältst, wird ein Training in Health: Distanz, Zeit und die Route',
+  'Run on the Lock Screen': 'Lauf auf dem Sperrbildschirm',
+  'The next turn, your distance and pace on the locked screen (iOS 16.1 and later)': 'Die nächste Abbiegung, deine Distanz und dein Tempo auf dem gesperrten Bildschirm (ab iOS 16.1)',
+  'Apple Watch': 'Apple Watch',
+  'The run shows on your watch, and each turn taps your wrist': 'Der Lauf erscheint auf deiner Uhr, und jede Abbiegung tippt dir ans Handgelenk',
+  'About': 'Info',
+  'Check for update': 'Nach Update suchen',
+  'Checking for a new version…': 'Suche nach einer neuen Version…',
+  'Version {a} is out. It loads the next time you open the app (or reload now).': 'Version {a} ist da. Sie wird beim nächsten Öffnen der App geladen (oder lade jetzt neu).',
+  'You have the latest version ({a}).': 'Du hast die neueste Version ({a}).',
+  'Could not check right now.': 'Das lässt sich gerade nicht prüfen.',
+
+  // Planner
+  'Start point': 'Startpunkt',
+  'Tap the map or search to set your start point': 'Tippe auf die Karte oder suche, um deinen Startpunkt festzulegen',
+  'Search hotel, address or place': 'Hotel, Adresse oder Ort suchen',
+  'Search for a start point': 'Startpunkt suchen',
+  'Clear search': 'Suche löschen',
+  'Use my location': 'Meinen Standort verwenden',
+  'Change the start point': 'Startpunkt ändern',
+  'Put north up': 'Norden nach oben',
+  'Use GPS': 'GPS verwenden',
+  'Dropped pin': 'Gesetzter Pin', // the name a tapped pin had until Nov 2026: runs and routes saved then still carry it
+  'Starting from': 'Start:',
+  'Finishing at': 'Ziel:',
+  'Unnamed place': 'Ort ohne Namen',
+  'No matching places': 'Keine passenden Orte',
+  'Searching…': 'Suche läuft…',
+  'Suggestions are not answering right now.': 'Die Vorschläge antworten gerade nicht.',
+  'Street on your map': 'Straße auf deiner Karte',
+  'Search for “{a}”': 'Nach „{a}“ suchen',
+  'Looks up exactly what you typed': 'Sucht genau das, was du getippt hast',
+  'Search by Photon · © OpenStreetMap': 'Suche von Photon · © OpenStreetMap',
+  'Powered by Geoapify · © OpenStreetMap': 'Bereitgestellt von Geoapify · © OpenStreetMap',
+  'No places found for that search.': 'Zu dieser Suche wurden keine Orte gefunden.',
+  'Search is unavailable right now. Tap the map instead.': 'Die Suche ist gerade nicht verfügbar. Tippe stattdessen auf die Karte.',
+  'Location is not available in this browser.': 'Der Standort ist in diesem Browser nicht verfügbar.',
+  "Couldn't get your location. Search for a place or tap the map instead.": 'Dein Standort ließ sich nicht ermitteln. Suche einen Ort oder tippe stattdessen auf die Karte.',
+  'How do you want to run?': 'Wie möchtest du laufen?',
+  'Streets': 'Straßen',
+  'Loops from here on promenades, parks and quiet streets': 'Runden ab hier über Promenaden, durch Parks und ruhige Straßen',
+  'A track, stadium or park loop nearby, with the way there and back': 'Laufbahn, Stadion oder Parkrunde in der Nähe, mit Hin- und Rückweg',
+  'From here to a place you choose: a landmark, the beach, your hotel': 'Von hier zu einem Ort deiner Wahl: eine Sehenswürdigkeit, der Strand, dein Hotel',
+  'Where to?': 'Wohin?',
+  'Search a place, or tap the map': 'Ort suchen oder auf die Karte tippen',
+  'Search for the finish': 'Ziel suchen',
+  'Clear the finish': 'Ziel löschen',
+  'Tap the map to drop the finish pin, or search above': 'Tippe auf die Karte, um den Ziel-Pin zu setzen, oder suche oben',
+  'Looking for running tracks and parks nearby…': 'Suche Laufbahnen und Parks in der Nähe…',
+  '{n} running spot nearby · tap one to plan your laps': '{n} Laufspot in der Nähe · antippen, um Runden zu planen',
+  '{n} running spots nearby · tap one to plan your laps': '{n} Laufspots in der Nähe · einen antippen, um Runden zu planen',
+  'No athletics tracks or stadiums near here': 'Keine Laufbahnen oder Stadien in der Nähe',
+  'No athletics track, stadium or park loop was found within 8 km of this start. Try another start, or run the streets.': 'Im Umkreis von 8 km um diesen Start wurde keine Laufbahn, kein Stadion und keine Parkrunde gefunden. Versuche einen anderen Start oder lauf durch die Straßen.',
+  'Distance': 'Distanz',
+  'Time': 'Zeit',
+  'Plan by distance or by time': 'Nach Distanz oder nach Zeit planen',
+  'Distance in kilometers': 'Distanz in Kilometern',
+  'Distance in miles': 'Distanz in Meilen',
+  'Time in minutes': 'Zeit in Minuten',
+  'km': 'km',
+  'mi': 'mi',
+  'min': 'min',
+  'min/km': 'min/km',
+  'min/mi': 'min/mi',
+  '{n} km': '{n} km',
+  '{n} m': '{n} m',
+  '{n} mi': '{n} mi',
+  '{n} ft': '{n} ft',
+  // A range of numbers reads the same in German: these entries repeat the English.
+  '{a}–{b} km': '{a}–{b} km',
+  '{a}–{b} mi': '{a}–{b} mi',
+  '{a}–{b} min': '{a}–{b} min',
+  '{a}–{b} min/km': '{a}–{b} min/km',
+  '{a}–{b} min/mi': '{a}–{b} min/mi',
+  '{a} min/km': '{a} min/km',
+  '{a} min/mi': '{a} min/mi',
+  'Type how many kilometers you want to run': 'Gib ein, wie viele Kilometer du laufen möchtest',
+  'Type how many miles you want to run': 'Gib ein, wie viele Meilen du laufen möchtest',
+  'Enter a distance between {a} and {b} {c}': 'Gib eine Distanz zwischen {a} und {b} {c} ein',
+  'Long run: the first map download for this area takes a few seconds longer.': 'Langer Lauf: Der erste Karten-Download für dieses Gebiet dauert ein paar Sekunden länger.',
+  'Type how many minutes you want to run': 'Gib ein, wie viele Minuten du laufen möchtest',
+  'Enter a time between {a} and {b} minutes': 'Gib eine Zeit zwischen {a} und {b} Minuten ein',
+  'Pick the pace you want to run at': 'Wähle das Tempo, in dem du laufen möchtest',
+  'About {d} at {p} {u}': 'Etwa {d} bei {p} {u}',
+  'About {d} at {p} {u}. Long run: the first map download takes a few seconds longer': 'Etwa {d} bei {p} {u}. Langer Lauf: Der erste Karten-Download dauert ein paar Sekunden länger',
+  'About {a}–{b} at that pace; routes are planned for {d}': 'Etwa {a}–{b} bei diesem Tempo; die Routen werden für {d} geplant',
+  'About {a}–{b} at that pace; routes are planned for {d}. Long run: the first map download takes a few seconds longer': 'Etwa {a}–{b} bei diesem Tempo; die Routen werden für {d} geplant. Langer Lauf: Der erste Karten-Download dauert ein paar Sekunden länger',
+  'Pace': 'Tempo',
+  'Easy': 'Locker',
+  'Steady': 'Moderat',
+  'Brisk': 'Zügig',
+  'Fast': 'Schnell',
+  'My usual pace': 'Mein übliches Tempo',
+  'Landscape': 'Landschaft',
+  'pick any': 'frei wählbar',
+  'Parks & green': 'Parks & Grün',
+  'Waterfront': 'Am Wasser',
+  'Quiet streets': 'Ruhige Straßen',
+  'Sightseeing': 'Sightseeing',
+  'Routes pass the city’s monumental landmarks, named on the map and announced on the run.': 'Die Routen führen an den großen Sehenswürdigkeiten der Stadt vorbei, auf der Karte benannt und beim Lauf angesagt.',
+  'Terrain': 'Gelände',
+  'Flat': 'Flach',
+  'Any': 'Egal',
+  'Hilly': 'Hügelig',
+  'Find my routes': 'Routen finden',
+  'Getting ready…': 'Wird vorbereitet…',
+  'Download this area for offline use': 'Dieses Gebiet für offline herunterladen',
+  'Download this area again': 'Dieses Gebiet erneut herunterladen',
+  'Saved on this phone until {a}: the map and the streets within {d}': 'Bis {a} auf diesem Handy gespeichert: die Karte und die Straßen im Umkreis von {d}',
+  'Saved for offline use: the map and the streets within {d} of your start, for 14 days.': 'Für offline gespeichert: die Karte und die Straßen im Umkreis von {d} um deinen Start, für 14 Tage.',
+  'Saved for offline use: the map and the streets within {d} of your start, for 14 days. A few map pieces did not load; the rest is saved.': 'Für offline gespeichert: die Karte und die Straßen im Umkreis von {d} um deinen Start, für 14 Tage. Einige Kartenteile wurden nicht geladen; der Rest ist gespeichert.',
+  'You are offline. Download the area while you have a connection.': 'Du bist offline. Lade das Gebiet herunter, solange du eine Verbindung hast.',
+  'Download for later': 'Für später herunterladen',
+  'Downloaded routes': 'Heruntergeladene Routen',
+  'None on this phone. To keep a route for a run without a connection, choose it and tap Download for later.': 'Keine auf diesem Handy. Um eine Route für einen Lauf ohne Verbindung zu behalten, wähle sie aus und tippe auf Für später herunterladen.',
+  'Downloaded: on this phone until {a}': 'Heruntergeladen: bis {a} auf diesem Handy',
+  '{d} · on this phone until {a}': '{d} · bis {a} auf diesem Handy',
+  'Delete': 'Löschen',
+  'Deleted from this phone.': 'Von diesem Handy gelöscht.',
+  'You are offline. Download the route while you have a connection.': 'Du bist offline. Lade die Route herunter, solange du eine Verbindung hast.',
+  'Downloaded with its map, for 14 days. When you are ready to run, open it from Downloaded routes.': 'Mit Karte heruntergeladen, für 14 Tage. Wenn du laufen willst, öffne sie unter Heruntergeladene Routen.',
+  'Downloaded with its map, for 14 days. When you are ready to run, open it from Downloaded routes. A few map pieces did not load; the rest is saved.': 'Mit Karte heruntergeladen, für 14 Tage. Wenn du laufen willst, öffne sie unter Heruntergeladene Routen. Einige Kartenteile wurden nicht geladen; der Rest ist gespeichert.',
+  'This route is no longer on the phone.': 'Diese Route ist nicht mehr auf dem Handy.',
+  'You have {n} downloaded routes, which is the most the app keeps. Delete one in Settings first.': 'Du hast {n} heruntergeladene Routen, mehr behält die App nicht. Lösche zuerst eine in den Einstellungen.',
+  'You are offline, and this area is not saved on the phone. Download it while you have a connection.': 'Du bist offline, und dieses Gebiet ist nicht auf dem Handy gespeichert. Lade es herunter, solange du eine Verbindung hast.',
+  'The download did not finish. Try again on a better connection.': 'Der Download wurde nicht fertig. Versuche es mit einer besseren Verbindung noch einmal.',
+  'This area is too large to download in one go. Pick a shorter distance.': 'Dieses Gebiet ist zu groß für einen einzigen Download. Wähle eine kürzere Distanz.',
+  'Downloading the map style…': 'Kartenstil wird geladen…',
+  'Downloading map fonts and icons… {n} of {m}': 'Schriften und Symbole der Karte werden geladen… {n} von {m}',
+  'Downloading the map… {n} of {m}': 'Karte wird geladen… {n} von {m}',
+  'Map downloaded': 'Karte geladen',
+  'Designing routes…': 'Routen werden geplant…',
+  'Designing routes… {n}%': 'Routen werden geplant… {n} %',
+  'Designing the way there…': 'Der Hinweg wird geplant…',
+  'Looking for running tracks and parks…': 'Suche Laufbahnen und Parks…',
+  'Map tiles unavailable, trying backup map servers…': 'Kartenkacheln nicht verfügbar, Ersatzserver werden versucht…',
+  'Reading the landscape…': 'Landschaft wird ausgewertet…',
+  'Downloading map… {n} of {m} pieces': 'Karte wird geladen… {n} von {m} Teilen',
+  'Downloading map (backup)… {n} of {m} pieces': 'Karte wird geladen (Ersatz)… {n} von {m} Teilen',
+  "Couldn't build a route here. Try a shorter distance or another start point.": 'Hier ließ sich keine Route bauen. Versuche eine kürzere Distanz oder einen anderen Startpunkt.',
+  "Couldn't find a way from the start to the finish on the map. Try another finish.": 'Auf der Karte wurde kein Weg vom Start zum Ziel gefunden. Versuche ein anderes Ziel.',
+  'No runnable paths found near the start point. Try moving the pin onto a street.': 'In der Nähe des Startpunkts wurden keine laufbaren Wege gefunden. Verschiebe den Pin auf eine Straße.',
+  'No runnable way reaches the finish from this start. Try moving the finish pin onto a street.': 'Von diesem Start führt kein laufbarer Weg zum Ziel. Verschiebe den Ziel-Pin auf eine Straße.',
+  'The map servers are overloaded ({n} of {m} map pieces loaded). Press "Find my routes" again: pieces that loaded are saved, so the next try is faster.': 'Die Kartenserver sind überlastet ({n} von {m} Kartenteilen geladen). Tippe noch einmal auf „Routen finden“: Geladene Teile sind gespeichert, der nächste Versuch geht also schneller.',
+  'No streets or paths found around here.': 'Hier wurden keine Straßen oder Wege gefunden.',
+  'The finish is right at the start. Pick a place further away.': 'Das Ziel liegt direkt am Start. Wähle einen weiter entfernten Ort.',
+  'The finish is {n} km away, further than the longest run ({m} km). Pick a nearer one.': 'Das Ziel ist {n} km entfernt, weiter als der längste Lauf ({m} km). Wähle ein näheres.',
+  'Working…': 'Einen Moment…',
+  'Pick where the run should end: search a place or tap the map.': 'Wähle, wo der Lauf enden soll: Suche einen Ort oder tippe auf die Karte.',
+  'A few edge pieces of the map didn’t load, so routes stay within the part that did.': 'Einige Randteile der Karte wurden nicht geladen, deshalb bleiben die Routen im geladenen Teil.',
+  'Country run: there is no paved network here, so unpaved lanes and tracks are included. Watch your footing.': 'Lauf über Land: Hier gibt es kein befestigtes Wegenetz, deshalb sind unbefestigte Wege und Feldwege dabei. Achte auf deinen Tritt.',
+  'Something went wrong. Please try again.': 'Etwas ist schiefgegangen. Bitte versuche es noch einmal.',
+  'Still working on the last search — one moment.': 'Die letzte Suche läuft noch, einen Moment.',
+  'Loading the map to the track…': 'Karte bis zur Laufbahn wird geladen…',
+  'The map could not be loaded. Please try again.': 'Die Karte konnte nicht geladen werden. Bitte versuche es noch einmal.',
+  'The map around this spot isn’t loaded yet. Set your start closer to it and try again.': 'Die Karte um diesen Ort ist noch nicht geladen. Setze deinen Start näher heran und versuche es noch einmal.',
+
+  // Results
+  'Your routes': 'Deine Routen',
+  'One way': 'Einfache Strecke',
+  'parks': 'Parks',
+  'waterfront': 'am Wasser',
+  'quiet': 'ruhig',
+  'sightseeing': 'Sightseeing',
+  'flat': 'flach',
+  'hilly': 'hügelig',
+  '{a} · from {b}': '{a} · ab {b}',
+  '{a} · from {b} to {c}': '{a} · von {b} bis {c}',
+  'Tap a route to see it on the map, then choose it.': 'Tippe auf eine Route, um sie auf der Karte zu sehen, und wähle sie dann aus.',
+  'Choose this route': 'Diese Route wählen',
+  'Set a start point first': 'Erst Startpunkt festlegen',
+  'Find my tour routes': 'Tourrouten finden',
+  'Landmarks on the way': 'Sehenswürdigkeiten unterwegs',
+  'your pin on the map': 'dein Pin auf der Karte',
+  'Only turns and the off-route chime': 'Nur Abbiegungen und der Signalton abseits der Route',
+  'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. Tap a route to see it on the map, then choose it.': 'Es werden nur die Landschaftsläufe gezeigt: Parkwege, Stege und Promenaden auf dem größten Teil der Strecke. Tippe auf eine Route, um sie auf der Karte zu sehen, und wähle sie dann aus.',
+  'Out & back': 'Hin & zurück',
+  'Laps': 'Runden',
+  'Start run with voice guidance': 'Lauf mit Sprachansagen starten',
+  'Back to the routes': 'Zurück zu den Routen',
+  'Report a problem': 'Problem melden',
+  'Demo run (no GPS)': 'Demo-Lauf (ohne GPS)',
+  'Back to preferences': 'Zurück zu den Vorgaben',
+  'Finish': 'Ziel',
+  'Turn around': 'Wendepunkt',
+  'Elevation profile, {a}–{b} m': 'Höhenprofil, {a}–{b} m',
+  // What stands before "into the run" is a kind and a length ("museum · 3.2 km"), so the
+  // German words come after it too.
+  '{a} into the run': '{a} nach dem Start',
+
+  // Route names (planner) and their card lines. A loop is "Runde", an out-and-back
+  // "Hin & zurück".
+  'City loop': 'Stadtrunde',
+  'Seaside loop': 'Runde am Meer',
+  'Waterfront loop': 'Runde am Wasser',
+  'Park loop': 'Parkrunde',
+  'Promenade loop': 'Promenadenrunde',
+  'Quiet streets loop': 'Runde durch ruhige Straßen',
+  'Country loop': 'Landrunde',
+  'Sightseeing loop': 'Sightseeing-Runde',
+  'Sightseeing out & back': 'Sightseeing hin & zurück',
+  'Out & back along the sea': 'Hin & zurück am Meer',
+  'Out & back along the water': 'Hin & zurück am Wasser',
+  'Out & back through the green': 'Hin & zurück durchs Grüne',
+  'Hilly city loop': 'Hügelige Stadtrunde',
+  'Hilly seaside loop': 'Hügelige Runde am Meer',
+  'Hilly waterfront loop': 'Hügelige Runde am Wasser',
+  'Hilly park loop': 'Hügelige Parkrunde',
+  'Hilly promenade loop': 'Hügelige Promenadenrunde',
+  'Hilly quiet streets loop': 'Hügelige Runde durch ruhige Straßen',
+  'Hilly country loop': 'Hügelige Landrunde',
+  // Routes named for a place on the map ({a}, {b} = names as the map writes them). The
+  // table cannot know whether a name is "der", "die" or "das", so a name is never given an
+  // article: "to" is "bis", "past" is "vorbei an", "along" is "entlang" before the name.
+  // The loop names that begin with a theme ("Seaside loop to {a}") are added below the table.
+  'Along the sea to {a} and back': 'Am Meer entlang bis {a} und zurück',
+  'Along the sea past {a} and back': 'Am Meer entlang vorbei an {a} und zurück',
+  'Along the water to {a} and back': 'Am Wasser entlang bis {a} und zurück',
+  'Along the water past {a} and back': 'Am Wasser entlang vorbei an {a} und zurück',
+  'Through the green to {a} and back': 'Durchs Grüne bis {a} und zurück',
+  'Through the green past {a} and back': 'Durchs Grüne vorbei an {a} und zurück',
+  'Along the {a} to {b} and back': 'Entlang {a} bis {b} und zurück',
+  'Along the {a} past {b} and back': 'Entlang {a} vorbei an {b} und zurück',
+  'Along the {a} and back': 'Entlang {a} und zurück',
+  'Along {a} to {b} and back': 'Entlang {a} bis {b} und zurück',
+  'Along {a} past {b} and back': 'Entlang {a} vorbei an {b} und zurück',
+  'Along {a} and back': 'Entlang {a} und zurück',
+  'Through {a} to {b} and back': 'Durch {a} bis {b} und zurück',
+  'Through {a} past {b} and back': 'Durch {a} vorbei an {b} und zurück',
+  'Through {a} and back': 'Durch {a} und zurück',
+  'Out & back to {a}': 'Hin & zurück bis {a}',
+  'Out & back past {a}': 'Hin & zurück vorbei an {a}',
+  'Turns around at {a} and {b}': 'Wendepunkte bei {a} und {b}',
+  'Turns around {n} times: first at {a}, then every {b}': '{n} Wendepunkte: der erste bei {a}, dann alle {b}',
+  'Sightseeing out & back to {a}': 'Sightseeing hin & zurück bis {a}',
+  'Sightseeing out & back past {a}': 'Sightseeing hin & zurück vorbei an {a}',
+  'Loop': 'Runde',
+  'Hilly loop': 'Hügelige Runde',
+  'Best way to {a}': 'Bester Weg bis {a}',
+  'Shortest safe way to {a}': 'Kürzester sicherer Weg bis {a}',
+  'Scenic way to {a}': 'Schönster Weg bis {a}',
+  'Best way': 'Bester Weg',
+  'Shortest safe way': 'Kürzester sicherer Weg',
+  'Scenic way': 'Schönster Weg',
+  // The compass points are nouns: they are said after "Richtung" ("Richtung Norden").
+  'north': 'Norden', 'south': 'Süden', 'east': 'Osten', 'west': 'Westen',
+  'northeast': 'Nordosten', 'northwest': 'Nordwesten', 'southeast': 'Südosten', 'southwest': 'Südwesten',
+  'north-northeast': 'Nordnordosten', 'east-northeast': 'Ostnordosten', 'east-southeast': 'Ostsüdosten', 'south-southeast': 'Südsüdosten',
+  'south-southwest': 'Südsüdwesten', 'west-southwest': 'Westsüdwesten', 'west-northwest': 'Westnordwesten', 'north-northwest': 'Nordnordwesten',
+  '{a} to the north': '{a} Richtung Norden',
+  '{a} to the south': '{a} Richtung Süden',
+  '{a} to the east': '{a} Richtung Osten',
+  '{a} to the west': '{a} Richtung Westen',
+  '{a} to the northeast': '{a} Richtung Nordosten',
+  '{a} to the northwest': '{a} Richtung Nordwesten',
+  '{a} to the southeast': '{a} Richtung Südosten',
+  '{a} to the southwest': '{a} Richtung Südwesten',
+  '{a} to the north-northeast': '{a} Richtung Nordnordosten',
+  '{a} to the east-northeast': '{a} Richtung Ostnordosten',
+  '{a} to the east-southeast': '{a} Richtung Ostsüdosten',
+  '{a} to the south-southeast': '{a} Richtung Südsüdosten',
+  '{a} to the south-southwest': '{a} Richtung Südsüdwesten',
+  '{a} to the west-southwest': '{a} Richtung Westsüdwesten',
+  '{a} to the west-northwest': '{a} Richtung Westnordwesten',
+  '{a} to the north-northwest': '{a} Richtung Nordnordwesten',
+  '{a} loops': 'Runden: {a}',
+  '{a} loop': 'Runde: {a}',
+  'Same way there and back': 'Gleicher Weg hin und zurück',
+  // "your destination" stands only after "endet bei", so it is in the dative.
+  'One way: finishes at {a}, not back at the start': 'Einfache Strecke: endet bei {a}, nicht am Start',
+  'your destination': 'deinem Ziel',
+  'Takes the long way round for your distance: the direct way is {d}': 'Nimmt für deine Distanz einen Umweg: Der direkte Weg ist {d} lang',
+  '{a} climb · {b} descent': '{a} bergauf · {b} bergab',
+  'No road crossings': 'Keine Straßenquerungen',
+  '{n} road crossing': '{n} Straßenquerung',
+  '{n} road crossings': '{n} Straßenquerungen',
+  '{n} traffic light': '{n} Ampel',
+  '{n} traffic lights': '{n} Ampeln',
+  '{a} · {b}': '{a} · {b}',
+  'no traffic lights': 'keine Ampeln',
+  'No traffic lights': 'Keine Ampeln',
+  'no road crossings': 'keine Straßenquerungen',
+  // The grounds ("park paths", "streets") stand only after "auf", so they are in the dative.
+  '{n}% on {a}, {m}% on {b}': '{n} % auf {a}, {m} % auf {b}',
+  '{n}% on {a}, the rest on {b}': '{n} % auf {a}, der Rest auf {b}',
+  'All of it on {a}': 'Komplett auf {a}',
+  'park paths': 'Parkwegen',
+  'waterfront paths': 'Uferwegen',
+  'the seafront promenade': 'der Strandpromenade',
+  'car-free paths': 'autofreien Wegen',
+  'quiet streets': 'ruhigen Straßen',
+  'streets': 'Straßen',
+  'City streets': 'Stadtstraßen',
+  'Mostly quiet streets': 'Überwiegend ruhige Straßen',
+  'City streets near the green': 'Stadtstraßen nahe am Grünen',
+  'City streets near the water': 'Stadtstraßen nahe am Wasser',
+  'Mostly quiet streets near the green': 'Überwiegend ruhige Straßen nahe am Grünen',
+  'Mostly quiet streets near the water': 'Überwiegend ruhige Straßen nahe am Wasser',
+  '{n}% on unpaved lanes and tracks': '{n} % auf unbefestigten Wegen und Feldwegen',
+  '{d} on unpaved lanes and tracks': '{d} auf unbefestigten Wegen und Feldwegen',
+  '{d} on a road with no sidewalk': '{d} auf einer Straße ohne Gehweg',
+  '{d} without street lights': '{d} ohne Straßenbeleuchtung',
+  'Passes {n} sight: {a}': 'Vorbei an {n} Sehenswürdigkeit: {a}',
+  'Passes {n} sights: {a}': 'Vorbei an {n} Sehenswürdigkeiten: {a}',
+  ' +{n} more': ' +{n} weitere',
+  'Longer than asked: the way there alone is {d}': 'Länger als gewünscht: Allein der Hinweg ist {d} lang',
+  'No street found near your start: starts at the track': 'Keine Straße nahe deinem Start gefunden: Start an der Laufbahn',
+  'No way in found on the map: starts at {a}': 'Kein Zugang auf der Karte gefunden: Start bei {a}',
+  'Starts at {a}': 'Start bei {a}',
+  'Car-free and flat': 'Autofrei und flach',
+  'Passes {n} sight': 'Vorbei an {n} Sehenswürdigkeit',
+  'Passes {n} sights': 'Vorbei an {n} Sehenswürdigkeiten',
+  'Laps done. Head back the same way': 'Runden geschafft. Denselben Weg zurück',
+  'Head back the same way': 'Denselben Weg zurück',
+  'In {d}, laps done. Head back the same way': 'In {d} sind die Runden geschafft. Denselben Weg zurück',
+  'In {d}, head back the same way': 'In {d} denselben Weg zurück',
+  '{n} laps of the {a} track': '{n} Bahnrunden à {a}',
+  '{n} lap of the {a} track': '{n} Bahnrunde à {a}',
+  '{n} loops of {a} inside the park': '{n} Runden à {a} im Park',
+  '{n} loop of {a} inside the park': '{n} Runde à {a} im Park',
+  '{d} to get there and back the same way': '{d} für Hin- und Rückweg auf demselben Weg',
+  '{d} to get there and back': '{d} für Hin- und Rückweg',
+  'Laps plus the way there and back from your start': 'Runden plus Hin- und Rückweg ab deinem Start',
+  '{a} · {b} · {d} in total': '{a} · {b} · {d} insgesamt',
+  'One lap is {d}': 'Eine Bahnrunde: {d}',
+  'One loop is {d}': 'Eine Runde: {d}',
+  'How many kilometers do you want to run?': 'Wie viele Kilometer möchtest du laufen?',
+  'How many miles do you want to run?': 'Wie viele Meilen möchtest du laufen?',
+  'Plan laps': 'Runden planen',
+  'Loops in {a}': 'Runden: {a}',
+  'Run loops here': 'Hier Runden laufen',
+  'Run laps here': 'Hier Bahnrunden laufen',
+  'No running track outline on the map for this stadium': 'Für dieses Stadion ist auf der Karte keine Laufbahn eingezeichnet',
+  '{a} athletics track': 'Laufbahn ({a})',
+  '{a} stadium': 'Stadion ({a})',
+  'stadium': 'Stadion',
+  'park loop of {a}': 'Parkrunde von {a}',
+  '{a} · {b} away': '{a} · {b} entfernt',
+  '{a} · {b} from your start': '{a} · {b} von deinem Start',
+  'Looking up its website…': 'Website wird gesucht…',
+  'Website · {a}': 'Website · {a}',
+  'Wikipedia': 'Wikipedia',
+  'Search the web': 'Im Web suchen',
+  'Google Maps': 'Google Maps',
+  'Hours: {a}': 'Öffnungszeiten: {a}',
+  'Free entry': 'Eintritt frei',
+  'Entry fee': 'Eintritt kostenpflichtig',
+  'Members only': 'Nur für Mitglieder',
+
+  // Run screen
+  'Starting…': 'Es geht los…',
+  'To the route': 'Zur Route',
+  'Your run starts where you meet the line': 'Dein Lauf beginnt, wo du auf die Linie triffst',
+  'Off route': 'Abseits der Route',
+  'Head back to the colored line': 'Zurück zur farbigen Linie',
+  'Route complete': 'Route geschafft',
+  'Keep going if you like. End run when you’re done.': 'Lauf weiter, wenn du magst. Beende den Lauf, wenn du fertig bist.',
+  'Keep going, or end the run': 'Weiterlaufen oder den Lauf beenden',
+  'Run ended': 'Lauf beendet',
+  '{d} away': '{d} entfernt',
+  'Re-center': 'Zentrieren',
+  'km run': 'km gelaufen',
+  'mi run': 'mi gelaufen',
+  'km to go': 'km übrig',
+  'mi to go': 'mi übrig',
+  'Mute': 'Ton aus',
+  'Unmute': 'Ton an',
+  'Pause': 'Pause',
+  'Resume': 'Weiter',
+  'End run': 'Lauf beenden',
+  'Tap again to end': 'Zum Beenden erneut tippen',
+  'Take me back to the start': 'Bring mich zum Start zurück',
+  "If you are signed in you can share a run live. Only when you choose to, and only for that run, RunTheTown's server then keeps your first name, the planned route, where you are and the line you have run, so that whoever has your link can follow the run on a map. Anyone who has the link can look, so send it only to people you trust. The server erases all of it two hours after the run ends, at once when you stop sharing, and after six hours without word from your phone. A run you do not share sends none of this.": 'Wenn du angemeldet bist, kannst du einen Lauf live teilen. Nur wenn du dich dafür entscheidest und nur für diesen Lauf speichert der Server von RunTheTown dann deinen Vornamen, die geplante Route, deinen Standort und die gelaufene Linie, damit alle, die deinen Link haben, den Lauf auf einer Karte verfolgen können. Jeder mit dem Link kann zusehen, schick ihn also nur Menschen, denen du vertraust. Der Server löscht alles zwei Stunden nach dem Ende des Laufs, sofort, wenn du das Teilen beendest, und nach sechs Stunden ohne Nachricht von deinem Handy. Ein Lauf, den du nicht teilst, sendet nichts davon.',
+  // The directions' voice in a language other than Hebrew (Hebrew has its own lines).
+  'Directions are read by {name}.': 'Die Ansagen liest {name}.',
+  'No voice for this language was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices.': 'Auf diesem Gerät wurde keine Stimme für diese Sprache gefunden, deshalb werden die Ansagen auf Englisch gesprochen. Auf dem iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen.',
+  // Where locals run.
+  '{n}% on paths local runners use': '{n} % auf Wegen, auf denen Einheimische laufen',
+  'Add my runs to the count': 'Meine Läufe mitzählen',
+  'No name, and never a run’s first and last 300 m.': 'Ohne Namen und nie mit den ersten und letzten 300 m eines Laufs.',
+  'Route cards may say how much of a route is on paths local runners use. That comes from running routes marked on the map and from a count RunTheTown keeps: how many runs passed each stretch of path. A run is added to that count only if you are logged in and turned on “Add my runs” in Settings; it is added without your name and without its first and last 300 metres, and only the count is kept, not the run.': 'Routenkarten können angeben, wie viel einer Route auf Wegen liegt, auf denen Einheimische laufen. Das stammt aus Laufstrecken, die in der Karte eingetragen sind, und aus einer Zählung, die RunTheTown führt: wie viele Läufe über jeden Wegabschnitt führten. Ein Lauf geht nur dann in diese Zählung ein, wenn du angemeldet bist und in den Einstellungen das Hinzufügen deiner Läufe zu „Wo Einheimische laufen“ eingeschaltet hast; er wird ohne deinen Namen und ohne seine ersten und letzten 300 Meter gezählt, und gespeichert wird nur die Zählung, nicht der Lauf.',
+  // "No route here", log out everywhere, a route onto a watch, and what the Terms say of them.
+  'No route came out for this start.': 'Für diesen Start wurde keine Route gefunden.',
+  'Tell RunTheTown, without your name': 'RunTheTown Bescheid geben, ohne deinen Namen',
+  'Thank you. Sent without your name: the place, what you asked for, and what the planner said.': 'Danke. Ohne deinen Namen gesendet: der Ort, was du angefragt hast und was der Planer gemeldet hat.',
+  'The note could not be sent just now.': 'Die Nachricht konnte gerade nicht gesendet werden.',
+  'Log out everywhere': 'Überall abmelden',
+  'Logged out on every device. Your runs stay on this phone.': 'Auf allen Geräten abgemeldet. Deine Läufe bleiben auf diesem Handy.',
+  'Export GPX for a watch': 'GPX für eine Uhr exportieren',
+  'Where locals run': 'Wo Einheimische laufen',
+  'Log in to turn this on.': 'Melde dich an, um das einzuschalten.',
+  'In the share sheet choose Garmin Connect, or your watch’s own app: the route opens there as a course.': 'Wähle im Teilen-Menü Garmin Connect oder die App deiner Uhr: Die Route öffnet sich dort als Strecke.',
+  'The route is in your downloads as a GPX file. Open it with Garmin Connect, or your watch’s own app, to send it to the watch.': 'Die Route liegt als GPX-Datei in deinen Downloads. Öffne sie mit Garmin Connect oder der App deiner Uhr, um sie an die Uhr zu senden.',
+  'The route could not be made into a file.': 'Aus der Route ließ sich keine Datei erstellen.',
+  'A route you download to run later is kept on this device, with the map around it, for 14 days or until you delete it in Settings. It is not sent anywhere.': 'Eine Route, die du für später herunterlädst, bleibt mit der Karte drumherum auf diesem Gerät, 14 Tage lang oder bis du sie in den Einstellungen löschst. Sie wird nirgendwohin gesendet.',
+  'When no route comes out for a start, the app offers to tell RunTheTown. Only if you tap it, a note is sent with the place to about a hundred metres, the distance and kind of run you asked for, and what the planner said: no name, no account, nothing you typed. It is kept ninety days.': 'Wird für einen Start keine Route gefunden, bietet die App an, RunTheTown Bescheid zu geben. Nur wenn du darauf tippst, wird eine Nachricht gesendet: mit dem Ort auf etwa hundert Meter genau, der Distanz und der Art des Laufs, die du angefragt hast, und dem, was der Planer gemeldet hat; ohne Namen, ohne Konto und ohne etwas, das du getippt hast. Sie wird neunzig Tage aufbewahrt.',
+  // For hotels: the page a hotel asks for its card on. The hotel is addressed as "Sie";
+  // the three texts it shares with the runner's sign-in (the code) name no one.
+  'For hotels': 'Für Hotels',
+  'Give your guests running routes from your front door.': 'Bieten Sie Ihren Gästen Laufrouten direkt ab der Hoteltür.',
+  'Print a card with a code. A guest scans it and gets running routes from your door, free, with no sign-up. We check that each request comes from the hotel.': 'Drucken Sie eine Karte mit einem Code. Ein Gast scannt ihn und erhält Laufrouten ab Ihrer Tür, kostenlos und ohne Registrierung. Wir prüfen, dass jede Anfrage vom Hotel kommt.',
+  '1. Your hotel': '1. Ihr Hotel',
+  'Hotel name': 'Name des Hotels',
+  'As guests know it': 'So, wie Gäste es kennen',
+  'Front door': 'Eingang',
+  "Search the hotel's address": 'Adresse des Hotels suchen',
+  'Clear the address': 'Adresse löschen',
+  'Routes will start at the address you choose.': 'Die Routen beginnen an der Adresse, die Sie wählen.',
+  'Routes will start at {a}, {b}.': 'Die Routen beginnen hier: {a}, {b}.',
+  'Routes will start at {a}.': 'Die Routen beginnen hier: {a}.',
+  '2. The run': '2. Der Lauf',
+  'Distance guests are offered first': 'Distanz, die Gästen zuerst angeboten wird',
+  'Kind of run': 'Art des Laufs',
+  'A guest can change the distance in the app.': 'Gäste können die Distanz in der App ändern.',
+  '3. Show it is your hotel': '3. Zeigen Sie, dass es Ihr Hotel ist',
+  'Your e-mail address at the hotel': 'Ihre E-Mail-Adresse im Hotel',
+  "An address at your hotel's own website is checked at once. Any other address is looked at by a person, usually within a day.": 'Eine Adresse unter der eigenen Domain Ihres Hotels wird sofort geprüft. Jede andere Adresse sieht sich ein Mensch an, meist innerhalb eines Tages.',
+  'Send me a code': 'Code senden',
+  'Send a new code': 'Neuen Code senden',
+  'Code': 'Code',
+  'Confirm': 'Bestätigen',
+  'We sent a code to {email}. Type it here.': 'Wir haben einen Code an {email} geschickt. Geben Sie ihn hier ein.',
+  'Fill in the hotel name and choose its address first.': 'Bitte zuerst den Namen des Hotels eintragen und die Adresse wählen.',
+  "RunTheTown keeps your hotel's name, the place of its door and this e-mail address, so that the code works and so that we can reach you. Nothing about your guests is kept.": 'RunTheTown speichert den Namen Ihres Hotels, die Lage des Eingangs und diese E-Mail-Adresse, damit der Code funktioniert und wir Sie erreichen können. Über Ihre Gäste wird nichts gespeichert.',
+  'Your card': 'Ihre Karte',
+  'Opening your card…': 'Ihre Karte wird geöffnet…',
+  'Verified: your address is at the hotel’s own website. Here is your card.': 'Bestätigt: Ihre Adresse gehört zur eigenen Domain des Hotels. Hier ist Ihre Karte.',
+  'Thank you. Your address is not at the hotel’s own website, so a person will check the request. Your card will come to {email}, usually within a day.': 'Vielen Dank. Ihre Adresse gehört nicht zur Website des Hotels, deshalb prüft ein Mensch die Anfrage. Ihre Karte kommt an {email}, meist innerhalb eines Tages.',
+  'This request is still being checked. Your card will come by e-mail.': 'Diese Anfrage wird noch geprüft. Ihre Karte kommt per E-Mail.',
+  'This request was not approved, so there is no card.': 'Diese Anfrage wurde nicht bestätigt, deshalb gibt es keine Karte.',
+  'This card link is not valid. You can ask for a new card below.': 'Dieser Kartenlink ist nicht gültig. Unten können Sie eine neue Karte anfordern.',
+  'Run from our door': 'Laufrouten ab unserer Tür',
+  'The code guests scan': 'Der Code, den Gäste scannen',
+  "Scan with your phone's camera for running routes that start here: promenades, parks and quiet streets, with voice guidance.": 'Mit der Handykamera scannen und Laufrouten erhalten, die hier beginnen: Promenaden, Parks und ruhige Straßen, mit Sprachansagen.',
+  'Free · No sign-up · runthetown.app': 'Kostenlos · Ohne Registrierung · runthetown.app',
+  'Print the card': 'Karte drucken',
+  'Download the code': 'Code herunterladen',
+  'Copy the link': 'Link kopieren',
+  'Try it as a guest': 'Als Gast ausprobieren',
+  'Put the card at the front desk, in the lift or in the rooms. This page was sent to you by e-mail as well, to print the card again another day.': 'Legen Sie die Karte an die Rezeption, in den Aufzug oder in die Zimmer. Diese Seite haben wir Ihnen auch per E-Mail geschickt, damit Sie die Karte an einem anderen Tag erneut drucken können.',
+  'This hotel code is not active.': 'Dieser Hotelcode ist nicht aktiv.',
+  "A hotel that asks for a card for its guests gives its name, the place of its front door and an e-mail address. RunTheTown's server keeps them so that the code on the card opens routes from that door, and so that we can reach the hotel. A guest who scans the code sends nothing about themselves.": 'Ein Hotel, das eine Karte für seine Gäste anfordert, gibt seinen Namen, die Lage seines Eingangs und eine E-Mail-Adresse an. Der Server von RunTheTown speichert sie, damit der Code auf der Karte Routen ab dieser Tür öffnet und wir das Hotel erreichen können. Ein Gast, der den Code scannt, sendet nichts über sich.',
+  // A run shared live: the runner's side.
+  'Sharing live': 'Wird live geteilt',
+  'Share live': 'Live teilen',
+  'Sharing: no signal': 'Teilen: kein Signal',
+  'Share this run live': 'Diesen Lauf live teilen',
+  'This run is shared live': 'Dieser Lauf wird live geteilt',
+  'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'Schick einen Link an jemanden, dem du vertraust. Wer den Link hat, sieht auf der Karte, wo du bist, bis du den Lauf beendest, und danach zwei Stunden lang, dass du fertig bist. Dann wird alles gelöscht.',
+  'Whoever has the link sees where you are until you end the run.': 'Wer den Link hat, sieht, wo du bist, bis du den Lauf beendest.',
+  'Sharing a run live needs an account, so that only you can show where you are. Sign up or log in from your profile before the run.': 'Um einen Lauf live zu teilen, brauchst du ein Konto, damit nur du zeigen kannst, wo du bist. Registriere dich oder melde dich vor dem Lauf in deinem Profil an.',
+  'You are shown as {name}.': 'Du wirst als {name} angezeigt.',
+  'No name is shown: your profile has none.': 'Es wird kein Name angezeigt: In deinem Profil steht keiner.',
+  'Send the link': 'Link senden',
+  'Send the link again': 'Link erneut senden',
+  'Stop sharing': 'Teilen beenden',
+  'Got it': 'Verstanden',
+  'Follow my run live on RunTheTown': 'Verfolge meinen Lauf live auf RunTheTown',
+  'Link copied. Paste it in a message.': 'Link kopiert. Füge ihn in eine Nachricht ein.',
+  'Sharing has stopped.': 'Das Teilen ist beendet.',
+  'Sharing could not start. Check your connection and try again.': 'Das Teilen konnte nicht starten. Prüfe deine Verbindung und versuche es noch einmal.',
+  // A run shared live: what the contact sees. German without a gender for the runner:
+  // the sentences speak of the name or of the run, never of "der Läufer" or "die Läuferin".
+  'Opening the run…': 'Lauf wird geöffnet…',
+  '{name} is about to start': '{name} startet gleich',
+  'The run is about to start': 'Der Lauf startet gleich',
+  '{name} is running': '{name} läuft gerade',
+  'A runner is on a run': 'Der Lauf ist im Gang',
+  '{name} has paused': '{name} macht Pause',
+  'The runner has paused': 'Der Lauf ist pausiert',
+  '{name} finished the run': '{name} hat den Lauf beendet',
+  'The run is finished': 'Der Lauf ist beendet',
+  'No word from {name} for {n} minutes': 'Seit {n} Minuten keine Nachricht von {name}',
+  'No word from the runner for {n} minutes': 'Seit {n} Minuten keine Nachricht vom Lauf',
+  'The map moves when the run begins.': 'Die Karte bewegt sich, sobald der Lauf beginnt.',
+  'Updated just now': 'Gerade aktualisiert',
+  'Updated {n} seconds ago': 'Vor {n} Sekunden aktualisiert',
+  'Finished at {time}. This page closes two hours after the run.': 'Beendet um {time}. Diese Seite schließt zwei Stunden nach dem Lauf.',
+  'The phone may have no signal. The line shows the way run so far.': 'Vielleicht hat das Handy kein Netz. Die Linie zeigt den bisher gelaufenen Weg.',
+  'No connection. Trying again…': 'Keine Verbindung. Neuer Versuch…',
+  'km so far': 'km bisher',
+  'mi so far': 'mi bisher',
+  'km in all': 'km insgesamt',
+  'mi in all': 'mi insgesamt',
+  'km planned': 'km geplant',
+  'mi planned': 'mi geplant',
+  'Plan a run of your own': 'Eigenen Lauf planen',
+  'This run is no longer shared': 'Dieser Lauf wird nicht mehr geteilt',
+  'A shared run is shown until two hours after it ends, or until the runner stops sharing.': 'Ein geteilter Lauf wird bis zwei Stunden nach seinem Ende gezeigt oder bis das Teilen beendet wird.',
+  'Open RunTheTown': 'RunTheTown öffnen',
+  'Tap again to head back now': 'Erneut tippen, um jetzt umzukehren',
+  'Something wrong here? Report it': 'Stimmt hier etwas nicht? Melde es',
+  'Tap to change the demo speed': 'Tippen, um das Demo-Tempo zu ändern',
+  'Waiting for your position…': 'Warte auf deinen Standort…',
+  'No way back was found from here. Keep following the route, or end the run.': 'Von hier wurde kein Rückweg gefunden. Folge weiter der Route oder beende den Lauf.',
+  'The route now leads back to the start by the shortest safe way.': 'Die Route führt jetzt auf dem kürzesten sicheren Weg zurück zum Start.',
+  'New route from here. The way back now follows the way you ran out.': 'Neue Route ab hier. Der Rückweg folgt jetzt dem Weg, den du hingelaufen bist.',
+  'New route from here: it joins your run a little further on.': 'Neue Route ab hier: Sie trifft etwas weiter vorn wieder auf deinen Lauf.',
+  'Turned around: the route now leads back to the start the way you came.': 'Umgekehrt: Die Route führt jetzt auf dem Weg, den du gekommen bist, zurück zum Start.',
+  'Directions keep coming with the screen locked or the phone in your pocket.': 'Die Ansagen kommen auch bei gesperrtem Bildschirm oder mit dem Handy in der Tasche.',
+  'Screen stays on during the run. Keep this page open; directions stop if you lock the phone or switch apps.': 'Der Bildschirm bleibt während des Laufs an. Lass diese Seite offen; die Ansagen hören auf, wenn du das Handy sperrst oder die App wechselst.',
+  'Keep the screen on and this page open, or directions stop. Turn off auto-lock for the run if you can.': 'Lass den Bildschirm an und diese Seite offen, sonst hören die Ansagen auf. Schalte die automatische Sperre für den Lauf aus, wenn es geht.',
+  'This browser can’t speak, so directions are shown on screen only.': 'Dieser Browser kann nicht sprechen, deshalb erscheinen die Ansagen nur auf dem Bildschirm.',
+  'Location access is needed for live directions. Allow it in your browser settings, or try the demo run.': 'Für Live-Ansagen wird der Zugriff auf den Standort gebraucht. Erlaube ihn in den Einstellungen deines Browsers oder probiere den Demo-Lauf.',
+  'Waiting for GPS… Go outside with a clear view of the sky.': 'Warte auf GPS… Geh nach draußen, mit freiem Blick zum Himmel.',
+  'Run complete': 'Lauf geschafft',
+  'Keep this run in your journal?': 'Diesen Lauf im Lauftagebuch behalten?',
+  'Demo runs are not kept.': 'Demo-Läufe werden nicht gespeichert.',
+  'Save run': 'Lauf speichern',
+  'Delete run': 'Lauf löschen',
+  'Done': 'Fertig',
+  'Share this run': 'Diesen Lauf teilen',
+  'Saved to My runs.': 'In Meine Läufe gespeichert.',
+  'The run could not be saved.': 'Der Lauf konnte nicht gespeichert werden.',
+  'Run saved to your journal.': 'Lauf in deinem Lauftagebuch gespeichert.',
+  'Run saved to your journal (no map picture this time).': 'Lauf in deinem Lauftagebuch gespeichert (diesmal ohne Kartenbild).',
+  'Could not save this run on the phone.': 'Der Lauf konnte nicht auf dem Handy gespeichert werden.',
+  'Saved to Apple Health too.': 'Auch in Apple Health gesichert.',
+  'Run discarded.': 'Lauf verworfen.',
+
+  // Report
+  'What went wrong with this route?': 'Was stimmte mit dieser Route nicht?',
+  'What went wrong with “{a}”?': 'Was stimmte mit „{a}“ nicht?',
+  'What is wrong here? Your position is included.': 'Was stimmt hier nicht? Dein Standort wird mitgeschickt.',
+  'Closed or private': 'Gesperrt oder privat',
+  'Road with no sidewalk': 'Straße ohne Gehweg',
+  'Felt unsafe': 'Fühlte sich unsicher an',
+  'Wrong directions': 'Falsche Ansagen',
+  'Not the scenery promised': 'Nicht die versprochene Landschaft',
+  'Something else': 'Etwas anderes',
+  'Where exactly, and what did you see? (optional)': 'Wo genau, und was hast du gesehen? (optional)',
+  'Opens your e-mail app with the report filled in. The route and your position go with it, nothing else.': 'Öffnet deine E-Mail-App mit der ausgefüllten Meldung. Die Route und dein Standort gehen mit, sonst nichts.',
+  'Send report': 'Meldung senden',
+  'Thanks. Your e-mail app opens with the report; just send it.': 'Danke. Deine E-Mail-App öffnet sich mit der Meldung; du musst sie nur noch senden.',
+
+  // Spoken directions (navigation.js builds these in English; they are translated piece by piece).
+  // They are said the way a German navigation voice says them, without "du": "In 300 Metern
+  // links abbiegen". A street name follows after "auf", without an article.
+  'In {d}, turn left': 'In {d} links abbiegen',
+  'In {d}, turn right': 'In {d} rechts abbiegen',
+  'Turn left': 'Links abbiegen',
+  'Turn right': 'Rechts abbiegen',
+  'In {d}, bear left': 'In {d} links halten',
+  'In {d}, bear right': 'In {d} rechts halten',
+  'Bear left': 'Links halten',
+  'Bear right': 'Rechts halten',
+  'In {d}, make a sharp left': 'In {d} scharf links abbiegen',
+  'In {d}, make a sharp right': 'In {d} scharf rechts abbiegen',
+  'Make a sharp left': 'Scharf links abbiegen',
+  'Make a sharp right': 'Scharf rechts abbiegen',
+  'Sharp left': 'Scharf links',
+  'Sharp right': 'Scharf rechts',
+  'In {d}, turn around': 'In {d} umkehren',
+  'Turn around and head back the same way': 'Umkehren und denselben Weg zurück',
+  "In {d}, you'll be back at the start": 'In {d} bist du zurück am Start',
+  'You have arrived back at the start': 'Du bist zurück am Start',
+  "In {d}, you'll reach your destination": 'In {d} erreichst du dein Ziel',
+  'You have arrived at your destination': 'Du hast dein Ziel erreicht',
+  ' onto ': ' auf ',
+  ' on ': ' auf ',
+  'Lap {n} of {m}.': 'Runde {n} von {m}.',
+  'Lap {n} of {m}': 'Runde {n} von {m}',
+  'In {d}, onto the track': 'In {d} auf die Laufbahn',
+  'Onto the track': 'Auf die Laufbahn',
+  'In {d}, into {a}': 'In {d} hinein in {a}',
+  'Into {a}': 'Hinein in {a}',
+  'Head north': 'Richtung Norden', 'Head south': 'Richtung Süden', 'Head east': 'Richtung Osten', 'Head west': 'Richtung Westen',
+  'Head northeast': 'Richtung Nordosten', 'Head northwest': 'Richtung Nordwesten', 'Head southeast': 'Richtung Südosten', 'Head southwest': 'Richtung Südwesten',
+  'Head out': 'Lauf los',
+  'Follow the new route': 'Folge der neuen Route',
+  'Starting your {a} kilometer run.': 'Dein Lauf über {a} Kilometer beginnt.',
+  'Starting your {a} mile run.': 'Dein Lauf über {a} Meilen beginnt.',
+  'Run paused.': 'Lauf pausiert.',
+  'Resuming.': 'Es geht weiter.',
+  'Back on route.': 'Wieder auf der Route.',
+  // A spoken distance is in the dative (see "{n} meters" below), so every sentence here
+  // puts it after "in" or "nach": "Ziel in {d}", "in {d} Entfernung".
+  "Turned around? Following the route back from here. {d} to go.": 'Umgekehrt? Die Route führt von hier zurück. Ziel in {d}.',
+  "Head to the start of the route. It's {d} ahead of you.": 'Lauf zum Start der Route. Er liegt in {d} Entfernung vor dir.',
+  "Head to the start of the route. It's {d} behind you.": 'Lauf zum Start der Route. Er liegt in {d} Entfernung hinter dir.',
+  "Head to the start of the route. It's {d} to your right.": 'Lauf zum Start der Route. Er liegt in {d} Entfernung rechts von dir.',
+  "Head to the start of the route. It's {d} to your left.": 'Lauf zum Start der Route. Er liegt in {d} Entfernung links von dir.',
+  "Head to the start of the route. It's {d} to the {a}.": 'Lauf zum Start der Route. Er liegt in {d} Entfernung Richtung {a}.',
+  "You're off the route. It's {d} ahead of you.": 'Du bist abseits der Route. Sie liegt in {d} Entfernung vor dir.',
+  "You're off the route. It's {d} behind you.": 'Du bist abseits der Route. Sie liegt in {d} Entfernung hinter dir.',
+  "You're off the route. It's {d} to your right.": 'Du bist abseits der Route. Sie liegt in {d} Entfernung rechts von dir.',
+  "You're off the route. It's {d} to your left.": 'Du bist abseits der Route. Sie liegt in {d} Entfernung links von dir.',
+  "You're off the route. It's {d} to the {a}.": 'Du bist abseits der Route. Sie liegt in {d} Entfernung Richtung {a}.',
+  'On your left: ': 'Links von dir: ',
+  'On your right: ': 'Rechts von dir: ',
+  'Just ahead: ': 'Direkt vor dir: ',
+  // The kind of a sight is said after its name with no article ("…, Museum."), because the
+  // sentence cannot know the gender of the kind.
+  ', a {a}.': ', {a}.',
+  'museum': 'Museum', 'castle': 'Schloss', 'palace': 'Palast', 'fort': 'Festung', 'city gate': 'Stadttor', 'monument': 'Denkmal',
+  'historic site': 'historische Stätte', 'cathedral': 'Kathedrale', 'ruins': 'Ruine', 'attraction': 'Sehenswürdigkeit', 'lighthouse': 'Leuchtturm',
+  'viewpoint': 'Aussichtspunkt', 'theatre': 'Theater', 'memorial': 'Gedenkstätte', 'aquarium': 'Aquarium', 'zoo': 'Zoo',
+  'clock tower': 'Uhrturm', 'town hall': 'Rathaus', 'artwork': 'Kunstwerk',
+  // A split said alone ("3 Kilometer.") is in the nominative. With the pace it is one
+  // sentence, and the distance in it is the dative piece below: "Nach 3 Kilometern: …".
+  '{n} kilometer.': '{n} Kilometer.',
+  '{n} kilometers.': '{n} Kilometer.',
+  '{n} mile.': '{n} Meile.',
+  '{n} miles.': '{n} Meilen.',
+  '{a}. Last kilometer {p}.': 'Nach {a}: letzter Kilometer {p}.',
+  '{a}. Last mile {p}.': 'Nach {a}: letzte Meile {p}.',
+  '{m} minutes {s} seconds per kilometer': '{m} Minuten {s} Sekunden pro Kilometer',
+  '{m} minutes per kilometer': '{m} Minuten pro Kilometer',
+  '{m} minutes {s} seconds per mile': '{m} Minuten {s} Sekunden pro Meile',
+  '{m} minutes per mile': '{m} Minuten pro Meile',
+  "Route complete, you're back at the start. Keep going if you like; press End run when you're done.": 'Route geschafft, du bist zurück am Start. Lauf weiter, wenn du magst; tippe auf Lauf beenden, wenn du fertig bist.',
+  "Route complete, you're at your destination. Keep going if you like; press End run when you're done.": 'Route geschafft, du bist am Ziel. Lauf weiter, wenn du magst; tippe auf Lauf beenden, wenn du fertig bist.',
+  'Run finished. {a} in {n} minute.': 'Lauf beendet nach {a} in {n} Minute.',
+  'Run finished. {a} in {n} minutes.': 'Lauf beendet nach {a} in {n} Minuten.',
+  'Run finished. {a} in {n} minute. Average pace {p}.': 'Lauf beendet nach {a} in {n} Minute. Durchschnittstempo {p}.',
+  'Run finished. {a} in {n} minutes. Average pace {p}.': 'Lauf beendet nach {a} in {n} Minuten. Durchschnittstempo {p}.',
+  // The spoken distances, in the dative: each is put into a sentence after "in" or "nach"
+  // ("In 300 Metern links abbiegen", "Lauf beendet nach 5 Kilometern").
+  '{n} kilometers': '{n} Kilometern',
+  '{n} kilometer': '{n} Kilometer',
+  '{n} mile': '{n} Meile',
+  '{n} meters': '{n} Metern',
+  '{n} miles': '{n} Meilen',
+  'one mile': 'einer Meile',
+  'three quarters of a mile': 'einer Dreiviertelmeile',
+  'half a mile': 'einer halben Meile',
+  'a quarter mile': 'einer Viertelmeile',
+  '{n} feet': '{n} Fuß',
+  'Taking you back to the start: {d} to go.': 'Es geht zurück zum Start. Ziel in {d}.',
+  'Taking you back to the start: {d} to go. Head {a}.': 'Es geht zurück zum Start. Ziel in {d}. Richtung {a}.',
+  'Taking you back to the start: {d} to go. Head {a} on {b}.': 'Es geht zurück zum Start. Ziel in {d}. Richtung {a} auf {b}.',
+  'Turned around? Heading back the way you came. {d} to the start.': 'Umgekehrt? Es geht denselben Weg zurück. Start in {d}.',
+};
+
+// A loop named for a place keeps its theme and adds the place: "Seaside loop to {a}",
+// "Loop through {a}", "Hilly park loop along the {a}". One entry per theme and joining
+// word, built from the themes' own German, in the order i18n.js builds its own. The
+// lists carry a DE_ in their names because the bundle puts every module in one scope.
+const DE_ROUTE_LOOP_THEMES = ['Loop', 'Hilly loop', 'City loop', 'Seaside loop', 'Waterfront loop', 'Park loop', 'Promenade loop', 'Quiet streets loop', 'Country loop', 'Sightseeing loop',
+  'Hilly city loop', 'Hilly seaside loop', 'Hilly waterfront loop', 'Hilly park loop', 'Hilly promenade loop', 'Hilly quiet streets loop', 'Hilly country loop'];
+const DE_ROUTE_BACK_THEMES = ['Out & back', 'Out & back along the sea', 'Out & back along the water', 'Out & back through the green', 'Sightseeing out & back'];
+const DE_ROUTE_LOOP_JOINS = { 'to': 'bis', 'past': 'vorbei an', 'through': 'durch', 'along the': 'entlang', 'along': 'entlang', 'around': 'um' };
+const DE_ROUTE_HEADINGS = ['north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest',
+  'north-northeast', 'east-northeast', 'east-southeast', 'south-southeast', 'south-southwest', 'west-southwest', 'west-northwest', 'north-northwest'];
+for (const theme of DE_ROUTE_LOOP_THEMES) {
+  for (const [en, de] of Object.entries(DE_ROUTE_LOOP_JOINS)) DE_TEXT[`${theme} ${en} {a}`] = `${DE_TEXT[theme]} ${de} {a}`;
+}
+// The compass names, each written out whole: "Runde durch ruhige Straßen Richtung Norden".
+for (const theme of [...DE_ROUTE_LOOP_THEMES, ...DE_ROUTE_BACK_THEMES]) {
+  for (const d of DE_ROUTE_HEADINGS) DE_TEXT[`${theme} to the ${d}`] = `${DE_TEXT[theme]} Richtung ${DE_TEXT[d]}`;
+}
+// Two routes of one search that would carry the same name: the later one says where it
+// heads, in brackets ("Runde entlang Spree (Norden)"), or that it is another way ("(Variante)").
+for (const d of DE_ROUTE_HEADINGS) DE_TEXT[`{a} (${d})`] = `{a} (${DE_TEXT[d]})`;
+DE_TEXT['{a} (alt)'] = '{a} (Variante)';
+
+// Several out-and-backs on one promenade. Two different ones are named for both far ends:
+// "Am Meer entlang bis {a} und bis {b} und zurück", each end with "bis" or "vorbei an".
+const DE_ROUTE_DOUBLE_LEADS = [['Along the sea', 'Am Meer entlang'], ['Along the water', 'Am Wasser entlang'], ['Through the green', 'Durchs Grüne'],
+  ['Along the {a}', 'Entlang {a}'], ['Along {a}', 'Entlang {a}'], ['Through {a}', 'Durch {a}']];
+const DE_ROUTE_DOUBLE_VERBS = { to: 'bis', past: 'vorbei an' };
+for (const [v, vDe] of Object.entries(DE_ROUTE_DOUBLE_VERBS)) {
+  for (const [w, wDe] of Object.entries(DE_ROUTE_DOUBLE_VERBS)) {
+    for (const [lead, leadDe] of DE_ROUTE_DOUBLE_LEADS) {
+      const [x, y] = lead.includes('{a}') ? ['{b}', '{c}'] : ['{a}', '{b}'];
+      DE_TEXT[`${lead} ${v} ${x} and ${w} ${y} and back`] = `${leadDe} ${vDe} ${x} und ${wDe} ${y} und zurück`;
+    }
+    DE_TEXT[`Out & back ${v} {a} and ${w} {b}`] = `Hin & zurück ${vDe} {a} und ${wDe} {b}`;
+  }
+}
+// The end of such a name: both ways (two out-and-backs the map names no place for),
+// twice, three times (one run again).
+DE_TEXT['{a}, both ways'] = '{a}, in beide Richtungen';
+DE_TEXT['{a}, twice'] = '{a}, zweimal';
+DE_TEXT['{a}, {n} times'] = '{a}, {n}-mal';
+
+// ---- i18n-pt.js ----
+// The interface in Portuguese: the same table as HE_TEXT in i18n.js, with the same keys in
+// the same order, each English text mapped to its Portuguese. It is Brazilian Portuguese,
+// chosen because most Portuguese speakers are in Brazil; it reads well in Portugal too
+// (where a word is natural in both countries, that word is used). A key missing here shows
+// in English. Translated by Claude on Dec 6, 2026 and not yet read by a native speaker.
+//
+// The runner is addressed as "você". A route is "rota", a loop "circuito", a lap "volta",
+// an out-and-back "ida e volta", the start "ponto de partida" and the finish "chegada".
+// A name from the map is never given an article, because its gender is not known: "até {a}",
+// "em {a}", "por {a}". The one exception is a river ("Along the {a}"): rivers are masculine
+// in Portuguese, so it is "ao longo do {a}".
+
+// ---- The table: English → Portuguese. Templates use {a}, {b}, {d}… as placeholders for any
+// text, and {n}, {m}, {s} for numbers only. ----
+const PT_TEXT = {
+  // Menu and cover
+  'Set up your profile': 'Configure seu perfil',
+  'name, photo': 'nome, foto',
+  'My runs': 'Minhas corridas',
+  'Free-flow run': 'Corrida livre',
+  'Explorer tour': 'Roteiro turístico',
+  'Install on your phone': 'Instalar no seu telefone',
+  'Settings': 'Configurações',
+  'Terms & policy': 'Termos e política',
+  'Map data © OpenStreetMap': 'Dados do mapa © OpenStreetMap',
+  'Version': 'Versão',
+  'Explore every corner.': 'Explore cada canto.',
+  'Run the town.': 'Corra pela cidade.',
+  'Set your distance, we’ll map the perfect run through parks, waterfronts, and hidden gems.': 'Defina a distância e nós traçamos a corrida perfeita por parques, orlas e recantos escondidos.',
+  'Custom routes on pedestrian-friendly paths, parks, and natural urban routes with turn-by-turn voice guidance': 'Rotas sob medida por caminhos bons para pedestres, parques e percursos urbanos naturais, com orientação por voz passo a passo',
+  'A scenic journey through iconic landmarks, historical spots, and viewpoint, each called out by voice as you pass': 'Um percurso panorâmico por monumentos emblemáticos, locais históricos e mirantes, cada um anunciado por voz quando você passa',
+  'Start Run': 'Iniciar corrida',
+  'Plan Tour': 'Planejar roteiro',
+  'No sign-up required': 'Sem criar conta',
+  'Any city worldwide': 'Qualquer cidade do mundo',
+  'Free voice guidance': 'Orientação por voz gratuita',
+  '· Map data © OpenStreetMap contributors': '· Dados do mapa © colaboradores do OpenStreetMap',
+  'Main menu': 'Menu principal',
+  'RunTheTown home': 'Página inicial do RunTheTown',
+  'Menu': 'Menu',
+  'Back': 'Voltar',
+
+  // Terms
+  'What RunTheTown does with your data and what you agree to by using it. The full privacy policy and support page:': 'O que o RunTheTown faz com os seus dados e com o que você concorda ao usá-lo. A política de privacidade completa e a página de suporte:',
+  'privacy policy': 'política de privacidade',
+  'support': 'suporte',
+  'Run at your own risk': 'Corra por sua conta e risco',
+  'Routes are drawn automatically from OpenStreetMap data, which can be wrong or out of date. A path may be closed, unlit, unsafe or private, and a track or stadium may not be open to the public. Check the route makes sense before you set off, obey traffic rules and signals, and use your own judgement at all times. Voice guidance is a convenience, not a substitute for looking where you are going. You use RunTheTown entirely at your own risk; it comes with no warranty of any kind.': 'As rotas são traçadas automaticamente a partir dos dados do OpenStreetMap, que podem estar errados ou desatualizados. Um caminho pode estar fechado, sem iluminação, inseguro ou ser particular, e uma pista ou um estádio podem não estar abertos ao público. Verifique se a rota faz sentido antes de sair, respeite as regras e os sinais de trânsito e use sempre o seu próprio bom senso. A orientação por voz é uma comodidade e não substitui olhar por onde você vai. Você usa o RunTheTown inteiramente por sua conta e risco; ele é oferecido sem garantia de nenhum tipo.',
+  'Your location': 'Sua localização',
+  "Your position is used on your device to set the start point, to follow you along the route and to find running spots around you. While you run it is not sent to us. As a guest, nothing about where you run is stored by us; if you have signed in, the runs you save, with their GPS tracks, are kept in your account (see below). To fetch map data and look up places, the app sends the area you are looking at, and what you type in the search box, to the services below. Search, place lookups and the request for traffic lights go through RunTheTown's own relay, a small server on Cloudflare that passes them on to the public services and keeps no record of who asked. When the relay does not answer, a search goes straight to the search service.": 'A sua posição é usada no seu dispositivo para definir o ponto de partida, para acompanhar você ao longo da rota e para encontrar locais de corrida perto de você. Enquanto você corre, ela não é enviada para nós. Como convidado, nada sobre onde você corre é guardado por nós; se você entrou na sua conta, as corridas que você salva, com os trajetos de GPS, ficam guardadas na sua conta (veja abaixo). Para obter os dados do mapa e procurar lugares, o app envia a área que você está vendo, e o que você digita na caixa de pesquisa, aos serviços abaixo. A pesquisa, a consulta de lugares e o pedido de semáforos passam pelo retransmissor do próprio RunTheTown, um pequeno servidor na Cloudflare que os repassa aos serviços públicos e não guarda nenhuma informação sobre quem perguntou. Quando o retransmissor não responde, a pesquisa vai direto ao serviço de pesquisa.',
+  'Your profile and your runs': 'Seu perfil e suas corridas',
+  'If you sign in': 'Se você entrar na conta',
+  'You can sign in with Apple, with Google, or with a code sent to your e-mail address; there is no password. Your account then keeps, on RunTheTown\'s own server at Cloudflare: your e-mail address, the name and photo of your profile, and the runs in your journal (distance, time, the route and the GPS track, without the map picture). It is kept so that your runs are backed up and appear on your other devices, and for nothing else: it is not shared, not sold and not used for advertising. When you sign in with Apple or Google we receive from them your e-mail address, your name and their identifier for you, and never your password. Settings and routes downloaded for later stay on the device. "Delete my account" on the profile page removes the account and everything in it from the server at once. Signing out leaves the account as it is and leaves your runs on the device.': 'Você pode entrar com a Apple, com o Google ou com um código enviado ao seu endereço de e-mail; não há senha. A sua conta guarda então, no servidor do próprio RunTheTown na Cloudflare: o seu endereço de e-mail, o nome e a foto do seu perfil e as corridas do seu diário (distância, tempo, a rota e o trajeto de GPS, sem a imagem do mapa). Isso é guardado para que as suas corridas tenham uma cópia de segurança e apareçam nos seus outros dispositivos, e para mais nada: não é compartilhado, não é vendido e não é usado para publicidade. Quando você entra com a Apple ou com o Google, recebemos deles o seu endereço de e-mail, o seu nome e o identificador que eles usam para você, e nunca a sua senha. As configurações e as rotas baixadas para depois ficam no dispositivo. "Apagar minha conta", na página do perfil, remove do servidor, de imediato, a conta e tudo o que há nela. Sair da conta deixa a conta como está e deixa as suas corridas no dispositivo.',
+  'Apple and Google confirm who you are when you sign in with them, and Resend delivers the sign-in code when you sign in by e-mail. They are used only if you sign in.': 'A Apple e o Google confirmam quem você é quando você entra por meio deles, e o Resend entrega o código de acesso quando você entra por e-mail. Eles só são usados se você entrar na conta.',
+  'Signing in is optional, and the app works fully without it. As a guest, your name and photo, and every run in your journal (distance, time, the route, the GPS track and a picture of it) are stored only on this device, and none of it is sent to us. In the iPhone app a run you keep is also saved to Apple Health when you allow it, and shown on your Apple Watch when you use one. Delete a run from its page, export them all as a file, or delete the app to remove everything. Downloaded map pieces, elevation data and place details are cached for up to 14 days so a city loads faster the next time.': 'Entrar na conta é opcional, e o app funciona por completo sem isso. Como convidado, o seu nome e a sua foto, e todas as corridas do seu diário (distância, tempo, a rota, o trajeto de GPS e uma imagem dele), ficam guardados apenas neste dispositivo, e nada disso é enviado para nós. No app para iPhone, uma corrida que você mantém também é salva no Apple Health, quando você permite, e aparece no seu Apple Watch, se você usa um. Apague uma corrida na página dela, exporte todas como um arquivo, ou apague o app para remover tudo. As partes do mapa baixadas, os dados de altitude e os detalhes de lugares ficam guardados por até 14 dias, para que uma cidade carregue mais rápido da próxima vez.',
+  'No tracking': 'Sem rastreamento',
+  'No analytics, no advertising and no tracking of any kind. "Report a problem" opens your own e-mail app with a message to us; it is only sent if you press send.': 'Sem análise de uso, sem publicidade e sem rastreamento de nenhum tipo. "Informar um problema" abre o seu próprio app de e-mail com uma mensagem para nós; ela só é enviada se você tocar em enviar.',
+  'Services used': 'Serviços usados',
+  'for the map and for the street and park data.': 'para o mapa e para os dados de ruas e parques.',
+  'and': 'e',
+  "runs RunTheTown's relay, which stands between the app and Photon, Nominatim and Overpass. It keeps their answers for up to 30 days so the same question is not asked twice, and not who asked. Like any web server it handles your internet address to send the answer back.": 'opera o retransmissor do RunTheTown, que fica entre o app e o Photon, o Nominatim e o Overpass. Ele guarda as respostas deles por até 30 dias, para que a mesma pergunta não seja feita duas vezes, e não guarda quem perguntou. Como qualquer servidor web, ele lida com o seu endereço de internet para devolver a resposta.',
+  '(ESA WorldCover) for land cover,': '(ESA WorldCover) para a cobertura do solo,',
+  'for elevation.': 'para a altitude.',
+  'for traffic lights and crossings, and after dark for the ways without street lights (best effort).': 'para semáforos e travessias e, depois de escurecer, para as vias sem iluminação pública (na medida do possível).',
+  'for address search and for finding tracks, stadiums and parks.': 'para a pesquisa de endereços e para encontrar pistas, estádios e parques.',
+  'for address search when Photon does not answer. It receives what you typed and your position to the nearest kilometre, through the relay.': 'para a pesquisa de endereços quando o Photon não responde. Ele recebe o que você digitou e a sua posição com precisão de um quilômetro, por meio do retransmissor.',
+  '(geonames.org, CC BY 4.0) for the list of cities and towns that search finds without a connection. The list is kept inside the app and nothing is sent to GeoNames.': '(geonames.org, CC BY 4.0) para a lista de cidades e vilas que a pesquisa encontra sem conexão. A lista fica guardada dentro do app e nada é enviado ao GeoNames.',
+  "for a place's website and article, and for the stories on an Explorer tour.": 'para o site e o artigo de um lugar, e para as histórias de um Roteiro turístico.',
+  'Each of these has its own terms and privacy policy. Map data ©': 'Cada um deles tem os seus próprios termos e a sua política de privacidade. Dados do mapa ©',
+  'OpenStreetMap contributors': 'colaboradores do OpenStreetMap',
+  ', available under the Open Database License.': ', disponíveis sob a Open Database License.',
+  'Fair use': 'Uso responsável',
+  'Most of these are free public services with usage limits. Please use the app as a runner would, not for bulk downloads or automated queries.': 'A maioria destes são serviços públicos gratuitos, com limites de uso. Use o app como um corredor usaria, e não para downloads em massa ou consultas automatizadas.',
+  'Changes': 'Alterações',
+  'This page may change as the app grows. Continued use after a change means you accept the new version.': 'Esta página pode mudar à medida que o app cresce. Continuar a usar o app depois de uma alteração significa que você aceita a nova versão.',
+
+  // Install page. Several of these are pieces of one sentence with a bold word between them:
+  // "Tap the [Share] button [icon] at the bottom of the screen." reads in Portuguese
+  // "Toque em [Compartilhar] — o botão [icon] na parte inferior da tela."
+  'You are running the installed app. Nothing more to do.': 'Você está usando o app instalado. Não há mais nada a fazer.',
+  'RunTheTown installs straight from the browser, with no app store: it gets its own icon on your home screen, opens full screen, keeps the map pieces you downloaded, and voice guidance and GPS work as in any app.': 'O RunTheTown é instalado direto do navegador, sem loja de apps: ganha um ícone próprio na sua tela de início, abre em tela cheia, mantém as partes do mapa que você baixou, e a orientação por voz e o GPS funcionam como em qualquer app.',
+  'iPhone and iPad (Safari)': 'iPhone e iPad (Safari)',
+  'Open this page in': 'Abra esta página no',
+  '(other browsers on iPhone cannot install apps).': '(outros navegadores no iPhone não conseguem instalar apps).',
+  'Tap the': 'Toque em',
+  'Share': 'Compartilhar',
+  'button': '— o botão',
+  'at the bottom of the screen.': 'na parte inferior da tela.',
+  'Scroll down and tap': 'Deslize para baixo e toque em',
+  'Add to Home Screen': 'Adicionar à Tela de Início',
+  ', then': ', depois',
+  '), then': '), depois',
+  'Map': 'Mapa',
+  'Add': 'Adicionar',
+  'Keep the screen on while you run: an installed web app on iPhone stops receiving GPS when the phone is locked. The app asks the phone to keep the screen awake during a run.': 'Mantenha a tela ligada enquanto corre: no iPhone, um app web instalado para de receber o GPS quando o telefone é bloqueado. O app pede ao telefone que mantenha a tela ativa durante a corrida.',
+  'Android (Chrome)': 'Android (Chrome)',
+  'Install RunTheTown': 'Instalar o RunTheTown',
+  'menu at the top right of Chrome.': '(o menu no canto superior direito do Chrome).',
+  'Tap': 'Toque em',
+  'Add to Home screen': 'Adicionar à tela inicial',
+  '(or': '(ou',
+  'Install app': 'Instalar app',
+  'Install': 'Instalar',
+  'On a computer': 'No computador',
+  'Chrome and Edge show an install icon at the right end of the address bar; the app then opens in its own window.': 'O Chrome e o Edge mostram um ícone de instalação na ponta direita da barra de endereço; o app passa então a abrir numa janela própria.',
+
+  // Profile and journal
+  'Your profile': 'Seu perfil',
+  'Welcome to RunTheTown': 'Boas-vindas ao RunTheTown',
+  'Tell RunTheTown who you are. Everything stays on this phone: your runs are logged in your own journal, nothing is sent anywhere.': 'Diga ao RunTheTown quem você é. Tudo fica neste telefone: suas corridas ficam guardadas no seu próprio diário, e nada é enviado a lugar nenhum.',
+  'Photo': 'Foto',
+  'Tap to pick one from your photos (optional)': 'Toque para escolher uma das suas fotos (opcional)',
+  'Name': 'Nome',
+  'Your name': 'Seu nome',
+  'Your photo': 'Sua foto',
+  'Pick a photo': 'Escolher uma foto',
+  'Save': 'Salvar',
+  'Start running': 'Começar a correr',
+  'Skip for now': 'Agora não',
+  // The account (optional sign-in)
+  'Sign up': 'Criar conta',
+  'Log in': 'Entrar',
+  'Log out': 'Sair',
+  'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.': 'Crie uma conta para manter suas corridas em segurança: elas ganham uma cópia de segurança e acompanham você num telefone novo e no site.',
+  'Welcome back. Log in the same way you signed up, and your runs appear on this device.': 'Que bom ver você de novo. Entre da mesma forma que usou para criar a conta, e suas corridas aparecem neste dispositivo.',
+  'Sign up with Apple': 'Criar conta com a Apple',
+  'Sign up with Google': 'Criar conta com o Google',
+  'Sign up with e-mail': 'Criar conta com e-mail',
+  'Log in with e-mail': 'Entrar com e-mail',
+  'Choose another way': 'Escolher outra forma',
+  'As a guest everything stays on this phone, and you can sign up or log in later from your profile. No password is ever asked for.': 'Como convidado, tudo fica neste telefone, e você pode criar uma conta ou entrar mais tarde, pelo seu perfil. Nunca pedimos senha.',
+  'Logging you in…': 'Entrando…',
+  'Account created. Your runs are backed up to your account.': 'Conta criada. Suas corridas têm cópia de segurança na sua conta.',
+  'Logged in. Your runs are backed up to your account.': 'Você entrou. Suas corridas têm cópia de segurança na sua conta.',
+  'There was no account for this address yet, so a new one was created.': 'Ainda não havia conta para este endereço, então uma nova foi criada.',
+  'You already have an account, so you are logged in to it.': 'Você já tem uma conta, então entrou nela.',
+  'Could not log in with {a}. Please try again.': 'Não foi possível entrar com {a}. Tente de novo.',
+  'Logged in as {a}': 'Você entrou como {a}',
+  'Logged in': 'Sessão iniciada',
+  'Not logged in': 'Sem sessão iniciada',
+  'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'Suas corridas estão só neste telefone. Crie uma conta para ter uma cópia de segurança, vê-las nos seus outros dispositivos e compartilhar uma corrida ao vivo, ou entre se você já tem uma conta.',
+  'Logged out. Your runs stay on this phone.': 'Você saiu da conta. Suas corridas ficam neste telefone.',
+  'Sign in with Apple': 'Entrar com a Apple',
+  'Sign in with Google': 'Entrar com o Google',
+  'E-mail': 'E-mail',
+  'Send me a code': 'Receber um código',
+  'Code': 'Código',
+  'Send a new code': 'Enviar um novo código',
+  'Use another address': 'Usar outro endereço',
+  'Continue as a guest': 'Continuar como convidado',
+  'Delete my account': 'Apagar minha conta',
+  'We sent a 6-digit code to {a}. Type it here; it works for 10 minutes.': 'Enviamos um código de 6 dígitos para {a}. Digite-o aqui; ele vale por 10 minutos.',
+  'A new code is on its way.': 'Um novo código está a caminho.',
+  'Please type your e-mail address.': 'Digite o seu endereço de e-mail.',
+  'Please type the 6 digits of the code.': 'Digite os 6 dígitos do código.',
+  'Your profile and your runs are saved to your account, and stay on this phone too.': 'Seu perfil e suas corridas ficam salvos na sua conta, e continuam também neste telefone.',
+  'Tell RunTheTown who you are. Your name, your photo and your runs are saved to your account.': 'Diga ao RunTheTown quem você é. Seu nome, sua foto e suas corridas ficam salvos na sua conta.',
+  'Tap again to delete your account': 'Toque de novo para apagar sua conta',
+  'This deletes your account and the runs saved in it from our server. The runs on this phone stay.': 'Isto apaga do nosso servidor a sua conta e as corridas salvas nela. As corridas deste telefone ficam.',
+  'Your account was deleted. The runs on this phone are still here.': 'Sua conta foi apagada. As corridas deste telefone continuam aqui.',
+  'No connection. Try again when you are online.': 'Sem conexão. Tente de novo quando estiver online.',
+  'That does not look like an e-mail address.': 'Isso não parece um endereço de e-mail.',
+  'Too many tries. Try again in a minute.': 'Tentativas demais. Tente de novo daqui a um minuto.',
+  'Too many tries. Try again in {n} minutes.': 'Tentativas demais. Tente de novo daqui a {n} minutos.',
+  'That code is not right. One try left.': 'Esse código não está certo. Resta uma tentativa.',
+  'That code is not right. {n} tries left.': 'Esse código não está certo. Restam {n} tentativas.',
+  'This code no longer works. Ask for a new one.': 'Este código não vale mais. Peça um novo.',
+  'The code could not be sent. Try again in a minute.': 'Não foi possível enviar o código. Tente de novo daqui a um minuto.',
+  'This way of signing in is not available right now.': 'Esta forma de entrar não está disponível no momento.',
+  'Something went wrong. Please try again.': 'Algo deu errado. Tente de novo.',
+  'Please type your name.': 'Digite o seu nome.',
+  'Welcome, {a}. Your runs will be saved to your journal.': 'Boas-vindas, {a}. Suas corridas serão salvas no seu diário.',
+  'runs': 'corridas',
+  'time': 'tempo',
+  'No runs yet': 'Nenhuma corrida ainda',
+  'Every run you finish, or stop after 500 m, is kept here with the route you ran.': 'Cada corrida que você termina, ou interrompe depois de 500 m, fica guardada aqui com a rota que você correu.',
+  'Plan a run': 'Planejar uma corrida',
+  'in {n} run · {d}': 'em {n} corrida · {d}',
+  'in {n} runs · {d}': 'em {n} corridas · {d}',
+  'Town run': 'Cidade percorrida',
+  '{n} towns run': '{n} cidades percorridas',
+  'Tap to start now': 'Toque para começar agora',
+  'Starting the run. Tap to start now': 'Iniciando a corrida. Toque para começar agora',
+  'Finding your routes…': 'Procurando suas rotas…',
+  '{n} run · {d}': '{n} corrida · {d}',
+  '{n} runs · {d}': '{n} corridas · {d}',
+  'Export': 'Exportar',
+  'Run': 'Corrida',
+  'Tap to explore the route': 'Toque para explorar a rota',
+  'See the route on the map': 'Ver a rota no mapa',
+  'Run this route again': 'Correr esta rota de novo',
+  'Export GPX': 'Exportar GPX',
+  'Delete this run': 'Apagar esta corrida',
+  'Tap again to delete': 'Toque de novo para apagar',
+  'Route': 'Rota',
+  'stopped early': 'interrompida',
+  'From {a}': 'Partida: {a}',
+  'One way to {a}': 'Só ida até {a}',
+  'the finish': 'a chegada',
+  'Planned {d}, completed': 'Previsto: {d}, concluído',
+  'Planned {d}, stopped early': 'Previsto: {d}, interrompido antes do fim',
+  '{n}% of the run on the planned line; the picture shows where you actually went': '{n}% da corrida na linha prevista; a imagem mostra por onde você realmente passou',
+  'Laps at {a}': 'Voltas em {a}',
+  'Loop in {a}': 'Circuito em {a}',
+  'Rerouted or turned around on the way': 'Rota refeita ou meia-volta no caminho',
+  'Country run (unpaved lanes and tracks)': 'Corrida rural (estradas de terra e trilhas)',
+  'This run has no start point saved.': 'Esta corrida não tem ponto de partida salvo.',
+  'Saved start': 'Partida salva',
+  'Saved finish': 'Chegada salva',
+  'Pick {a} in the list to plan the laps again.': 'Escolha {a} na lista para planejar as voltas de novo.',
+  'Could not export the journal.': 'Não foi possível exportar o diário.',
+  'Could not export this run.': 'Não foi possível exportar esta corrida.',
+  'Could not share this run.': 'Não foi possível compartilhar esta corrida.',
+  '· orange: where you ran': '· laranja: por onde você correu',
+  '· grey: the planned route (no GPS track)': '· cinza: a rota prevista (sem trajeto de GPS)',
+  '{a}: {b} in {c} with RunTheTown': '{a}: {b} em {c} com o RunTheTown',
+  'No photo came through. Please try again.': 'Nenhuma foto chegou. Tente de novo.',
+  'Opening {a} ({n} KB)…': 'Abrindo {a} ({n} KB)…',
+  'Could not open that photo ({a}). Try a JPEG from your camera roll.': 'Não foi possível abrir essa foto ({a}). Tente um JPEG das fotos da sua câmera.',
+  'View photo': 'Ver foto',
+  'Choose another photo': 'Escolher outra foto',
+  'Remove photo': 'Remover foto',
+  'Tap to close': 'Toque para fechar',
+  'Drag to move, slide to zoom. Only the circle is kept.': 'Arraste para mover, deslize para ampliar. Só o círculo é mantido.',
+  'Use this photo': 'Usar esta foto',
+  'Cancel': 'Cancelar',
+  'Zoom': 'Zoom',
+
+  // Settings
+  'Voice': 'Voz',
+  'Who reads your directions. Tap Play to hear a sample.': 'Quem lê as suas instruções. Toque em Reproduzir para ouvir uma amostra.',
+  'More voices on this phone': 'Mais vozes neste telefone',
+  'Fewer voices': 'Menos vozes',
+  'What this phone reports': 'O que este telefone informa',
+  'Female': 'Feminina',
+  'Male': 'Masculina',
+  'not offered by this browser': 'não oferecida por este navegador',
+  'standard': 'padrão', 'enhanced': 'aprimorada', 'premium': 'premium',
+  '{a} English': 'Inglês {a}',
+  'American': 'americano', 'British': 'britânico', 'Australian': 'australiano', 'Irish': 'irlandês', 'South African': 'sul-africano', 'Indian': 'indiano', 'Canadian': 'canadense', 'New Zealand': 'neozelandês',
+  'Play {a}': 'Reproduzir {a}',
+  '{a} are not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → {b}.': '{a} não estão neste dispositivo. No iPhone: Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Inglês → {b}.',
+  '{a} is not on this device. On iPhone: Settings → Accessibility → Spoken Content → Voices → English → {b}.': '{a} não está neste dispositivo. No iPhone: Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Inglês → {b}.',
+  "{a} are not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.": '{a} não estão disponíveis aqui: no iPhone, o Safari e os apps da tela de início só recebem as vozes embutidas, não as que você baixa (regra da Apple). Elas vão ler as suas instruções na versão da App Store. Até lá, escolha uma das vozes abaixo.',
+  "{a} is not available here: on iPhone, Safari and home-screen apps only get the built-in voices, not the ones you download (Apple's rule). They will read your directions in the App Store version. Until then pick one of the voices below.": '{a} não está disponível aqui: no iPhone, o Safari e os apps da tela de início só recebem as vozes embutidas, não as que você baixa (regra da Apple). Ela vai ler as suas instruções na versão da App Store. Até lá, escolha uma das vozes abaixo.',
+  'Directions are read in Hebrew by {a}. The voice chosen above reads names that are written in English.': 'As instruções são lidas em hebraico por {a}. A voz escolhida acima lê os nomes escritos em inglês.',
+  'Voice: {a}': 'Voz: {a}',
+  'default': 'padrão',
+  'Units': 'Unidades',
+  'Kilometers': 'Quilômetros',
+  'Miles': 'Milhas',
+  'Announcements': 'Avisos',
+  'Splits': 'Parciais',
+  'Every kilometer or mile: the distance and your pace': 'A cada quilômetro ou milha: a distância e o seu ritmo',
+  'Running spots nearby': 'Locais de corrida por perto',
+  'Landmarks': 'Pontos turísticos',
+  'Sights called out as you pass them on a tour, with a line or two about each from Wikipedia': 'Pontos turísticos anunciados quando você passa por eles num roteiro turístico, com uma ou duas frases da Wikipédia sobre cada um',
+  'Quiet mode': 'Modo silencioso',
+  'Warn before a turn': 'Avisar antes de uma curva',
+  'How far ahead the next turn is announced': 'Com que antecedência a próxima curva é anunciada',
+  'Appearance': 'Aparência',
+  'Bright': 'Claro',
+  'Dark': 'Escuro',
+  'Dark keeps the map dark by day too.': 'No modo escuro, o mapa fica escuro também de dia.',
+  'Language': 'Idioma',
+  'English': 'English',
+  'No Hebrew voice was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices → Hebrew.': 'Nenhuma voz em hebraico foi encontrada neste dispositivo; por isso, as instruções são faladas em inglês. No iPhone: Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Hebraico.',
+  'Map during the run': 'Mapa durante a corrida',
+  'Follow me': 'Seguir minha posição',
+  'The map moves with you; drag it to look around, tap Re-center to come back': 'O mapa se move com você; arraste para olhar em volta e toque em Centralizar para voltar',
+  'Map turns with you': 'O mapa gira com você',
+  'The way ahead is always up, like a car navigator. Off: north stays up': 'O caminho à frente fica sempre para cima, como no GPS de um carro. Desligado: o norte fica para cima',
+  'Dark map at night': 'Mapa escuro à noite',
+  'Between 7 pm and 6 am the map goes dark, easier on the eyes': 'Entre 19h e 6h o mapa fica escuro, mais confortável para os olhos',
+  'Save runs to Apple Health': 'Salvar corridas no Apple Health',
+  'Every run you keep becomes a workout in Health: distance, time and the route': 'Cada corrida que você mantém vira um treino no app Saúde: distância, tempo e a rota',
+  'Run on the Lock Screen': 'Corrida na Tela Bloqueada',
+  'The next turn, your distance and pace on the locked screen (iOS 16.1 and later)': 'A próxima curva, sua distância e seu ritmo na tela bloqueada (iOS 16.1 ou posterior)',
+  'Apple Watch': 'Apple Watch',
+  'The run shows on your watch, and each turn taps your wrist': 'A corrida aparece no seu relógio, e cada curva dá um toque no seu pulso',
+  'About': 'Sobre',
+  'Check for update': 'Verificar atualização',
+  'Checking for a new version…': 'Verificando se há uma nova versão…',
+  'Version {a} is out. It loads the next time you open the app (or reload now).': 'A versão {a} saiu. Ela é carregada na próxima vez que você abrir o app (ou recarregue agora).',
+  'You have the latest version ({a}).': 'Você tem a versão mais recente ({a}).',
+  'Could not check right now.': 'Não foi possível verificar agora.',
+
+  // Planner
+  'Start point': 'Ponto de partida',
+  'Tap the map or search to set your start point': 'Toque no mapa ou pesquise para definir seu ponto de partida',
+  'Search hotel, address or place': 'Pesquisar hotel, endereço ou lugar',
+  'Search for a start point': 'Pesquisar um ponto de partida',
+  'Clear search': 'Limpar pesquisa',
+  'Use my location': 'Usar minha localização',
+  'Change the start point': 'Mudar o ponto de partida',
+  'Put north up': 'Pôr o norte para cima',
+  'Use GPS': 'Usar GPS',
+  'Dropped pin': 'Marcador colocado', // the name a tapped pin had until Nov 2026: runs and routes saved then still carry it
+  'Starting from': 'Partida:',
+  'Finishing at': 'Chegada:',
+  'Unnamed place': 'Lugar sem nome',
+  'No matching places': 'Nenhum lugar encontrado',
+  'Searching…': 'Pesquisando…',
+  'Suggestions are not answering right now.': 'As sugestões não estão respondendo no momento.',
+  'Street on your map': 'Rua no seu mapa',
+  'Search for “{a}”': 'Pesquisar “{a}”',
+  'Looks up exactly what you typed': 'Procura exatamente o que você digitou',
+  'Search by Photon · © OpenStreetMap': 'Pesquisa por Photon · © OpenStreetMap',
+  'Powered by Geoapify · © OpenStreetMap': 'Fornecido por Geoapify · © OpenStreetMap',
+  'No places found for that search.': 'Nenhum lugar encontrado para essa pesquisa.',
+  'Search is unavailable right now. Tap the map instead.': 'A pesquisa está indisponível no momento. Toque no mapa.',
+  'Location is not available in this browser.': 'A localização não está disponível neste navegador.',
+  "Couldn't get your location. Search for a place or tap the map instead.": 'Não foi possível obter sua localização. Pesquise um lugar ou toque no mapa.',
+  'How do you want to run?': 'Como você quer correr?',
+  'Streets': 'Ruas',
+  'Loops from here on promenades, parks and quiet streets': 'Circuitos a partir daqui por calçadões, parques e ruas tranquilas',
+  'A track, stadium or park loop nearby, with the way there and back': 'Uma pista, um estádio ou um circuito de parque por perto, com o caminho de ida e volta',
+  'From here to a place you choose: a landmark, the beach, your hotel': 'Daqui até um lugar que você escolhe: um ponto turístico, a praia, o seu hotel',
+  'Where to?': 'Para onde?',
+  'Search a place, or tap the map': 'Pesquise um lugar ou toque no mapa',
+  'Search for the finish': 'Pesquisar a chegada',
+  'Clear the finish': 'Limpar a chegada',
+  'Tap the map to drop the finish pin, or search above': 'Toque no mapa para colocar o marcador de chegada, ou pesquise acima',
+  'Looking for running tracks and parks nearby…': 'Procurando pistas de corrida e parques por perto…',
+  '{n} running spot nearby · tap one to plan your laps': '{n} local de corrida por perto · toque nele para planejar suas voltas',
+  '{n} running spots nearby · tap one to plan your laps': '{n} locais de corrida por perto · toque em um para planejar suas voltas',
+  'No athletics tracks or stadiums near here': 'Nenhuma pista de atletismo ou estádio por aqui',
+  'No athletics track, stadium or park loop was found within 8 km of this start. Try another start, or run the streets.': 'Nenhuma pista de atletismo, estádio ou circuito de parque foi encontrado a até 8 km deste ponto de partida. Tente outro ponto de partida ou corra pelas ruas.',
+  'Distance': 'Distância',
+  'Time': 'Tempo',
+  'Plan by distance or by time': 'Planejar por distância ou por tempo',
+  'Distance in kilometers': 'Distância em quilômetros',
+  'Distance in miles': 'Distância em milhas',
+  'Time in minutes': 'Tempo em minutos',
+  'km': 'km',
+  'mi': 'mi',
+  'min': 'min',
+  'min/km': 'min/km',
+  'min/mi': 'min/mi',
+  '{n} km': '{n} km',
+  '{n} m': '{n} m',
+  '{n} mi': '{n} mi',
+  '{n} ft': '{n} pés',
+  // A range of numbers: Portuguese is written left to right, so nothing has to isolate it.
+  '{a}–{b} km': '{a}–{b} km',
+  '{a}–{b} mi': '{a}–{b} mi',
+  '{a}–{b} min': '{a}–{b} min',
+  '{a}–{b} min/km': '{a}–{b} min/km',
+  '{a}–{b} min/mi': '{a}–{b} min/mi',
+  '{a} min/km': '{a} min/km',
+  '{a} min/mi': '{a} min/mi',
+  'Type how many kilometers you want to run': 'Digite quantos quilômetros você quer correr',
+  'Type how many miles you want to run': 'Digite quantas milhas você quer correr',
+  'Enter a distance between {a} and {b} {c}': 'Informe uma distância entre {a} e {b} {c}',
+  'Long run: the first map download for this area takes a few seconds longer.': 'Corrida longa: o primeiro download do mapa desta área leva alguns segundos a mais.',
+  'Type how many minutes you want to run': 'Digite quantos minutos você quer correr',
+  'Enter a time between {a} and {b} minutes': 'Informe um tempo entre {a} e {b} minutos',
+  'Pick the pace you want to run at': 'Escolha o ritmo em que você quer correr',
+  'About {d} at {p} {u}': 'Cerca de {d} a {p} {u}',
+  'About {d} at {p} {u}. Long run: the first map download takes a few seconds longer': 'Cerca de {d} a {p} {u}. Corrida longa: o primeiro download do mapa leva alguns segundos a mais',
+  'About {a}–{b} at that pace; routes are planned for {d}': 'Cerca de {a}–{b} nesse ritmo; as rotas são traçadas para {d}',
+  'About {a}–{b} at that pace; routes are planned for {d}. Long run: the first map download takes a few seconds longer': 'Cerca de {a}–{b} nesse ritmo; as rotas são traçadas para {d}. Corrida longa: o primeiro download do mapa leva alguns segundos a mais',
+  'Pace': 'Ritmo',
+  'Easy': 'Leve',
+  'Steady': 'Moderado',
+  'Brisk': 'Acelerado',
+  'Fast': 'Rápido',
+  'My usual pace': 'Meu ritmo habitual',
+  'Landscape': 'Paisagem',
+  'pick any': 'escolha à vontade',
+  'Parks & green': 'Parques e verde',
+  'Waterfront': 'Orla',
+  'Quiet streets': 'Ruas tranquilas',
+  'Sightseeing': 'Turismo',
+  'Routes pass the city’s monumental landmarks, named on the map and announced on the run.': 'As rotas passam pelos grandes monumentos da cidade, com o nome no mapa e anunciados durante a corrida.',
+  'Terrain': 'Relevo',
+  'Flat': 'Plano',
+  'Any': 'Qualquer',
+  'Hilly': 'Com subidas',
+  'Find my routes': 'Encontrar minhas rotas',
+  'Getting ready…': 'Preparando…',
+  'Download this area for offline use': 'Baixar esta área para usar sem conexão',
+  'Download this area again': 'Baixar esta área de novo',
+  'Saved on this phone until {a}: the map and the streets within {d}': 'Salvo neste telefone até {a}: o mapa e as ruas num raio de {d}',
+  'Saved for offline use: the map and the streets within {d} of your start, for 14 days.': 'Salvo para usar sem conexão: o mapa e as ruas num raio de {d} do seu ponto de partida, por 14 dias.',
+  'Saved for offline use: the map and the streets within {d} of your start, for 14 days. A few map pieces did not load; the rest is saved.': 'Salvo para usar sem conexão: o mapa e as ruas num raio de {d} do seu ponto de partida, por 14 dias. Algumas partes do mapa não carregaram; o resto está salvo.',
+  'You are offline. Download the area while you have a connection.': 'Você está sem conexão. Baixe a área quando tiver conexão.',
+  'Download for later': 'Baixar para depois',
+  'Downloaded routes': 'Rotas baixadas',
+  'None on this phone. To keep a route for a run without a connection, choose it and tap Download for later.': 'Nenhuma neste telefone. Para guardar uma rota para correr sem conexão, escolha a rota e toque em Baixar para depois.',
+  'Downloaded: on this phone until {a}': 'Baixada: neste telefone até {a}',
+  '{d} · on this phone until {a}': '{d} · neste telefone até {a}',
+  'Delete': 'Apagar',
+  'Deleted from this phone.': 'Apagada deste telefone.',
+  'You are offline. Download the route while you have a connection.': 'Você está sem conexão. Baixe a rota quando tiver conexão.',
+  'Downloaded with its map, for 14 days. When you are ready to run, open it from Downloaded routes.': 'Baixada com o mapa, por 14 dias. Quando for correr, abra a rota em Rotas baixadas.',
+  'Downloaded with its map, for 14 days. When you are ready to run, open it from Downloaded routes. A few map pieces did not load; the rest is saved.': 'Baixada com o mapa, por 14 dias. Quando for correr, abra a rota em Rotas baixadas. Algumas partes do mapa não carregaram; o resto está salvo.',
+  'This route is no longer on the phone.': 'Esta rota não está mais no telefone.',
+  'You have {n} downloaded routes, which is the most the app keeps. Delete one in Settings first.': 'Você tem {n} rotas baixadas, o máximo que o app guarda. Apague uma em Configurações primeiro.',
+  'You are offline, and this area is not saved on the phone. Download it while you have a connection.': 'Você está sem conexão, e esta área não está salva no telefone. Baixe a área quando tiver conexão.',
+  'The download did not finish. Try again on a better connection.': 'O download não terminou. Tente de novo com uma conexão melhor.',
+  'This area is too large to download in one go. Pick a shorter distance.': 'Esta área é grande demais para baixar de uma vez. Escolha uma distância menor.',
+  'Downloading the map style…': 'Baixando o estilo do mapa…',
+  'Downloading map fonts and icons… {n} of {m}': 'Baixando fontes e ícones do mapa… {n} de {m}',
+  'Downloading the map… {n} of {m}': 'Baixando o mapa… {n} de {m}',
+  'Map downloaded': 'Mapa baixado',
+  'Designing routes…': 'Traçando rotas…',
+  'Designing routes… {n}%': 'Traçando rotas… {n}%',
+  'Designing the way there…': 'Traçando o caminho até lá…',
+  'Looking for running tracks and parks…': 'Procurando pistas de corrida e parques…',
+  'Map tiles unavailable, trying backup map servers…': 'Mapa indisponível, tentando os servidores de mapa de reserva…',
+  'Reading the landscape…': 'Lendo a paisagem…',
+  'Downloading map… {n} of {m} pieces': 'Baixando o mapa… {n} de {m} partes',
+  'Downloading map (backup)… {n} of {m} pieces': 'Baixando o mapa (reserva)… {n} de {m} partes',
+  "Couldn't build a route here. Try a shorter distance or another start point.": 'Não foi possível montar uma rota aqui. Tente uma distância menor ou outro ponto de partida.',
+  "Couldn't find a way from the start to the finish on the map. Try another finish.": 'Não foi possível encontrar no mapa um caminho da partida até a chegada. Tente outra chegada.',
+  'No runnable paths found near the start point. Try moving the pin onto a street.': 'Nenhum caminho para correr foi encontrado perto do ponto de partida. Tente mover o marcador para uma rua.',
+  'No runnable way reaches the finish from this start. Try moving the finish pin onto a street.': 'Nenhum caminho para correr leva deste ponto de partida até a chegada. Tente mover o marcador de chegada para uma rua.',
+  'The map servers are overloaded ({n} of {m} map pieces loaded). Press "Find my routes" again: pieces that loaded are saved, so the next try is faster.': 'Os servidores do mapa estão sobrecarregados ({n} de {m} partes do mapa carregadas). Toque de novo em "Encontrar minhas rotas": as partes que carregaram ficam salvas, e a próxima tentativa é mais rápida.',
+  'No streets or paths found around here.': 'Nenhuma rua ou caminho encontrado por aqui.',
+  'The finish is right at the start. Pick a place further away.': 'A chegada está bem no ponto de partida. Escolha um lugar mais distante.',
+  'The finish is {n} km away, further than the longest run ({m} km). Pick a nearer one.': 'A chegada fica a {n} km, mais longe que a corrida mais longa ({m} km). Escolha uma mais próxima.',
+  'Working…': 'Processando…',
+  'Pick where the run should end: search a place or tap the map.': 'Escolha onde a corrida deve terminar: pesquise um lugar ou toque no mapa.',
+  'A few edge pieces of the map didn’t load, so routes stay within the part that did.': 'Algumas partes da borda do mapa não carregaram, então as rotas ficam dentro da parte que carregou.',
+  'Country run: there is no paved network here, so unpaved lanes and tracks are included. Watch your footing.': 'Corrida rural: não há uma rede pavimentada aqui, então estradas de terra e trilhas foram incluídas. Cuidado onde pisa.',
+  'Something went wrong. Please try again.': 'Algo deu errado. Tente de novo.',
+  'Still working on the last search — one moment.': 'Ainda processando a última pesquisa. Um momento.',
+  'Loading the map to the track…': 'Carregando o mapa até a pista…',
+  'The map could not be loaded. Please try again.': 'Não foi possível carregar o mapa. Tente de novo.',
+  'The map around this spot isn’t loaded yet. Set your start closer to it and try again.': 'O mapa em volta deste local ainda não foi carregado. Defina seu ponto de partida mais perto dele e tente de novo.',
+
+  // Results
+  'Your routes': 'Suas rotas',
+  'One way': 'Só ida',
+  'parks': 'parques',
+  'waterfront': 'orla',
+  'quiet': 'tranquilo',
+  'sightseeing': 'turismo',
+  'flat': 'plano',
+  'hilly': 'com subidas',
+  '{a} · from {b}': '{a} · partida: {b}',
+  '{a} · from {b} to {c}': '{a} · partida: {b} · chegada: {c}',
+  'Tap a route to see it on the map, then choose it.': 'Toque numa rota para vê-la no mapa e depois escolha.',
+  'Choose this route': 'Escolher esta rota',
+  'Set a start point first': 'Defina primeiro um ponto de partida',
+  'Find my tour routes': 'Encontrar minhas rotas turísticas',
+  'Landmarks on the way': 'Pontos turísticos no caminho',
+  'your pin on the map': 'seu marcador no mapa',
+  'Only turns and the off-route chime': 'Só as curvas e o sinal sonoro de fora da rota',
+  'Only the landscape runs are shown: park paths, boardwalks and promenades for most of the way. Tap a route to see it on the map, then choose it.': 'Só as corridas de paisagem são mostradas: caminhos de parque, passarelas de madeira e calçadões na maior parte do percurso. Toque numa rota para vê-la no mapa e depois escolha.',
+  'Out & back': 'Ida e volta',
+  'Laps': 'Voltas',
+  'Start run with voice guidance': 'Iniciar corrida com orientação por voz',
+  'Back to the routes': 'Voltar às rotas',
+  'Report a problem': 'Informar um problema',
+  'Demo run (no GPS)': 'Corrida de demonstração (sem GPS)',
+  'Back to preferences': 'Voltar às preferências',
+  'Finish': 'Chegada',
+  'Turn around': 'Dê meia-volta',
+  'Elevation profile, {a}–{b} m': 'Perfil de altitude, {a}–{b} m',
+  '{a} into the run': 'a {a} do início',
+
+  // Route names (planner) and their card lines
+  'City loop': 'Circuito urbano',
+  'Seaside loop': 'Circuito à beira-mar',
+  'Waterfront loop': 'Circuito pela orla',
+  'Park loop': 'Circuito no parque',
+  'Promenade loop': 'Circuito pelo calçadão',
+  'Quiet streets loop': 'Circuito por ruas tranquilas',
+  'Country loop': 'Circuito rural',
+  'Sightseeing loop': 'Circuito turístico',
+  'Sightseeing out & back': 'Ida e volta turística',
+  'Out & back along the sea': 'Ida e volta à beira-mar',
+  'Out & back along the water': "Ida e volta à beira d'água",
+  'Out & back through the green': 'Ida e volta pelo verde',
+  'Hilly city loop': 'Circuito urbano com subidas',
+  'Hilly seaside loop': 'Circuito à beira-mar com subidas',
+  'Hilly waterfront loop': 'Circuito pela orla com subidas',
+  'Hilly park loop': 'Circuito no parque com subidas',
+  'Hilly promenade loop': 'Circuito pelo calçadão com subidas',
+  'Hilly quiet streets loop': 'Circuito por ruas tranquilas com subidas',
+  'Hilly country loop': 'Circuito rural com subidas',
+  // Routes named for a place on the map ({a}, {b} = names as the map writes them; a name is
+  // never given an article, so "to" is "até", "past" is "passando por" and "through" is
+  // "por"). "Along the {a}" is said of a river only, and a river is masculine: "ao longo do".
+  // The loop names that begin with a theme ("Seaside loop to {a}") are added below the table.
+  'Along the sea to {a} and back': 'À beira-mar até {a} e volta',
+  'Along the sea past {a} and back': 'À beira-mar passando por {a} e volta',
+  'Along the water to {a} and back': "À beira d'água até {a} e volta",
+  'Along the water past {a} and back': "À beira d'água passando por {a} e volta",
+  'Through the green to {a} and back': 'Pelo verde até {a} e volta',
+  'Through the green past {a} and back': 'Pelo verde passando por {a} e volta',
+  'Along the {a} to {b} and back': 'Ao longo do {a} até {b} e volta',
+  'Along the {a} past {b} and back': 'Ao longo do {a} passando por {b} e volta',
+  'Along the {a} and back': 'Ao longo do {a} e volta',
+  'Along {a} to {b} and back': 'Ao longo de {a} até {b} e volta',
+  'Along {a} past {b} and back': 'Ao longo de {a} passando por {b} e volta',
+  'Along {a} and back': 'Ao longo de {a} e volta',
+  'Through {a} to {b} and back': 'Por {a} até {b} e volta',
+  'Through {a} past {b} and back': 'Por {a} passando por {b} e volta',
+  'Through {a} and back': 'Por {a} e volta',
+  'Out & back to {a}': 'Ida e volta até {a}',
+  'Out & back past {a}': 'Ida e volta passando por {a}',
+  'Turns around at {a} and {b}': 'Meia-volta após {a} e após {b}',
+  'Turns around {n} times: first at {a}, then every {b}': '{n} meias-voltas: a primeira após {a}, depois a cada {b}',
+  'Sightseeing out & back to {a}': 'Ida e volta turística até {a}',
+  'Sightseeing out & back past {a}': 'Ida e volta turística passando por {a}',
+  'Loop': 'Circuito',
+  'Hilly loop': 'Circuito com subidas',
+  'Best way to {a}': 'Melhor caminho até {a}',
+  'Shortest safe way to {a}': 'Caminho seguro mais curto até {a}',
+  'Scenic way to {a}': 'Caminho panorâmico até {a}',
+  'Best way': 'Melhor caminho',
+  'Shortest safe way': 'Caminho seguro mais curto',
+  'Scenic way': 'Caminho panorâmico',
+  'north': 'norte', 'south': 'sul', 'east': 'leste', 'west': 'oeste',
+  'northeast': 'nordeste', 'northwest': 'noroeste', 'southeast': 'sudeste', 'southwest': 'sudoeste',
+  'north-northeast': 'norte-nordeste', 'east-northeast': 'leste-nordeste', 'east-southeast': 'leste-sudeste', 'south-southeast': 'sul-sudeste',
+  'south-southwest': 'sul-sudoeste', 'west-southwest': 'oeste-sudoeste', 'west-northwest': 'oeste-noroeste', 'north-northwest': 'norte-noroeste',
+  '{a} to the north': '{a} para o norte',
+  '{a} to the south': '{a} para o sul',
+  '{a} to the east': '{a} para o leste',
+  '{a} to the west': '{a} para o oeste',
+  '{a} to the northeast': '{a} para o nordeste',
+  '{a} to the northwest': '{a} para o noroeste',
+  '{a} to the southeast': '{a} para o sudeste',
+  '{a} to the southwest': '{a} para o sudoeste',
+  '{a} to the north-northeast': '{a} para o norte-nordeste',
+  '{a} to the east-northeast': '{a} para o leste-nordeste',
+  '{a} to the east-southeast': '{a} para o leste-sudeste',
+  '{a} to the south-southeast': '{a} para o sul-sudeste',
+  '{a} to the south-southwest': '{a} para o sul-sudoeste',
+  '{a} to the west-southwest': '{a} para o oeste-sudoeste',
+  '{a} to the west-northwest': '{a} para o oeste-noroeste',
+  '{a} to the north-northwest': '{a} para o norte-noroeste',
+  '{a} loops': 'Circuitos em {a}',
+  '{a} loop': 'Circuito em {a}',
+  'Same way there and back': 'Mesmo caminho na ida e na volta',
+  'One way: finishes at {a}, not back at the start': 'Só ida: termina em {a}, sem voltar ao ponto de partida',
+  'your destination': 'seu destino',
+  'Takes the long way round for your distance: the direct way is {d}': 'Vai pelo caminho mais longo para completar a sua distância: o caminho direto tem {d}',
+  '{a} climb · {b} descent': '{a} de subida · {b} de descida',
+  'No road crossings': 'Sem travessias de rua',
+  '{n} road crossing': '{n} travessia de rua',
+  '{n} road crossings': '{n} travessias de rua',
+  '{n} traffic light': '{n} semáforo',
+  '{n} traffic lights': '{n} semáforos',
+  '{a} · {b}': '{a} · {b}',
+  'no traffic lights': 'sem semáforos',
+  'No traffic lights': 'Sem semáforos',
+  'no road crossings': 'sem travessias de rua',
+  '{n}% on {a}, {m}% on {b}': '{n}% em {a}, {m}% em {b}',
+  '{n}% on {a}, the rest on {b}': '{n}% em {a}, o resto em {b}',
+  'All of it on {a}': 'Tudo em {a}',
+  'park paths': 'caminhos de parque',
+  'waterfront paths': 'caminhos da orla',
+  'the seafront promenade': 'calçadão à beira-mar',
+  'car-free paths': 'caminhos sem carros',
+  'quiet streets': 'ruas tranquilas',
+  'streets': 'ruas',
+  'City streets': 'Ruas da cidade',
+  'Mostly quiet streets': 'Na maior parte, ruas tranquilas',
+  'City streets near the green': 'Ruas da cidade perto do verde',
+  'City streets near the water': 'Ruas da cidade perto da água',
+  'Mostly quiet streets near the green': 'Na maior parte, ruas tranquilas perto do verde',
+  'Mostly quiet streets near the water': 'Na maior parte, ruas tranquilas perto da água',
+  '{n}% on unpaved lanes and tracks': '{n}% em estradas de terra e trilhas',
+  '{d} on unpaved lanes and tracks': '{d} em estradas de terra e trilhas',
+  '{d} on a road with no sidewalk': '{d} em via sem calçada',
+  '{d} without street lights': '{d} sem iluminação pública',
+  'Passes {n} sight: {a}': 'Passa por {n} ponto turístico: {a}',
+  'Passes {n} sights: {a}': 'Passa por {n} pontos turísticos: {a}',
+  ' +{n} more': ' e mais {n}',
+  'Longer than asked: the way there alone is {d}': 'Mais longo que o pedido: só o caminho até lá tem {d}',
+  'No street found near your start: starts at the track': 'Nenhuma rua encontrada perto do seu ponto de partida: começa na pista',
+  'No way in found on the map: starts at {a}': 'Nenhuma entrada encontrada no mapa: começa em {a}',
+  'Starts at {a}': 'Começa em {a}',
+  'Car-free and flat': 'Sem carros e plano',
+  'Passes {n} sight': 'Passa por {n} ponto turístico',
+  'Passes {n} sights': 'Passa por {n} pontos turísticos',
+  'Laps done. Head back the same way': 'Voltas concluídas. Volte pelo mesmo caminho',
+  'Head back the same way': 'Volte pelo mesmo caminho',
+  'In {d}, laps done. Head back the same way': 'Em {d}, voltas concluídas. Volte pelo mesmo caminho',
+  'In {d}, head back the same way': 'Em {d}, volte pelo mesmo caminho',
+  '{n} laps of the {a} track': '{n} voltas na pista de {a}',
+  '{n} lap of the {a} track': '{n} volta na pista de {a}',
+  '{n} loops of {a} inside the park': '{n} voltas de {a} dentro do parque',
+  '{n} loop of {a} inside the park': '{n} volta de {a} dentro do parque',
+  '{d} to get there and back the same way': '{d} de ida e volta pelo mesmo caminho',
+  '{d} to get there and back': '{d} de ida e volta',
+  'Laps plus the way there and back from your start': 'Voltas mais o caminho de ida e volta desde o seu ponto de partida',
+  '{a} · {b} · {d} in total': '{a} · {b} · {d} no total',
+  'One lap is {d}': 'Uma volta tem {d}',
+  'One loop is {d}': 'Uma volta do circuito tem {d}',
+  'How many kilometers do you want to run?': 'Quantos quilômetros você quer correr?',
+  'How many miles do you want to run?': 'Quantas milhas você quer correr?',
+  'Plan laps': 'Planejar voltas',
+  'Loops in {a}': 'Circuitos em {a}',
+  'Run loops here': 'Fazer circuitos aqui',
+  'Run laps here': 'Dar voltas aqui',
+  'No running track outline on the map for this stadium': 'O mapa não tem o contorno de uma pista de corrida neste estádio',
+  '{a} athletics track': 'pista de atletismo de {a}',
+  '{a} stadium': 'estádio de {a}',
+  'stadium': 'estádio',
+  'park loop of {a}': 'circuito de {a} no parque',
+  '{a} · {b} away': '{a} · a {b}',
+  '{a} · {b} from your start': '{a} · a {b} do seu ponto de partida',
+  'Looking up its website…': 'Procurando o site…',
+  'Website · {a}': 'Site · {a}',
+  'Wikipedia': 'Wikipédia',
+  'Search the web': 'Pesquisar na web',
+  'Google Maps': 'Google Maps',
+  'Hours: {a}': 'Horário: {a}',
+  'Free entry': 'Entrada gratuita',
+  'Entry fee': 'Entrada paga',
+  'Members only': 'Só para sócios',
+
+  // Run screen
+  'Starting…': 'Iniciando…',
+  'To the route': 'Até a rota',
+  'Your run starts where you meet the line': 'Sua corrida começa quando você chegar à linha',
+  'Off route': 'Fora da rota',
+  'Head back to the colored line': 'Volte para a linha colorida',
+  'Route complete': 'Rota concluída',
+  'Keep going if you like. End run when you’re done.': 'Continue se quiser. Termine a corrida quando acabar.',
+  'Keep going, or end the run': 'Continue, ou termine a corrida',
+  'Run ended': 'Corrida terminada',
+  '{d} away': 'a {d}',
+  'Re-center': 'Centralizar',
+  'km run': 'km percorridos',
+  'mi run': 'mi percorridas',
+  'km to go': 'km restantes',
+  'mi to go': 'mi restantes',
+  'Mute': 'Silenciar',
+  'Unmute': 'Ativar som',
+  'Pause': 'Pausar',
+  'Resume': 'Retomar',
+  'End run': 'Terminar corrida',
+  'Tap again to end': 'Toque de novo para terminar',
+  'Take me back to the start': 'Voltar ao ponto de partida',
+  "If you are signed in you can share a run live. Only when you choose to, and only for that run, RunTheTown's server then keeps your first name, the planned route, where you are and the line you have run, so that whoever has your link can follow the run on a map. Anyone who has the link can look, so send it only to people you trust. The server erases all of it two hours after the run ends, at once when you stop sharing, and after six hours without word from your phone. A run you do not share sends none of this.": 'Se você entrou na sua conta, pode compartilhar uma corrida ao vivo. Só quando você escolhe, e só para essa corrida, o servidor do RunTheTown guarda o seu primeiro nome, a rota prevista, onde você está e a linha que você já correu, para que quem tiver o seu link possa acompanhar a corrida num mapa. Qualquer pessoa que tenha o link pode ver; por isso, envie-o apenas a pessoas em quem você confia. O servidor apaga tudo isso duas horas depois do fim da corrida, de imediato quando você para de compartilhar, e depois de seis horas sem notícias do seu telefone. Uma corrida que você não compartilha não envia nada disso.',
+  // The directions' voice in a language other than Hebrew (Hebrew has its own lines).
+  'Directions are read by {name}.': 'As instruções são lidas por {name}.',
+  'No voice for this language was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices.': 'Nenhuma voz para este idioma foi encontrada neste dispositivo; por isso, as instruções são faladas em inglês. No iPhone: Ajustes → Acessibilidade → Conteúdo Falado → Vozes.',
+  // Where locals run.
+  '{n}% on paths local runners use': '{n}% em caminhos usados por corredores locais',
+  'Add my runs to the count': 'Adicionar minhas corridas à contagem',
+  'No name, and never a run’s first and last 300 m.': 'Sem nome, e nunca os primeiros e os últimos 300 m de uma corrida.',
+  'Route cards may say how much of a route is on paths local runners use. That comes from running routes marked on the map and from a count RunTheTown keeps: how many runs passed each stretch of path. A run is added to that count only if you are logged in and turned on “Add my runs” in Settings; it is added without your name and without its first and last 300 metres, and only the count is kept, not the run.': 'Os cartões de rota podem dizer quanto de uma rota passa por caminhos usados por corredores locais. Isso vem das rotas de corrida marcadas no mapa e de uma contagem que o RunTheTown mantém: quantas corridas passaram por cada trecho de caminho. Uma corrida só entra nessa contagem se você entrou na conta e ligou “Adicionar minhas corridas” em Configurações; ela entra sem o seu nome e sem os primeiros e os últimos 300 metros, e só a contagem é guardada, não a corrida.',
+  // "No route here", log out everywhere, a route onto a watch, and what the Terms say of them.
+  'No route came out for this start.': 'Nenhuma rota foi encontrada para este ponto de partida.',
+  'Tell RunTheTown, without your name': 'Avisar o RunTheTown, sem o seu nome',
+  'Thank you. Sent without your name: the place, what you asked for, and what the planner said.': 'Obrigado. Enviado sem o seu nome: o lugar, o que você pediu e o que o planejador respondeu.',
+  'The note could not be sent just now.': 'Não foi possível enviar o aviso agora.',
+  'Log out everywhere': 'Sair em todos os dispositivos',
+  'Logged out on every device. Your runs stay on this phone.': 'Você saiu da conta em todos os dispositivos. Suas corridas ficam neste telefone.',
+  'Export GPX for a watch': 'Exportar GPX para um relógio',
+  'Where locals run': 'Por onde correm os moradores',
+  'Log in to turn this on.': 'Entre para ativar.',
+  'In the share sheet choose Garmin Connect, or your watch’s own app: the route opens there as a course.': 'No menu de compartilhamento, escolha o Garmin Connect ou o app do seu relógio: a rota abre lá como um percurso.',
+  'The route is in your downloads as a GPX file. Open it with Garmin Connect, or your watch’s own app, to send it to the watch.': 'A rota está nos seus downloads como um arquivo GPX. Abra o arquivo com o Garmin Connect, ou com o app do seu relógio, para enviar a rota ao relógio.',
+  'The route could not be made into a file.': 'Não foi possível transformar a rota num arquivo.',
+  'A route you download to run later is kept on this device, with the map around it, for 14 days or until you delete it in Settings. It is not sent anywhere.': 'Uma rota que você baixa para correr depois fica guardada neste dispositivo, com o mapa em volta dela, por 14 dias ou até você apagá-la em Configurações. Ela não é enviada a lugar nenhum.',
+  'When no route comes out for a start, the app offers to tell RunTheTown. Only if you tap it, a note is sent with the place to about a hundred metres, the distance and kind of run you asked for, and what the planner said: no name, no account, nothing you typed. It is kept ninety days.': 'Quando nenhuma rota é encontrada para um ponto de partida, o app oferece avisar o RunTheTown. Só se você tocar, é enviado um aviso com o lugar, com precisão de cerca de cem metros, a distância e o tipo de corrida que você pediu e o que o planejador respondeu: sem nome, sem conta, nada do que você digitou. O aviso fica guardado por noventa dias.',
+  // For hotels: the page a hotel asks for its card on. ("Send me a code", "Send a new code"
+  // and "Code" are in the account section too; they are repeated here as in the Hebrew
+  // table, with the same Portuguese.)
+  'For hotels': 'Para hotéis',
+  'Give your guests running routes from your front door.': 'Ofereça aos seus hóspedes rotas de corrida a partir da porta do hotel.',
+  'Print a card with a code. A guest scans it and gets running routes from your door, free, with no sign-up. We check that each request comes from the hotel.': 'Imprima um cartão com um código. O hóspede lê o código e recebe rotas de corrida a partir da sua porta, grátis e sem criar conta. Verificamos se cada pedido vem do hotel.',
+  '1. Your hotel': '1. Seu hotel',
+  'Hotel name': 'Nome do hotel',
+  'As guests know it': 'Como os hóspedes o conhecem',
+  'Front door': 'Porta de entrada',
+  "Search the hotel's address": 'Pesquisar o endereço do hotel',
+  'Clear the address': 'Limpar o endereço',
+  'Routes will start at the address you choose.': 'As rotas vão começar no endereço que você escolher.',
+  'Routes will start at {a}, {b}.': 'As rotas vão começar em {a}, {b}.',
+  'Routes will start at {a}.': 'As rotas vão começar em {a}.',
+  '2. The run': '2. A corrida',
+  'Distance guests are offered first': 'Distância oferecida primeiro aos hóspedes',
+  'Kind of run': 'Tipo de corrida',
+  'A guest can change the distance in the app.': 'O hóspede pode mudar a distância no app.',
+  '3. Show it is your hotel': '3. Mostre que o hotel é seu',
+  'Your e-mail address at the hotel': 'Seu endereço de e-mail no hotel',
+  "An address at your hotel's own website is checked at once. Any other address is looked at by a person, usually within a day.": 'Um endereço no site do próprio hotel é verificado na hora. Qualquer outro endereço é analisado por uma pessoa, normalmente em até um dia.',
+  'Send me a code': 'Receber um código',
+  'Send a new code': 'Enviar um novo código',
+  'Code': 'Código',
+  'Confirm': 'Confirmar',
+  'We sent a code to {email}. Type it here.': 'Enviamos um código para {email}. Digite-o aqui.',
+  'Fill in the hotel name and choose its address first.': 'Primeiro preencha o nome do hotel e escolha o endereço.',
+  "RunTheTown keeps your hotel's name, the place of its door and this e-mail address, so that the code works and so that we can reach you. Nothing about your guests is kept.": 'O RunTheTown guarda o nome do seu hotel, o local da porta e este endereço de e-mail, para que o código funcione e para que possamos falar com você. Nada sobre os seus hóspedes é guardado.',
+  'Your card': 'Seu cartão',
+  'Opening your card…': 'Abrindo seu cartão…',
+  'Verified: your address is at the hotel’s own website. Here is your card.': 'Verificado: seu endereço é do site do próprio hotel. Aqui está o seu cartão.',
+  'Thank you. Your address is not at the hotel’s own website, so a person will check the request. Your card will come to {email}, usually within a day.': 'Obrigado. Seu endereço não é do site do próprio hotel, então uma pessoa vai analisar o pedido. Seu cartão chegará em {email}, normalmente em até um dia.',
+  'This request is still being checked. Your card will come by e-mail.': 'Este pedido ainda está sendo analisado. Seu cartão chegará por e-mail.',
+  'This request was not approved, so there is no card.': 'Este pedido não foi aprovado, então não há cartão.',
+  'This card link is not valid. You can ask for a new card below.': 'O link deste cartão não é válido. Você pode pedir um novo cartão abaixo.',
+  'Run from our door': 'Corra a partir da nossa porta',
+  'The code guests scan': 'O código que os hóspedes leem com a câmera',
+  "Scan with your phone's camera for running routes that start here: promenades, parks and quiet streets, with voice guidance.": 'Aponte a câmera do seu telefone para ver rotas de corrida que começam aqui: calçadões, parques e ruas tranquilas, com orientação por voz.',
+  'Free · No sign-up · runthetown.app': 'Grátis · Sem criar conta · runthetown.app',
+  'Print the card': 'Imprimir o cartão',
+  'Download the code': 'Baixar o código',
+  'Copy the link': 'Copiar o link',
+  'Try it as a guest': 'Testar como hóspede',
+  'Put the card at the front desk, in the lift or in the rooms. This page was sent to you by e-mail as well, to print the card again another day.': 'Coloque o cartão na recepção, no elevador ou nos quartos. Esta página também foi enviada a você por e-mail, para imprimir o cartão de novo em outro dia.',
+  'This hotel code is not active.': 'O código deste hotel não está ativo.',
+  "A hotel that asks for a card for its guests gives its name, the place of its front door and an e-mail address. RunTheTown's server keeps them so that the code on the card opens routes from that door, and so that we can reach the hotel. A guest who scans the code sends nothing about themselves.": 'Um hotel que pede um cartão para os seus hóspedes informa o seu nome, o local da porta de entrada e um endereço de e-mail. O servidor do RunTheTown guarda esses dados para que o código do cartão abra rotas a partir dessa porta, e para que possamos falar com o hotel. Um hóspede que lê o código com a câmera não envia nada sobre si mesmo.',
+  // A run shared live: the runner's side.
+  'Sharing live': 'Compartilhando ao vivo',
+  'Share live': 'Compartilhar ao vivo',
+  'Sharing: no signal': 'Compartilhando: sem sinal',
+  'Share this run live': 'Compartilhar esta corrida ao vivo',
+  'This run is shared live': 'Esta corrida está sendo compartilhada ao vivo',
+  'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'Envie um link a alguém em quem você confia. Quem tiver o link vê no mapa onde você está até você terminar a corrida e, nas duas horas seguintes, vê que você terminou. Depois, tudo é apagado.',
+  'Whoever has the link sees where you are until you end the run.': 'Quem tiver o link vê onde você está até você terminar a corrida.',
+  'Sharing a run live needs an account, so that only you can show where you are. Sign up or log in from your profile before the run.': 'Compartilhar uma corrida ao vivo exige uma conta, para que só você possa mostrar onde está. Crie uma conta ou entre pelo seu perfil antes da corrida.',
+  'You are shown as {name}.': 'Você aparece como {name}.',
+  'No name is shown: your profile has none.': 'Nenhum nome é mostrado: o seu perfil não tem nome.',
+  'Send the link': 'Enviar o link',
+  'Send the link again': 'Enviar o link de novo',
+  'Stop sharing': 'Parar de compartilhar',
+  'Got it': 'Entendi',
+  'Follow my run live on RunTheTown': 'Acompanhe minha corrida ao vivo no RunTheTown',
+  'Link copied. Paste it in a message.': 'Link copiado. Cole-o numa mensagem.',
+  'Sharing has stopped.': 'O compartilhamento foi encerrado.',
+  'Sharing could not start. Check your connection and try again.': 'Não foi possível iniciar o compartilhamento. Verifique sua conexão e tente de novo.',
+  // A run shared live: what the contact sees. Portuguese without a gender for the runner.
+  'Opening the run…': 'Abrindo a corrida…',
+  '{name} is about to start': '{name} vai começar em instantes',
+  'The run is about to start': 'A corrida vai começar em instantes',
+  '{name} is running': '{name} está correndo',
+  'A runner is on a run': 'Corrida em andamento',
+  '{name} has paused': '{name} fez uma pausa',
+  'The runner has paused': 'Corrida em pausa',
+  '{name} finished the run': '{name} terminou a corrida',
+  'The run is finished': 'A corrida terminou',
+  'No word from {name} for {n} minutes': 'Sem notícias de {name} há {n} minutos',
+  'No word from the runner for {n} minutes': 'Sem notícias da corrida há {n} minutos',
+  'The map moves when the run begins.': 'O mapa se move quando a corrida começar.',
+  'Updated just now': 'Atualizado agora mesmo',
+  'Updated {n} seconds ago': 'Atualizado há {n} segundos',
+  'Finished at {time}. This page closes two hours after the run.': 'Terminou às {time}. Esta página fecha duas horas depois da corrida.',
+  'The phone may have no signal. The line shows the way run so far.': 'O telefone pode estar sem sinal. A linha mostra o caminho percorrido até agora.',
+  'No connection. Trying again…': 'Sem conexão. Tentando de novo…',
+  'km so far': 'km até agora',
+  'mi so far': 'mi até agora',
+  'km in all': 'km no total',
+  'mi in all': 'mi no total',
+  'km planned': 'km previstos',
+  'mi planned': 'mi previstas',
+  'Plan a run of your own': 'Planeje a sua própria corrida',
+  'This run is no longer shared': 'Esta corrida não está mais sendo compartilhada',
+  'A shared run is shown until two hours after it ends, or until the runner stops sharing.': 'Uma corrida compartilhada fica visível até duas horas depois de terminar, ou até quem corre parar de compartilhar.',
+  'Open RunTheTown': 'Abrir o RunTheTown',
+  'Tap again to head back now': 'Toque de novo para voltar agora',
+  'Something wrong here? Report it': 'Algo errado aqui? Informe',
+  'Tap to change the demo speed': 'Toque para mudar a velocidade da demonstração',
+  'Waiting for your position…': 'Aguardando sua posição…',
+  'No way back was found from here. Keep following the route, or end the run.': 'Nenhum caminho de volta foi encontrado a partir daqui. Continue seguindo a rota ou termine a corrida.',
+  'The route now leads back to the start by the shortest safe way.': 'A rota agora leva de volta ao ponto de partida pelo caminho seguro mais curto.',
+  'New route from here. The way back now follows the way you ran out.': 'Nova rota a partir daqui. A volta agora segue o caminho que você fez na ida.',
+  'New route from here: it joins your run a little further on.': 'Nova rota a partir daqui: ela se junta à sua corrida um pouco mais adiante.',
+  'Turned around: the route now leads back to the start the way you came.': 'Meia-volta: a rota agora leva de volta ao ponto de partida pelo caminho por onde você veio.',
+  'Directions keep coming with the screen locked or the phone in your pocket.': 'As instruções continuam com a tela bloqueada ou com o telefone no bolso.',
+  'Screen stays on during the run. Keep this page open; directions stop if you lock the phone or switch apps.': 'A tela fica ligada durante a corrida. Mantenha esta página aberta; as instruções param se você bloquear o telefone ou trocar de app.',
+  'Keep the screen on and this page open, or directions stop. Turn off auto-lock for the run if you can.': 'Mantenha a tela ligada e esta página aberta, ou as instruções param. Se puder, desative o bloqueio automático durante a corrida.',
+  'This browser can’t speak, so directions are shown on screen only.': 'Este navegador não consegue falar, então as instruções aparecem só na tela.',
+  'Location access is needed for live directions. Allow it in your browser settings, or try the demo run.': 'O acesso à localização é necessário para as instruções ao vivo. Permita o acesso nas configurações do navegador ou experimente a corrida de demonstração.',
+  'Waiting for GPS… Go outside with a clear view of the sky.': 'Aguardando o GPS… Vá para um lugar ao ar livre, com o céu bem à vista.',
+  'Run complete': 'Corrida concluída',
+  'Keep this run in your journal?': 'Guardar esta corrida no seu diário?',
+  'Demo runs are not kept.': 'Corridas de demonstração não são guardadas.',
+  'Save run': 'Salvar corrida',
+  'Delete run': 'Apagar corrida',
+  'Done': 'Concluído',
+  'Share this run': 'Compartilhar esta corrida',
+  'Saved to My runs.': 'Salva em Minhas corridas.',
+  'The run could not be saved.': 'Não foi possível salvar a corrida.',
+  'Run saved to your journal.': 'Corrida salva no seu diário.',
+  'Run saved to your journal (no map picture this time).': 'Corrida salva no seu diário (sem imagem do mapa desta vez).',
+  'Could not save this run on the phone.': 'Não foi possível salvar esta corrida no telefone.',
+  'Saved to Apple Health too.': 'Salva também no Apple Health.',
+  'Run discarded.': 'Corrida descartada.',
+
+  // Report
+  'What went wrong with this route?': 'O que deu errado nesta rota?',
+  'What went wrong with “{a}”?': 'O que deu errado em “{a}”?',
+  'What is wrong here? Your position is included.': 'O que há de errado aqui? Sua posição vai junto.',
+  'Closed or private': 'Fechado ou particular',
+  'Road with no sidewalk': 'Via sem calçada',
+  'Felt unsafe': 'Pareceu inseguro',
+  'Wrong directions': 'Instruções erradas',
+  'Not the scenery promised': 'Não era a paisagem prometida',
+  'Something else': 'Outra coisa',
+  'Where exactly, and what did you see? (optional)': 'Onde exatamente, e o que você viu? (opcional)',
+  'Opens your e-mail app with the report filled in. The route and your position go with it, nothing else.': 'Abre o seu app de e-mail com o relato preenchido. A rota e a sua posição vão junto, e mais nada.',
+  'Send report': 'Enviar relato',
+  'Thanks. Your e-mail app opens with the report; just send it.': 'Obrigado. Seu app de e-mail abre com o relato; é só enviar.',
+
+  // Spoken directions (navigation.js builds these in English; they are translated piece by
+  // piece). A street name follows " onto " and " on " with no article, as its gender is not
+  // known: "Vire à esquerda em Rua Augusta".
+  'In {d}, turn left': 'Em {d}, vire à esquerda',
+  'In {d}, turn right': 'Em {d}, vire à direita',
+  'Turn left': 'Vire à esquerda',
+  'Turn right': 'Vire à direita',
+  'In {d}, bear left': 'Em {d}, vire ligeiramente à esquerda',
+  'In {d}, bear right': 'Em {d}, vire ligeiramente à direita',
+  'Bear left': 'Vire ligeiramente à esquerda',
+  'Bear right': 'Vire ligeiramente à direita',
+  'In {d}, make a sharp left': 'Em {d}, faça uma curva fechada à esquerda',
+  'In {d}, make a sharp right': 'Em {d}, faça uma curva fechada à direita',
+  'Make a sharp left': 'Faça uma curva fechada à esquerda',
+  'Make a sharp right': 'Faça uma curva fechada à direita',
+  'Sharp left': 'Curva fechada à esquerda',
+  'Sharp right': 'Curva fechada à direita',
+  'In {d}, turn around': 'Em {d}, dê meia-volta',
+  'Turn around and head back the same way': 'Dê meia-volta e volte pelo mesmo caminho',
+  "In {d}, you'll be back at the start": 'Em {d}, você estará de volta ao ponto de partida',
+  'You have arrived back at the start': 'Você chegou de volta ao ponto de partida',
+  "In {d}, you'll reach your destination": 'Em {d}, você chegará ao seu destino',
+  'You have arrived at your destination': 'Você chegou ao seu destino',
+  ' onto ': ' em ',
+  ' on ': ' em ',
+  'Lap {n} of {m}.': 'Volta {n} de {m}.',
+  'Lap {n} of {m}': 'Volta {n} de {m}',
+  'In {d}, onto the track': 'Em {d}, entre na pista',
+  'Onto the track': 'Entre na pista',
+  'In {d}, into {a}': 'Em {d}, entre em {a}',
+  'Into {a}': 'Entre em {a}',
+  'Head north': 'Siga para o norte', 'Head south': 'Siga para o sul', 'Head east': 'Siga para o leste', 'Head west': 'Siga para o oeste',
+  'Head northeast': 'Siga para o nordeste', 'Head northwest': 'Siga para o noroeste', 'Head southeast': 'Siga para o sudeste', 'Head southwest': 'Siga para o sudoeste',
+  'Head out': 'Comece a correr',
+  'Follow the new route': 'Siga a nova rota',
+  'Starting your {a} kilometer run.': 'Iniciando sua corrida de {a} quilômetros.',
+  'Starting your {a} mile run.': 'Iniciando sua corrida de {a} milhas.',
+  'Run paused.': 'Corrida pausada.',
+  'Resuming.': 'Retomando.',
+  'Back on route.': 'De volta à rota.',
+  "Turned around? Following the route back from here. {d} to go.": 'Deu meia-volta? Seguindo a rota de volta a partir daqui. Faltam {d}.',
+  "Head to the start of the route. It's {d} ahead of you.": 'Vá até o início da rota. Fica a {d}, à sua frente.',
+  "Head to the start of the route. It's {d} behind you.": 'Vá até o início da rota. Fica a {d}, atrás de você.',
+  "Head to the start of the route. It's {d} to your right.": 'Vá até o início da rota. Fica a {d}, à sua direita.',
+  "Head to the start of the route. It's {d} to your left.": 'Vá até o início da rota. Fica a {d}, à sua esquerda.',
+  "Head to the start of the route. It's {d} to the {a}.": 'Vá até o início da rota. Fica a {d}, para o {a}.',
+  "You're off the route. It's {d} ahead of you.": 'Você saiu da rota. Ela fica a {d}, à sua frente.',
+  "You're off the route. It's {d} behind you.": 'Você saiu da rota. Ela fica a {d}, atrás de você.',
+  "You're off the route. It's {d} to your right.": 'Você saiu da rota. Ela fica a {d}, à sua direita.',
+  "You're off the route. It's {d} to your left.": 'Você saiu da rota. Ela fica a {d}, à sua esquerda.',
+  "You're off the route. It's {d} to the {a}.": 'Você saiu da rota. Ela fica a {d}, para o {a}.',
+  'On your left: ': 'À sua esquerda: ',
+  'On your right: ': 'À sua direita: ',
+  'Just ahead: ': 'Logo à frente: ',
+  ', a {a}.': ', {a}.',
+  'museum': 'museu', 'castle': 'castelo', 'palace': 'palácio', 'fort': 'forte', 'city gate': 'porta da cidade', 'monument': 'monumento',
+  'historic site': 'local histórico', 'cathedral': 'catedral', 'ruins': 'ruínas', 'attraction': 'atração', 'lighthouse': 'farol',
+  'viewpoint': 'mirante', 'theatre': 'teatro', 'memorial': 'memorial', 'aquarium': 'aquário', 'zoo': 'zoológico',
+  'clock tower': 'torre do relógio', 'town hall': 'prefeitura', 'artwork': 'obra de arte',
+  '{n} kilometer.': '{n} quilômetro.',
+  '{n} kilometers.': '{n} quilômetros.',
+  '{n} mile.': '{n} milha.',
+  '{n} miles.': '{n} milhas.',
+  '{a}. Last kilometer {p}.': '{a}. Último quilômetro: {p}.',
+  '{a}. Last mile {p}.': '{a}. Última milha: {p}.',
+  '{m} minutes {s} seconds per kilometer': '{m} minutos e {s} segundos por quilômetro',
+  '{m} minutes per kilometer': '{m} minutos por quilômetro',
+  '{m} minutes {s} seconds per mile': '{m} minutos e {s} segundos por milha',
+  '{m} minutes per mile': '{m} minutos por milha',
+  "Route complete, you're back at the start. Keep going if you like; press End run when you're done.": 'Rota concluída, você está de volta ao ponto de partida. Continue se quiser; toque em Terminar corrida quando acabar.',
+  "Route complete, you're at your destination. Keep going if you like; press End run when you're done.": 'Rota concluída, você chegou ao seu destino. Continue se quiser; toque em Terminar corrida quando acabar.',
+  'Run finished. {a} in {n} minute.': 'Corrida terminada. {a} em {n} minuto.',
+  'Run finished. {a} in {n} minutes.': 'Corrida terminada. {a} em {n} minutos.',
+  'Run finished. {a} in {n} minute. Average pace {p}.': 'Corrida terminada. {a} em {n} minuto. Ritmo médio: {p}.',
+  'Run finished. {a} in {n} minutes. Average pace {p}.': 'Corrida terminada. {a} em {n} minutos. Ritmo médio: {p}.',
+  '{n} kilometers': '{n} quilômetros',
+  '{n} kilometer': '{n} quilômetro',
+  '{n} mile': '{n} milha',
+  '{n} meters': '{n} metros',
+  '{n} miles': '{n} milhas',
+  'one mile': 'uma milha',
+  'three quarters of a mile': 'três quartos de milha',
+  'half a mile': 'meia milha',
+  'a quarter mile': 'um quarto de milha',
+  '{n} feet': '{n} pés',
+  'Taking you back to the start: {d} to go.': 'Levando você de volta ao ponto de partida: faltam {d}.',
+  'Taking you back to the start: {d} to go. Head {a}.': 'Levando você de volta ao ponto de partida: faltam {d}. Siga para o {a}.',
+  'Taking you back to the start: {d} to go. Head {a} on {b}.': 'Levando você de volta ao ponto de partida: faltam {d}. Siga para o {a} em {b}.',
+  'Turned around? Heading back the way you came. {d} to the start.': 'Deu meia-volta? Voltando pelo caminho por onde você veio. {d} até o ponto de partida.',
+};
+
+// A loop named for a place keeps its theme and adds the place: "Seaside loop to {a}",
+// "Loop through {a}", "Hilly park loop along the {a}". One entry per theme and joining
+// word, built from the themes' own Portuguese, in the same order as in i18n.js. The lists
+// are the English ones of i18n.js (they are not exported there); the names carry PT_
+// because every module shares one scope in the bundle.
+const PT_LOOP_THEMES = ['Loop', 'Hilly loop', 'City loop', 'Seaside loop', 'Waterfront loop', 'Park loop', 'Promenade loop', 'Quiet streets loop', 'Country loop', 'Sightseeing loop',
+  'Hilly city loop', 'Hilly seaside loop', 'Hilly waterfront loop', 'Hilly park loop', 'Hilly promenade loop', 'Hilly quiet streets loop', 'Hilly country loop'];
+const PT_BACK_THEMES = ['Out & back', 'Out & back along the sea', 'Out & back along the water', 'Out & back through the green', 'Sightseeing out & back'];
+const PT_LOOP_JOINS = { 'to': 'até', 'past': 'passando por', 'through': 'por', 'along the': 'ao longo do', 'along': 'ao longo de', 'around': 'em torno de' };
+const PT_HEADINGS = ['north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest',
+  'north-northeast', 'east-northeast', 'east-southeast', 'south-southeast', 'south-southwest', 'west-southwest', 'west-northwest', 'north-northwest'];
+for (const theme of PT_LOOP_THEMES) {
+  for (const [en, pt] of Object.entries(PT_LOOP_JOINS)) PT_TEXT[`${theme} ${en} {a}`] = `${PT_TEXT[theme]} ${pt} {a}`;
+}
+// The compass names, each written out whole: "Quiet streets loop to the north" must never
+// be read as the loop that goes to a place called "the north".
+for (const theme of [...PT_LOOP_THEMES, ...PT_BACK_THEMES]) {
+  for (const d of PT_HEADINGS) PT_TEXT[`${theme} to the ${d}`] = `${PT_TEXT[theme]} para o ${PT_TEXT[d]}`;
+}
+// Two routes of one search that would carry the same name: the later one says where it
+// heads, in brackets ("Loop along the Spree (north)"), or that it is another way ("(alt)").
+for (const d of PT_HEADINGS) PT_TEXT[`{a} (${d})`] = `{a} (${PT_TEXT[d]})`;
+PT_TEXT['{a} (alt)'] = '{a} (alternativa)';
+
+// Several out-and-backs on one promenade. Two different ones are named for both far ends:
+// "Along the sea to {a} and to {b} and back", each end with "to" or "past", one entry
+// for every way such a name begins.
+const PT_DOUBLE_LEADS = [['Along the sea', 'À beira-mar'], ['Along the water', "À beira d'água"], ['Through the green', 'Pelo verde'],
+  ['Along the {a}', 'Ao longo do {a}'], ['Along {a}', 'Ao longo de {a}'], ['Through {a}', 'Por {a}']];
+const PT_DOUBLE_VERBS = { to: 'até', past: 'passando por' };
+for (const [v, vPt] of Object.entries(PT_DOUBLE_VERBS)) {
+  for (const [w, wPt] of Object.entries(PT_DOUBLE_VERBS)) {
+    for (const [lead, leadPt] of PT_DOUBLE_LEADS) {
+      const [x, y] = lead.includes('{a}') ? ['{b}', '{c}'] : ['{a}', '{b}'];
+      PT_TEXT[`${lead} ${v} ${x} and ${w} ${y} and back`] = `${leadPt} ${vPt} ${x} e ${wPt} ${y} e volta`;
+    }
+    PT_TEXT[`Out & back ${v} {a} and ${w} {b}`] = `Ida e volta ${vPt} {a} e ${wPt} {b}`;
+  }
+}
+// The end of such a name closes the whole of it, like the brackets above: both ways (two
+// out-and-backs the map names no place for), twice, three times (one run again).
+PT_TEXT['{a}, both ways'] = '{a}, nos dois sentidos';
+PT_TEXT['{a}, twice'] = '{a}, duas vezes';
+PT_TEXT['{a}, {n} times'] = '{a}, {n} vezes';
+
 // ---- i18n.js ----
 // The interface in Hebrew. The code keeps writing English; `tr(text)` gives the Hebrew for
 // it when Hebrew is on, from the table below. Fixed texts are looked up as they are; texts
@@ -86,12 +3858,26 @@ const REPORT_TO = 'uri.kedem1@gmail.com';
 // every text the app writes later, so the rest of the code needs no change to speak Hebrew.
 // The English is kept on each node, so switching back is exact.
 
+//
+// Since Dec 6, 2026 the same machinery carries more languages: each has a table of its own
+// with the same keys as the Hebrew one (i18n-es.js, i18n-fr.js, i18n-de.js, i18n-pt.js), and
+// `I18N_TABLES` below says which table a language reads. Only Hebrew is written right to left.
+
+
+
+
+
+
 let uiLang = 'en';
-const LANGUAGES = ['en', 'he'];
+const LANGUAGES = ['en', 'he', 'es', 'fr', 'de', 'pt'];
+/** Each language under its own name, for the Settings page. */
+const LANGUAGE_NAMES = { en: 'English', he: 'עברית', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português' };
 
 function currentLanguage() { return uiLang; }
 function setLanguage(l) { uiLang = LANGUAGES.includes(l) ? l : 'en'; }
 const isHebrew = () => uiLang === 'he';
+// The table of the language that is on (null in English, which is what the code writes).
+const i18nTable = () => I18N_TABLES[uiLang] || null;
 
 // ---- The table: English → Hebrew. Templates use {a}, {b}, {d}… as placeholders for any text,
 // and {n}, {m}, {s} for numbers only. A template is matched without the spaces around it. ----
@@ -219,7 +4005,7 @@ const HE_TEXT = {
   'Logged in as {a}': 'מחובר בתור {a}',
   'Logged in': 'מחובר',
   'Not logged in': 'לא מחובר',
-  'Your runs are only on this phone. Sign up to back them up and see them on your other devices, or log in if you already have an account.': 'הריצות שלך נמצאות רק בטלפון הזה. הירשם כדי לגבות אותן ולראות אותן במכשירים האחרים שלך, או היכנס אם כבר יש לך חשבון.',
+  'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'הריצות שלך נמצאות רק בטלפון הזה. הירשם כדי לגבות אותן, לראות אותן במכשירים האחרים שלך ולשתף ריצה בשידור חי, או היכנס אם כבר יש לך חשבון.',
   'Logged out. Your runs stay on this phone.': 'יצאת מהחשבון. הריצות נשארות בטלפון הזה.',
   'Sign in with Apple': 'כניסה עם Apple',
   'Sign in with Google': 'כניסה עם Google',
@@ -628,6 +4414,7 @@ const HE_TEXT = {
   '{n} traffic lights': '{n} רמזורים',
   '{a} · {b}': '{a} · {b}',
   'no traffic lights': 'ללא רמזורים',
+  'No traffic lights': 'ללא רמזורים',
   'no road crossings': 'ללא חציות כביש',
   '{n}% on {a}, {m}% on {b}': '{n}% על {a}, {m}% על {b}',
   '{n}% on {a}, the rest on {b}': '{n}% על {a}, השאר על {b}',
@@ -719,9 +4506,78 @@ const HE_TEXT = {
   'Tap again to end': 'הקש שוב לסיום',
   'Take me back to the start': 'קח אותי חזרה להתחלה',
   "If you are signed in you can share a run live. Only when you choose to, and only for that run, RunTheTown's server then keeps your first name, the planned route, where you are and the line you have run, so that whoever has your link can follow the run on a map. Anyone who has the link can look, so send it only to people you trust. The server erases all of it two hours after the run ends, at once when you stop sharing, and after six hours without word from your phone. A run you do not share sends none of this.": 'אם התחברת, אפשר לשתף ריצה בשידור חי. רק כשבוחרים בכך, ורק לאותה ריצה, השרת של RunTheTown שומר את שמך הפרטי, את המסלול המתוכנן, את מיקומך ואת הקו שרצת, כדי שמי שמחזיק בקישור שלך יוכל לעקוב אחרי הריצה על מפה. כל מי שמחזיק בקישור יכול לצפות, ולכן כדאי לשלוח אותו רק לאנשים שסומכים עליהם. השרת מוחק את הכול שעתיים אחרי סיום הריצה, מיד כשמפסיקים לשתף, ואחרי שש שעות בלי עדכון מהטלפון. ריצה שלא שותפה אינה שולחת דבר מכל זה.',
+  // The directions' voice in a language other than Hebrew (Hebrew has its own lines).
+  'Directions are read by {name}.': 'ההנחיות מוקראות על ידי {name}.',
+  'No voice for this language was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices.': 'לא נמצא במכשיר קול לשפה הזאת, ולכן ההנחיות נאמרות באנגלית. באייפון: הגדרות ← נגישות ← תוכן מוקרא ← קולות.',
+  // Where locals run.
+  '{n}% on paths local runners use': '{n}% בשבילים שרצים מקומיים משתמשים בהם',
+  'Add my runs to the count': 'הוסף את הריצות שלי לספירה',
+  'No name, and never a run’s first and last 300 m.': 'בלי שם, ולעולם בלי 300 המטרים הראשונים והאחרונים של ריצה.',
+  'Route cards may say how much of a route is on paths local runners use. That comes from running routes marked on the map and from a count RunTheTown keeps: how many runs passed each stretch of path. A run is added to that count only if you are logged in and turned on “Add my runs” in Settings; it is added without your name and without its first and last 300 metres, and only the count is kept, not the run.': 'כרטיסי המסלול עשויים לציין כמה מהמסלול עובר בשבילים שרצים מקומיים משתמשים בהם. המידע מגיע ממסלולי ריצה המסומנים במפה ומספירה ש-RunTheTown שומרת: כמה ריצות עברו בכל קטע שביל. ריצה מתווספת לספירה רק אם אתה מחובר והפעלת את "הוסף את הריצות שלי" בהגדרות; היא מתווספת בלי שמך ובלי 300 המטרים הראשונים והאחרונים שלה, ונשמרת רק הספירה, לא הריצה.',
+  // "No route here", log out everywhere, a route onto a watch, and what the Terms say of them.
+  'No route came out for this start.': 'לא נמצא מסלול מנקודת ההתחלה הזאת.',
+  'Tell RunTheTown, without your name': 'ספר על כך ל-RunTheTown, בלי שמך',
+  'Thank you. Sent without your name: the place, what you asked for, and what the planner said.': 'תודה. נשלח בלי שמך: המקום, מה שביקשת ומה שהמתכנן השיב.',
+  'The note could not be sent just now.': 'לא ניתן היה לשלוח את ההודעה כרגע.',
+  'Log out everywhere': 'התנתק מכל המכשירים',
+  'Logged out on every device. Your runs stay on this phone.': 'התנתקת מכל המכשירים. הריצות שלך נשארות בטלפון הזה.',
+  'Export GPX for a watch': 'ייצוא GPX לשעון',
+  'Where locals run': 'היכן רצים המקומיים',
+  'Log in to turn this on.': 'היכנס כדי להפעיל.',
+  'In the share sheet choose Garmin Connect, or your watch’s own app: the route opens there as a course.': 'בחר בגיליון השיתוף את Garmin Connect, או את האפליקציה של השעון שלך: המסלול ייפתח שם כמסלול לריצה.',
+  'The route is in your downloads as a GPX file. Open it with Garmin Connect, or your watch’s own app, to send it to the watch.': 'המסלול נמצא בהורדות כקובץ GPX. פתח אותו ב-Garmin Connect, או באפליקציה של השעון שלך, כדי לשלוח אותו לשעון.',
+  'The route could not be made into a file.': 'לא ניתן היה ליצור קובץ מהמסלול.',
+  'A route you download to run later is kept on this device, with the map around it, for 14 days or until you delete it in Settings. It is not sent anywhere.': 'מסלול שהורדת כדי לרוץ בו מאוחר יותר נשמר במכשיר הזה, עם המפה שסביבו, למשך 14 יום או עד שתמחק אותו בהגדרות. הוא אינו נשלח לשום מקום.',
+  'When no route comes out for a start, the app offers to tell RunTheTown. Only if you tap it, a note is sent with the place to about a hundred metres, the distance and kind of run you asked for, and what the planner said: no name, no account, nothing you typed. It is kept ninety days.': 'כשלא נמצא מסלול מנקודת התחלה, האפליקציה מציעה לספר על כך ל-RunTheTown. רק אם תקיש, תישלח הודעה עם המקום בדיוק של כמאה מטרים, המרחק וסוג הריצה שביקשת ומה שהמתכנן השיב: בלי שם, בלי חשבון ובלי דבר שהקלדת. היא נשמרת תשעים יום.',
+  // For hotels: the page a hotel asks for its card on.
+  'For hotels': 'למלונות',
+  'Give your guests running routes from your front door.': 'תנו לאורחים שלכם מסלולי ריצה מפתח המלון.',
+  'Print a card with a code. A guest scans it and gets running routes from your door, free, with no sign-up. We check that each request comes from the hotel.': 'הדפיסו כרטיס עם קוד. אורח סורק אותו ומקבל מסלולי ריצה מפתח המלון, בחינם וללא הרשמה. אנחנו בודקים שכל בקשה מגיעה מהמלון.',
+  '1. Your hotel': '1. המלון שלכם',
+  'Hotel name': 'שם המלון',
+  'As guests know it': 'כפי שהאורחים מכירים אותו',
+  'Front door': 'פתח המלון',
+  "Search the hotel's address": 'חפשו את כתובת המלון',
+  'Clear the address': 'נקה את הכתובת',
+  'Routes will start at the address you choose.': 'המסלולים יתחילו בכתובת שתבחרו.',
+  'Routes will start at {a}, {b}.': 'המסלולים יתחילו כאן: {a}, {b}.',
+  'Routes will start at {a}.': 'המסלולים יתחילו כאן: {a}.',
+  '2. The run': '2. הריצה',
+  'Distance guests are offered first': 'המרחק שיוצע לאורחים תחילה',
+  'Kind of run': 'סוג הריצה',
+  'A guest can change the distance in the app.': 'האורח יכול לשנות את המרחק באפליקציה.',
+  '3. Show it is your hotel': '3. הראו שזה המלון שלכם',
+  'Your e-mail address at the hotel': 'כתובת הדוא"ל שלכם במלון',
+  "An address at your hotel's own website is checked at once. Any other address is looked at by a person, usually within a day.": 'כתובת באתר של המלון עצמו נבדקת מיד. כל כתובת אחרת נבדקת על ידי אדם, בדרך כלל בתוך יום.',
+  'Send me a code': 'שלחו לי קוד',
+  'Send a new code': 'שלחו קוד חדש',
+  'Code': 'קוד',
+  'Confirm': 'אישור',
+  'We sent a code to {email}. Type it here.': 'שלחנו קוד אל {email}. הקלידו אותו כאן.',
+  'Fill in the hotel name and choose its address first.': 'מלאו תחילה את שם המלון ובחרו את כתובתו.',
+  "RunTheTown keeps your hotel's name, the place of its door and this e-mail address, so that the code works and so that we can reach you. Nothing about your guests is kept.": 'RunTheTown שומרת את שם המלון, את מקום הפתח ואת כתובת הדוא"ל הזאת, כדי שהקוד יפעל וכדי שנוכל ליצור אתכם קשר. דבר על האורחים אינו נשמר.',
+  'Your card': 'הכרטיס שלכם',
+  'Opening your card…': 'פותח את הכרטיס שלכם…',
+  'Verified: your address is at the hotel’s own website. Here is your card.': 'אומת: הכתובת שלכם נמצאת באתר של המלון עצמו. הנה הכרטיס שלכם.',
+  'Thank you. Your address is not at the hotel’s own website, so a person will check the request. Your card will come to {email}, usually within a day.': 'תודה. הכתובת שלכם אינה באתר של המלון עצמו, ולכן אדם יבדוק את הבקשה. הכרטיס יישלח אל {email}, בדרך כלל בתוך יום.',
+  'This request is still being checked. Your card will come by e-mail.': 'הבקשה עדיין בבדיקה. הכרטיס יישלח בדוא"ל.',
+  'This request was not approved, so there is no card.': 'הבקשה לא אושרה, ולכן אין כרטיס.',
+  'This card link is not valid. You can ask for a new card below.': 'הקישור לכרטיס אינו תקף. אפשר לבקש כרטיס חדש למטה.',
+  'Run from our door': 'ריצה מפתח המלון',
+  'The code guests scan': 'הקוד שהאורחים סורקים',
+  "Scan with your phone's camera for running routes that start here: promenades, parks and quiet streets, with voice guidance.": 'סרקו במצלמת הטלפון וקבלו מסלולי ריצה שמתחילים כאן: טיילות, פארקים ורחובות שקטים, עם הנחיה קולית.',
+  'Free · No sign-up · runthetown.app': 'חינם · בלי הרשמה · runthetown.app',
+  'Print the card': 'הדפיסו את הכרטיס',
+  'Download the code': 'הורידו את הקוד',
+  'Copy the link': 'העתיקו את הקישור',
+  'Try it as a guest': 'נסו כמו אורח',
+  'Put the card at the front desk, in the lift or in the rooms. This page was sent to you by e-mail as well, to print the card again another day.': 'הניחו את הכרטיס בקבלה, במעלית או בחדרים. הדף הזה נשלח אליכם גם בדוא"ל, כדי להדפיס את הכרטיס שוב ביום אחר.',
+  'This hotel code is not active.': 'הקוד של המלון הזה אינו פעיל.',
+  "A hotel that asks for a card for its guests gives its name, the place of its front door and an e-mail address. RunTheTown's server keeps them so that the code on the card opens routes from that door, and so that we can reach the hotel. A guest who scans the code sends nothing about themselves.": 'מלון שמבקש כרטיס לאורחיו מוסר את שמו, את מקום פתח המלון וכתובת דוא"ל. השרת של RunTheTown שומר אותם כדי שהקוד שעל הכרטיס יפתח מסלולים מאותו פתח, וכדי שנוכל ליצור קשר עם המלון. אורח שסורק את הקוד אינו שולח דבר על עצמו.',
   // A run shared live: the runner's side.
-  'Share my run live': 'שתף את הריצה בשידור חי',
   'Sharing live': 'משותפת בשידור חי',
+  'Share live': 'שתף בשידור חי',
+  'Sharing: no signal': 'שיתוף: אין קליטה',
   'Share this run live': 'שיתוף הריצה בשידור חי',
   'This run is shared live': 'הריצה משותפת בשידור חי',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'שלח קישור למישהו שאתה סומך עליו. מי שמחזיק בקישור רואה היכן אתה על המפה עד שתסיים את הריצה, ובמשך שעתיים לאחר מכן רואה שסיימת. אחר כך הכול נמחק.',
@@ -951,11 +4807,15 @@ HE_TEXT['{a}, {n} times'] = '{a}, {n} פעמים';
 for (const k of ['{a}, both ways', '{a}, twice', '{a}, {n} times']) ROUTE_BRACKETS.add(k);
 
 // ---- Lookup ----
-let i18nTemplates = null; // [{ re, out, names }], built on first use
+// Which table each language reads. A language is offered (LANGUAGES) once its table is here.
+const I18N_TABLES = { he: HE_TEXT, es: ES_TEXT, fr: FR_TEXT, de: DE_TEXT, pt: PT_TEXT };
+const I18N_DECIMAL_COMMA = new Set(['es', 'fr', 'de', 'pt']);
+const I18N_SMALL_AFTER = new Set(['es', 'fr', 'pt']);
+const i18nCompiled = {}; // language -> [{ re, out, names }], built on first use
 const i18nEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function i18nCompile() {
-  i18nTemplates = [];
-  for (const [en, he] of Object.entries(HE_TEXT)) {
+  const i18nTemplates = (i18nCompiled[uiLang] = []);
+  for (const [en, he] of Object.entries(i18nTable())) {
     if (!/\{[a-z]+\}/.test(en)) continue;
     const names = [];
     const re = new RegExp('^' + i18nEsc(en).replace(/\\\{([a-z]+)\\\}/g, (_, k) => { names.push(k); return /^[nms]$/.test(k) ? '(\\d[\\d.,]*)' : '(.+?)'; }) + '$', 's');
@@ -985,29 +4845,36 @@ function teachLocalForm(text, local) {
  * back unchanged.
  */
 function tr(text, depth = 0) {
-  if (text == null || uiLang === 'en') return text;
+  const table = i18nTable();
+  if (text == null || !table) return text;
   const s = String(text);
-  if (Object.hasOwn(HE_TEXT, s)) return HE_TEXT[s];
+  if (Object.hasOwn(table, s)) return table[s];
   // The page's own texts carry line breaks and indentation: matched without them.
   const norm = s.replace(/\s+/g, ' ').trim();
   if (!norm || !/[A-Za-z]/.test(norm)) return s;
   const keepEdges = (he) => s.replace(/^(\s*)[\s\S]*?(\s*)$/, (_, a, b) => a + he + b);
-  if (Object.hasOwn(HE_TEXT, norm)) return keepEdges(HE_TEXT[norm]);
+  if (Object.hasOwn(table, norm)) return keepEdges(table[norm]);
   if (depth > 6) return s;
-  if (i18nLocalForms.has(norm)) return keepEdges(tr(i18nLocalForms.get(norm), depth + 1));
-  if (!i18nTemplates) i18nCompile();
-  for (const { re, out, names } of i18nTemplates) {
+  // A place as it is written locally stands in a Hebrew sentence only: the other languages
+  // are written in the letters the map's English names are in.
+  if (uiLang === 'he' && i18nLocalForms.has(norm)) return keepEdges(tr(i18nLocalForms.get(norm), depth + 1));
+  if (!i18nCompiled[uiLang]) i18nCompile();
+  for (const { re, out, names } of i18nCompiled[uiLang]) {
     const m = norm.match(re);
     if (!m) continue;
     const got = {};
-    names.forEach((k, i) => { got[k] = tr(m[i + 1], depth + 1); });
+    // A number caught from an English sentence has a point; the languages written with a
+    // decimal comma get the comma, so a voice says "5,2 kilómetros" as its speakers do.
+    names.forEach((k, i) => { got[k] = /^[nms]$/.test(k) && I18N_DECIMAL_COMMA.has(uiLang) ? m[i + 1].replace(/^(\d+)\.(\d+)$/, '$1,$2') : tr(m[i + 1], depth + 1); });
     return keepEdges(fillText(out, got));
   }
   // A direction said after another begins with a small letter ("Bear right, then bear right"):
   // Hebrew has no capitals, so the entry of the capitalised words is the one that answers.
   if (/^[a-z]/.test(norm)) {
     const cap = norm[0].toUpperCase() + norm.slice(1), he = tr(cap, depth + 1);
-    if (he !== cap) return keepEdges(he);
+    // Spanish, French and Portuguese go on in small letters as the English did ("…, luego
+    // gira a la derecha"). German is left as the table has it: its nouns keep their capital.
+    if (he !== cap) return keepEdges(I18N_SMALL_AFTER.has(uiLang) ? he[0].toLowerCase() + he.slice(1) : he);
   }
   return s;
 }
@@ -1017,14 +4884,21 @@ const I18N_SKIP = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE']);
 const I18N_ATTRS = ['placeholder', 'aria-label', 'title'];
 const i18nSkipped = (el) => !el || I18N_SKIP.has(el.tagName) || !!el.closest?.('[data-no-i18n]');
 
-// One text node: Hebrew on → remember the English and show the Hebrew; off → put the English back.
+// One text node: a language on → remember the English and show the translation; English →
+// put the English back. (`__he` holds the translation shown, whatever the language; `__lang`
+// which language it is in, so a switch from one language to another translates the English
+// kept, not the translation.)
 function translateTextNode(n) {
   if (i18nSkipped(n.parentElement)) return;
-  if (uiLang === 'he') {
-    if (n.__he === n.nodeValue) return; // already ours
-    if (!/[A-Za-z]/.test(n.nodeValue)) return;
-    n.__en = n.nodeValue;
+  if (uiLang !== 'en') {
+    if (n.__he === n.nodeValue && n.__en != null) {
+      if (n.__lang === uiLang) return; // already ours
+    } else {
+      if (!/[A-Za-z]/.test(n.nodeValue)) return;
+      n.__en = n.nodeValue;
+    }
     n.__he = tr(n.__en);
+    n.__lang = uiLang;
     if (n.__he !== n.nodeValue) n.nodeValue = n.__he;
   } else if (n.__en != null) {
     if (n.nodeValue === n.__he) n.nodeValue = n.__en;
@@ -1035,11 +4909,11 @@ function translateAttrs(el) {
   if (i18nSkipped(el)) return;
   for (const attr of I18N_ATTRS) {
     if (!el.hasAttribute(attr)) continue;
-    const en = `__en_${attr}`, he = `__he_${attr}`, now = el.getAttribute(attr);
-    if (uiLang === 'he') {
-      if (el[he] === now) continue;
-      el[en] = now;
-      el[he] = tr(now);
+    const en = `__en_${attr}`, he = `__he_${attr}`, lang = `__lang_${attr}`, now = el.getAttribute(attr);
+    if (uiLang !== 'en') {
+      if (el[he] === now && el[en] != null) { if (el[lang] === uiLang) continue; } else el[en] = now;
+      el[he] = tr(el[en]);
+      el[lang] = uiLang;
       if (el[he] !== now) el.setAttribute(attr, el[he]);
     } else if (el[en] != null) {
       if (now === el[he]) el.setAttribute(attr, el[en]);
@@ -1076,9 +4950,9 @@ function watchLanguage(root = globalThis.document?.body) {
       if (r.type === 'childList') { for (const n of r.addedNodes) translateTree(n); }
       else if (r.type === 'characterData') {
         // Rewritten in place: in English the remembered copy is stale; in Hebrew it is new English to translate.
-        if (uiLang === 'he') translateTextNode(r.target);
+        if (uiLang !== 'en') translateTextNode(r.target);
         else if (r.target.__en != null && r.target.nodeValue !== r.target.__en) r.target.__en = r.target.__he = null;
-      } else if (r.type === 'attributes' && uiLang === 'he') translateAttrs(r.target);
+      } else if (r.type === 'attributes' && uiLang !== 'en') translateAttrs(r.target);
     }
   });
   obs.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
@@ -1831,6 +5705,23 @@ async function fetchStops(lat, lon, radius, { long = false, fetchImpl = fetch, t
  * route (a way is taken to be lit unless the map says otherwise) and there are five times
  * as many of them.
  */
+/**
+ * The ways the map itself marks as runners' ground: the ways of running routes and fitness
+ * trails (relations), and paths tagged for running. [{ pts }], or null when the servers do
+ * not answer. Thin: few towns have them mapped; the app adds what runners hand in (locals.js).
+ */
+async function fetchRunnerWays(lat, lon, radius, { fetchImpl = fetch, timeoutMs = 20000 } = {}) {
+  const query = `[out:json][timeout:20][bbox:${gridBboxFor(lat, lon, radius)}];rel["route"~"^(running|fitness_trail)$"]->.runs;(way(r.runs);way["highway"]["sport"~"running"];);out geom qt;`;
+  try {
+    const json = await askOverpass(query, { fetchImpl, timeoutMs });
+    const ways = [];
+    for (const el of json.elements || []) if (el.type === 'way' && el.geometry) ways.push({ pts: el.geometry.filter(Boolean).map((p) => [p.lat, p.lon]) });
+    return ways;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchUnlit(lat, lon, radius, { fetchImpl = fetch, timeoutMs = 30000 } = {}) {
   const query = `[out:json][timeout:25][bbox:${gridBboxFor(lat, lon, radius)}];way["highway"]["lit"~"^(no|disused)$"];out geom qt;`;
   try {
@@ -4012,6 +7903,7 @@ class Graph {
     this.countryWays = countryWays; // unpaved roads and tracks parsed (used only in country mode)
     this.allowCountry = false; // RouteEngine.plan switches this on when the made network cannot carry the run
     this.lit = Uint8Array.from(elit); // street lighting, where the map says (used for runs after dark)
+    this.locals = new Uint8Array(elit.length); // 1 = a stretch local runners use (setLocals); shown on the route card, not planned by
     this.bike = Uint8Array.from(ebike); // bike routes: continuous made paths (promenades, park paths)
     this.nodeRough = new Uint8Array(n).fill(1); // 1 = the node sits on bare paths only (start points avoid these)
     for (let e = 0; e < m; e++) if (!erough[e]) this.nodeRough[ea[e]] = this.nodeRough[eb[e]] = 0;
@@ -4176,6 +8068,19 @@ class Graph {
         this.arcStop[k] = STOP_COST[kind];
       }
     }
+  }
+
+  // Lays the ground local runners use (osm.js wayMarks, from the map's running routes and
+  // from the squares enough added runs crossed) on the graph: a stretch that runs along it
+  // for most of its length is one "locals run". Returns how many stretches were marked.
+  setLocals(marks) {
+    if (!marks) return 0;
+    let n = 0;
+    for (let e = 0; e < this.m; e++) {
+      const a = this.ea[e], b = this.eb[e];
+      if (markAlong(marks, this.x[a], this.y[a], this.x[b], this.y[b]) === 'yes') { this.locals[e] = 1; n++; }
+    }
+    return n;
   }
 
   // Lays the ways the map says are unlit (osm.js wayMarks) on the graph: a stretch of
@@ -5818,7 +9723,7 @@ function scenicOf(g, e, prefs = {}) {
 }
 
 function routeStats(g, route, D, prefs = {}) {
-  let total = 0, green = 0, water = 0, sea = 0, quiet = 0, busy = 0, trunk = 0, gain = 0, loss = 0, repeated = 0, scenic = 0, prom = 0, rough = 0, country = 0, unlit = 0, land = 0;
+  let total = 0, green = 0, water = 0, sea = 0, quiet = 0, busy = 0, trunk = 0, gain = 0, loss = 0, repeated = 0, scenic = 0, prom = 0, rough = 0, country = 0, unlit = 0, land = 0, locals = 0;
   let signals = 0, crossings = 0;
   const seen = new Set();
   for (let i = 0; i < route.edges.length; i++) {
@@ -5837,6 +9742,7 @@ function routeStats(g, route, D, prefs = {}) {
     if (g.hw[e] >= HW.SECONDARY) busy += L;
     if (g.hw[e] === HW.TRUNK) trunk += L;
     if (g.lit?.[e] === LIT.NO) unlit += L;
+    if (g.locals?.[e]) locals += L;
     if (seen.has(e)) repeated += L;
     seen.add(e);
     const kind = g.stopOnArc(route.nodes[i], e, route.nodes[i + 1]);
@@ -5868,6 +9774,7 @@ function routeStats(g, route, D, prefs = {}) {
     roughFrac: rough / total,
     countryFrac: country / total,
     unlitFrac: unlit / total, // on ways the map says have no street lighting
+    localsFrac: locals / total, // on ground local runners use (shown on the card; routes are not chosen by it)
     village: !!g.village,
     signals,
     crossings,
@@ -5989,6 +9896,8 @@ function describe(g, route, start, prefs = {}) {
   // After dark, the stretch the map says has no street lighting (most ways say nothing).
   const unlitM = prefs.dark ? Math.round(((s.unlitFrac || 0) * s.distance) / 50) * 50 : 0;
   if (unlitM >= 100) highlights.push(`${unlitM >= 1000 ? `${(unlitM / 1000).toFixed(1)} km` : `${unlitM} m`} without street lights`);
+  // Where locals run: said when a fair share of the route is on ground runners really use.
+  if ((s.localsFrac || 0) >= 0.2) highlights.push(`${Math.round(s.localsFrac * 20) * 5}% on paths local runners use`);
   const countryM = Math.round((s.countryFrac * s.distance) / 50) * 50;
   if (countryM >= 100) highlights.push(`${countryM >= 1000 ? `${(countryM / 1000).toFixed(1)} km` : `${countryM} m`} on unpaved lanes and tracks`);
 
@@ -7571,12 +11480,58 @@ async function deleteSavedRoute(id, { cache = tileCache, storage = globalThis.lo
   return freed;
 }
 
+// ---- locals.js ----
+// "Where locals run", the app's side (the server's is server/locals.js, which says what is
+// kept: a count per square of ground, never a run). Two things: reading the ground enough
+// added runs crossed, to show on a route card how much of the route runners really use; and
+// handing in a run, for a signed-in runner who switched that on in Settings.
+
+
+
+
+/**
+ * The squares around a place that enough added runs crossed, as their centres:
+ * [[lat, lon], ...]. Empty when there are none, or when the server could not be asked.
+ */
+async function fetchLocalSquares(lat, lon, radius, { fetchImpl = fetch, server = PROXY } = {}) {
+  if (!server) return [];
+  try {
+    const res = await fetchImpl(`${server}/locals?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&r=${Math.round(radius + 1500)}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const per = Number(data?.per) || 5000;
+    return (data?.cells || []).map(([a, b]) => [a / per, b / per]);
+  } catch {
+    return [];
+  }
+}
+
+/** A run's track as it is handed in: a point every dozen metres, and no more than 5,000 of them. */
+function localsTrack(track, { every = 12, max = 5000 } = {}) {
+  const out = [];
+  for (const p of track || []) {
+    if (!Number.isFinite(p?.[0]) || !Number.isFinite(p?.[1])) continue;
+    const last = out[out.length - 1];
+    if (!last || haversine(last[0], last[1], p[0], p[1]) >= every) out.push([Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5]);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** Hands a saved run in (`account`: the signed-in Account). Resolves true when it was taken; never throws. */
+async function addRunToLocals(account, track) {
+  const pts = localsTrack(track);
+  if (!account?.signedIn || pts.length < 20) return false;
+  try { await account.api('POST', '/account/locals', { pts }); return true; } catch { return false; }
+}
+
 // ---- engine.js ----
 // Ties it together: load an area (map + stops + elevation), then plan routes.
 // Map data comes from OpenFreeMap vector tiles (fast CDN); traffic lights and
 // crosswalks from a small Overpass query (best-effort); if the vector tiles
 // fail, the full map falls back to Overpass. Tiles and elevation are cached
 // on the device, so coming back to the same city is instant.
+
 
 
 
@@ -7598,6 +11553,7 @@ const MIN_TILE_SHARE = 0.75;
 // Traffic-light and elevation data never hold routes up for long: wait at most
 // this long after the map is ready (they're saved for next time if they arrive later).
 const STOPS_GRACE_MS = 4000;
+const LOCALS_GRACE_MS = 1500;
 const LANDSCAPE_CELL = 25; // metres; the land-cover grid is sampled on the same cells
 
 // Loops reach ~0.3·D from the start; a little margin lets nearby starts reuse
@@ -7615,7 +11571,10 @@ function radiusFor(distanceM) {
 const packRadius = (distanceKm) => radiusFor(Math.max(10, Math.min(MAX_DISTANCE_KM, distanceKm || 0)) * 1000);
 
 class RouteEngine {
-  constructor({ fetchImpl = (...a) => fetch(...a), fetchElevationImpl = fetchElevationGrid, fetchLandcoverImpl = fetchLandcoverGrid, useCache = true, scanPauseMs = 1050, cityScan = false } = {}) {
+  constructor({ fetchImpl = (...a) => fetch(...a), fetchElevationImpl = fetchElevationGrid, fetchLandcoverImpl = fetchLandcoverGrid, useCache = true, scanPauseMs = 1050, cityScan = false, locals = false } = {}) {
+    // "Where locals run" is asked for by the app alone (one more question to the street-data
+    // servers and one to our own): the tests plan without it.
+    this.askLocals = locals;
     // The city-wide stadium scan asks Nominatim several times per start. Its usage policy
     // forbids that from an app on many phones, so the scan is off until the queries go
     // through a server of our own; the loaded map still provides the tracks it covers.
@@ -7766,6 +11725,29 @@ class RouteEngine {
     return ways;
   }
 
+  // The ground local runners use around a start, from two places asked together: the map's
+  // own running routes, and the squares enough added runs crossed (our server). Kept for the
+  // session, so the next plan from the same place asks nobody. Null when it is not asked for.
+  loadLocals(lat, lon, radius) {
+    if (!this.askLocals) return null;
+    const last = this.localsLast;
+    if (last && haversine(last.lat, last.lon, lat, lon) + radius <= last.radius) return last.ways;
+    const r = Math.round(radius + 1500);
+    const ways = Promise.all([
+      fetchRunnerWays(lat, lon, r, { fetchImpl: this.fetchImpl }).catch(() => null),
+      fetchLocalSquares(lat, lon, r, { fetchImpl: this.fetchImpl }),
+    ]).then(([mapped, squares]) => [...(mapped || []), ...squares.map((p) => ({ pts: [p] }))]);
+    this.localsLast = { lat, lon, radius: r, ways };
+    return ways;
+  }
+  // Laid on the area's graph for the route cards. It only adds a line to a card, so it is
+  // waited for briefly and never holds the routes up: a late answer serves the next plan.
+  async showLocals(area, asked) {
+    if (!asked) return;
+    const ways = await Promise.race([asked, new Promise((r) => setTimeout(() => r(null), LOCALS_GRACE_MS))]).catch(() => null);
+    if (ways?.length) area.graph.setLocals(wayMarks(ways, area.proj));
+  }
+
   // A run after dark (prefs.dark): the unlit ways are laid on the area's graph, so the
   // planner can prefer the lit ones. `asked` is the request started alongside the map
   // download; it is waited for at most STOPS_GRACE_MS more (it is kept on the phone when
@@ -7809,8 +11791,10 @@ class RouteEngine {
   async plan({ lat, lon, distanceKm, prefs, terrain, onStatus = () => {}, turnWeight = 1 }) {
     const D = Math.min(MAX_DISTANCE_KM, distanceKm) * 1000;
     const unlit = prefs?.dark ? this.loadUnlit(lat, lon, radiusFor(D)).catch(() => null) : null;
+    const locals = this.loadLocals(lat, lon, radiusFor(D));
     const area = await this.loadArea(lat, lon, radiusFor(D), onStatus);
     await this.lightUp(area, unlit);
+    await this.showLocals(area, locals);
     const g = area.graph;
     g.turnWeight = turnWeight;
     const routes = await this.design(g, prefs, terrain, () => {
@@ -8216,6 +12200,9 @@ function paceShort(secPerKm) {
 // A spoken message is a list of parts so that a Hebrew-only street name can
 // be read by a Hebrew voice in the middle of an English sentence.
 const part = (text) => ({ text, lang: HEBREW.test(text) ? 'he' : 'en' });
+/** The speech locale asked for when a language has no chosen voice, and the languages (beside English and Hebrew) directions can be read in. */
+const SPEECH_LOCALE = { en: 'en-US', he: 'he-IL', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR' };
+const SPEECH_OTHERS = ['es', 'fr', 'de', 'pt'];
 const msg = (...bits) => bits.filter(Boolean).map((b) => (typeof b === 'string' ? part(b) : b));
 
 /**
@@ -8775,6 +12762,8 @@ class Voice {
         const ranked = chosen ? null : this.options(1)[0];
         this.voices.en = chosen || (ranked && vs.find((v) => v.voiceURI === ranked.uri)) || by(/^en[-_](US|GB)/i) || by(/^en/i) || null;
         this.voices.he = by(/^(he|iw)/i) || null;
+        // The other languages of the interface: the first voice the device has for each.
+        for (const l of SPEECH_OTHERS) this.voices[l] = by(new RegExp(`^${l}([-_]|$)`, 'i')) || null;
       };
       this.pick = pick;
       pick();
@@ -8869,8 +12858,11 @@ class Voice {
     // Merge runs of the same language; drop Hebrew parts if there is no Hebrew voice.
     const runs = [];
     for (const p of item.parts) {
-      const lang = p.lang === 'he' && this.voices.he ? 'he' : 'en';
-      if (p.lang === 'he' && !this.voices.he) continue;
+      // A part in another language than English is read by that language's voice, and
+      // left out when the device has none (the app only sends such parts when it has one).
+      const other = p.lang && p.lang !== 'en' ? p.lang : '';
+      if (other && !this.voices[other]) continue;
+      const lang = other || 'en';
       const last = runs[runs.length - 1];
       if (last && last.lang === lang) last.text += p.text;
       else runs.push({ lang, text: p.text });
@@ -8882,8 +12874,8 @@ class Voice {
       if (i >= runs.length) return this.next();
       const r = runs[i++];
       const u = new SpeechSynthesisUtterance(r.text);
-      u.lang = r.lang === 'he' ? 'he-IL' : 'en-US';
       const v = this.voices[r.lang];
+      u.lang = v?.lang || SPEECH_LOCALE[r.lang] || 'en-US';
       if (v) u.voice = v;
       u.rate = 1.02;
       u.onend = u.onerror = speakRun;
@@ -9007,6 +12999,7 @@ const DEFAULTS = Object.freeze({
   units: 'km', // 'km' | 'mi'
   splits: true, // say every kilometre / mile with the pace
   landmarks: true, // call out sights on a tour
+  locals: false, // add my saved runs to "where locals run" (only when logged in; off unless the runner turns it on)
   quiet: false, // only turns and off-route warnings
   warnM: 200, // how far ahead a turn is announced: 100 | 200 | 300
   follow: true, // the map follows the runner
@@ -9189,6 +13182,28 @@ function makeRun({ route, track, odometer, elapsed, startedAt, start, settings, 
  * time was kept get their time from the distance covered at the run's average pace, so
  * every point carries a timestamp (Strava and Garmin refuse tracks without them).
  */
+/**
+ * A planned route as a GPX file: one track with no times, which a watch's app (Garmin
+ * Connect, Coros, Suunto…) opens as a course to follow. `route`: { name, latlngs }.
+ */
+function routeGpx(route) {
+  const esc = (s) => String(s || '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+  const name = esc(route.name || 'RunTheTown route');
+  const pts = (route.latlngs || []).map((p) => `   <trkpt lat="${(+p[0]).toFixed(6)}" lon="${(+p[1]).toFixed(6)}"></trkpt>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RunTheTown" xmlns="http://www.topografix.com/GPX/1/1">
+ <metadata><name>${name}</name></metadata>
+ <trk>
+  <name>${name}</name>
+  <type>running</type>
+  <trkseg>
+${pts}
+  </trkseg>
+ </trk>
+</gpx>
+`;
+}
+
 function runGpx(run) {
   const pts = (run.track?.length > 1 ? run.track : run.latlngs) || [];
   const startMs = Date.parse(run.time) || Date.now();
@@ -9556,6 +13571,16 @@ class Account {
     this.forget();
   }
 
+  /**
+   * Logged out on every device (a phone lost, a browser left open somewhere): the server
+   * forgets every key of the account, this phone's too. Needs a connection: with none the
+   * other devices would stay signed in, so it throws and this phone stays as it is.
+   */
+  async signOutEverywhere() {
+    await this.api('POST', '/account/signout/all');
+    this.forget();
+  }
+
   /** Deletes the account and everything in it from the server. What is on the phone stays. */
   async deleteAccount() {
     await this.api('DELETE', '/account');
@@ -9725,11 +13750,13 @@ function shareIdIn(search) {
  * it was erased or a newer share took its place; 'signedout').
  */
 class LiveShare {
-  constructor({ account, now = () => Date.now(), every = SHARE_EVERY_MS, onOver = () => {} }) {
+  constructor({ account, now = () => Date.now(), every = SHARE_EVERY_MS, onOver = () => {}, onQuiet = () => {} }) {
     this.account = account;
     this.now = now;
     this.every = every;
     this.onOver = onOver;
+    this.onQuiet = onQuiet; // called when reports stop getting through, and again when they do
+    this.failed = 0; // reports in a row that did not get through
     this.id = '';
     this.waiting = []; // points of the line run not yet reported
     this.reported = null; // the last point the server has
@@ -9743,6 +13770,8 @@ class LiveShare {
   /** Is this run being shared right now? */
   get active() { return !!this.id && !this.over; }
   get link() { return this.id ? shareLink(this.id) : ''; }
+  /** Two reports in a row did not get through: whoever follows sees an old place. */
+  get quiet() { return this.active && this.failed >= 2; }
 
   /**
    * Opens the share and returns its link. `name`: the runner's name as in the profile (the
@@ -9790,6 +13819,8 @@ class LiveShare {
       this.waiting = this.waiting.slice(pts.length);
       if (pts.length) this.reported = pts[pts.length - 1];
       this.sentState = what.state;
+      if (this.failed >= 2) { this.failed = 0; this.onQuiet(false); }
+      this.failed = 0;
       if (what.state === 'finished') this.over = true;
       return true;
     }, (err) => {
@@ -9798,6 +13829,7 @@ class LiveShare {
       // Anything else (no connection, a busy server): the next report carries it, and that
       // one comes sooner than usual, so the link catches up soon after the phone is in reach.
       this.sentAt = this.now() - this.every + SHARE_RETRY_MS;
+      if (!this.over && ++this.failed === 2) this.onQuiet(true);
       return false;
     }).finally(() => { this.sending = null; });
     return this.sending;
@@ -9862,6 +13894,222 @@ function sharedRunStatus(run) {
   return { state: run.state === 'paused' ? 'paused' : 'running', agoSecs };
 }
 
+// ---- qr.js ----
+// A QR code, drawn by the app itself: the hotel card (app.js, "For hotels") carries one that
+// opens routes from the hotel's door. Nothing is fetched for it and no service is asked: the
+// link is turned into the pattern here, on the device.
+//
+// What is built: the standard's "byte" mode (any text, as UTF-8), error correction level M
+// (a card with a coffee ring on it still scans), versions 1 to 15 (up to 412 bytes: a link to
+// a hotel's door with a long name in Hebrew, where every letter takes six). The steps are the
+// standard's own: the text as bits,
+// the Reed-Solomon check words, the fixed patterns, the data laid in zigzag, the mask that
+// scores best.
+
+// Per version (index 0 unused), at level M: check words per block, and the blocks as
+// [how many, data words in each].
+const QR_BLOCKS = [null,
+  [10, [[1, 16]]], [16, [[1, 28]]], [26, [[1, 44]]], [18, [[2, 32]]], [24, [[2, 43]]],
+  [16, [[4, 27]]], [18, [[4, 31]]], [22, [[2, 38], [2, 39]]], [22, [[3, 36], [2, 37]]], [26, [[4, 43], [1, 44]]],
+  [30, [[1, 50], [4, 51]]], [22, [[6, 36], [2, 37]]], [22, [[8, 37], [1, 38]]], [24, [[4, 40], [5, 41]]], [24, [[5, 41], [5, 42]]],
+];
+// Where the small "alignment" squares are centred, per version.
+const QR_ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
+  [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70]];
+const QR_MAX_VERSION = 15;
+
+// Arithmetic in the field the check words live in (GF(256), polynomial 0x11D).
+const QR_EXP = new Uint8Array(512);
+const QR_LOG = new Uint8Array(256);
+for (let i = 0, x = 1; i < 255; i++) { QR_EXP[i] = x; QR_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+for (let i = 255; i < 512; i++) QR_EXP[i] = QR_EXP[i - 255];
+const qrMul = (a, b) => (a && b ? QR_EXP[QR_LOG[a] + QR_LOG[b]] : 0);
+
+// The check words of one block of data words.
+function qrCheckWords(data, count) {
+  // The generator polynomial: (x - 1)(x - 2)(x - 4)… `count` factors.
+  let gen = [1];
+  for (let i = 0; i < count; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= qrMul(gen[j], QR_EXP[i]); }
+    gen = next;
+  }
+  const rest = new Array(count).fill(0);
+  for (const word of data) {
+    const lead = word ^ rest.shift();
+    rest.push(0);
+    for (let j = 0; j < count; j++) rest[j] ^= qrMul(gen[j + 1], lead);
+  }
+  return rest;
+}
+
+// The 15 bits that say "level M, mask n", and the 18 that name the version (7 and up):
+// each a few bits of data and the remainder of a division that guards them.
+function qrFormatBits(mask) {
+  const data = (0b00 << 3) | mask; // 00 is level M
+  let rem = data;
+  for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+  return ((data << 10) | rem) ^ 0x5412;
+}
+function qrVersionBits(version) {
+  let rem = version;
+  for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+  return (version << 12) | rem;
+}
+
+/** The most bytes of text a code can hold. */
+const QR_MAX_BYTES = 412;
+
+/** The smallest version (1 to 15) whose code holds `bytes` bytes of text, or 0 when none does. */
+function qrVersionFor(bytes) {
+  for (let v = 1; v <= QR_MAX_VERSION; v++) {
+    const words = QR_BLOCKS[v][1].reduce((sum, [n, size]) => sum + n * size, 0);
+    if (bytes <= Math.floor((words * 8 - 4 - (v < 10 ? 8 : 16)) / 8)) return v;
+  }
+  return 0;
+}
+
+/**
+ * The code for a text: a square of booleans, `true` for a dark module (matrix[row][col]),
+ * without the quiet margin around it. Throws when the text is too long (over 412 bytes).
+ */
+function qrMatrix(text) {
+  const bytes = [...new TextEncoder().encode(String(text))];
+  const version = qrVersionFor(bytes.length);
+  if (!version) throw new Error('too long for a QR code');
+  const [checkCount, groups] = QR_BLOCKS[version];
+  const dataWords = groups.reduce((sum, [n, size]) => sum + n * size, 0);
+
+  // The text as bits: "bytes follow", how many, the bytes, an end mark, then filler words.
+  const bits = [];
+  const put = (value, length) => { for (let i = length - 1; i >= 0; i--) bits.push((value >> i) & 1); };
+  put(0b0100, 4);
+  put(bytes.length, version < 10 ? 8 : 16);
+  for (const b of bytes) put(b, 8);
+  put(0, Math.min(4, dataWords * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const words = [];
+  for (let i = 0; i < bits.length; i += 8) words.push(bits.slice(i, i + 8).reduce((v, bit) => (v << 1) | bit, 0));
+  for (let pad = 0xec; words.length < dataWords; pad ^= 0xec ^ 0x11) words.push(pad);
+
+  // Cut into blocks, each with its check words; then dealt out a word from each in turn.
+  const blocks = [];
+  let at = 0;
+  for (const [n, size] of groups) for (let i = 0; i < n; i++) { const data = words.slice(at, at + size); at += size; blocks.push({ data, check: qrCheckWords(data, checkCount) }); }
+  const stream = [];
+  const longest = Math.max(...blocks.map((b) => b.data.length));
+  for (let i = 0; i < longest; i++) for (const b of blocks) if (i < b.data.length) stream.push(b.data[i]);
+  for (let i = 0; i < checkCount; i++) for (const b of blocks) stream.push(b.check[i]);
+
+  // The square: the fixed patterns first, each module marked as taken.
+  const size = 17 + 4 * version;
+  const dark = Array.from({ length: size }, () => new Array(size).fill(false));
+  const taken = Array.from({ length: size }, () => new Array(size).fill(false));
+  const set = (r, c, on) => { if (r >= 0 && r < size && c >= 0 && c < size) { dark[r][c] = !!on; taken[r][c] = true; } };
+  // The three big corner squares, with the light band around each.
+  for (const [r0, c0] of [[0, 0], [0, size - 7], [size - 7, 0]]) {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const ring = Math.max(Math.abs(r - 3), Math.abs(c - 3));
+      set(r0 + r, c0 + c, ring <= 3 && ring !== 2);
+    }
+  }
+  // The small squares that keep a scanner straight on a bigger code (not on top of a corner).
+  const centres = QR_ALIGN[version];
+  for (const r of centres) for (const c of centres) {
+    if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+  }
+  // The dotted lines between the corners, and the one module that is always dark.
+  for (let i = 8; i < size - 8; i++) { if (!taken[6][i]) set(6, i, i % 2 === 0); if (!taken[i][6]) set(i, 6, i % 2 === 0); }
+  set(size - 8, 8, true);
+  // Room kept for the format bits (written once the mask is chosen) and the version bits.
+  for (let i = 0; i < 9; i++) { if (!taken[8][i]) set(8, i, false); if (!taken[i][8]) set(i, 8, false); }
+  for (let i = 0; i < 8; i++) { set(8, size - 1 - i, false); if (!taken[size - 1 - i][8]) set(size - 1 - i, 8, false); }
+  if (version >= 7) {
+    const v = qrVersionBits(version);
+    for (let i = 0; i < 18; i++) { const on = (v >> i) & 1; set(Math.floor(i / 3), size - 11 + (i % 3), on); set(size - 11 + (i % 3), Math.floor(i / 3), on); }
+  }
+
+  // The data, in a zigzag of two-module columns from the bottom right, skipping what is taken.
+  const cells = [];
+  for (let right = size - 1, up = true; right >= 1; right -= 2, up = !up) {
+    if (right === 6) right = 5; // the vertical dotted line has no data
+    for (let i = 0; i < size; i++) {
+      const r = up ? size - 1 - i : i;
+      for (const c of [right, right - 1]) if (!taken[r][c]) cells.push([r, c]);
+    }
+  }
+  cells.forEach(([r, c], i) => { dark[r][c] = i < stream.length * 8 && ((stream[i >> 3] >> (7 - (i & 7))) & 1) === 1; });
+
+  // The eight masks; the one whose result is easiest on a scanner (lowest penalty) is kept.
+  const MASKS = [
+    (r, c) => (r + c) % 2 === 0, (r) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0, (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+  ];
+  const withMask = (mask) => {
+    const m = dark.map((row) => row.slice());
+    for (const [r, c] of cells) if (MASKS[mask](r, c)) m[r][c] = !m[r][c];
+    const f = qrFormatBits(mask);
+    const bit = (i) => ((f >> i) & 1) === 1;
+    // The format bits, twice: around the top-left corner, and split between the other two.
+    for (let i = 0; i <= 5; i++) m[i][8] = bit(i);
+    m[7][8] = bit(6); m[8][8] = bit(7); m[8][7] = bit(8);
+    for (let i = 9; i < 15; i++) m[8][14 - i] = bit(i);
+    for (let i = 0; i < 8; i++) m[8][size - 1 - i] = bit(i);
+    for (let i = 8; i < 15; i++) m[size - 15 + i][8] = bit(i);
+    return m;
+  };
+  let best = null;
+  for (let mask = 0; mask < 8; mask++) {
+    const m = withMask(mask);
+    const score = qrPenalty(m);
+    if (!best || score < best.score) best = { m, score };
+  }
+  return best.m;
+}
+
+// How hard a finished square is on a scanner, by the standard's four rules: long runs of
+// one colour, 2x2 blocks, shapes that look like a corner square, and an uneven share of dark.
+function qrPenalty(m) {
+  const n = m.length;
+  let score = 0;
+  const line = (get) => {
+    let run = 1;
+    for (let i = 1; i < n; i++) {
+      if (get(i) === get(i - 1)) run++;
+      else { if (run >= 5) score += run - 2; run = 1; }
+    }
+    if (run >= 5) score += run - 2;
+    for (let i = 0; i + 10 < n; i++) {
+      const p = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => get(i + k));
+      const a = p[0] && !p[1] && p[2] && p[3] && p[4] && !p[5] && p[6] && !p[7] && !p[8] && !p[9] && !p[10];
+      const b = !p[0] && !p[1] && !p[2] && !p[3] && p[4] && !p[5] && p[6] && p[7] && p[8] && !p[9] && p[10];
+      if (a || b) score += 40;
+    }
+  };
+  for (let r = 0; r < n; r++) line((i) => m[r][i]);
+  for (let c = 0; c < n; c++) line((i) => m[i][c]);
+  for (let r = 0; r + 1 < n; r++) for (let c = 0; c + 1 < n; c++) if (m[r][c] === m[r][c + 1] && m[r][c] === m[r + 1][c] && m[r][c] === m[r + 1][c + 1]) score += 3;
+  const darkCount = m.reduce((sum, row) => sum + row.filter(Boolean).length, 0);
+  score += Math.floor(Math.abs((darkCount * 20) / (n * n) - 10)) * 10;
+  return score;
+}
+
+/**
+ * The code as an SVG picture (text), with the quiet margin a scanner needs around it:
+ * `margin` modules on every side. One path, dark on light, sharp at any size.
+ */
+function qrSvg(text, { margin = 4, dark = '#111315', light = '#ffffff' } = {}) {
+  const m = qrMatrix(text);
+  const n = m.length + 2 * margin;
+  let d = '';
+  m.forEach((row, r) => row.forEach((on, c) => { if (on) d += `M${c + margin} ${r + margin}h1v1h-1z`; }));
+  // The colours are written as styles, not attributes: a page's own rules for its icons (an
+  // outline, no fill) would otherwise redraw the code as a blot.
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img"><rect width="${n}" height="${n}" style="fill:${light};stroke:none"/><path d="${d}" style="fill:${dark};stroke:none"/></svg>`;
+}
+
 // ---- native.js ----
 // The native shell (Capacitor, iPhone first). The same web app runs inside the app; these
 // adapters replace the browser pieces that a web page cannot do well on a phone:
@@ -9873,6 +14121,8 @@ function sharedRunStatus(run) {
 //   - nativeLocateOnce: where the runner is, asked of the phone itself and not of the web view.
 // Plugins are reached through the bridge (Capacitor.registerPlugin), so the bundle needs
 // no npm imports; the native side is added by `npx cap sync ios`.
+
+
 
 // window.Capacitor is the native bridge; registerPlugin comes from @capacitor/core, which
 // index.html loads as js/vendor/capacitor.js (it sets window.capacitorExports).
@@ -9917,6 +14167,7 @@ class NativeVoice {
     const by = (re) => vs.find((v) => re.test(v.lang));
     this.voices.en = chosen || (ranked && vs.find((v) => v.voiceURI === ranked.uri)) || by(/^en[-_](US|GB)/i) || by(/^en/i) || null;
     this.voices.he = by(/^(he|iw)/i) || null;
+    for (const l of SPEECH_OTHERS) this.voices[l] = by(new RegExp(`^${l}([-_]|$)`, 'i')) || null;
   }
   setVoice(uri) { this.preferred = uri || null; this.pick(); }
   options(max = 5) {
@@ -9966,9 +14217,9 @@ class NativeVoice {
     const gen = ++this.gen;
     const runs = [];
     for (const p of item.parts) {
-      const he = (p.lang === 'he' || NATIVE_HEBREW.test(p.text)) && this.voices.he;
-      if ((p.lang === 'he' || NATIVE_HEBREW.test(p.text)) && !this.voices.he) continue;
-      const lang = he ? 'he' : 'en';
+      const other = p.lang && p.lang !== 'en' ? p.lang : NATIVE_HEBREW.test(p.text) ? 'he' : '';
+      if (other && !this.voices[other]) continue; // no voice for it on this phone
+      const lang = other || 'en';
       const last = runs[runs.length - 1];
       if (last && last.lang === lang) last.text += p.text;
       else runs.push({ lang, text: p.text });
@@ -9977,7 +14228,7 @@ class NativeVoice {
       if (gen !== this.gen) return;
       const v = this.voices[r.lang];
       try {
-        await this.tts.speak({ text: r.text, lang: v?.lang || (r.lang === 'he' ? 'he-IL' : 'en-US'), rate: 1.0, pitch: 1.0, volume: 1.0, voice: v?.index, category: 'playback' });
+        await this.tts.speak({ text: r.text, lang: v?.lang || SPEECH_LOCALE[r.lang] || 'en-US', rate: 1.0, pitch: 1.0, volume: 1.0, voice: v?.index, category: 'playback' });
       } catch {
         /* a voice that cannot speak this text: skip it */
       }
@@ -10673,6 +14924,8 @@ function glSnapshot(pts, { width = 640, height = 400, pad = 36, dark = false, ti
 
 
 
+
+
 // The routes offered side by side, on the map and (as --route-1 to 6 in style.css, lighter in
 // the dark theme) on their cards. None is orange: orange is the route being run and the one
 // primary action of a screen (DESIGN.md, the One Blaze Rule).
@@ -10741,7 +14994,7 @@ const state = {
 
 // The city-wide look for tracks and stadiums asks Nominatim, whose rules do not allow an
 // app's phones to do that themselves: it runs only through our own proxy.
-const engine = new RouteEngine({ cityScan: !!PROXY });
+const engine = new RouteEngine({ cityScan: !!PROXY, locals: !!PROXY });
 let busy = false; // a route search is running
 const isDesktop = () => window.matchMedia('(min-width: 900px)').matches;
 
@@ -11603,6 +15856,7 @@ $('goBtn').addEventListener('click', async () => {
   if (!state.start || busy || (!oneWay && !state.distanceValid)) return;
   if (oneWay && !state.dest) return toast('Pick where the run should end: search a place or tap the map.', 'error');
   busy = true;
+  $('planFail').hidden = true;
   planStatus('Getting ready…');
   try {
     const ask = {
@@ -11627,11 +15881,40 @@ $('goBtn').addEventListener('click', async () => {
     console.error(err);
     // No connection and no saved area: say that, not "the servers are overloaded".
     if (navigator.onLine === false && !offlinePackAt(state.start.lat, state.start.lon)) toast('You are offline, and this area is not saved on the phone. Download it while you have a connection.', 'error');
-    else toast(err.message || 'Something went wrong. Please try again.', 'error');
+    else if (!offerFailNote(err)) toast(err.message || 'Something went wrong. Please try again.', 'error');
   } finally {
     busy = false;
     planStatus(null);
   }
+});
+// "No route here": when planning comes up empty the app offers to say so to RunTheTown. Only
+// a tap sends it, and what goes is said under the button's own words: the place to about a
+// hundred metres, what was asked for, what the planner said. No name, no account, nothing typed
+// (server/failures.js). Without it nobody learns where the planner fails.
+let failNote = null;
+function offerFailNote(err) {
+  if (!PROXY || !state.start) return false;
+  failNote = {
+    lat: state.start.lat, lon: state.start.lon, km: state.distanceKm, mode: state.mode, shape: state.runStyle || 'loop',
+    prefs: Object.keys(state.prefs).filter((k) => state.prefs[k]).join(','), reason: String(err?.message || 'failed').slice(0, 80),
+    build: $('buildTag')?.dataset.build || 'dev', lang: currentLanguage(),
+  };
+  // Said once, here at the button, in the planner's own words: no red box over the map as well.
+  $('planFailText').textContent = err?.message || 'No route came out for this start.';
+  $('planFailSend').hidden = false;
+  $('planFail').hidden = false;
+  return true;
+}
+$('planFailSend').addEventListener('click', async () => {
+  if (!failNote) return;
+  $('planFailSend').hidden = true;
+  try {
+    const res = await fetch(`${PROXY}/failure`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(failNote) });
+    $('planFailText').textContent = res.ok ? 'Thank you. Sent without your name: the place, what you asked for, and what the planner said.' : 'The note could not be sent just now.';
+  } catch {
+    $('planFailText').textContent = 'The note could not be sent just now.';
+  }
+  failNote = null;
 });
 // While routes are sought the button itself says so, and a line above it says what is being
 // done: no box in the middle of the map. A screen reader hears the same words.
@@ -12029,11 +16312,17 @@ function escapeHtml(s) {
 // Inside the native app (Capacitor) the phone's own speech engine, background GPS and
 // keep-awake take over from the browser pieces.
 const voice = isNative() ? new NativeVoice() : new Voice();
-// Directions are spoken in the interface language: in Hebrew when it is on and the device has
-// a Hebrew voice. Without one they stay in English, which beats silence.
-const hebrewSpeech = () => isHebrew() && !!voice.voices?.he;
+// Directions are spoken in the interface language when the device has a voice for it.
+// Without one they stay in English, which beats silence.
+const speechLang = () => { const l = currentLanguage(); return l !== 'en' && voice.voices?.[l] ? l : ''; };
+const hebrewSpeech = () => speechLang() === 'he';
 function say(parts, opts) {
-  if (hebrewSpeech()) parts = parts.map((p) => { const he = tr(p.text); return he === p.text ? p : { text: he, lang: 'he' }; });
+  const l = speechLang();
+  // Hebrew: what the table does not turn into Hebrew (a street's name in Latin letters) is
+  // left to the English voice. The other languages share those letters, so their own voice
+  // reads the whole sentence, names included.
+  if (l === 'he') parts = parts.map((p) => { const he = tr(p.text); return he === p.text ? p : { text: he, lang: 'he' }; });
+  else if (l) parts = parts.map((p) => (p.lang === 'he' ? p : { text: tr(p.text), lang: l }));
   return voice.say(parts, opts);
 }
 
@@ -12156,6 +16445,35 @@ function renderSavedRoutes() {
   $('setRoutesNone').hidden = !!list.length;
   $('setRoutes').innerHTML = list.map((r) => `<div class="set-row"><span><b>${escapeHtml(nameOf(r))}</b><small>${escapeHtml(line(r))}</small></span><button type="button" class="delete" data-del="${escapeHtml(r.id)}">Delete</button></div>`).join('');
 }
+// The chosen route onto a watch: a GPX file handed to the phone's share sheet, where Garmin
+// Connect (or another watch's app) opens it as a course. In a browser with no share sheet
+// for files, the file is downloaded. (Sending straight into a Garmin account needs Garmin's
+// developer programme: not applied for yet.)
+$('watchRouteBtn').addEventListener('click', async () => {
+  const route = state.routes[state.selected];
+  if (!route) return;
+  const name = nameOf(route);
+  const bytes = new TextEncoder().encode(routeGpx({ name, latlngs: route.latlngs }));
+  const fileName = `runthetown-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'route'}.gpx`;
+  const said = (text) => { $('saveRouteNote').textContent = text; $('saveRouteNote').hidden = false; };
+  try {
+    let bin = '';
+    for (const b of bytes) bin += String.fromCharCode(b);
+    if (isNative() && (await nativeShare({ dataUrl: `data:application/gpx+xml;base64,${btoa(bin)}`, fileName, text: name }).catch(() => false))) return said('In the share sheet choose Garmin Connect, or your watch\u2019s own app: the route opens there as a course.');
+    const file = new File([bytes], fileName, { type: 'application/gpx+xml' });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return said('In the share sheet choose Garmin Connect, or your watch\u2019s own app: the route opens there as a course.'); }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/gpx+xml' }));
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    said('The route is in your downloads as a GPX file. Open it with Garmin Connect, or your watch\u2019s own app, to send it to the watch.');
+  } catch (err) {
+    if (err?.name !== 'AbortError') toast('The route could not be made into a file.', 'error');
+  }
+});
 $('saveRouteBtn').addEventListener('click', async () => {
   const route = state.routes[state.selected];
   if (!route || busy || nav.active) return;
@@ -12314,13 +16632,22 @@ function renderSettings() {
   for (const b of $('setWarn').querySelectorAll('button')) b.textContent = U.mi ? `${Math.round(Number(b.dataset.v) / 0.3048 / 10) * 10} ft` : `${b.dataset.v} m`;
   setSegment('setLang', settings.language);
   setSegment('setTheme', settings.theme);
-  // Hebrew: who reads the directions, or why they stay in English.
-  $('langHint').hidden = !(isHebrew() && voice.available);
+  // Who reads the directions in the chosen language, or why they stay in English.
+  $('langHint').hidden = !(currentLanguage() !== 'en' && voice.available);
+  if (currentLanguage() !== 'en' && !isHebrew()) {
+    const v = voice.voices?.[currentLanguage()];
+    $('langHint').textContent = v
+      ? `Directions are read by ${String(v.name || 'the voice of this language').replace(/\s*\((enhanced|premium|compact)\)/i, '')}.`
+      : 'No voice for this language was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices.';
+  }
   if (isHebrew()) $('langHint').textContent = voice.voices?.he
     ? `Directions are read in Hebrew by ${String(voice.voices.he.name || 'the Hebrew voice').replace(/\s*\((enhanced|premium|compact)\)/i, '')}. The voice chosen above reads names that are written in English.`
     : 'No Hebrew voice was found on this device, so directions are spoken in English. On iPhone: Settings → Accessibility → Spoken Content → Voices → Hebrew.';
   $('setSplits').checked = settings.splits;
   $('setLandmarks').checked = settings.landmarks;
+  $('setLocals').checked = settings.locals && account.signedIn;
+  $('setLocals').disabled = !account.signedIn;
+  $('setLocalsLine').textContent = account.signedIn ? 'No name, and never a run\u2019s first and last 300 m.' : 'Log in to turn this on.';
   $('setQuiet').checked = settings.quiet;
   $('setSplits').disabled = $('setLandmarks').disabled = settings.quiet;
   $('setFollow').checked = settings.follow;
@@ -12351,6 +16678,10 @@ $('setTheme').addEventListener('click', (e) => {
   renderSettings();
 });
 // The language: the whole page switches at once (and its direction: Hebrew reads right to left).
+// The choices are drawn from the languages that have a table (i18n.js), each under its own name.
+$('setLang').innerHTML = LANGUAGES.map((l) => `<button type="button" data-v="${l}" role="radio" aria-checked="false" data-no-i18n>${LANGUAGE_NAMES[l] || l}</button>`).join('');
+$('setLang').classList.toggle('two', LANGUAGES.length === 2);
+$('setLang').classList.toggle('many', LANGUAGES.length > 3);
 $('setLang').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]');
   if (!b || b.dataset.v === settings.language) return;
@@ -12368,7 +16699,7 @@ $('setWarn').addEventListener('click', (e) => {
   saveSettings(settings);
   setSegment('setWarn', settings.warnM);
 });
-for (const [id, key] of [['setSplits', 'splits'], ['setLandmarks', 'landmarks'], ['setQuiet', 'quiet'], ['setFollow', 'follow'], ['setHeading', 'headingUp'], ['setDark', 'darkMap'], ['setHealth', 'health'], ['setLockScreen', 'lockScreen'], ['setWatch', 'watch']]) {
+for (const [id, key] of [['setSplits', 'splits'], ['setLandmarks', 'landmarks'], ['setLocals', 'locals'], ['setQuiet', 'quiet'], ['setFollow', 'follow'], ['setHeading', 'headingUp'], ['setDark', 'darkMap'], ['setHealth', 'health'], ['setLockScreen', 'lockScreen'], ['setWatch', 'watch']]) {
   $(id).addEventListener('change', (e) => {
     settings[key] = e.target.checked;
     saveSettings(settings);
@@ -12545,7 +16876,7 @@ async function startRun({ demo }) {
   $('navDemo').textContent = `DEMO ×${n.rate}`;
   $('navCaption').textContent = '';
   setPaused(false);
-  $('shareLiveBtn').hidden = demo; // a demo run goes nowhere: there is nothing to follow
+  $('shareLiveBtn').hidden = demo || !account.signedIn; // only a signed-in runner can share: a guest is not shown a button that cannot work mid-run // a demo run goes nowhere: there is nothing to follow
   showSharing();
   map.removeLayer(routeLayer);
   navLayer.clearLayers().addTo(map);
@@ -12883,6 +17214,8 @@ $('finishSave').addEventListener('click', async () => {
   if (!n) return;
   $('finishSave').disabled = true;
   await saveRun(n, { finished: n.navigator.routeDone });
+  // "Where locals run": handed in only by a logged-in runner who switched it on in Settings.
+  if (n.savedRun && settings.locals && account.signedIn) addRunToLocals(account, n.track);
   $('finishSave').disabled = false;
   $('finishSave').hidden = true;
   $('finishHome').hidden = true;
@@ -13003,6 +17336,187 @@ function endRun() {
   showFinish();
 }
 
+// ---------- For hotels: a card whose code opens routes from the hotel's door ----------
+// Uri's decisions (Dec 6, 2026): any hotel asks for its card on this page, reached by its
+// address alone (runthetown.app/hotels; nothing in the app links to it); a hotel must prove
+// it is the hotel before it gets one ("not just any weirdo with a name"), which server/hotels.js
+// does: a code to an e-mail address, approved at once when the address is at the hotel's own
+// website, else by Uri; a guest who scans the code gets routes at once, with no sign-up page.
+// The code on the card holds only the hotel's number (?hotel=<id>), which the server answers
+// for approved hotels alone, and is drawn here, on the device (qr.js).
+const hotel = { name: '', door: null, address: '', km: 5, mode: 'run', email: '', id: '', key: '' };
+const hotelLink = () => `${SHARE_SITE}?hotel=${hotel.id}`;
+async function hotelApi(method, path, body) {
+  let res;
+  try {
+    res = await fetch(`${PROXY}${path}`, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new AccountError(0, 'offline');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new AccountError(res.status, data.error || 'failed', data);
+  return data;
+}
+// What is wrong is said where the hotel is looking: under the field named by `at`, or (a
+// refusal from the server) under the step's button, where the message lives.
+const hotelSay = (msg, at) => { (at || $('hotelMsgHome')).after($('hotelMsg')); $('hotelMsg').textContent = msg || ''; $('hotelMsg').hidden = !msg; };
+const hotelState = (msg) => { $('hotelState').textContent = msg || ''; $('hotelState').hidden = !msg; };
+// The card, for an approved hotel: its name, and the code that opens its routes.
+function showHotelCard(note) {
+  $('hotelForm').hidden = true;
+  $('hotelPitch').hidden = true;
+  $('hotelCardBox').hidden = false;
+  hotelState(note);
+  $('hotelQr').innerHTML = qrSvg(hotelLink());
+  $('hotelCardName').textContent = hotel.name;
+  $('hotelTry').href = hotelLink();
+  $('hotels').scrollTop = 0;
+}
+// The page: empty for a new request, or (from the link in the hotel's e-mail, ?hotels=<id>~<key>)
+// that hotel's own card.
+async function openHotels(own = '') {
+  $('hotels').hidden = false;
+  const [id, key] = own.split('~');
+  if (!id || !key) return;
+  $('hotelForm').hidden = true;
+  $('hotelPitch').hidden = true;
+  hotelState('Opening your card…');
+  try {
+    const card = await hotelApi('GET', `/hotels/card?id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`);
+    Object.assign(hotel, { id: card.id, key, name: card.name, km: card.km, mode: card.mode });
+    if (card.status === 'approved') return showHotelCard('');
+    hotelState(card.status === 'pending' ? 'This request is still being checked. Your card will come by e-mail.' : 'This request was not approved, so there is no card.');
+  } catch (err) {
+    $('hotelForm').hidden = false;
+    $('hotelPitch').hidden = false;
+    hotelState(err.status === 404 ? 'This card link is not valid. You can ask for a new card below.' : accountMessage(err));
+  }
+}
+$('hotelsBack').addEventListener('click', () => { location.href = location.pathname; }); // to the app itself
+$('hotelName').addEventListener('input', () => { hotel.name = $('hotelName').value.trim(); $('hotelName').removeAttribute('aria-invalid'); });
+attachSearch({
+  input: $('hotelDoorInput'), list: $('hotelDoorResults'), clearBtn: $('hotelDoorClear'),
+  onPick: (it) => {
+    hotel.door = { lat: it.lat, lon: it.lon };
+    $('hotelDoorSearch').classList.remove('missing');
+    hotel.address = [it.main, it.secondary].filter(Boolean).join(', ');
+    $('hotelDoorLine').textContent = it.secondary ? `Routes will start at ${it.main}, ${it.secondary}.` : `Routes will start at ${it.main}.`;
+  },
+  onClear: () => { hotel.door = null; hotel.address = ''; $('hotelDoorLine').textContent = 'Routes will start at the address you choose.'; },
+});
+$('hotelKm').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-km]');
+  if (!b) return;
+  hotel.km = Number(b.dataset.km);
+  for (const x of $('hotelKm').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+});
+$('hotelMode').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]');
+  if (!b) return;
+  hotel.mode = b.dataset.v;
+  for (const x of $('hotelMode').querySelectorAll('button')) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }
+});
+// The proof: a code to the address, typed back. The server then says whether the address is
+// the hotel's own (the card at once) or a person must look (the card comes by e-mail). The
+// step looks and behaves as the app's own sign-up step does: the code box takes the place of
+// the address, the sixth digit sends it, and two quiet links lead back.
+async function sendHotelCode() {
+  hotelSay('');
+  hotel.email = $('hotelEmail').value.trim();
+  const noName = hotel.name.length < 2;
+  $('hotelName').setAttribute('aria-invalid', String(noName));
+  $('hotelDoorSearch').classList.toggle('missing', !hotel.door);
+  if (noName || !hotel.door) {
+    const first = noName ? $('hotelName') : $('hotelDoorInput');
+    first.focus();
+    hotelSay('Fill in the hotel name and choose its address first.', noName ? $('hotelName').closest('label') : $('hotelDoorLine'));
+    first.scrollIntoView({ block: 'center' }); // clear of the page's bar, which stays at the top
+    return;
+  }
+  $('hotelSend').disabled = true;
+  try {
+    await hotelApi('POST', '/hotels/start', { name: hotel.name, lat: hotel.door.lat, lon: hotel.door.lon, address: hotel.address, km: hotel.km, mode: hotel.mode, email: hotel.email, lang: isHebrew() ? 'he' : 'en' });
+    $('hotelMailBox').hidden = true;
+    $('hotelCodeBox').hidden = false;
+    $('hotelCodeNote').textContent = `We sent a code to ${hotel.email}. Type it here.`;
+    $('hotelCode').value = '';
+    $('hotelCode').focus();
+  } catch (err) {
+    hotelSay(accountMessage(err));
+  }
+  $('hotelSend').disabled = false;
+}
+$('hotelSend').addEventListener('click', sendHotelCode);
+$('hotelAgain').addEventListener('click', sendHotelCode);
+$('hotelOther').addEventListener('click', () => { hotelSay(''); $('hotelCodeBox').hidden = true; $('hotelMailBox').hidden = false; $('hotelEmail').focus(); });
+async function confirmHotelCode() {
+  if ($('hotelConfirm').disabled) return;
+  hotelSay('');
+  $('hotelConfirm').disabled = true;
+  try {
+    const answer = await hotelApi('POST', '/hotels/verify', { email: hotel.email, code: $('hotelCode').value });
+    if (answer.status === 'approved') {
+      Object.assign(hotel, { id: answer.id, key: answer.key });
+      showHotelCard('Verified: your address is at the hotel’s own website. Here is your card.');
+    } else {
+      $('hotelForm').hidden = true;
+      $('hotelPitch').hidden = true;
+      hotelState(`Thank you. Your address is not at the hotel’s own website, so a person will check the request. Your card will come to ${hotel.email}, usually within a day.`);
+      $('hotels').scrollTop = 0;
+      $('hotelState').focus();
+    }
+  } catch (err) {
+    hotelSay(accountMessage(err));
+  }
+  $('hotelConfirm').disabled = false;
+}
+$('hotelConfirm').addEventListener('click', confirmHotelCode);
+$('hotelCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmHotelCode(); });
+$('hotelCode').addEventListener('input', () => { if ($('hotelCode').value.replace(/\D/g, '').length === 6) confirmHotelCode(); });
+$('hotelPrint').addEventListener('click', () => {
+  document.body.classList.add('print-card');
+  const done = () => { document.body.classList.remove('print-card'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+});
+// The code alone, as a picture a hotel can place on its own leaflet: drawn large, on white.
+$('hotelDownload').addEventListener('click', () => {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1200;
+    c.getContext('2d').drawImage(img, 0, 0, 1200, 1200);
+    c.toBlob((blob) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'runthetown-code.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }, 'image/png');
+  };
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(hotelLink()))}`;
+});
+$('hotelCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(hotelLink()); toast('Link copied. Paste it in a message.'); } catch { toast(hotelLink()); }
+});
+// A guest who scanned a hotel's code (?hotel=<id>): the server says which hotel, and the app
+// opens at its door and plans at once, with no button to find first. A code that is not
+// (or no longer) an approved hotel's leaves the guest on the cover, told so.
+async function openHotelGuest(id) {
+  let place;
+  try { place = await hotelApi('GET', `/hotels/place/${encodeURIComponent(id)}`); } catch (err) {
+    toast(err.status === 404 ? 'This hotel code is not active.' : accountMessage(err), 'error');
+    return;
+  }
+  state.linkStart = true; // the start comes from the hotel, not from the phone's GPS
+  navigate(place.mode === 'tour' ? 'tour' : 'run');
+  if (Number.isFinite(place.km) && place.km >= MIN_KM && place.km <= MAX_DISTANCE_KM) setDistanceKm(place.km);
+  setStart(place.lat, place.lon, place.name);
+  let tries = 0;
+  const go = () => { if (state.routes.length || document.body.classList.contains('navigating')) return; if (!$('goBtn').disabled) $('goBtn').click(); else if (++tries < 40) setTimeout(go, 250); };
+  setTimeout(go, 400);
+}
+
 // ---------- A run shared live (liveshare.js; the server's side, and Uri's decisions, in server/live.js) ----------
 // The runner's side: one quiet button on the run screen. It opens a card that says what the
 // link shows and for how long, before anything leaves the phone; while the run is shared the
@@ -13010,8 +17524,10 @@ function endRun() {
 const sharing = () => !!nav.active?.share?.active;
 function showSharing() {
   const on = sharing();
+  const quiet = on && nav.active.share.quiet;
   $('shareLiveBtn').classList.toggle('sharing', on);
-  $('shareLiveBtn').querySelector('span').textContent = on ? 'Sharing live' : 'Share my run live';
+  $('shareLiveBtn').classList.toggle('quiet', quiet);
+  $('shareLiveBtn').querySelector('span').textContent = quiet ? 'Sharing: no signal' : on ? 'Sharing live' : 'Share live';
 }
 // The run is over (ended, or left): the link is told, and shows "finished" from then on.
 function endSharing(n) {
@@ -13069,7 +17585,7 @@ $('shareAskGo').addEventListener('click', async () => {
   if (!n) return;
   if (!n.share?.active) {
     $('shareAskGo').disabled = true;
-    const share = new LiveShare({ account, onOver: () => { if (nav.active === n) { showSharing(); toast('Sharing has stopped.'); } } });
+    const share = new LiveShare({ account, onQuiet: () => { if (nav.active === n) showSharing(); }, onOver: () => { if (nav.active === n) { showSharing(); toast('Sharing has stopped.'); } } });
     try {
       await share.start({ name: profile?.name || '', route: n.route.latlngs, plannedKm: (n.route.distance || 0) / 1000 });
     } catch {
@@ -13878,7 +18394,7 @@ function refreshAccountBox({ first = false } = {}) {
   const who = account.who;
   $('accountBox').hidden = first || (!who && !anyWay());
   $('accountState').textContent = who ? (who.email ? `Logged in as ${who.email}` : 'Logged in') : 'Not logged in';
-  $('accountNote').textContent = who ? 'Your profile and your runs are saved to your account, and stay on this phone too.' : 'Your runs are only on this phone. Sign up to back them up and see them on your other devices, or log in if you already have an account.';
+  $('accountNote').textContent = who ? 'Your profile and your runs are saved to your account, and stay on this phone too.' : 'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.';
   $('accountWays').hidden = !!who;
   $('accountSignedRow').hidden = !who;
   delete $('accountDelete').dataset.armed;
@@ -13889,6 +18405,14 @@ $('accountSignIn').addEventListener('click', () => { $('profile').hidden = true;
 $('accountSignOut').addEventListener('click', async () => {
   await account.signOut();
   toast('Logged out. Your runs stay on this phone.');
+});
+$('accountSignOutAll').addEventListener('click', async () => {
+  try {
+    await account.signOutEverywhere();
+    toast('Logged out on every device. Your runs stay on this phone.');
+  } catch (err) {
+    toast(accountMessage(err), 'error');
+  }
 });
 $('accountDelete').addEventListener('click', async () => {
   const btn = $('accountDelete');
@@ -14058,10 +18582,13 @@ refreshRailUser();
 // A link to a run shared live opens that run and nothing else: whoever follows a runner is
 // not asked to sign up first.
 const sharedId = shareIdIn(location.search);
-if (sharedId) watchSharedRun(sharedId); else openFromLink();
+const linkQuery = new URLSearchParams(location.search);
+const forHotels = !sharedId && linkQuery.has('hotels'); // the page a hotel asks for its card on
+const hotelGuest = !sharedId && !forHotels && /^[A-Za-z0-9]{6,20}$/.test(linkQuery.get('hotel') || '') ? linkQuery.get('hotel') : ''; // a guest who scanned a hotel's code
+if (sharedId) watchSharedRun(sharedId); else if (forHotels) openHotels(linkQuery.get('hotels') || ''); else if (hotelGuest) openHotelGuest(hotelGuest); else openFromLink();
 const waysAsked = account.ways().then((ways) => { signWays = ways; });
 Promise.all([Promise.race([waysAsked, pause(1500)]), pause(400)]).then(() => {
-  if (!profile && !account.signedIn && !watching) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
+  if (!profile && !account.signedIn && !watching && !forHotels && !hotelGuest) { if (anyWay()) openWelcome({ first: true }); else goOnAsGuest({ remember: false }); }
 });
 // A late answer still counts for the profile page's offer to sign in.
 waysAsked.then(() => refreshAccountBox({ first: !$('profile').hidden && !$('profileSkip').hidden }));
@@ -14080,6 +18607,6 @@ syncLayers(); // whatever opened first (the welcome page, the profile, the cover
 window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
 
 // Arriving somewhere new: try to find the runner right away.
-if (!state.linkStart && !watching) locate({ quiet: true }); // whoever follows a shared run is not asked where they are
+if (!state.linkStart && !watching && !forHotels && !hotelGuest) locate({ quiet: true }); // whoever follows a shared run is not asked where they are
 
 })();

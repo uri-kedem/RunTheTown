@@ -9,6 +9,8 @@
 // Plugins are reached through the bridge (Capacitor.registerPlugin), so the bundle needs
 // no npm imports; the native side is added by `npx cap sync ios`.
 
+import { SPEECH_LOCALE, SPEECH_OTHERS } from './navigation.js';
+
 // window.Capacitor is the native bridge; registerPlugin comes from @capacitor/core, which
 // index.html loads as js/vendor/capacitor.js (it sets window.capacitorExports).
 const cap = () => globalThis.Capacitor;
@@ -52,6 +54,7 @@ export class NativeVoice {
     const by = (re) => vs.find((v) => re.test(v.lang));
     this.voices.en = chosen || (ranked && vs.find((v) => v.voiceURI === ranked.uri)) || by(/^en[-_](US|GB)/i) || by(/^en/i) || null;
     this.voices.he = by(/^(he|iw)/i) || null;
+    for (const l of SPEECH_OTHERS) this.voices[l] = by(new RegExp(`^${l}([-_]|$)`, 'i')) || null;
   }
   setVoice(uri) { this.preferred = uri || null; this.pick(); }
   options(max = 5) {
@@ -101,9 +104,9 @@ export class NativeVoice {
     const gen = ++this.gen;
     const runs = [];
     for (const p of item.parts) {
-      const he = (p.lang === 'he' || NATIVE_HEBREW.test(p.text)) && this.voices.he;
-      if ((p.lang === 'he' || NATIVE_HEBREW.test(p.text)) && !this.voices.he) continue;
-      const lang = he ? 'he' : 'en';
+      const other = p.lang && p.lang !== 'en' ? p.lang : NATIVE_HEBREW.test(p.text) ? 'he' : '';
+      if (other && !this.voices[other]) continue; // no voice for it on this phone
+      const lang = other || 'en';
       const last = runs[runs.length - 1];
       if (last && last.lang === lang) last.text += p.text;
       else runs.push({ lang, text: p.text });
@@ -112,7 +115,7 @@ export class NativeVoice {
       if (gen !== this.gen) return;
       const v = this.voices[r.lang];
       try {
-        await this.tts.speak({ text: r.text, lang: v?.lang || (r.lang === 'he' ? 'he-IL' : 'en-US'), rate: 1.0, pitch: 1.0, volume: 1.0, voice: v?.index, category: 'playback' });
+        await this.tts.speak({ text: r.text, lang: v?.lang || SPEECH_LOCALE[r.lang] || 'en-US', rate: 1.0, pitch: 1.0, volume: 1.0, voice: v?.index, category: 'playback' });
       } catch {
         /* a voice that cannot speak this text: skip it */
       }
