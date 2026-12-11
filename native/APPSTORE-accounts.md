@@ -30,7 +30,9 @@ The same list is in the app's privacy manifest, `ios/App/App/PrivacyInfo.xcpriva
 (`NSPrivacyCollectedDataTypes`), since Nov 24, 2026.
 
 Not collected, as before: search history tied to a person, usage data, diagnostics,
-advertising data. The relay still keeps answers and not who asked.
+advertising data. The relay still keeps answers and not who asked; since Dec 11, 2026 that is
+declared as Coarse Location and Search History, not linked (see the App Privacy section of
+`APPSTORE.md`, which now holds the whole answer).
 
 ## App Review Information
 

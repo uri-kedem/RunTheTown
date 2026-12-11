@@ -97,33 +97,51 @@ Use a real area with water and parks (Tel Aviv: start at Habima Square, 8 km). T
 
 ## App Privacy (the questionnaire)
 
-**Do you or your third-party partners collect data from this app?** → **No.**
+Decided by Uri on Dec 11, 2026: the cautious answer. The relay is our own server and keeps
+search answers for up to 30 days, so it is declared even though nothing it keeps is tied to a
+person. Since Nov 24, 2026 the app also has optional sign-in, and what an account keeps is
+declared as linked (the list from `APPSTORE-accounts.md`). Both lists are in the app's privacy
+manifest, `ios/App/App/PrivacyInfo.xcprivacy`.
 
-Reasoning, if Apple asks: location is processed on the device to plan and guide the run and to
-request map tiles and street data for the surrounding area from map services (OpenFreeMap,
-Overpass API, Microsoft Planetary Computer / AWS Terrain tiles for elevation). Those requests
-carry the area being planned, like any map app, and are not linked to an identity. Search
-text (with a position rounded to about a kilometre), place lookups and the traffic-light
-requests pass through the developer's own relay, a Cloudflare Worker (`server/worker.js`): it
-forwards them to Photon (and to Geoapify when Photon refuses a search), Nominatim and Overpass, caches the answers by the question for up to
-30 days, keeps no log of requests (only an hourly count of answered and failed requests,
-with no content and no identifiers), and the developer cannot read who asked what. When the
-relay does not answer, the app sends the search to Photon, or a look-up to Nominatim, itself. Name and photo entered in the profile stay in the app's local storage on the
-phone. The run journal is stored on the phone only; a run is written to Apple Health when the
-user allows it. No analytics SDK, no advertising SDK, no crash reporter, no account.
+**Do you or your third-party partners collect data from this app?** → **Yes.**
 
-**For Uri to decide before submitting (changed on Nov 15, 2026, when the relay went live):**
-Apple counts data as "collected" when it is sent off the device and kept longer than needed to
-answer the request. The relay keeps answers, not people, so "No" is still defensible; but it
-is now our server and not only third parties', which is what a reviewer will ask about. If in
-doubt, the cautious answer is the fallback below plus Search History → App Functionality →
-not linked → not used for tracking.
+Every type below: purpose **App Functionality** only; **not used for tracking**.
 
-If the reviewer insists that map-tile requests count as "collection" (they normally do not,
-because the data is not retained by the developer), the fallback answer is: Location → Precise
-Location → used for App Functionality → not linked to the user → not used for tracking.
+Not linked to the user (the relay; every runner, guest or signed in):
 
-**Privacy "nutrition label" summary:** Data Not Collected.
+| Apple's type | What it is here |
+| --- | --- |
+| Location → Coarse Location | The position, rounded to about a kilometre, sent with a search |
+| Search History | The text typed into search and place lookups |
+
+Linked to the user (only for a runner who signs in):
+
+| Apple's type | What it is here |
+| --- | --- |
+| Contact Info → Email Address | The address of the account |
+| Contact Info → Name | The profile name |
+| User Content → Photos or Videos | The profile photo |
+| Location → Precise Location | The GPS track of each saved run, and a live-shared run while it is shared |
+| Health & Fitness → Fitness | Each saved run: distance, time, pace |
+| Identifiers → User ID | The account's id, and Apple's or Google's id for the person |
+
+Not declared, because it never leaves the phone or is not kept by us: a guest's runs, profile
+and settings, the location during a run that is not shared live, and Health data (the app only
+writes to Apple Health). No analytics SDK, no advertising SDK, no crash reporter.
+
+Reasoning, if Apple asks: search text, with a position rounded to about a kilometre, place
+lookups and the traffic-light requests pass through the developer's own relay, a Cloudflare
+Worker (`server/worker.js`). It forwards them to Photon (and to Geoapify when Photon refuses a
+search), Nominatim and Overpass, and caches the answers by the question for up to 30 days. It
+keeps no log of requests (only an hourly count of answered and failed requests, with no content
+and no identifiers), and the developer cannot tell who asked what. Map tiles and street data
+for the planned area come from public map services (OpenFreeMap, Overpass API, Microsoft
+Planetary Computer / AWS Terrain tiles) and are not kept by the developer. Signing in is
+optional; an account keeps the items in the linked list above so runs are backed up and appear
+on the runner's other devices, and "Delete my account" in the app removes it at once.
+
+**Privacy "nutrition label" summary:** Data Linked to You (Contact Info, User Content, Location,
+Health & Fitness, Identifiers) and Data Not Linked to You (Location, Search History).
 
 ## App Review Information
 

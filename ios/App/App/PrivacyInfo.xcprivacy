@@ -5,8 +5,9 @@
 	<!-- RunTheTown does not track. A guest's runs, profile and settings stay on the phone.
 	     A runner who signs in (optional; switched on Nov 24, 2026) has an account on our
 	     server that keeps what is listed below, to back the runs up and show them on the
-	     runner's other devices, and for nothing else. The same list is the App Privacy
-	     answer in native/APPSTORE-accounts.md. -->
+	     runner's other devices, and for nothing else. Every runner's searches pass through our
+	     relay, which keeps answers, not who asked: declared as not linked (Dec 11, 2026).
+	     The same list is the App Privacy answer in native/APPSTORE.md. -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
@@ -84,6 +85,32 @@
 			<string>NSPrivacyCollectedDataTypeUserID</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Not linked: the position, rounded to about a kilometre, sent with a search through our relay, which caches answers (not who asked) for up to 30 days. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Not linked: search text and place lookups through our relay, cached the same way. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeSearchHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
