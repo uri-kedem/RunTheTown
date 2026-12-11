@@ -2,8 +2,8 @@
 
 Everything App Store Connect asks for, ready to paste. Keep this file in sync with the app:
 the privacy answers below describe what the app actually does (nothing leaves the phone except
-map, route and search requests, some of them through our own relay on Cloudflare; no accounts,
-no analytics, no ads).
+map, route and search requests, some of them through our own relay on Cloudflare, and, only
+for a runner who chooses to sign in, the account's data; no analytics, no ads).
 
 Bundle ID: `com.urikedem.runthetown` · Version 1.0 (build 1) · iOS 15.0 or later · iPhone only, portrait.
 
@@ -58,10 +58,10 @@ On iPhone it goes further: each run you keep can be saved to Apple Health as a w
 its route, the next turn shows on the Lock Screen, and an Apple Watch taps your wrist at every
 turn. Download an area on Wi-Fi and plan and run with no connection. In English and Hebrew.
 
-What RunTheTown does not do: it does not ask you to create an account, does not store your
-runs anywhere but on your phone, does not track you and shows no ads. Your location is used
-to guide you and is never stored by us or tied to a name: there is no account. Map and route
-data come from public map services.
+No account needed: use it as a guest and your runs stay on your phone. Sign in if you want,
+with a code sent to your e-mail and no password, to back up your runs and take them to a new
+phone; you can delete the account from the app at any time. RunTheTown does not track you and
+shows no ads. Map and route data come from public map services.
 
 Works anywhere OpenStreetMap has streets, which is most of the world. Best on paths and
 promenades, by design.
@@ -145,15 +145,23 @@ Health & Fitness, Identifiers) and Data Not Linked to You (Location, Search Hist
 
 ## App Review Information
 
-**Sign-in required:** No. There is no account.
+**Sign-in required:** No. Signing in is optional; "Continue as a guest" on the first screen
+uses the whole app.
 
 **Contact:** Uri Kedem · uri.kedem1@gmail.com · phone: (fill in)
 
 **Notes for the reviewer** (paste into the Notes field):
 
-> RunTheTown is a running route planner with turn-by-turn voice guidance. There is no account
-> and no sign-in; the app works straight away. It is an iPhone app (portrait), with a companion
-> Apple Watch app and a Lock Screen Live Activity.
+> RunTheTown is a running route planner with turn-by-turn voice guidance. It is an iPhone app
+> (portrait), with a companion Apple Watch app and a Lock Screen Live Activity.
+>
+> Signing in is optional. On the first screen "Continue as a guest" opens the full app with
+> everything kept on the device. A runner may sign in with a six-digit code sent by e-mail
+> (there is no password) to back up the profile and the run journal to the developer's server
+> and see them on another device. No demo account is needed: use "Continue as a guest", or
+> sign in with any e-mail address you can read. Account deletion: Menu → the profile row →
+> "Delete my account" (tap twice). It removes the account and everything in it from the
+> server at once.
 >
 > To test the planner: on the cover page tap "Start Run". Type a start address (for example
 > "Habima Square, Tel Aviv") and pick it from the list, or allow location. Enter a distance
@@ -175,10 +183,12 @@ Health & Fitness, Identifiers) and Data Not Linked to You (Location, Search Hist
 > workout with its distance, energy and route, if "Save runs to Apple Health" is on in
 > Settings. Nothing is read from Health.
 >
-> Camera and photos: used only for an optional profile photo (kept on the phone) and for
+> Camera and photos: used only for an optional profile photo (kept on the phone, and in the
+> account when signed in) and for
 > "Save Image" when the user shares the picture of a run.
 >
-> Data: runs, the profile and settings stay on the phone. To plan a route the app requests
+> Data: for a guest, runs, the profile and settings stay on the phone; a signed-in runner's
+> profile and runs are also kept in their account. To plan a route the app requests
 > map and street data for the area from map services. Search text and place lookups pass
 > through our own relay (a Cloudflare Worker) that forwards them to OpenStreetMap-based
 > search services (Photon, with Geoapify as its stand-by, and Nominatim) and caches the

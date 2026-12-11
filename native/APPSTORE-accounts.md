@@ -1,9 +1,8 @@
 # The store listing once sign-in is switched on
 
-`APPSTORE.md` still describes the app without accounts: no sign-in, no data collected. **That
-is out of date since Nov 24, 2026**, when signing in by an e-mail code was switched on (it
-shows in the iPhone app too; Google and Apple do not yet). **The answers below now replace the
-matching ones in `APPSTORE.md`.** The privacy page, the support page, the Terms & policy page
+Signing in by an e-mail code was switched on on Nov 24, 2026 (it shows in the iPhone app too;
+Google and Apple do not yet). **Since Dec 11, 2026 `APPSTORE.md` includes everything below**
+(privacy answer, reviewer notes, description); this file keeps the reasoning. The privacy page, the support page, the Terms & policy page
 in the app and the app's privacy manifest already say the same.
 
 Uri decides and files these; they are written here so nothing has to be worked out then.
