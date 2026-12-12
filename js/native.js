@@ -1,4 +1,4 @@
-// The native shell (Capacitor, iPhone first). The same web app runs inside the app; these
+// The native shell (Capacitor: the iPhone app, and since Dec 2026 the Android app). The same web app runs inside the app; these
 // adapters replace the browser pieces that a web page cannot do well on a phone:
 //   - NativeVoice: the system speech engine with every installed voice (Zoe, Tom, Siri),
 //     speaking on while the screen is locked (UIBackgroundModes audio);
@@ -15,8 +15,20 @@ import { SPEECH_LOCALE, SPEECH_OTHERS } from './navigation.js';
 // index.html loads as js/vendor/capacitor.js (it sets window.capacitorExports).
 const cap = () => globalThis.Capacitor;
 export const isNative = () => !!cap()?.isNativePlatform?.();
+/** Which app this is: 'ios', 'android', or '' on the website. */
+export const nativePlatform = () => (isNative() ? String(cap()?.getPlatform?.() || '') : '');
 const registerPlugin = (name) => (globalThis.capacitorExports?.registerPlugin || cap()?.registerPlugin)?.(name) || null;
-const plugin = (name) => { if (!isNative()) return null; try { return registerPlugin(name); } catch { return null; } };
+// A plugin, or null when this app has none of that name. registerPlugin hands back an object
+// for ANY name, and a call on a plugin that is not there only fails later, quietly. In the
+// Android app that made the chime vanish (it was "played" by the iPhone's Chime plugin, which
+// Android has not got, so the web chime was skipped). So on Android the shell is asked first
+// whether the plugin exists. The iPhone app is left exactly as it was: its own plugins are
+// registered by hand (RTTViewController) and are not all in the list that question reads.
+const plugin = (name) => {
+  if (!isNative()) return null;
+  if (nativePlatform() === 'android' && cap()?.isPluginAvailable && !cap().isPluginAvailable(name)) return null;
+  try { return registerPlugin(name); } catch { return null; }
+};
 
 const NATIVE_HEBREW = /[֐-׿]/;
 
@@ -61,6 +73,22 @@ export class NativeVoice {
     const ACCENT = { US: 'American', GB: 'British', AU: 'Australian', IE: 'Irish', ZA: 'South African', IN: 'Indian', CA: 'Canadian', NZ: 'New Zealand' };
     const FAVOURITES = ['zoe', 'tom', 'siri', 'samantha', 'daniel', 'karen', 'aaron', 'moira', 'arthur', 'tessa', 'rishi', 'nicky', 'ava', 'evan', 'allison', 'susan', 'joelle'];
     const en = this.list.filter((v) => /^en[-_]/i.test(v.lang));
+    // Android's voices have no names of their own: each is "English" and a country, several
+    // to a country (the engine's own choice for it, "en-US-language"; others on the phone,
+    // "-local"; others that need the network, "-network"). So there the list is one voice a
+    // country, the engine's own choice first, and the countries in an order a traveller
+    // expects: the phone's own English first, then American, British and the rest.
+    if (nativePlatform() === 'android') {
+      const region = (v) => (v.lang.split(/[-_]/)[1] || '').toUpperCase();
+      const worth = (v) => (/-language$/i.test(v.voiceURI) ? 3 : v.localService ? 2 : 1);
+      const best = new Map();
+      for (const v of en) if (!best.has(region(v)) || worth(v) > worth(best.get(region(v)))) best.set(region(v), v);
+      const mine = /^en[-_]/i.test(globalThis.navigator?.language || '') ? (globalThis.navigator.language.split(/[-_]/)[1] || '').toUpperCase() : '';
+      const ORDER = [mine, 'US', 'GB', 'AU', 'CA', 'IE', 'NZ', 'ZA', 'IN'].filter(Boolean);
+      const place = (v) => { const i = ORDER.indexOf(region(v)); return i < 0 ? 100 : i; };
+      const chosen = this.voices.en?.voiceURI;
+      return [...best.values()].sort((a, b) => place(a) - place(b)).slice(0, max).map((v) => ({ uri: v.voiceURI, name: v.name, lang: v.lang, accent: ACCENT[region(v)] || v.lang, current: v.voiceURI === chosen }));
+    }
     const grade = (v) => (/premium/i.test(v.voiceURI + v.name) ? 3 : /enhanced/i.test(v.voiceURI + v.name) ? 2 : 1);
     const byName = new Map();
     for (const v of en) {
@@ -133,12 +161,16 @@ export class NativeVoice {
 
 /** GPS that keeps running with the screen locked (background location). */
 export class NativeGps {
-  constructor() { this.geo = plugin('BackgroundGeolocation'); this.id = null; }
+  // `title` and `message`: the notice Android shows for as long as the run goes on (the
+  // iPhone shows none). They come from the caller, in the runner's language.
+  constructor({ title = 'Run in progress', message = 'RunTheTown is guiding your run.' } = {}) {
+    this.geo = plugin('BackgroundGeolocation'); this.id = null; this.title = title; this.message = message;
+  }
   async start(onFix, onError) {
     if (!this.geo) { onError?.(new Error('No location plugin')); return; }
     try {
       this.id = await this.geo.addWatcher(
-        { backgroundMessage: 'RunTheTown is guiding your run.', backgroundTitle: 'Run in progress', requestPermissions: true, stale: false, distanceFilter: 3 },
+        { backgroundMessage: this.message, backgroundTitle: this.title, requestPermissions: true, stale: false, distanceFilter: 3 },
         (loc, err) => {
           if (err) { onError?.(err.code === 'NOT_AUTHORIZED' ? { code: 1, message: err.message } : err); return; }
           if (loc) onFix({ lat: loc.latitude, lon: loc.longitude, accuracy: loc.accuracy, heading: loc.bearing ?? null, speed: loc.speed ?? null });
@@ -314,3 +346,72 @@ async function nativeSignIn(method, options) {
 }
 export const nativeAppleSignIn = () => nativeSignIn('apple');
 export const nativeGoogleSignIn = (clientId) => nativeSignIn('google', { clientId });
+
+// ---- The Android app's own plugin (native/android/ShellPlugin.java, registered in MainActivity) ----
+// What only Android needs: its Back button, the room its system bars take (Android 16 draws
+// the app under them and the web view does not report the bar at the foot), the colour of
+// the status bar's icons, and the permission to show the "Run in progress" notice.
+
+/**
+ * Android's Back (the button, or the swipe from the edge): `handler()` is called for each.
+ * Once something listens, the shell does nothing by itself, so a run is never left by it.
+ * Returns false where there is no such button (the iPhone, the website).
+ */
+export function onNativeBack(handler) {
+  if (nativePlatform() !== 'android') return false;
+  const app = plugin('App');
+  if (!app) return false;
+  app.addListener('backButton', () => { try { handler(); } catch { /* a failed Back does nothing */ } });
+  return true;
+}
+/** Android: the app steps aside to the home screen, as Back does at an app's first screen. */
+export function nativeMinimize() { plugin('App')?.minimizeApp?.().catch(() => {}); }
+
+/**
+ * Android: keeps `onInsets({ top, bottom, keyboard })` told of the room the system bars take,
+ * in CSS pixels, now and whenever it changes (a turned phone, another way of navigating, the
+ * keyboard coming up: `keyboard` is then true and `bottom` 0, the page ending above it).
+ */
+export function watchNativeInsets(onInsets) {
+  const shell = nativePlatform() === 'android' ? plugin('Shell') : null;
+  if (!shell) return false;
+  shell.insets().then(onInsets).catch(() => {});
+  shell.addListener('insets', onInsets);
+  return true;
+}
+/** Android: dark icons in the status bar (over a bright screen) or white ones (over a dark one). */
+export function nativeBarIcons(dark) {
+  if (nativePlatform() !== 'android') return;
+  plugin('Shell')?.bars({ dark: !!dark }).catch(() => {});
+}
+/**
+ * Android 13 and later: asks, once, to be allowed the notice that a run is in progress.
+ * Without it the run still goes on in the pocket; the runner just sees no notice. Resolves
+ * true when notices are allowed (or the phone needs no asking).
+ */
+export async function nativeAskNotifications() {
+  const shell = nativePlatform() === 'android' ? plugin('Shell') : null;
+  if (!shell) return true;
+  try { return !!(await shell.askNotifications())?.granted; } catch { return false; }
+}
+
+/**
+ * Android: one request through the phone's own network layer, with the shape of `fetch`'s
+ * answer ({ ok, status, json(), text() }). Why: after about five minutes with the screen
+ * locked, Android stops the web view's own requests and timers (seen Dec 12, 2026: a fetch
+ * waited eight minutes and was answered at unlock, the same request sent this way took
+ * 0.8 s). A run shared live reports all through a locked run, so its reports go this way.
+ * Null where it is not needed or not there (the iPhone, the website): the caller then uses fetch.
+ */
+export function nativeFetch() {
+  const http = nativePlatform() === 'android' ? plugin('CapacitorHttp') : null;
+  if (!http) return null;
+  return async (url, init = {}) => {
+    const headers = { ...(init.headers || {}) };
+    let data = init.body;
+    if (typeof data === 'string' && /json/i.test(headers['Content-Type'] || headers['content-type'] || '')) { try { data = JSON.parse(data); } catch { /* sent as it is */ } }
+    const r = await http.request({ url: String(url), method: init.method || 'GET', headers, data, responseType: 'text', connectTimeout: 20000, readTimeout: 25000 });
+    const text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data ?? '');
+    return { ok: r.status >= 200 && r.status < 300, status: r.status, text: async () => text, json: async () => JSON.parse(text) };
+  };
+}

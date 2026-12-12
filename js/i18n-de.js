@@ -720,6 +720,9 @@ export const DE_TEXT = {
   'Sharing live': 'Wird live geteilt',
   'Share live': 'Live teilen',
   'Sharing: no signal': 'Teilen: kein Signal',
+  // The notice Android shows during a run.
+  'Run in progress': 'Lauf läuft',
+  'RunTheTown is guiding your run.': 'RunTheTown führt dich durch deinen Lauf.',
   'Share this run live': 'Diesen Lauf live teilen',
   'This run is shared live': 'Dieser Lauf wird live geteilt',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'Schick einen Link an jemanden, dem du vertraust. Wer den Link hat, sieht auf der Karte, wo du bist, bis du den Lauf beendest, und danach zwei Stunden lang, dass du fertig bist. Dann wird alles gelöscht.',

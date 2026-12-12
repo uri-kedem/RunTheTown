@@ -784,6 +784,9 @@ const ES_TEXT = {
   'Sharing live': 'Compartiendo en vivo',
   'Share live': 'Compartir en vivo',
   'Sharing: no signal': 'Compartiendo: sin señal',
+  // The notice Android shows during a run.
+  'Run in progress': 'Carrera en curso',
+  'RunTheTown is guiding your run.': 'RunTheTown está guiando tu carrera.',
   'Share this run live': 'Compartir esta carrera en vivo',
   'This run is shared live': 'Esta carrera se comparte en vivo',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'Envía un enlace a alguien de tu confianza. Quien tenga el enlace ve dónde estás en el mapa hasta que termines la carrera, y durante las dos horas siguientes ve que has terminado. Luego se borra.',
@@ -1720,6 +1723,9 @@ const FR_TEXT = {
   'Sharing live': 'Partage en direct',
   'Share live': 'Partager en direct',
   'Sharing: no signal': 'Partage : pas de signal',
+  // The notice Android shows during a run.
+  'Run in progress': 'Course en cours',
+  'RunTheTown is guiding your run.': 'RunTheTown guide votre course.',
   'Share this run live': 'Partager cette course en direct',
   'This run is shared live': 'Cette course est partagée en direct',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': "Envoyez un lien à une personne de confiance. Toute personne qui a le lien voit où vous êtes sur la carte jusqu'à ce que vous terminiez la course, puis voit pendant deux heures que vous avez terminé. Ensuite, tout est effacé.",
@@ -2674,6 +2680,9 @@ const DE_TEXT = {
   'Sharing live': 'Wird live geteilt',
   'Share live': 'Live teilen',
   'Sharing: no signal': 'Teilen: kein Signal',
+  // The notice Android shows during a run.
+  'Run in progress': 'Lauf läuft',
+  'RunTheTown is guiding your run.': 'RunTheTown führt dich durch deinen Lauf.',
   'Share this run live': 'Diesen Lauf live teilen',
   'This run is shared live': 'Dieser Lauf wird live geteilt',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'Schick einen Link an jemanden, dem du vertraust. Wer den Link hat, sieht auf der Karte, wo du bist, bis du den Lauf beendest, und danach zwei Stunden lang, dass du fertig bist. Dann wird alles gelöscht.',
@@ -3621,6 +3630,9 @@ const PT_TEXT = {
   'Sharing live': 'Compartilhando ao vivo',
   'Share live': 'Compartilhar ao vivo',
   'Sharing: no signal': 'Compartilhando: sem sinal',
+  // The notice Android shows during a run.
+  'Run in progress': 'Corrida em andamento',
+  'RunTheTown is guiding your run.': 'RunTheTown está guiando a sua corrida.',
   'Share this run live': 'Compartilhar esta corrida ao vivo',
   'This run is shared live': 'Esta corrida está sendo compartilhada ao vivo',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'Envie um link a alguém em quem você confia. Quem tiver o link vê no mapa onde você está até você terminar a corrida e, nas duas horas seguintes, vê que você terminou. Depois, tudo é apagado.',
@@ -4578,6 +4590,9 @@ const HE_TEXT = {
   'Sharing live': 'משותפת בשידור חי',
   'Share live': 'שתף בשידור חי',
   'Sharing: no signal': 'שיתוף: אין קליטה',
+  // The notice Android shows during a run.
+  'Run in progress': 'הריצה מתנהלת',
+  'RunTheTown is guiding your run.': 'RunTheTown מנחה את הריצה שלך.',
   'Share this run live': 'שיתוף הריצה בשידור חי',
   'This run is shared live': 'הריצה משותפת בשידור חי',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'שלח קישור למישהו שאתה סומך עליו. מי שמחזיק בקישור רואה היכן אתה על המפה עד שתסיים את הריצה, ובמשך שעתיים לאחר מכן רואה שסיימת. אחר כך הכול נמחק.',
@@ -14111,7 +14126,7 @@ function qrSvg(text, { margin = 4, dark = '#111315', light = '#ffffff' } = {}) {
 }
 
 // ---- native.js ----
-// The native shell (Capacitor, iPhone first). The same web app runs inside the app; these
+// The native shell (Capacitor: the iPhone app, and since Dec 2026 the Android app). The same web app runs inside the app; these
 // adapters replace the browser pieces that a web page cannot do well on a phone:
 //   - NativeVoice: the system speech engine with every installed voice (Zoe, Tom, Siri),
 //     speaking on while the screen is locked (UIBackgroundModes audio);
@@ -14128,8 +14143,20 @@ function qrSvg(text, { margin = 4, dark = '#111315', light = '#ffffff' } = {}) {
 // index.html loads as js/vendor/capacitor.js (it sets window.capacitorExports).
 const cap = () => globalThis.Capacitor;
 const isNative = () => !!cap()?.isNativePlatform?.();
+/** Which app this is: 'ios', 'android', or '' on the website. */
+const nativePlatform = () => (isNative() ? String(cap()?.getPlatform?.() || '') : '');
 const registerPlugin = (name) => (globalThis.capacitorExports?.registerPlugin || cap()?.registerPlugin)?.(name) || null;
-const plugin = (name) => { if (!isNative()) return null; try { return registerPlugin(name); } catch { return null; } };
+// A plugin, or null when this app has none of that name. registerPlugin hands back an object
+// for ANY name, and a call on a plugin that is not there only fails later, quietly. In the
+// Android app that made the chime vanish (it was "played" by the iPhone's Chime plugin, which
+// Android has not got, so the web chime was skipped). So on Android the shell is asked first
+// whether the plugin exists. The iPhone app is left exactly as it was: its own plugins are
+// registered by hand (RTTViewController) and are not all in the list that question reads.
+const plugin = (name) => {
+  if (!isNative()) return null;
+  if (nativePlatform() === 'android' && cap()?.isPluginAvailable && !cap().isPluginAvailable(name)) return null;
+  try { return registerPlugin(name); } catch { return null; }
+};
 
 const NATIVE_HEBREW = /[֐-׿]/;
 
@@ -14174,6 +14201,22 @@ class NativeVoice {
     const ACCENT = { US: 'American', GB: 'British', AU: 'Australian', IE: 'Irish', ZA: 'South African', IN: 'Indian', CA: 'Canadian', NZ: 'New Zealand' };
     const FAVOURITES = ['zoe', 'tom', 'siri', 'samantha', 'daniel', 'karen', 'aaron', 'moira', 'arthur', 'tessa', 'rishi', 'nicky', 'ava', 'evan', 'allison', 'susan', 'joelle'];
     const en = this.list.filter((v) => /^en[-_]/i.test(v.lang));
+    // Android's voices have no names of their own: each is "English" and a country, several
+    // to a country (the engine's own choice for it, "en-US-language"; others on the phone,
+    // "-local"; others that need the network, "-network"). So there the list is one voice a
+    // country, the engine's own choice first, and the countries in an order a traveller
+    // expects: the phone's own English first, then American, British and the rest.
+    if (nativePlatform() === 'android') {
+      const region = (v) => (v.lang.split(/[-_]/)[1] || '').toUpperCase();
+      const worth = (v) => (/-language$/i.test(v.voiceURI) ? 3 : v.localService ? 2 : 1);
+      const best = new Map();
+      for (const v of en) if (!best.has(region(v)) || worth(v) > worth(best.get(region(v)))) best.set(region(v), v);
+      const mine = /^en[-_]/i.test(globalThis.navigator?.language || '') ? (globalThis.navigator.language.split(/[-_]/)[1] || '').toUpperCase() : '';
+      const ORDER = [mine, 'US', 'GB', 'AU', 'CA', 'IE', 'NZ', 'ZA', 'IN'].filter(Boolean);
+      const place = (v) => { const i = ORDER.indexOf(region(v)); return i < 0 ? 100 : i; };
+      const chosen = this.voices.en?.voiceURI;
+      return [...best.values()].sort((a, b) => place(a) - place(b)).slice(0, max).map((v) => ({ uri: v.voiceURI, name: v.name, lang: v.lang, accent: ACCENT[region(v)] || v.lang, current: v.voiceURI === chosen }));
+    }
     const grade = (v) => (/premium/i.test(v.voiceURI + v.name) ? 3 : /enhanced/i.test(v.voiceURI + v.name) ? 2 : 1);
     const byName = new Map();
     for (const v of en) {
@@ -14246,12 +14289,16 @@ class NativeVoice {
 
 /** GPS that keeps running with the screen locked (background location). */
 class NativeGps {
-  constructor() { this.geo = plugin('BackgroundGeolocation'); this.id = null; }
+  // `title` and `message`: the notice Android shows for as long as the run goes on (the
+  // iPhone shows none). They come from the caller, in the runner's language.
+  constructor({ title = 'Run in progress', message = 'RunTheTown is guiding your run.' } = {}) {
+    this.geo = plugin('BackgroundGeolocation'); this.id = null; this.title = title; this.message = message;
+  }
   async start(onFix, onError) {
     if (!this.geo) { onError?.(new Error('No location plugin')); return; }
     try {
       this.id = await this.geo.addWatcher(
-        { backgroundMessage: 'RunTheTown is guiding your run.', backgroundTitle: 'Run in progress', requestPermissions: true, stale: false, distanceFilter: 3 },
+        { backgroundMessage: this.message, backgroundTitle: this.title, requestPermissions: true, stale: false, distanceFilter: 3 },
         (loc, err) => {
           if (err) { onError?.(err.code === 'NOT_AUTHORIZED' ? { code: 1, message: err.message } : err); return; }
           if (loc) onFix({ lat: loc.latitude, lon: loc.longitude, accuracy: loc.accuracy, heading: loc.bearing ?? null, speed: loc.speed ?? null });
@@ -14427,6 +14474,75 @@ async function nativeSignIn(method, options) {
 }
 const nativeAppleSignIn = () => nativeSignIn('apple');
 const nativeGoogleSignIn = (clientId) => nativeSignIn('google', { clientId });
+
+// ---- The Android app's own plugin (native/android/ShellPlugin.java, registered in MainActivity) ----
+// What only Android needs: its Back button, the room its system bars take (Android 16 draws
+// the app under them and the web view does not report the bar at the foot), the colour of
+// the status bar's icons, and the permission to show the "Run in progress" notice.
+
+/**
+ * Android's Back (the button, or the swipe from the edge): `handler()` is called for each.
+ * Once something listens, the shell does nothing by itself, so a run is never left by it.
+ * Returns false where there is no such button (the iPhone, the website).
+ */
+function onNativeBack(handler) {
+  if (nativePlatform() !== 'android') return false;
+  const app = plugin('App');
+  if (!app) return false;
+  app.addListener('backButton', () => { try { handler(); } catch { /* a failed Back does nothing */ } });
+  return true;
+}
+/** Android: the app steps aside to the home screen, as Back does at an app's first screen. */
+function nativeMinimize() { plugin('App')?.minimizeApp?.().catch(() => {}); }
+
+/**
+ * Android: keeps `onInsets({ top, bottom, keyboard })` told of the room the system bars take,
+ * in CSS pixels, now and whenever it changes (a turned phone, another way of navigating, the
+ * keyboard coming up: `keyboard` is then true and `bottom` 0, the page ending above it).
+ */
+function watchNativeInsets(onInsets) {
+  const shell = nativePlatform() === 'android' ? plugin('Shell') : null;
+  if (!shell) return false;
+  shell.insets().then(onInsets).catch(() => {});
+  shell.addListener('insets', onInsets);
+  return true;
+}
+/** Android: dark icons in the status bar (over a bright screen) or white ones (over a dark one). */
+function nativeBarIcons(dark) {
+  if (nativePlatform() !== 'android') return;
+  plugin('Shell')?.bars({ dark: !!dark }).catch(() => {});
+}
+/**
+ * Android 13 and later: asks, once, to be allowed the notice that a run is in progress.
+ * Without it the run still goes on in the pocket; the runner just sees no notice. Resolves
+ * true when notices are allowed (or the phone needs no asking).
+ */
+async function nativeAskNotifications() {
+  const shell = nativePlatform() === 'android' ? plugin('Shell') : null;
+  if (!shell) return true;
+  try { return !!(await shell.askNotifications())?.granted; } catch { return false; }
+}
+
+/**
+ * Android: one request through the phone's own network layer, with the shape of `fetch`'s
+ * answer ({ ok, status, json(), text() }). Why: after about five minutes with the screen
+ * locked, Android stops the web view's own requests and timers (seen Dec 12, 2026: a fetch
+ * waited eight minutes and was answered at unlock, the same request sent this way took
+ * 0.8 s). A run shared live reports all through a locked run, so its reports go this way.
+ * Null where it is not needed or not there (the iPhone, the website): the caller then uses fetch.
+ */
+function nativeFetch() {
+  const http = nativePlatform() === 'android' ? plugin('CapacitorHttp') : null;
+  if (!http) return null;
+  return async (url, init = {}) => {
+    const headers = { ...(init.headers || {}) };
+    let data = init.body;
+    if (typeof data === 'string' && /json/i.test(headers['Content-Type'] || headers['content-type'] || '')) { try { data = JSON.parse(data); } catch { /* sent as it is */ } }
+    const r = await http.request({ url: String(url), method: init.method || 'GET', headers, data, responseType: 'text', connectTimeout: 20000, readTimeout: 25000 });
+    const text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data ?? '');
+    return { ok: r.status >= 200 && r.status < 300, status: r.status, text: async () => text, json: async () => JSON.parse(text) };
+  };
+}
 
 // ---- glmap.js ----
 // The map, drawn by MapLibre GL from OpenFreeMap's vector tiles (the same tiles the planner
@@ -15016,6 +15132,7 @@ map.setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { animate: false });
 function applyMapTheme() {
   const was = map.theme;
   map.setTheme(nightMap() ? 'dark' : 'light');
+  document.body.classList.toggle('map-dark', map.theme === 'dark'); // read by the Android app, to colour the status bar's icons
   if (map.theme !== was) recolourLines();
 }
 // The map turned light or dark: the lines on it take the colours for that ground.
@@ -16361,6 +16478,9 @@ function chime(name) {
 }
 const screenLock = isNative() ? new NativeScreenLock() : new ScreenLock();
 document.body.classList.toggle('native', isNative());
+// Which app: the rows that are Apple's alone (Health, the Lock Screen card, the Watch) show in the iPhone app only.
+document.body.classList.toggle('native-ios', nativePlatform() === 'ios');
+document.body.classList.toggle('native-android', nativePlatform() === 'android');
 const navLayer = glLayerGroup();
 const nav = { active: null }; // { navigator, source, route, color, demo, ... }
 const DEMO_RATES = [1, 6, 15];
@@ -16939,7 +17059,8 @@ async function startRun({ demo }) {
     // Listening to the phone's position; called again when an ended run goes on (the finish
     // card had stopped the listening).
     n.listen = () => {
-      n.source = isNative() ? new NativeGps() : new GpsSource();
+      // (Android shows a notice for as long as the run goes on: worded here, in the runner's language.)
+      n.source = isNative() ? new NativeGps({ title: tr('Run in progress'), message: tr('RunTheTown is guiding your run.') }) : new GpsSource();
       n.source.start(onFix, (err) => {
         if (nav.active !== n) return;
         if (err.code === 1) {
@@ -16950,7 +17071,10 @@ async function startRun({ demo }) {
         }
       });
     };
-    n.listen();
+    // Android 13 and later: the notice that a run is in progress needs the runner's leave,
+    // asked once, here, where it is first needed. The run starts whatever the answer.
+    if (nativePlatform() === 'android') nativeAskNotifications().finally(() => { if (nav.active === n) n.listen(); });
+    else n.listen();
   }
   n.timer = setInterval(() => {
     if (nav.active !== n) return;
@@ -18036,6 +18160,64 @@ $('termsBack').addEventListener('click', () => { $('terms').hidden = true; highl
 $('installBack').addEventListener('click', () => { $('install').hidden = true; highlightNav(document.body.dataset.view === 'app' ? state.mode : null); });
 installSetup();
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openDrawer(false); closeRouteAsk(); if (!$('lapsAsk').hidden) closeLapsAsk(); $('shareAsk').hidden = true; } });
+
+// ---------- Android: the Back button, and the room the system bars take ----------
+// Back (the button, or the swipe from the edge) closes what is on top, one thing a press:
+// a sheet, the menu, a page (by that page's own back arrow, so each page leaves as it
+// always does), then the routes, then the planner; on the cover it puts the app aside, as
+// Android apps do. During a run, and on the page that follows someone's shared run, Back
+// closes a sheet and nothing more: a run is never ended or left by it (End run does that,
+// with two taps). Returns what it did, for the tests.
+function goBack() {
+  if (!$('countdown').hidden) return 'count'; // the count of three: a tap starts the run, Back is not a tap
+  if (!$('photoViewer').hidden) { $('photoViewer').hidden = true; return 'viewer'; }
+  if (!$('cropAsk').hidden) { $('cropCancel').click(); return 'crop'; }
+  if (!$('photoAsk').hidden) { $('photoMenuCancel').click(); return 'photo'; }
+  if (!$('reportAsk').hidden) { closeReport(); return 'report'; }
+  if (!$('shareAsk').hidden) { $('shareAsk').hidden = true; return 'share'; }
+  if (!$('lapsAsk').hidden) { closeLapsAsk(); return 'laps'; }
+  if (!$('routeAsk').hidden) { closeRouteAsk(); return 'route'; }
+  if (rail.classList.contains('open')) { openDrawer(false); return 'menu'; }
+  const page = [...document.querySelectorAll('.page')].filter((p) => !p.hidden).pop();
+  const arrow = page?.querySelector('.page-bar .back, .back');
+  if (page && arrow && !arrow.hidden) { arrow.click(); return `page:${page.id}`; }
+  if (page) { nativeMinimize(); return 'aside'; } // a page with no way back of its own (the first welcome) is the app's first screen: Back puts the app aside
+  if (document.body.classList.contains('navigating') || watching) return 'run';
+  if (document.body.dataset.view === 'app') {
+    if (state.routes.length && $('backBtn').offsetParent) { $('backBtn').click(); return 'routes'; }
+    navigate('home');
+    return 'planner';
+  }
+  nativeMinimize();
+  return 'aside';
+}
+onNativeBack(goBack);
+
+// Android 16 draws the app under its status bar and its gesture bar. The top is known to the
+// page already (env(safe-area-inset-top)); the foot is not, so the shell tells it and
+// `--safe-b`, which every screen's foot is padded by, takes the value.
+// When the keyboard comes up the shell ends the page above it; the box being typed in is then
+// brought to the middle of what is left, clear of a sheet's own bar at its foot.
+watchNativeInsets(({ bottom, keyboard }) => {
+  if (Number.isFinite(bottom)) document.documentElement.style.setProperty('--safe-b', `${Math.max(0, bottom)}px`);
+  if (keyboard) setTimeout(() => { const box = document.activeElement; if (box && /^(INPUT|TEXTAREA)$/.test(box.tagName)) box.scrollIntoView({ block: 'center' }); }, 150);
+});
+// The status bar's icons are dark over a bright screen and white over a dark one. Dark:
+// the cover's photograph, the first welcome, the dark theme, the map at night. Bright: a
+// page in the bright theme, and the bright map (the run's banner starts under the bar).
+function barIconsDark() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const page = [...document.querySelectorAll('.page')].some((p) => !p.hidden && !p.classList.contains('first'));
+  if (page) return !dark; // a page is the theme's own canvas
+  if (document.body.dataset.view !== 'app') return false; // the cover: a photograph, dark at the top
+  return !dark && !document.body.classList.contains('map-dark');
+}
+if (nativePlatform() === 'android') {
+  let shown = null;
+  const sync = () => { const d = barIconsDark(); if (d !== shown) { shown = d; nativeBarIcons(d); } };
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class', 'data-view', 'data-theme'] });
+  sync();
+}
 setMode('run');
 highlightNav(null); // the cover page is open: no menu item is "current" yet
 
@@ -18215,13 +18397,16 @@ $('profileBack').addEventListener('click', () => { $('profile').hidden = true; h
 // code sent by e-mail: never a password) keeps the profile and the run journal in an
 // account as well. Only the ways the server has switched on are offered; with none, there
 // is no sign-in anywhere in the app.
-const account = new Account({ device: isNative() ? 'iPhone app' : 'website' });
+// In the Android app the account's requests go through the phone's own network layer, so a
+// run shared live keeps reporting with the screen locked (native.js, nativeFetch, says why).
+const account = new Account({ device: nativePlatform() === 'android' ? 'Android app' : isNative() ? 'iPhone app' : 'website', ...(nativeFetch() ? { fetch: nativeFetch() } : {}) });
 let signWays = { email: false, google: null, apple: null }; // what the server has switched on
 // In the iPhone app Sign in with Apple is offered wherever Google is (Apple's rule for
 // apps with another company's sign-in), so Google waits for Apple there. On the website
 // Apple's sign-in is not built yet.
-const appleWay = () => isNative() && !!signWays.apple?.app;
-const googleWay = () => (isNative() ? (appleWay() && signWays.google?.ios) || null : signWays.google?.web || null);
+// The Android app offers the e-mail code alone for now: its own Google sign-in is not built yet.
+const appleWay = () => nativePlatform() === 'ios' && !!signWays.apple?.app;
+const googleWay = () => (nativePlatform() === 'ios' ? (appleWay() && signWays.google?.ios) || null : isNative() ? null : signWays.google?.web || null);
 const anyWay = () => !!(signWays.email || appleWay() || googleWay());
 let signEmailAddress = ''; // where the code was sent
 let welcomeFirst = false; // the first open of the app (a guest may go on) or from the profile page
@@ -18604,7 +18789,7 @@ applyUnits();
 applyLanguage();
 watchLanguage();
 syncLayers(); // whatever opened first (the welcome page, the profile, the cover) is the only layer in reach
-window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
+window.__rtt = { goBack, barIconsDark, tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
 
 // Arriving somewhere new: try to find the runner right away.
 if (!state.linkStart && !watching && !forHotels && !hotelGuest) locate({ quiet: true }); // whoever follows a shared run is not asked where they are

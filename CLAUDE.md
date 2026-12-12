@@ -1,7 +1,8 @@
 # RunTheTown
 
 A running app: the runner gives a start, a distance and a landscape, the app plans routes on
-promenades, parks and quiet streets and guides the run by voice. One codebase, two shells:
+promenades, parks and quiet streets and guides the run by voice. One codebase, two shells
+(and a third being built, see "The Android app" below):
 
 - a static web app / PWA, served by GitHub Pages from the repository root (branch `main`) at
   https://runthetown.app (the `CNAME` file names the domain; it is Uri's, registered and with
@@ -9,6 +10,12 @@ promenades, parks and quiet streets and guides the run by voice. One codebase, t
   forwards to it);
 - an iPhone app: the same web app inside a Capacitor 7 shell (`ios/`, bundle id
   `com.urikedem.runthetown`, iOS 15+, version 1.0 build 1), installed from Xcode.
+
+**The Android app** (started Dec 12, 2026; NOT published, no Play account yet): the same web
+app inside Capacitor's Android shell (`android/`, the same id `com.urikedem.runthetown`, target
+Android 16, which Google Play asks of a new app). It runs in an emulator on this Mac; Uri has no
+Android phone, so nothing of it was ever tried on a real one. What is built, what the emulator
+showed and what is still to do: `docs/android-plan.md`.
 
 The owner is Uri. He is not a programmer: explain in plain words, say what changed and what
 he will notice, and give him complete commands to paste (never a command with a variable or a
@@ -32,6 +39,10 @@ node data/make-cities.mjs                  # by hand, a few times a year: makes 
 node build.mjs                             # build: bundle, version stamp, fingerprints, dist/
 npm run ios                                # build + plugin patch + project config + cap sync + open Xcode
 node build.mjs && node native/patch-plugins.mjs && node native/configure-ios.mjs && npx cap sync ios   # sync to Xcode without opening it
+npm run android                            # build + Android project config + cap sync + open Android Studio
+node native/configure-android.mjs          # the Android project's own pieces (plugins, target 36, notice, icon ground); rerunnable
+cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=$HOME/Library/Android/sdk ./gradlew assembleDebug   # the Android app from the command line (Java 21: the Mac's own Java 25 cannot run this build)
+python3 native/android-art.py              # by hand, when the icon or the white logo changes: the Android launcher icon and launch picture
 npm start                                  # local server on :8080 (python3 -m http.server)
 ```
 
@@ -72,7 +83,7 @@ phone gets a new version only through `npx cap sync ios` and Run in Xcode.
 | `js/planner.js` | Loops, out-and-backs, several out-and-backs on one promenade (`promenadeShuttles`: a route of type `outback` with `turns`, every turnaround in running order), sightseeing tours; scoring, naming (`describe` gives the theme and the compass name, `placeNameChoices` and `finish` the name by place), the route cards; live reroutes (`rejoinRoute`, `backRoute`, `outbackReroute`) |
 | `js/graph.js` | The street graph, the cost tables that implement the running rules, Dijkstra with turn costs; traffic lights and crossings per arc (guessed at main junctions when none could be fetched), street lighting per stretch |
 | `js/navigation.js` | `Navigator` (follows GPS along a route, decides what to say), browser `Voice`, `GpsSource`, `SimulatedRun` |
-| `js/native.js` | iPhone adapters: `NativeVoice`, `NativeGps` (background), `NativeScreenLock`, `nativeShare` |
+| `js/native.js` | The adapters of both apps: `NativeVoice`, `NativeGps` (background), `NativeScreenLock`, `nativeShare`. `nativePlatform()` says which app ('ios', 'android', '' on the website); in the code "native" alone no longer means the iPhone. On Android a plugin is used only if the shell really has it (`plugin()`: the iPhone's own plugins do not exist there). Android only, at the end of the file: Back (`onNativeBack`), the room of the system bars (`watchNativeInsets`), the status bar's icons (`nativeBarIcons`), leave for the run notice (`nativeAskNotifications`), requests through the phone's own network layer (`nativeFetch`: after about 5 minutes locked Android stops the web view's requests and timers, so the account's requests, a shared run's reports among them, go this way) |
 | `js/engine.js` | `RouteEngine`: loads a map area and runs one planning request, with fallbacks |
 | `js/vectortiles.js`, `js/osm.js` | Map data in: OpenFreeMap vector tiles first, Overpass as fallback, and Overpass for what the tiles leave out (traffic lights, crossings, the sidewalk tag; unlit ways for a run after dark) |
 | `js/landscape.js`, `js/landcover.js`, `js/elevation.js` | Parks, water, sea, promenades, built-up land and heights as grids |
@@ -95,7 +106,9 @@ phone gets a new version only through `npx cap sync ios` and Run in Xcode.
 | `js/glmap.js` | The map: MapLibre GL over OpenFreeMap vector tiles behind a small Leaflet-shaped API (markers, polylines, layer groups, bearing, day/night style, a snapshot for the run picture); the dark style is repainted here so its streets and paths can be read (`DARK_MAP_PAINT`) |
 | `index.html`, `css/style.css`, `sw.js` | The page, the look (bright, and the dark theme of Settings: `html[data-theme='dark']` over the variables at the top of the stylesheet; dark panels with white writing use `--panel`), the offline cache |
 | `DESIGN.md` | The design system (Nov 30, 2026): the colours of both themes, the one orange (`--signal`: the route being run and one primary action a screen, nothing else), the typefaces (the phone's own for words, nothing fetched; Barlow Condensed for numbers), sizes, corners, shadows and how each component looks. Its top says what is built and what is not yet. Read it before any change to the look, and use the variables: no colour, corner or shadow written by hand where one exists. `tests/test-offline.mjs` holds the contrast floors of the values and keeps every padding, margin and gap on the spacing steps (4, 8, 12, 16, 24, 32, 48). `.impeccable/design.json` is its companion (the components as live snippets), written by `Claude outputs/design-system-2026-11-30/gen_sidecar.py`; regenerate it when DESIGN.md changes |
+| `tests/test-native.mjs` | What the website, the iPhone app and the Android app each get from `js/native.js`, with a stand-in for Capacitor's bridge |
 | `tests/` | Node suites over a synthetic city (`synthetic-city.mjs`), a MapLibre stub (`maplibre-stub.js`), and `tests/ui/` browser scripts |
+| `native/android/`, `native/configure-android.mjs`, `native/android-art.py`, `android/` | The Android app's own pieces: `ChimePlugin.java` (the chime through the phone's audio, heard in the pocket), `ShellPlugin.java` (system-bar room, bar icons, the notification leave), `MainActivity.java` (registers both). `configure-android.mjs` copies them into `android/` and sets the target, the run notice's name and icon and the icon ground; `android-art.py` makes the launcher icon and launch picture from `img/icon-512-maskable.png` and `img/logo-white.png`. `goBack()` in app.js is what Android's Back does: one thing a press (sheet, menu, page, routes, planner, then the app aside), and never the end of a run |
 | `native/` | iOS notes (`README-ios.md`), the store listing (`APPSTORE.md`), the plugin patch, `configure-ios.mjs/.rb` (adds the app's own plugins, the HealthKit entitlement and the Lock Screen extension to the Xcode project; rerunnable) |
 | `ios/App/App/Plugins/`, `ios/App/RunActivity/`, `ios/App/RunTheTownWatch/` | The app's own Swift plugins (Apple Health, the chime, the Live Activity, the Watch link, signing in with Apple and Google), registered in `RTTViewController.swift`; the Lock Screen widget extension; the Apple Watch app (shows the run, taps the wrist at turns) |
 

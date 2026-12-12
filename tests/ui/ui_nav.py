@@ -1147,6 +1147,48 @@ with sync_playwright() as p:
     print('NO ROUTE:', fail)
     assert fail['line']=='No runnable streets were found around this start.' and not fail['twice'] and fail['role']=='status' and fail['clear'] >= 0, ('the failure is said once, and the link\'s finger strip ends above the button', fail)
     cf.close()
+    # ---- ANDROID (Dec 12, 2026): what the Android app adds, as far as a browser can show it ----
+    # Back (Android's button or edge swipe) closes one thing a press, in a fixed order, and never ends a run.
+    ca=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2); ca.add_init_script(INIT)
+    # The bright theme and no night map, whatever the hour this runs at: the status bar check below is about a bright screen.
+    ca.add_init_script("localStorage.setItem('rtt-settings', JSON.stringify({ theme: 'light', darkMap: false, language: 'en' }));")
+    d=ca.new_page(); d.route('**/*', route); d.goto('http://127.0.0.1:8766/index.html'); d.wait_for_timeout(600)
+    if d.is_visible('#profileSkip'): d.click('#profileSkip'); d.wait_for_timeout(200)
+    bars=[d.evaluate('window.__rtt.barIconsDark()')]
+    d.click('.mode-card[data-nav="run"]'); d.wait_for_timeout(800)
+    d.evaluate(f"window.__rtt.setStart({lat0}, {lon0}, 'Test start')"); d.wait_for_timeout(600)
+    bars.append(d.evaluate('window.__rtt.barIconsDark()'))
+    night=d.evaluate("(() => { document.body.classList.add('map-dark'); const dark = window.__rtt.barIconsDark(); document.body.classList.remove('map-dark'); return dark; })()")
+    assert night is False, 'over the night map the status bar keeps white icons'
+    d.click('#goBtn'); d.wait_for_selector('.card', timeout=90000); d.wait_for_timeout(600)
+    open_route(d)
+    d.evaluate("document.getElementById('appMenu').click()"); d.wait_for_timeout(300)
+    where=lambda: d.evaluate("({ sheet: !document.getElementById('routeAsk').hidden, menu: document.querySelector('.rail').classList.contains('open'), routes: window.__rtt.state.routes.length, view: document.body.dataset.view })")
+    assert where()=={'sheet':True,'menu':True,'routes':where()['routes'],'view':'app'} and where()['routes']>=1, where()
+    steps=[]
+    for _ in range(5): steps.append((d.evaluate('window.__rtt.goBack()'), where())); d.wait_for_timeout(250)
+    print('ANDROID Back, press by press:', [x[0] for x in steps])
+    assert [x[0] for x in steps]==['route','menu','routes','planner','aside'], steps
+    assert not steps[0][1]['sheet'] and steps[0][1]['menu'] and not steps[1][1]['menu'] and steps[1][1]['routes']>=1 and steps[2][1]['routes']==0 and steps[2][1]['view']=='app' and steps[3][1]['view']=='home', ('each press closes one thing: the sheet, the menu, the routes, the planner', steps)
+    # A page leaves by its own back arrow.
+    d.evaluate("window.__rtt.navigate('settings')"); d.wait_for_timeout(300)
+    bars.append(d.evaluate('window.__rtt.barIconsDark()'))
+    assert d.evaluate('window.__rtt.goBack()')=='page:settings' and d.is_hidden('#settings'), 'Back closes a page as its own arrow does'
+    # During a run Back closes a sheet and nothing more.
+    d.click('.mode-card[data-nav="run"]'); d.wait_for_timeout(600)
+    d.evaluate(f"window.__rtt.setStart({lat0}, {lon0}, 'Test start')"); d.wait_for_timeout(600)
+    d.click('#goBtn'); d.wait_for_selector('.card', timeout=90000); d.wait_for_timeout(600)
+    open_route(d); d.click('#demoRunBtn'); d.wait_for_timeout(1500)
+    d.click('#pauseBtn'); d.wait_for_timeout(300); d.click('#reportRunBtn'); d.wait_for_timeout(300)
+    run_back=[d.evaluate('window.__rtt.goBack()'), d.is_hidden('#reportAsk'), d.evaluate('window.__rtt.goBack()'), d.evaluate('window.__rtt.goBack()'), d.evaluate("!!window.__rtt.nav.active && document.body.classList.contains('navigating')")]
+    print('ANDROID Back during a run:', run_back)
+    assert run_back==['report', True, 'run', 'run', True], 'during a run Back closes the open sheet and then does nothing: the run is never ended or left by it'
+    # Apple's rows show in the iPhone app alone; the status bar's icons are dark over a bright screen only.
+    rows=d.evaluate("(() => { const seen = () => [...document.querySelectorAll('#settings .set-row.ios-only')].filter((r) => getComputedStyle(r).display !== 'none').length; const c = document.body.classList; const web = seen(); c.add('native', 'native-android'); const android = seen(); c.remove('native-android'); c.add('native-ios'); const ios = seen(); c.remove('native', 'native-ios'); return { web, android, ios }; })()")
+    print('ANDROID Apple-only rows shown:', rows, '| status bar icons dark (cover, bright planner, a page):', bars)
+    assert rows=={'web':0,'android':0,'ios':3}, 'Apple Health, the Lock Screen card and the Apple Watch are offered in the iPhone app only'
+    assert bars==[False, True, True], 'white icons over the cover photograph, dark ones over the bright map and a bright page'
+    ca.close()
     # ---- POLISH: the links of the privacy and support pages can be read (4.5 to 1 at least) ----
     for doc in ('privacy.html','support.html'):
         n.goto('http://127.0.0.1:8766/'+doc); n.wait_for_timeout(200)

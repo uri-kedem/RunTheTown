@@ -137,6 +137,14 @@ const fromHost = (a) => new URL(a.url).host;
   const phone = await call('/search?q=haifa', { headers: { Origin: 'capacitor://localhost' } });
   check(phone.status === 200 && phone.headers.get('Access-Control-Allow-Origin') === 'capacitor://localhost', 'the iPhone app is let in');
   check((await call('/search?q=haifa')).status === 200, 'and a caller with no origin (the native shell, curl)');
+  // The list the live proxy really runs with (server/wrangler.toml), not this file's own: the
+  // Android app's web view calls from https://localhost and was turned away until Dec 12, 2026.
+  const { readFileSync } = await import('node:fs');
+  const live = readFileSync(new URL('../server/wrangler.toml', import.meta.url), 'utf8').match(/^ALLOWED_ORIGINS = "([^"]*)"/m)[1];
+  const asLive = (origin) => worker.fetch(new Request('https://proxy.test/search?q=haifa', { headers: { Origin: origin } }), { ...env, ALLOWED_ORIGINS: live });
+  const android = await asLive('https://localhost');
+  check(android.status === 200 && android.headers.get('Access-Control-Allow-Origin') === 'https://localhost', 'the Android app is let in by the live list');
+  check((await asLive('capacitor://localhost')).status === 200 && (await asLive('https://runthetown.app')).status === 200 && (await asLive('https://localhost.example.com')).status === 403 && (await asLive('http://localhost')).status === 403, 'so are the iPhone app and the website; a look-alike address is not');
   check((await call('/search?q=haifa', { method: 'POST', body: 'x' })).status === 405, 'only street data may be posted');
 }
 

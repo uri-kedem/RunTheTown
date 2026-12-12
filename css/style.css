@@ -757,6 +757,9 @@ body.native [data-nav='install'], body.native #railInstall, body.native #setUpda
 body.native .native-only { display: list-item !important; }
 body.native .set-row.native-only { display: flex !important; }
 body.native .perks .native-only { display: inline-flex !important; }
+/* Apple's alone (Health, the Lock Screen card, the Watch): shown in the iPhone app, never in the Android one. */
+.ios-only { display: none !important; }
+body.native-ios .set-row.ios-only { display: flex !important; }
 
 /* Settings */
 .settings h2 { margin-top: 32px; }

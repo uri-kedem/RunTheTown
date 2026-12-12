@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111315" />
     <title>RunTheTown</title>
     <link rel="icon" type="image/png" href="img/favicon.e34a6874.png" />
-    <link rel="manifest" href="manifest.webmanifest?v=d3d0495d" />
+    <link rel="manifest" href="manifest.webmanifest?v=00d7676e" />
     <!-- Installed-app (PWA) settings for iPhone: full screen, dark status bar, home-screen icon -->
     <link rel="apple-touch-icon" href="img/icon-180.1901e532.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RunTheTown" />
     <link rel="stylesheet" href="js/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="css/style.css?v=d3d0495d" />
+    <link rel="stylesheet" href="css/style.css?v=00d7676e" />
   </head>
   <body data-view="home">
     <!-- Artwork lives in img/: logo.png / logo-white.png (the full logo), mark.png / mark-white.png (the R with the runner: Running mode),
@@ -45,7 +45,7 @@
       <button type="button" class="rail-item" data-nav="settings">
         <img class="ic mark" src="img/settings-outline.275165ab.png" alt="" /><span>Settings</span>
       </button>
-      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="d3d0495d">d3d0495d</span></div>
+      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="00d7676e">00d7676e</span></div>
     </nav>
 
     <!-- Cover page -->
@@ -416,9 +416,9 @@
         <label class="set-row"><span><b>Follow me</b><small>The map moves with you; drag it to look around, tap Re-center to come back</small></span><input type="checkbox" id="setFollow" class="switch" /></label>
         <label class="set-row"><span><b>Map turns with you</b><small>The way ahead is always up, like a car navigator. Off: north stays up</small></span><input type="checkbox" id="setHeading" class="switch" /></label>
         <label class="set-row"><span><b>Dark map at night</b><small>Between 7 pm and 6 am the map goes dark, easier on the eyes</small></span><input type="checkbox" id="setDark" class="switch" /></label>
-        <label class="set-row native-only"><span><b>Save runs to Apple Health</b><small>Every run you keep becomes a workout in Health: distance, time and the route</small></span><input type="checkbox" id="setHealth" class="switch" /></label>
-        <label class="set-row native-only"><span><b>Run on the Lock Screen</b><small>The next turn, your distance and pace on the locked screen (iOS 16.1 and later)</small></span><input type="checkbox" id="setLockScreen" class="switch" /></label>
-        <label class="set-row native-only"><span><b>Apple Watch</b><small>The run shows on your watch, and each turn taps your wrist</small></span><input type="checkbox" id="setWatch" class="switch" /></label>
+        <label class="set-row ios-only"><span><b>Save runs to Apple Health</b><small>Every run you keep becomes a workout in Health: distance, time and the route</small></span><input type="checkbox" id="setHealth" class="switch" /></label>
+        <label class="set-row ios-only"><span><b>Run on the Lock Screen</b><small>The next turn, your distance and pace on the locked screen (iOS 16.1 and later)</small></span><input type="checkbox" id="setLockScreen" class="switch" /></label>
+        <label class="set-row ios-only"><span><b>Apple Watch</b><small>The run shows on your watch, and each turn taps your wrist</small></span><input type="checkbox" id="setWatch" class="switch" /></label>
 
         <h2>Where locals run</h2>
         <label class="set-row"><span><b>Add my runs to the count</b><small id="setLocalsLine">No name, and never a run’s first and last 300 m.</small></span><input type="checkbox" id="setLocals" class="switch" /></label>
@@ -772,6 +772,6 @@
 
     <script src="js/vendor/maplibre-gl.js"></script>
     <script src="js/vendor/capacitor.js"></script>
-    <script src="js/bundle.js?v=d3d0495d"></script>
+    <script src="js/bundle.js?v=00d7676e"></script>
   </body>
 </html>

@@ -8,7 +8,7 @@ import { Navigator, Voice, ScreenLock, GpsSource, SimulatedRun, paceShort, lenTe
 import { loadSettings, saveSettings, houseVoices } from './settings.js';
 import { loadProfile, saveProfile, makeRun, drawRunPicture, drawShareCard, runGpx, routeGpx, usualPace, journal } from './journal.js';
 import { Account, AccountError, accountMessage } from './account.js';
-import { isNative, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn, nativeShareLink } from './native.js';
+import { isNative, nativePlatform, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn, nativeShareLink, onNativeBack, nativeMinimize, watchNativeInsets, nativeBarIcons, nativeAskNotifications, nativeFetch } from './native.js';
 import { glCreateMap, glMarker, glPolyline, glCircleMarker, glLayerGroup, glBounds, glDivIcon, glSnapshot } from './glmap.js';
 import { fallbackLinks, findStory } from './details.js';
 import { searchUrl, nominatimUrl, directSearchUrl, directNominatimUrl, firstAnswer, PROXY } from './services.js';
@@ -109,6 +109,7 @@ map.setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { animate: false });
 function applyMapTheme() {
   const was = map.theme;
   map.setTheme(nightMap() ? 'dark' : 'light');
+  document.body.classList.toggle('map-dark', map.theme === 'dark'); // read by the Android app, to colour the status bar's icons
   if (map.theme !== was) recolourLines();
 }
 // The map turned light or dark: the lines on it take the colours for that ground.
@@ -1454,6 +1455,9 @@ function chime(name) {
 }
 const screenLock = isNative() ? new NativeScreenLock() : new ScreenLock();
 document.body.classList.toggle('native', isNative());
+// Which app: the rows that are Apple's alone (Health, the Lock Screen card, the Watch) show in the iPhone app only.
+document.body.classList.toggle('native-ios', nativePlatform() === 'ios');
+document.body.classList.toggle('native-android', nativePlatform() === 'android');
 const navLayer = glLayerGroup();
 const nav = { active: null }; // { navigator, source, route, color, demo, ... }
 const DEMO_RATES = [1, 6, 15];
@@ -2032,7 +2036,8 @@ async function startRun({ demo }) {
     // Listening to the phone's position; called again when an ended run goes on (the finish
     // card had stopped the listening).
     n.listen = () => {
-      n.source = isNative() ? new NativeGps() : new GpsSource();
+      // (Android shows a notice for as long as the run goes on: worded here, in the runner's language.)
+      n.source = isNative() ? new NativeGps({ title: tr('Run in progress'), message: tr('RunTheTown is guiding your run.') }) : new GpsSource();
       n.source.start(onFix, (err) => {
         if (nav.active !== n) return;
         if (err.code === 1) {
@@ -2043,7 +2048,10 @@ async function startRun({ demo }) {
         }
       });
     };
-    n.listen();
+    // Android 13 and later: the notice that a run is in progress needs the runner's leave,
+    // asked once, here, where it is first needed. The run starts whatever the answer.
+    if (nativePlatform() === 'android') nativeAskNotifications().finally(() => { if (nav.active === n) n.listen(); });
+    else n.listen();
   }
   n.timer = setInterval(() => {
     if (nav.active !== n) return;
@@ -3129,6 +3137,64 @@ $('termsBack').addEventListener('click', () => { $('terms').hidden = true; highl
 $('installBack').addEventListener('click', () => { $('install').hidden = true; highlightNav(document.body.dataset.view === 'app' ? state.mode : null); });
 installSetup();
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openDrawer(false); closeRouteAsk(); if (!$('lapsAsk').hidden) closeLapsAsk(); $('shareAsk').hidden = true; } });
+
+// ---------- Android: the Back button, and the room the system bars take ----------
+// Back (the button, or the swipe from the edge) closes what is on top, one thing a press:
+// a sheet, the menu, a page (by that page's own back arrow, so each page leaves as it
+// always does), then the routes, then the planner; on the cover it puts the app aside, as
+// Android apps do. During a run, and on the page that follows someone's shared run, Back
+// closes a sheet and nothing more: a run is never ended or left by it (End run does that,
+// with two taps). Returns what it did, for the tests.
+function goBack() {
+  if (!$('countdown').hidden) return 'count'; // the count of three: a tap starts the run, Back is not a tap
+  if (!$('photoViewer').hidden) { $('photoViewer').hidden = true; return 'viewer'; }
+  if (!$('cropAsk').hidden) { $('cropCancel').click(); return 'crop'; }
+  if (!$('photoAsk').hidden) { $('photoMenuCancel').click(); return 'photo'; }
+  if (!$('reportAsk').hidden) { closeReport(); return 'report'; }
+  if (!$('shareAsk').hidden) { $('shareAsk').hidden = true; return 'share'; }
+  if (!$('lapsAsk').hidden) { closeLapsAsk(); return 'laps'; }
+  if (!$('routeAsk').hidden) { closeRouteAsk(); return 'route'; }
+  if (rail.classList.contains('open')) { openDrawer(false); return 'menu'; }
+  const page = [...document.querySelectorAll('.page')].filter((p) => !p.hidden).pop();
+  const arrow = page?.querySelector('.page-bar .back, .back');
+  if (page && arrow && !arrow.hidden) { arrow.click(); return `page:${page.id}`; }
+  if (page) { nativeMinimize(); return 'aside'; } // a page with no way back of its own (the first welcome) is the app's first screen: Back puts the app aside
+  if (document.body.classList.contains('navigating') || watching) return 'run';
+  if (document.body.dataset.view === 'app') {
+    if (state.routes.length && $('backBtn').offsetParent) { $('backBtn').click(); return 'routes'; }
+    navigate('home');
+    return 'planner';
+  }
+  nativeMinimize();
+  return 'aside';
+}
+onNativeBack(goBack);
+
+// Android 16 draws the app under its status bar and its gesture bar. The top is known to the
+// page already (env(safe-area-inset-top)); the foot is not, so the shell tells it and
+// `--safe-b`, which every screen's foot is padded by, takes the value.
+// When the keyboard comes up the shell ends the page above it; the box being typed in is then
+// brought to the middle of what is left, clear of a sheet's own bar at its foot.
+watchNativeInsets(({ bottom, keyboard }) => {
+  if (Number.isFinite(bottom)) document.documentElement.style.setProperty('--safe-b', `${Math.max(0, bottom)}px`);
+  if (keyboard) setTimeout(() => { const box = document.activeElement; if (box && /^(INPUT|TEXTAREA)$/.test(box.tagName)) box.scrollIntoView({ block: 'center' }); }, 150);
+});
+// The status bar's icons are dark over a bright screen and white over a dark one. Dark:
+// the cover's photograph, the first welcome, the dark theme, the map at night. Bright: a
+// page in the bright theme, and the bright map (the run's banner starts under the bar).
+function barIconsDark() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const page = [...document.querySelectorAll('.page')].some((p) => !p.hidden && !p.classList.contains('first'));
+  if (page) return !dark; // a page is the theme's own canvas
+  if (document.body.dataset.view !== 'app') return false; // the cover: a photograph, dark at the top
+  return !dark && !document.body.classList.contains('map-dark');
+}
+if (nativePlatform() === 'android') {
+  let shown = null;
+  const sync = () => { const d = barIconsDark(); if (d !== shown) { shown = d; nativeBarIcons(d); } };
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class', 'data-view', 'data-theme'] });
+  sync();
+}
 setMode('run');
 highlightNav(null); // the cover page is open: no menu item is "current" yet
 
@@ -3308,13 +3374,16 @@ $('profileBack').addEventListener('click', () => { $('profile').hidden = true; h
 // code sent by e-mail: never a password) keeps the profile and the run journal in an
 // account as well. Only the ways the server has switched on are offered; with none, there
 // is no sign-in anywhere in the app.
-const account = new Account({ device: isNative() ? 'iPhone app' : 'website' });
+// In the Android app the account's requests go through the phone's own network layer, so a
+// run shared live keeps reporting with the screen locked (native.js, nativeFetch, says why).
+const account = new Account({ device: nativePlatform() === 'android' ? 'Android app' : isNative() ? 'iPhone app' : 'website', ...(nativeFetch() ? { fetch: nativeFetch() } : {}) });
 let signWays = { email: false, google: null, apple: null }; // what the server has switched on
 // In the iPhone app Sign in with Apple is offered wherever Google is (Apple's rule for
 // apps with another company's sign-in), so Google waits for Apple there. On the website
 // Apple's sign-in is not built yet.
-const appleWay = () => isNative() && !!signWays.apple?.app;
-const googleWay = () => (isNative() ? (appleWay() && signWays.google?.ios) || null : signWays.google?.web || null);
+// The Android app offers the e-mail code alone for now: its own Google sign-in is not built yet.
+const appleWay = () => nativePlatform() === 'ios' && !!signWays.apple?.app;
+const googleWay = () => (nativePlatform() === 'ios' ? (appleWay() && signWays.google?.ios) || null : isNative() ? null : signWays.google?.web || null);
 const anyWay = () => !!(signWays.email || appleWay() || googleWay());
 let signEmailAddress = ''; // where the code was sent
 let welcomeFirst = false; // the first open of the app (a guest may go on) or from the profile page
@@ -3697,7 +3766,7 @@ applyUnits();
 applyLanguage();
 watchLanguage();
 syncLayers(); // whatever opened first (the welcome page, the profile, the cover) is the only layer in reach
-window.__rtt = { tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
+window.__rtt = { goBack, barIconsDark, tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
 
 // Arriving somewhere new: try to find the runner right away.
 if (!state.linkStart && !watching && !forHotels && !hotelGuest) locate({ quiet: true }); // whoever follows a shared run is not asked where they are

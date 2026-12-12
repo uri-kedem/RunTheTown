@@ -730,6 +730,9 @@ export const HE_TEXT = {
   'Sharing live': 'משותפת בשידור חי',
   'Share live': 'שתף בשידור חי',
   'Sharing: no signal': 'שיתוף: אין קליטה',
+  // The notice Android shows during a run.
+  'Run in progress': 'הריצה מתנהלת',
+  'RunTheTown is guiding your run.': 'RunTheTown מנחה את הריצה שלך.',
   'Share this run live': 'שיתוף הריצה בשידור חי',
   'This run is shared live': 'הריצה משותפת בשידור חי',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'שלח קישור למישהו שאתה סומך עליו. מי שמחזיק בקישור רואה היכן אתה על המפה עד שתסיים את הריצה, ובמשך שעתיים לאחר מכן רואה שסיימת. אחר כך הכול נמחק.',

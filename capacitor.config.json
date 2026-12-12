@@ -8,6 +8,12 @@
     "scheme": "RunTheTown"
   },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 0 }
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  },
+  "android": {
+    "useLegacyBridge": true,
+    "backgroundColor": "#0f172a"
   }
 }
