@@ -1147,6 +1147,10 @@ with sync_playwright() as p:
     print('NO ROUTE:', fail)
     assert fail['line']=='No runnable streets were found around this start.' and not fail['twice'] and fail['role']=='status' and fail['clear'] >= 0, ('the failure is said once, and the link\'s finger strip ends above the button', fail)
     cf.close()
+    # ---- Two quick taps stay two taps: no double-tap zoom anywhere on the page (End run and Delete are tapped twice) ----
+    touch=n.evaluate("['html', '#endBtn', '#finishDelete', '#goBtn'].map((s) => getComputedStyle(document.querySelector(s)).touchAction)")
+    print('TAPS touch-action of the page, End run, Delete run, Find my routes:', touch)
+    assert touch[0]=='manipulation' and all(t in ('manipulation', 'auto') for t in touch[1:]), ('the page must not zoom on a double tap', touch)
     # ---- ANDROID (Dec 12, 2026): what the Android app adds, as far as a browser can show it ----
     # Back (Android's button or edge swipe) closes one thing a press, in a fixed order, and never ends a run.
     ca=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2); ca.add_init_script(INIT)

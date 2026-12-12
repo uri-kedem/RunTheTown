@@ -51,6 +51,11 @@ input, textarea { caret-color: var(--ink); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
+/* Two quick taps must stay two taps. Without this the iPhone app took them for a
+   double-tap and zoomed the page (seen Dec 12, 2026, on the run panel, on End run and on
+   Delete run, which the app itself asks to be tapped twice). Pinching to zoom still works,
+   for whoever needs larger print; the map has its own touch handling. */
+html { touch-action: manipulation; }
 body {
   font-family: var(--text);
   font-variant-numeric: tabular-nums; /* every number in the app has even digits: a figure that changes never shifts its neighbours */

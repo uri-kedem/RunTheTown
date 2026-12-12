@@ -200,6 +200,9 @@ check(offlineKind(`${OFM}/styles/liberty`) === 'style' && offlineKind(`${OFM}/pl
   const [page, css, sw, app] = [read('index.html'), read('css/style.css'), read('sw.js'), read('js/app.js')];
   const foreign = (html) => [...html.matchAll(/<(?:link|script)\b[^>]*?(?:href|src)="(https?:[^"]+)"/g)].map((m) => m[1]);
   check(['index.html', 'privacy.html', 'support.html'].every((f) => foreign(read(f)).length === 0), 'no page loads a stylesheet, a typeface or a script from another server');
+  // Two quick taps: End run and Delete run are each tapped twice, and the iPhone app took a
+  // quick pair for a double-tap and zoomed the page (Dec 12, 2026). Pinching stays allowed.
+  check(/(^|\n)html \{ touch-action: manipulation; \}/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')) && !/user-scalable\s*=\s*no|maximum-scale/.test(page), 'two quick taps stay two taps (no double-tap zoom), and pinching to zoom is not switched off');
   check(!/fonts\.g(oogleapis|static)/.test(page + css + sw) && !/\bInter\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'no typeface is fetched: the words are in the phone\'s own face');
   check(/--text: -apple-system/.test(css) && /@font-face \{ font-family: 'Barlow Condensed'/.test(css) && sw.includes('./fonts/barlow-condensed-700-italic.woff2'), 'the numbers\' face is kept in the app and in the offline shell');
   const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
