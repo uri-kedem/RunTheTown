@@ -210,6 +210,9 @@ check(offlineKind(`${OFM}/styles/liberty`) === 'style' && offlineKind(`${OFM}/pl
     check(/only writes: it reads nothing/.test(terms) && /until you delete it in Health Connect/.test(terms) && /not sold and not used for advertising/.test(terms) && /Other apps you allow in Health Connect can read it/.test(terms), 'and says what Google asks of it: what is written, that nothing is read, who else can read it, that it is not sold, how it is deleted');
     check(/body\.native-ios \.not-ios \{ display: none !important; \}/.test(css) && app.includes("$('termsHealthConnect').scrollIntoView"), 'the iPhone app does not show the Android paragraph, and Health Connect\'s link lands on it');
     check(read('support.html').includes('href="privacy.html#health-connect"'), 'the support page answers how to stop it and points to that paragraph');
+    // Google's button says "Continue with Google" on both tabs, Sign up and Log in (Uri, Dec 13,
+    // 2026): the app's own button, and the one Google draws on the website.
+    check(page.includes('<span>Continue with Google</span>') && app.includes("$('signGoogle').querySelector('span').textContent = 'Continue with Google';") && app.includes("text: 'continue_with'") && !/Sign in with Google|Sign up with Google|signin_with|signup_with/.test(page + app), 'Google\'s button reads "Continue with Google" on both tabs, in the apps and on the website');
     // Location on Android, said where the iPhone's is said: the run goes on with the phone locked
     // through a service with its notice, on "while using the app" alone (the manifest asks for
     // no location "all the time": tests/test-native.mjs).

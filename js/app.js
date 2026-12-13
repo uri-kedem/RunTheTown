@@ -3526,7 +3526,11 @@ function setSignMode(mode) {
   $('welcomeTitle').textContent = welcomeFirst ? 'Welcome to RunTheTown' : login ? 'Log in' : 'Sign up';
   $('welcomeLead').textContent = login ? 'Welcome back. Log in the same way you signed up, and your runs appear on this device.' : 'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.';
   $('signApple').querySelector('span').textContent = login ? 'Sign in with Apple' : 'Sign up with Apple';
-  $('signGoogle').querySelector('span').textContent = login ? 'Sign in with Google' : 'Sign up with Google';
+  // Google's button says the same on both tabs (Uri, Dec 13, 2026): signing up and logging in
+  // are one step with Google, and the old words of the Log in tab were the one place the
+  // interface said "sign in". On the website Google draws the button itself, worded the same
+  // way (below).
+  $('signGoogle').querySelector('span').textContent = 'Continue with Google';
   $('signEmail').querySelector('span').textContent = login ? 'Log in with e-mail' : 'Sign up with e-mail';
   $('signCodeOk').textContent = login ? 'Log in' : 'Sign up';
   showSignStep('ways');
@@ -3578,7 +3582,7 @@ async function showGoogleOnWeb() {
   g.initialize({ client_id: clientId, ux_mode: 'popup', auto_select: false, callback: (answer) => finishSignIn(() => account.withGoogle(answer.credential), 'Google') });
   slot.textContent = '';
   slot.hidden = $('signWays').hidden;
-  g.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: signMode === 'login' ? 'signin_with' : 'signup_with', logo_alignment: 'center', width: Math.max(200, Math.min(400, Math.round($('signWays').getBoundingClientRect().width) || 320)), locale: isHebrew() ? 'he' : 'en' });
+  g.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width: Math.max(200, Math.min(400, Math.round($('signWays').getBoundingClientRect().width) || 320)), locale: isHebrew() ? 'he' : 'en' });
 }
 
 /**

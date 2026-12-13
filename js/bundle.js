@@ -201,7 +201,7 @@ const ES_TEXT = {
   'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.': 'Crea una cuenta para mantener tus carreras a salvo: tienen copia de seguridad y te acompañan a un teléfono nuevo y al sitio web.',
   'Welcome back. Log in the same way you signed up, and your runs appear on this device.': 'Te damos la bienvenida de nuevo. Inicia sesión de la misma forma en que te registraste y tus carreras aparecerán en este dispositivo.',
   'Sign up with Apple': 'Registrarse con Apple',
-  'Sign up with Google': 'Registrarse con Google',
+  'Continue with Google': 'Continuar con Google',
   'Sign up with e-mail': 'Registrarse con correo electrónico',
   'Log in with e-mail': 'Iniciar sesión con correo electrónico',
   'Choose another way': 'Elegir otra forma',
@@ -218,7 +218,6 @@ const ES_TEXT = {
   'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'Tus carreras están solo en este teléfono. Regístrate para tener una copia de seguridad, verlas en tus otros dispositivos y compartir una carrera en vivo, o inicia sesión si ya tienes una cuenta.',
   'Logged out. Your runs stay on this phone.': 'Sesión cerrada. Tus carreras se quedan en este teléfono.',
   'Sign in with Apple': 'Iniciar sesión con Apple',
-  'Sign in with Google': 'Iniciar sesión con Google',
   'E-mail': 'Correo electrónico',
   'Send me a code': 'Envíame un código',
   'Code': 'Código',
@@ -1146,7 +1145,7 @@ const FR_TEXT = {
   'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.': "Créez un compte pour mettre vos courses à l'abri : elles sont sauvegardées et vous suivent sur un nouveau téléphone et sur le site web.",
   'Welcome back. Log in the same way you signed up, and your runs appear on this device.': 'Bon retour. Connectez-vous de la même façon que lors de votre inscription, et vos courses apparaîtront sur cet appareil.',
   'Sign up with Apple': "S'inscrire avec Apple",
-  'Sign up with Google': "S'inscrire avec Google",
+  'Continue with Google': 'Continuer avec Google',
   'Sign up with e-mail': "S'inscrire par e-mail",
   'Log in with e-mail': 'Se connecter par e-mail',
   'Choose another way': 'Choisir une autre méthode',
@@ -1163,7 +1162,6 @@ const FR_TEXT = {
   'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'Vos courses ne sont que sur ce téléphone. Inscrivez-vous pour les sauvegarder, les retrouver sur vos autres appareils et partager une course en direct, ou connectez-vous si vous avez déjà un compte.',
   'Logged out. Your runs stay on this phone.': 'Déconnexion effectuée. Vos courses restent sur ce téléphone.',
   'Sign in with Apple': 'Se connecter avec Apple',
-  'Sign in with Google': 'Se connecter avec Google',
   'E-mail': 'E-mail',
   'Send me a code': 'Envoyez-moi un code',
   'Code': 'Code',
@@ -2106,7 +2104,7 @@ const DE_TEXT = {
   'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.': 'Erstelle ein Konto, damit deine Läufe sicher sind: Sie werden gesichert und kommen mit auf ein neues Handy und auf die Website.',
   'Welcome back. Log in the same way you signed up, and your runs appear on this device.': 'Willkommen zurück. Melde dich auf demselben Weg an, auf dem du dich registriert hast, und deine Läufe erscheinen auf diesem Gerät.',
   'Sign up with Apple': 'Mit Apple registrieren',
-  'Sign up with Google': 'Mit Google registrieren',
+  'Continue with Google': 'Weiter mit Google',
   'Sign up with e-mail': 'Mit E-Mail registrieren',
   'Log in with e-mail': 'Mit E-Mail anmelden',
   'Choose another way': 'Anderen Weg wählen',
@@ -2123,7 +2121,6 @@ const DE_TEXT = {
   'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'Deine Läufe sind nur auf diesem Handy. Registriere dich, um sie zu sichern, auf deinen anderen Geräten zu sehen und einen Lauf live zu teilen, oder melde dich an, wenn du schon ein Konto hast.',
   'Logged out. Your runs stay on this phone.': 'Abgemeldet. Deine Läufe bleiben auf diesem Handy.',
   'Sign in with Apple': 'Mit Apple anmelden',
-  'Sign in with Google': 'Mit Google anmelden',
   'E-mail': 'E-Mail',
   'Send me a code': 'Code senden',
   'Code': 'Code',
@@ -3071,7 +3068,7 @@ const PT_TEXT = {
   'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.': 'Crie uma conta para manter suas corridas em segurança: elas ganham uma cópia de segurança e acompanham você num telefone novo e no site.',
   'Welcome back. Log in the same way you signed up, and your runs appear on this device.': 'Que bom ver você de novo. Entre da mesma forma que usou para criar a conta, e suas corridas aparecem neste dispositivo.',
   'Sign up with Apple': 'Criar conta com a Apple',
-  'Sign up with Google': 'Criar conta com o Google',
+  'Continue with Google': 'Continuar com o Google',
   'Sign up with e-mail': 'Criar conta com e-mail',
   'Log in with e-mail': 'Entrar com e-mail',
   'Choose another way': 'Escolher outra forma',
@@ -3088,7 +3085,6 @@ const PT_TEXT = {
   'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'Suas corridas estão só neste telefone. Crie uma conta para ter uma cópia de segurança, vê-las nos seus outros dispositivos e compartilhar uma corrida ao vivo, ou entre se você já tem uma conta.',
   'Logged out. Your runs stay on this phone.': 'Você saiu da conta. Suas corridas ficam neste telefone.',
   'Sign in with Apple': 'Entrar com a Apple',
-  'Sign in with Google': 'Entrar com o Google',
   'E-mail': 'E-mail',
   'Send me a code': 'Receber um código',
   'Code': 'Código',
@@ -4044,7 +4040,7 @@ const HE_TEXT = {
   'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.': 'צור חשבון כדי לשמור על הריצות שלך: הן מגובות ועוברות איתך לטלפון חדש ולאתר.',
   'Welcome back. Log in the same way you signed up, and your runs appear on this device.': 'ברוך שובך. היכנס באותה דרך שבה נרשמת, והריצות שלך יופיעו במכשיר הזה.',
   'Sign up with Apple': 'הרשמה עם Apple',
-  'Sign up with Google': 'הרשמה עם Google',
+  'Continue with Google': 'המשך עם Google',
   'Sign up with e-mail': 'הרשמה עם דוא"ל',
   'Log in with e-mail': 'כניסה עם דוא"ל',
   'Choose another way': 'בחר דרך אחרת',
@@ -4061,7 +4057,6 @@ const HE_TEXT = {
   'Your runs are only on this phone. Sign up to back them up, see them on your other devices and share a run live, or log in if you already have an account.': 'הריצות שלך נמצאות רק בטלפון הזה. הירשם כדי לגבות אותן, לראות אותן במכשירים האחרים שלך ולשתף ריצה בשידור חי, או היכנס אם כבר יש לך חשבון.',
   'Logged out. Your runs stay on this phone.': 'יצאת מהחשבון. הריצות נשארות בטלפון הזה.',
   'Sign in with Apple': 'כניסה עם Apple',
-  'Sign in with Google': 'כניסה עם Google',
   'E-mail': 'דוא"ל',
   'Send me a code': 'שלח לי קוד',
   'Code': 'קוד',
@@ -18673,7 +18668,11 @@ function setSignMode(mode) {
   $('welcomeTitle').textContent = welcomeFirst ? 'Welcome to RunTheTown' : login ? 'Log in' : 'Sign up';
   $('welcomeLead').textContent = login ? 'Welcome back. Log in the same way you signed up, and your runs appear on this device.' : 'Create an account to keep your runs safe: they are backed up and follow you to a new phone and to the website.';
   $('signApple').querySelector('span').textContent = login ? 'Sign in with Apple' : 'Sign up with Apple';
-  $('signGoogle').querySelector('span').textContent = login ? 'Sign in with Google' : 'Sign up with Google';
+  // Google's button says the same on both tabs (Uri, Dec 13, 2026): signing up and logging in
+  // are one step with Google, and the old words of the Log in tab were the one place the
+  // interface said "sign in". On the website Google draws the button itself, worded the same
+  // way (below).
+  $('signGoogle').querySelector('span').textContent = 'Continue with Google';
   $('signEmail').querySelector('span').textContent = login ? 'Log in with e-mail' : 'Sign up with e-mail';
   $('signCodeOk').textContent = login ? 'Log in' : 'Sign up';
   showSignStep('ways');
@@ -18725,7 +18724,7 @@ async function showGoogleOnWeb() {
   g.initialize({ client_id: clientId, ux_mode: 'popup', auto_select: false, callback: (answer) => finishSignIn(() => account.withGoogle(answer.credential), 'Google') });
   slot.textContent = '';
   slot.hidden = $('signWays').hidden;
-  g.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: signMode === 'login' ? 'signin_with' : 'signup_with', logo_alignment: 'center', width: Math.max(200, Math.min(400, Math.round($('signWays').getBoundingClientRect().width) || 320)), locale: isHebrew() ? 'he' : 'en' });
+  g.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width: Math.max(200, Math.min(400, Math.round($('signWays').getBoundingClientRect().width) || 320)), locale: isHebrew() ? 'he' : 'en' });
 }
 
 /**
