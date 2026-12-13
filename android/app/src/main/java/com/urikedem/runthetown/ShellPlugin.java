@@ -1,6 +1,7 @@
 package com.urikedem.runthetown;
 
 import android.Manifest;
+import android.content.Intent;
 import android.os.Build;
 import android.view.View;
 import android.view.Window;
@@ -24,6 +25,8 @@ import com.getcapacitor.annotation.PermissionCallback;
  *                       "insets" whenever it changes. Android 16 draws the app under its bars,
  *                       and the web view tells the page of the top one only.
  *   (no method)         the page is kept clear of the keyboard: see load().
+ *   event "rationale"   the app was opened from Health Connect's own screen, by its link to
+ *                       why the app asks for health data: the page then shows its Terms & policy.
  *   bars({dark})        dark icons in the status and gesture bars (over a bright screen), or white.
  *   askNotifications()  Android 13+: asks, once, for leave to show the "Run in progress" notice.
  */
@@ -34,8 +37,21 @@ import com.getcapacitor.annotation.PermissionCallback;
 public class ShellPlugin extends Plugin {
     private JSObject last = null;
 
+    // Health Connect's "privacy policy" link opens the app with this action (the manifest's
+    // ViewPermissionUsageActivity leads here).
+    private void tellIfRationale(Intent intent) {
+        if (intent != null && "android.intent.action.VIEW_PERMISSION_USAGE".equals(intent.getAction())) notifyListeners("rationale", new JSObject(), true);
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        tellIfRationale(intent);
+    }
+
     @Override
     public void load() {
+        tellIfRationale(getActivity().getIntent());
         View root = getActivity().getWindow().getDecorView();
         final View content = getActivity().findViewById(android.R.id.content);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {

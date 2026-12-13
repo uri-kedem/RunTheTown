@@ -710,7 +710,7 @@ export const ES_TEXT = {
   'Sharing: no signal': 'Compartiendo: sin señal',
   // The notice Android shows during a run.
   'Run in progress': 'Carrera en curso',
-  'RunTheTown is guiding your run.': 'RunTheTown está guiando tu carrera.',
+  'Directions keep coming with the screen locked. Tap to open your run.': 'Las indicaciones siguen con la pantalla bloqueada. Toca para abrir tu carrera.',
   'Share this run live': 'Compartir esta carrera en vivo',
   'This run is shared live': 'Esta carrera se comparte en vivo',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'Envía un enlace a alguien de tu confianza. Quien tenga el enlace ve dónde estás en el mapa hasta que termines la carrera, y durante las dos horas siguientes ve que has terminado. Luego se borra.',
@@ -782,6 +782,14 @@ export const ES_TEXT = {
   'Run saved to your journal (no map picture this time).': 'Carrera guardada en tu diario (esta vez sin imagen del mapa).',
   'Could not save this run on the phone.': 'No se pudo guardar esta carrera en el teléfono.',
   'Saved to Apple Health too.': 'Guardada también en Apple Health.',
+  // Android's health store.
+  'Save runs to Health Connect': 'Guardar carreras en Health Connect',
+  'Every run you keep becomes an exercise in Health Connect: distance, time and the route': 'Cada carrera que guardas se convierte en un entrenamiento en Health Connect: distancia, tiempo y la ruta',
+  'Saved to My runs and to Health Connect.': 'Guardada en Mis carreras y en Health Connect.',
+  'Not allowed yet. Turn this on to allow it in Health Connect.': 'Aún no permitido. Actívalo para permitirlo en Health Connect.',
+  'After the run': 'Después de la carrera',
+  // (the page is named as Health Connect itself names it in this language: read off its front page, Dec 13, 2026)
+  'To save runs there, allow RunTheTown in Health Connect, under App permissions.': 'Para guardar carreras allí, permite RunTheTown en Health Connect, en Permisos de aplicaciones.',
   'Run discarded.': 'Carrera descartada.',
 
   // Report

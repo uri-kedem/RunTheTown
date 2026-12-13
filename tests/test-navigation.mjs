@@ -26,6 +26,7 @@ const engine = new RouteEngine({ fetchImpl: makeMockMapBackend(syntheticOverpass
 
 check(roundDist(147) === 150 && roundDist(42) === 40 && roundDist(1234) === 1200, 'distance rounding');
 check(DEFAULTS.health === true && DEFAULTS.lockScreen === true && loadSettings({ getItem: () => '{"health":false}' }).health === false, 'Apple Health and Lock Screen settings: on by default, remembered when off');
+check(DEFAULTS.healthConnect === true && loadSettings({ getItem: () => '{"healthConnect":false}' }).healthConnect === false, 'Health Connect on Android: on by default like the iPhone\'s Apple Health, remembered when off');
 check(paceShort(332) === '5:32', 'pace format');
 // Spoken distances: a whole number is said without ".0", and exactly one is singular.
 check(spokenLength(1000) === '1 kilometer' && spokenLength(5000) === '5 kilometers' && spokenLength(5230) === '5.2 kilometers' && spokenLength(960) === '1 kilometer' && spokenLength(400) === '0.4 kilometers', 'kilometers are spoken as 1, 5, 5.2: never 1.0 or 5.0');

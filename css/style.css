@@ -765,6 +765,23 @@ body.native .perks .native-only { display: inline-flex !important; }
 /* Apple's alone (Health, the Lock Screen card, the Watch): shown in the iPhone app, never in the Android one. */
 .ios-only { display: none !important; }
 body.native-ios .set-row.ios-only { display: flex !important; }
+/* Android's own health store: offered only where the phone has it (Health Connect is part of Android 14 and later). */
+.health-connect-only { display: none !important; }
+body.health-connect .set-row.health-connect-only { display: flex !important; }
+body.health-connect h2.health-connect-only { display: block !important; }
+/* Android: where the map lies under the status bar (the planner, the run), the phone's clock and
+   icons would be written straight onto the map. A band of the page's own ground lies behind
+   them and fades out before the first control (DESIGN.md, the Map Legibility Rule). It lies just
+   under the run's own layer (.nav, 1060), so the veil of a sheet and of the finish card dim it
+   with the rest. By night's dark map
+   the band is the dark panel and the icons are white (barIconsDark in app.js). */
+body.native-android.bar-on-map::before {
+  content: ''; position: fixed; inset: 0 0 auto 0; height: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 1059; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--canvas) 94%, transparent) 0%, color-mix(in srgb, var(--canvas) 94%, transparent) 70%, transparent 100%);
+}
+body.native-android.bar-on-map.map-dark::before {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--panel) 94%, transparent) 0%, color-mix(in srgb, var(--panel) 94%, transparent) 70%, transparent 100%);
+}
 
 /* Settings */
 .settings h2 { margin-top: 32px; }

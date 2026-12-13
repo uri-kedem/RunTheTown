@@ -732,7 +732,7 @@ export const HE_TEXT = {
   'Sharing: no signal': 'שיתוף: אין קליטה',
   // The notice Android shows during a run.
   'Run in progress': 'הריצה מתנהלת',
-  'RunTheTown is guiding your run.': 'RunTheTown מנחה את הריצה שלך.',
+  'Directions keep coming with the screen locked. Tap to open your run.': 'ההנחיות ממשיכות גם כשהמסך נעול. הקש כדי לפתוח את הריצה.',
   'Share this run live': 'שיתוף הריצה בשידור חי',
   'This run is shared live': 'הריצה משותפת בשידור חי',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'שלח קישור למישהו שאתה סומך עליו. מי שמחזיק בקישור רואה היכן אתה על המפה עד שתסיים את הריצה, ובמשך שעתיים לאחר מכן רואה שסיימת. אחר כך הכול נמחק.',
@@ -804,6 +804,14 @@ export const HE_TEXT = {
   'Run saved to your journal (no map picture this time).': 'הריצה נשמרה ביומן שלך (ללא תמונת מפה הפעם).',
   'Could not save this run on the phone.': 'לא ניתן לשמור את הריצה בטלפון.',
   'Saved to Apple Health too.': 'נשמר גם ב-Apple Health.',
+  // Android's health store.
+  'Save runs to Health Connect': 'שמור ריצות ב-Health Connect',
+  'Every run you keep becomes an exercise in Health Connect: distance, time and the route': 'כל ריצה שתשמור הופכת לאימון ב-Health Connect: מרחק, זמן והמסלול',
+  'Saved to My runs and to Health Connect.': 'נשמר בריצות שלי וב-Health Connect.',
+  'Not allowed yet. Turn this on to allow it in Health Connect.': 'עדיין לא אושר. הפעל כדי לאשר זאת ב-Health Connect.',
+  'After the run': 'אחרי הריצה',
+  // (the page is named as Health Connect itself names it in this language: read off its front page, Dec 13, 2026)
+  'To save runs there, allow RunTheTown in Health Connect, under App permissions.': 'כדי לשמור שם ריצות, יש לאשר את RunTheTown ב-Health Connect, תחת "הרשאות שניתנות לאפליקציות".',
   'Run discarded.': 'הריצה נמחקה.',
 
   // Report

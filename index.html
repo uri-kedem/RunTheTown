@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111315" />
     <title>RunTheTown</title>
     <link rel="icon" type="image/png" href="img/favicon.e34a6874.png" />
-    <link rel="manifest" href="manifest.webmanifest?v=efcfb93b" />
+    <link rel="manifest" href="manifest.webmanifest?v=1160d0b8" />
     <!-- Installed-app (PWA) settings for iPhone: full screen, dark status bar, home-screen icon -->
     <link rel="apple-touch-icon" href="img/icon-180.1901e532.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RunTheTown" />
     <link rel="stylesheet" href="js/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="css/style.css?v=efcfb93b" />
+    <link rel="stylesheet" href="css/style.css?v=1160d0b8" />
   </head>
   <body data-view="home">
     <!-- Artwork lives in img/: logo.png / logo-white.png (the full logo), mark.png / mark-white.png (the R with the runner: Running mode),
@@ -45,7 +45,7 @@
       <button type="button" class="rail-item" data-nav="settings">
         <img class="ic mark" src="img/settings-outline.275165ab.png" alt="" /><span>Settings</span>
       </button>
-      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="efcfb93b">efcfb93b</span></div>
+      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="1160d0b8">1160d0b8</span></div>
     </nav>
 
     <!-- Cover page -->
@@ -419,6 +419,8 @@
         <label class="set-row ios-only"><span><b>Save runs to Apple Health</b><small>Every run you keep becomes a workout in Health: distance, time and the route</small></span><input type="checkbox" id="setHealth" class="switch" /></label>
         <label class="set-row ios-only"><span><b>Run on the Lock Screen</b><small>The next turn, your distance and pace on the locked screen (iOS 16.1 and later)</small></span><input type="checkbox" id="setLockScreen" class="switch" /></label>
         <label class="set-row ios-only"><span><b>Apple Watch</b><small>The run shows on your watch, and each turn taps your wrist</small></span><input type="checkbox" id="setWatch" class="switch" /></label>
+        <h2 class="health-connect-only">After the run</h2>
+        <label class="set-row health-connect-only"><span><b>Save runs to Health Connect</b><small id="setHealthConnectLine">Every run you keep becomes an exercise in Health Connect: distance, time and the route</small></span><input type="checkbox" id="setHealthConnect" class="switch" /></label>
 
         <h2>Where locals run</h2>
         <label class="set-row"><span><b>Add my runs to the count</b><small id="setLocalsLine">No name, and never a run’s first and last 300 m.</small></span><input type="checkbox" id="setLocals" class="switch" /></label>
@@ -772,6 +774,6 @@
 
     <script src="js/vendor/maplibre-gl.js"></script>
     <script src="js/vendor/capacitor.js"></script>
-    <script src="js/bundle.js?v=efcfb93b"></script>
+    <script src="js/bundle.js?v=1160d0b8"></script>
   </body>
 </html>

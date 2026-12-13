@@ -722,7 +722,7 @@ export const DE_TEXT = {
   'Sharing: no signal': 'Teilen: kein Signal',
   // The notice Android shows during a run.
   'Run in progress': 'Lauf läuft',
-  'RunTheTown is guiding your run.': 'RunTheTown führt dich durch deinen Lauf.',
+  'Directions keep coming with the screen locked. Tap to open your run.': 'Die Ansagen kommen auch bei gesperrtem Bildschirm. Tippe, um deinen Lauf zu öffnen.',
   'Share this run live': 'Diesen Lauf live teilen',
   'This run is shared live': 'Dieser Lauf wird live geteilt',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': 'Schick einen Link an jemanden, dem du vertraust. Wer den Link hat, sieht auf der Karte, wo du bist, bis du den Lauf beendest, und danach zwei Stunden lang, dass du fertig bist. Dann wird alles gelöscht.',
@@ -795,6 +795,13 @@ export const DE_TEXT = {
   'Run saved to your journal (no map picture this time).': 'Lauf in deinem Lauftagebuch gespeichert (diesmal ohne Kartenbild).',
   'Could not save this run on the phone.': 'Der Lauf konnte nicht auf dem Handy gespeichert werden.',
   'Saved to Apple Health too.': 'Auch in Apple Health gesichert.',
+  // Android's health store.
+  'Save runs to Health Connect': 'Läufe in Health Connect sichern',
+  'Every run you keep becomes an exercise in Health Connect: distance, time and the route': 'Jeder Lauf, den du behältst, wird ein Training in Health Connect: Distanz, Zeit und die Route',
+  'Saved to My runs and to Health Connect.': 'In Meine Läufe und in Health Connect gespeichert.',
+  'Not allowed yet. Turn this on to allow it in Health Connect.': 'Noch nicht erlaubt. Schalte dies ein, um es in Health Connect zu erlauben.',
+  'After the run': 'Nach dem Lauf',
+  'To save runs there, allow RunTheTown in Health Connect, under App permissions.': 'Um Läufe dort zu sichern, erlaube RunTheTown in Health Connect unter App-Berechtigungen.',
   'Run discarded.': 'Lauf verworfen.',
 
   // Report

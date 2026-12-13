@@ -545,7 +545,9 @@ Three corners and a pill, each with one meaning.
 
 ### Notes
 - A plain Caption in Graphite under the thing it explains. A warning adds the word in Caution
-  Ochre. No tinted box.
+  Ochre. No tinted box. What a switch could not do is said in its own row's Caption (why it is
+  off, what turning it on does), never in a passing message: a message raised over a page lies
+  behind the page.
 
 ### Map overlays
 - **Route being run:** 7px Blaze Orange over an 11px dark casing; the part already run in the
@@ -556,6 +558,12 @@ Three corners and a pill, each with one meaning.
   (`#0b5fff`). It is the one blue thing on the run screen, and it must not be orange: it rides
   on the orange line. Start and finish pins keep their forms.
 - **Map buttons:** round, 44px, Paper with the Float shadow.
+- **The phone's own status bar over the map (Android):** where the map lies under Android's clock
+  and icons (the planner, the run), a band of Warm White at 94% lies behind them, the height of
+  the status bar plus 8px, fading out before the first control; by night's dark map it is Chrome
+  and the icons are white. It is the Map Legibility Rule applied to the one thing on the map the
+  app does not draw. Under a sheet's veil and the finish card it dims with the rest. (The iPhone
+  keeps its bar as approved.)
 
 ### Navigation
 - The menu is Chrome with the white hand-drawn icons, a Control label beside each. The item

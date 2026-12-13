@@ -20,7 +20,7 @@ function bridge(platform, plugins) {
   return calls;
 }
 const native = await import('../js/native.js');
-const { isNative, nativePlatform, nativeChime, NativeVoice, NativeGps, nativeFetch, onNativeBack, watchNativeInsets, nativeAskNotifications, nativeHealthSave, NativeLiveActivity, NativeWatch, nativeGoogleSignIn, nativeSignInReady, googleClientId } = native;
+const { isNative, nativePlatform, nativeChime, NativeVoice, NativeGps, nativeFetch, onNativeBack, watchNativeInsets, nativeAskNotifications, nativeHealthSave, NativeLiveActivity, NativeWatch, nativeGoogleSignIn, nativeSignInReady, googleClientId, nativeHealthAvailable, nativeHealthAsk, nativeHealthSettings, nativeHealthGranted, onNativeRationale } = native;
 // What the server has switched on, as /account/ways answers.
 const WAYS = { email: true, google: { web: 'web-id.apps.googleusercontent.com', ios: 'ios-id.apps.googleusercontent.com' }, apple: { app: true, web: null } };
 const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -31,6 +31,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(!isNative() && nativePlatform() === '' && nativeChime('offroute') === false, 'the website is no app: the page plays its own chime');
   check(nativeFetch() === null && onNativeBack(() => {}) === false && watchNativeInsets(() => {}) === false && (await nativeAskNotifications()) === true, 'and it has no Back button, no system bars to make room for, nothing to ask about notices');
   check(googleClientId(WAYS) === WAYS.google.web && googleClientId({ ...WAYS, google: null }) === null && googleClientId(null) === null, 'the website signs in to Google with its own client id, when the server has Google switched on');
+  check((await nativeHealthAvailable()) === false && (await nativeHealthAsk()) === false && (await nativeHealthSave({ time: 1, distance: 1000, elapsed: 300 })) === false && (await nativeHealthSettings()) === false && (await nativeHealthGranted()) === false && onNativeRationale(() => {}) === false, 'the website has no health store to write a run to');
 }
 
 // The iPhone app: as it was.
@@ -49,6 +50,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(!new NativeLiveActivity().available && !new NativeWatch().available && (await nativeHealthSave({ time: 1, distance: 1000, elapsed: 300 })) === false, 'Apple\'s Lock Screen card, Watch and Health are not there on Android, and nothing is sent to them');
   const refused = await nativeGoogleSignIn('web-id.apps.googleusercontent.com').then(() => 'signed in', (e) => e.message);
   check(!nativeSignInReady() && googleClientId(WAYS) === null && refused === 'not available' && !calls.includes('SignIn.google'), 'an Android app built without the sign-in plugin offers no Google button, and asks Google nothing');
+  check((await nativeHealthAvailable()) === false && (await nativeHealthAsk()) === false && !calls.some((c) => c.startsWith('Health.')), 'and without the health plugin it offers no Health Connect, and asks it nothing');
 }
 
 // The Android app as built: its own plugins.
@@ -56,10 +58,19 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   const heard = [];
   const listeners = {};
   const sent = [];
+  const removed = []; // the watchers taken away again
   const asked = [];
   const google = { next: null }; // an error for the next call, when a test wants one
+  const health = { there: true, allows: true, allowsThere: true, opened: 0, runs: [] }; // Health Connect: on this phone, and what the runner allows
   const calls = bridge('android', {
     SignIn: { google: (o) => { if (google.next) { const e = google.next; google.next = null; throw e; } asked.push(o.clientId); return { idToken: `note-for:${o.clientId}` }; } },
+    Health: {
+      available: () => ({ available: health.there }),
+      requestAuthorization: () => ({ granted: health.allows, route: health.allows }),
+      saveRun: (o) => { health.runs.push(o); return health.allows ? { saved: true } : { saved: false, refused: true }; },
+      openSettings: () => { health.opened++; return { granted: health.allowsThere }; },
+      status: () => ({ granted: health.allows, route: health.allows }),
+    },
     Chime: { play: (o) => { heard.push(o.name); } },
     App: { addListener: (name, fn) => { listeners[name] = fn; }, minimizeApp: () => {} },
     Shell: {
@@ -69,7 +80,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
       askNotifications: () => ({ granted: false }),
     },
     CapacitorHttp: { request: (o) => { sent.push(o); return { status: o.url.endsWith('/gone') ? 404 : 200, data: JSON.stringify({ ok: true, echo: o.data ?? null }) }; } },
-    BackgroundGeolocation: { addWatcher: (o) => { sent.push(o); return 'w1'; }, removeWatcher: () => {} },
+    BackgroundGeolocation: { addWatcher: (o) => { sent.push(o); return `w${sent.filter((x) => 'backgroundTitle' in x).length}`; }, removeWatcher: (o) => { removed.push(o.id); } },
     TextToSpeech: {
       getSupportedVoices: () => ({ voices: [
         { voiceURI: 'en-AU-language', name: 'English Australia', lang: 'en-AU', localService: true },
@@ -119,10 +130,37 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(offered.map((o) => o.lang).join() === 'en-US,en-GB,en-AU,en-NG' && offered[0].accent === 'American' && offered.every((o) => /-language$/.test(o.uri)), 'the voices offered: one a country, American and British first, the engine\'s own choice of each');
   check(voice.voices.he?.lang === 'he-IL' && voice.voices.de?.lang === 'de-DE', 'the other languages keep their voices');
 
+  // Health Connect: there from Android 14; the runner is asked; a run is handed over as the iPhone's is.
+  check((await nativeHealthAvailable()) === true && (await nativeHealthAsk()) === true, 'Health Connect is there and the runner allows it');
+  check((await nativeHealthGranted()) === true, 'what the runner allowed can be read with nothing asked (the row in Settings says why it is off)');
+  const run = { time: '2026-12-13T06:00:00.000Z', endedAt: '2026-12-13T06:31:00.000Z', distance: 5012, elapsed: 1800000, name: 'Loop through the park', track: [[32.08, 34.77, 0], [32.081, 34.771, 60], [32.082, 34.772]] };
+  const kept = await nativeHealthSave(run);
+  const handed = health.runs.at(-1);
+  check(kept === true && handed.start === run.time && handed.end === run.endedAt && handed.distance === 5012 && handed.elapsed === 1800000 && handed.name === run.name && JSON.stringify(handed.route) === '[[32.08,34.77,0],[32.081,34.771,60],[32.082,34.772,0]]', 'a saved run is handed to Health Connect with its start and end, distance, name and timed route');
+  let told = 0;
+  check((await nativeHealthSave(run, { refused: () => { told++; } })) === true && told === 0, 'a run that was saved is not reported as refused');
+  health.allows = false;
+  check((await nativeHealthGranted()) === false, 'and it reads "not allowed" after a refusal');
+  check((await nativeHealthAsk()) === false && (await nativeHealthSave(run, { refused: () => { told++; } })) === false && told === 1 && (await nativeHealthSave(run)) === false, 'a runner who does not allow it: nothing is saved there, and the app is told so (its switch goes off)');
+  check((await nativeHealthSettings()) === true && health.opened === 1, 'refused before, Android asks no more: the app opens Health Connect, and takes the answer given there');
+  health.allowsThere = false;
+  check((await nativeHealthSettings()) === false, 'and a runner who leaves that page without allowing stays refused');
+  health.there = false;
+  check((await nativeHealthAvailable()) === false, 'an Android older than 14 has no Health Connect of its own: the app shows no switch');
+  let opened = 0;
+  check(onNativeRationale(() => { opened++; }) === true && typeof listeners.rationale === 'function', 'Health Connect\'s link to why the app asks is listened for');
+  listeners.rationale();
+  check(opened === 1, 'and opens the app\'s Terms & policy');
+
   const gps = new NativeGps({ title: 'Lauf läuft', message: 'RunTheTown führt dich durch deinen Lauf.' });
   await gps.start(() => {}, () => {});
   const watcher = sent.find((o) => 'backgroundTitle' in o);
   check(watcher.backgroundTitle === 'Lauf läuft' && watcher.backgroundMessage === 'RunTheTown führt dich durch deinen Lauf.', 'the notice of a run is worded by the app, in the runner\'s language');
+  // Notices allowed only after the run began: the notice is posted afresh by a second watcher, added and taken away at once.
+  await gps.notice();
+  const watchers = sent.filter((o) => 'backgroundTitle' in o);
+  check(watchers.length === 2 && watchers[1].backgroundTitle === 'Lauf läuft' && watchers[1].requestPermissions === false && removed.join() === 'w2' && gps.id === 'w1', 'a leave given after the run began puts the notice up again, and the run\'s own watcher stays');
+  check(new NativeGps().message === 'Directions keep coming with the screen locked. Tap to open your run.', 'the notice says what the runner gains and what a tap does');
 
   const f = nativeFetch();
   const res = await f('https://proxy.test/account/live/abc', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer t' }, body: JSON.stringify({ lat: 1, lon: 2 }) });
@@ -130,6 +168,23 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(typeof f === 'function' && res.ok && res.status === 200 && (await res.json()).echo.lat === 1 && req.method === 'PUT' && req.headers.Authorization === 'Bearer t' && req.data.lon === 2, 'a request through the phone\'s own network layer: sent as asked, answered in fetch\'s shape');
   const gone = await f('https://proxy.test/gone');
   check(!gone.ok && gone.status === 404 && (await gone.text()).includes('ok'), 'and a refusal is a refusal');
+}
+
+// The start of a run in the page's own code (js/app.js cannot be loaded here: it is the page).
+// Found by the design review of Dec 13, 2026: listening for positions waited for the answer to
+// Android's question about the run notice, so a runner who pocketed the phone on the count got
+// a running clock and no directions. The question now belongs to the tap on Start, with a limit
+// to the wait, and nothing stands before the listening.
+{
+  const { readFileSync } = await import('node:fs');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const tap = app.slice(app.indexOf("$('startRunBtn').addEventListener('click'"));
+  const handler = tap.slice(0, tap.indexOf('\n});') + 4);
+  const startRun = app.slice(app.indexOf('async function startRun('));
+  const body = startRun.slice(0, startRun.indexOf('\nasync function ', 10) > 0 ? startRun.indexOf('\nasync function ', 10) : 9000);
+  check(handler.indexOf('new NativeGps(runNotice())') > 0 && handler.indexOf('held.start(') < handler.indexOf('nativeAskNotifications') && /Promise\.race\(\[held\.start\([^\]]*pause\(NOTICE_WAIT_MS\)\]\)/.test(handler) && /held\.stop\(\), HOLD_AFTER_START_MS/.test(handler), 'the position service is started inside the tap on Start (Android refuses it once the screen is off or its question lies over the app) and held until the run has its own watcher');
+  check(/const asked = nativeAskNotifications\(\)/.test(handler) && /Promise\.race\(\[asked, pause\(NOTICE_WAIT_MS\)\]\)/.test(handler) && handler.indexOf('nativeAskNotifications') < handler.indexOf('countdown(') && /source\?\.notice\?\.\(\)/.test(handler), 'Android\'s question about the run notice is asked at the tap on Start, before the count, and waited for a few seconds at most');
+  check(!body.includes('nativeAskNotifications') && /\n    n\.listen\(\);/.test(body), 'and listening for positions starts at once, behind no question');
 }
 
 console.log(failures ? `\n${failures} native test(s) FAILED` : '\nAll native tests passed');

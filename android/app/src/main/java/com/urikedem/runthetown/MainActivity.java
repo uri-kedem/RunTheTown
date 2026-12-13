@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ChimePlugin.class);
         registerPlugin(ShellPlugin.class);
         registerPlugin(SignInPlugin.class);
+        registerPlugin(HealthPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

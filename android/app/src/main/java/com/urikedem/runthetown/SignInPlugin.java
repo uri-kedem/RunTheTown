@@ -77,7 +77,7 @@ public class SignInPlugin extends Plugin {
 
                 @Override
                 public void onError(@NonNull GetCredentialException e) {
-                    Log.w(TAG, e.getClass().getSimpleName() + " (" + e.getType() + "): " + e.getMessage());
+                    Log.w(TAG, e.getClass().getSimpleName() + ": " + e.getMessage());
                     // Google files more than one thing under "cancelled by the user". A runner who
                     // closed the sheet: "[16] Cancelled by user." An app whose signing key Google's
                     // console has not been told of: "[16] Account reauth failed." (seen Dec 12,

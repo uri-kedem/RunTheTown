@@ -2,8 +2,9 @@
 // Configures the Android project for RunTheTown's own pieces. Run after `npx cap add android`
 // or whenever the project is recreated; part of `npm run android`; safe to rerun.
 //   - the app's own plugins (native/android/*.java: the chime; the shell's Back, bars and
-//     notification leave; Continue with Google) and the activity that registers them, with
-//     the libraries Google's sign-in needs;
+//     notification leave; Continue with Google; Health Connect) and the activity that
+//     registers them, with the libraries Google's sign-in needs and the manifest entries
+//     Health Connect needs;
 //   - Android 16 as the target, which Google Play asks of a new app (Capacitor 7's own is 15);
 //   - the notice a run shows ("Run in progress"): its channel's name and its small icon;
 //   - the launcher icon's ground and the launch screen's colour (the pictures themselves are
@@ -27,7 +28,7 @@ const put = (file, text, what) => {
 // The plugins and the activity.
 const java = join(android, 'app/src/main/java/com/urikedem/runthetown');
 mkdirSync(java, { recursive: true });
-for (const name of ['ChimePlugin.java', 'ShellPlugin.java', 'SignInPlugin.java', 'MainActivity.java']) {
+for (const name of ['ChimePlugin.java', 'ShellPlugin.java', 'SignInPlugin.java', 'HealthPlugin.java', 'MainActivity.java']) {
   const from = join(root, 'native/android', name), to = join(java, name);
   if (!existsSync(to) || readFileSync(to, 'utf8') !== readFileSync(from, 'utf8')) { copyFileSync(from, to); say(`${name} copied`); }
 }
@@ -43,6 +44,30 @@ const SIGN_IN = `    // RunTheTown: Continue with Google (native/android/SignInP
 let build = readFileSync(gradle, 'utf8');
 if (!build.includes('androidx.credentials:credentials:')) build = build.replace(/(\ndependencies \{\n)/, `$1${SIGN_IN}`);
 put(gradle, build, "Google's sign-in libraries added to the app's build");
+
+// Health Connect (HealthPlugin.java): leave to WRITE an exercise, its distance and its route
+// (nothing is read), and the entry Android requires of an app that asks for health data: an
+// address that shows why it asks, reached from Health Connect's own screen ("privacy
+// policy"). It opens the app, which then shows its Terms & policy page (ShellPlugin tells
+// the page why it was opened). Android's guide requires the entry of every app that asks.
+const manifest = join(android, 'app/src/main/AndroidManifest.xml');
+let xml = readFileSync(manifest, 'utf8');
+const HEALTH_PERMISSIONS = ['WRITE_EXERCISE', 'WRITE_DISTANCE', 'WRITE_EXERCISE_ROUTE'].map((p) => `    <uses-permission android:name="android.permission.health.${p}" />\n`).join('');
+if (!xml.includes('android.permission.health.WRITE_EXERCISE"')) xml = xml.replace('</manifest>', `${HEALTH_PERMISSIONS}</manifest>`);
+const RATIONALE = `        <!-- RunTheTown: why the app asks for Health Connect (opened from Health Connect's own screen) -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".MainActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+`;
+if (!xml.includes('android.intent.category.HEALTH_PERMISSIONS')) xml = xml.replace(/(\n\s*<provider\b)/, `\n${RATIONALE.replace(/\n$/, '')}$1`);
+put(manifest, xml, 'Health Connect: the three write permissions and the "why we ask" entry added to the manifest');
 
 // The target.
 const variables = join(android, 'variables.gradle');

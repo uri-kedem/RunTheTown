@@ -15,6 +15,7 @@ export const DEFAULTS = Object.freeze({
   theme: 'light', // the look of the app: 'light' (bright) | 'dark'
   darkMap: true, // the dark map style between 19:00 and 06:00 (with the dark theme the map is always dark)
   health: true, // iPhone: save every run as a workout in Apple Health
+  healthConnect: true, // Android: save every run as an exercise in Health Connect. On like the iPhone's (Uri, Dec 13, 2026): the first kept run brings up Health Connect's own question, and a runner who refuses it finds the switch off
   lockScreen: true, // iPhone: show the run on the Lock Screen (Live Activity, iOS 16.1+)
   watch: true, // iPhone: show the run on a paired Apple Watch and tap the wrist at turns
   language: 'en', // 'en' for now; 'he' is coming

@@ -163,7 +163,7 @@ export class NativeVoice {
 export class NativeGps {
   // `title` and `message`: the notice Android shows for as long as the run goes on (the
   // iPhone shows none). They come from the caller, in the runner's language.
-  constructor({ title = 'Run in progress', message = 'RunTheTown is guiding your run.' } = {}) {
+  constructor({ title = 'Run in progress', message = 'Directions keep coming with the screen locked. Tap to open your run.' } = {}) {
     this.geo = plugin('BackgroundGeolocation'); this.id = null; this.title = title; this.message = message;
   }
   async start(onFix, onError) {
@@ -179,6 +179,19 @@ export class NativeGps {
     } catch (e) {
       onError?.(e);
     }
+  }
+  /**
+   * Android: puts the run notice up again. For a runner who allowed notices only after the run
+   * had begun: Android never shows a notice that was posted before it was allowed, and a second
+   * watcher, added and taken away at once, makes the plugin post it afresh. The run's own
+   * watcher is not touched.
+   */
+  async notice() {
+    if (!this.geo || this.id == null) return;
+    try {
+      const again = await this.geo.addWatcher({ backgroundMessage: this.message, backgroundTitle: this.title, requestPermissions: false, stale: false, distanceFilter: 3 }, () => {});
+      await this.geo.removeWatcher({ id: again });
+    } catch { /* the run goes on without its notice */ }
   }
   stop() {
     if (this.id != null) this.geo?.removeWatcher({ id: this.id }).catch(() => {});
@@ -256,13 +269,44 @@ export async function nativeShareLink({ text, url }) {
 
 // ---- RunTheTown's own iOS plugins (ios/App/App/Plugins, registered in RTTViewController) ----
 
-/** Apple Health: a saved run becomes a running workout. Resolves false when not possible. */
-export async function nativeHealthSave(run) {
+/** Is the phone's own health store there? (Apple Health; on Android, Health Connect, which is part of Android 14 and later.) */
+export async function nativeHealthAvailable() {
+  const health = plugin('Health');
+  if (!health) return false;
+  try { return !!(await health.available())?.available; } catch { return false; }
+}
+/** Android: has the runner allowed Health Connect (an exercise and its distance)? Asks nothing. */
+export async function nativeHealthGranted() {
+  const health = nativePlatform() === 'android' ? plugin('Health') : null;
+  if (!health) return false;
+  try { return !!(await health.status())?.granted; } catch { return false; }
+}
+/** Asks the runner's leave to write runs to the health store. Resolves true when it is given. */
+export async function nativeHealthAsk() {
+  const health = plugin('Health');
+  if (!health) return false;
+  try { return !!(await health.requestAuthorization())?.granted; } catch { return false; }
+}
+/**
+ * Android: opens Health Connect and resolves, when the runner is back in the app, with whether
+ * RunTheTown was allowed there. For a runner who refused before: Android then shows Health
+ * Connect's question no more, and Health Connect itself is the only place left to allow it.
+ */
+export async function nativeHealthSettings() {
+  const health = nativePlatform() === 'android' ? plugin('Health') : null;
+  if (!health) return false;
+  try { return !!(await health.openSettings())?.granted; } catch { return false; }
+}
+/** Apple Health, or Health Connect on Android: a saved run becomes a running workout there. Resolves false when not possible; `refused()` is called when the runner did not allow it (Android). */
+export async function nativeHealthSave(run, { refused } = {}) {
   const health = plugin('Health');
   if (!health) return false;
   try {
     const route = (run.track?.length > 1 ? run.track : []).map((p) => [p[0], p[1], p[2] ?? 0]);
     const r = await health.saveRun({ start: run.time, end: run.endedAt || null, distance: run.distance, elapsed: run.elapsed, route, name: run.name });
+    // Android: the runner did not allow it (at the question the first kept run brings up, or
+    // earlier). The caller is told, so that the switch in Settings can say what is true.
+    if (r?.refused && refused) refused();
     return !!r?.saved;
   } catch {
     return false;
@@ -377,6 +421,16 @@ export function watchNativeInsets(onInsets) {
   if (!shell) return false;
   shell.insets().then(onInsets).catch(() => {});
   shell.addListener('insets', onInsets);
+  return true;
+}
+/**
+ * Android: `handler()` is called when the app is opened from Health Connect's own screen, by
+ * its link to why the app asks for health data (the page then shows its Terms & policy).
+ */
+export function onNativeRationale(handler) {
+  const shell = nativePlatform() === 'android' ? plugin('Shell') : null;
+  if (!shell) return false;
+  shell.addListener('rationale', () => { try { handler(); } catch { /* the app is open all the same */ } });
   return true;
 }
 /** Android: dark icons in the status bar (over a bright screen) or white ones (over a dark one). */

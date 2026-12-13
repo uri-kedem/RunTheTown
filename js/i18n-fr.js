@@ -712,7 +712,7 @@ export const FR_TEXT = {
   'Sharing: no signal': 'Partage : pas de signal',
   // The notice Android shows during a run.
   'Run in progress': 'Course en cours',
-  'RunTheTown is guiding your run.': 'RunTheTown guide votre course.',
+  'Directions keep coming with the screen locked. Tap to open your run.': 'Les indications continuent, écran verrouillé. Touchez pour ouvrir votre course.',
   'Share this run live': 'Partager cette course en direct',
   'This run is shared live': 'Cette course est partagée en direct',
   'Send a link to someone you trust. Whoever has the link sees where you are on the map until you end the run, and for two hours after that sees that you finished. Then it is erased.': "Envoyez un lien à une personne de confiance. Toute personne qui a le lien voit où vous êtes sur la carte jusqu'à ce que vous terminiez la course, puis voit pendant deux heures que vous avez terminé. Ensuite, tout est effacé.",
@@ -784,6 +784,14 @@ export const FR_TEXT = {
   'Run saved to your journal (no map picture this time).': 'Course enregistrée dans votre journal (sans image de la carte cette fois).',
   'Could not save this run on the phone.': "Impossible d'enregistrer cette course sur le téléphone.",
   'Saved to Apple Health too.': 'Enregistrée aussi dans Apple Santé.',
+  // Android's health store.
+  'Save runs to Health Connect': 'Enregistrer les courses dans Health Connect',
+  'Every run you keep becomes an exercise in Health Connect: distance, time and the route': 'Chaque course que vous gardez devient un entraînement dans Health Connect : distance, durée et itinéraire',
+  'Saved to My runs and to Health Connect.': 'Enregistrée dans Mes courses et dans Health Connect.',
+  'Not allowed yet. Turn this on to allow it in Health Connect.': "Pas encore autorisé. Activez-le pour l'autoriser dans Health Connect.",
+  'After the run': 'Après la course',
+  // (the page is named as Health Connect itself names it in this language: read off its front page, Dec 13, 2026)
+  'To save runs there, allow RunTheTown in Health Connect, under App permissions.': 'Pour y enregistrer les courses, autorisez RunTheTown dans Health Connect, sous Autorisations des applications.',
   'Run discarded.': 'Course supprimée.',
 
   // Report

@@ -8,7 +8,7 @@ import { Navigator, Voice, ScreenLock, GpsSource, SimulatedRun, paceShort, lenTe
 import { loadSettings, saveSettings, houseVoices } from './settings.js';
 import { loadProfile, saveProfile, makeRun, drawRunPicture, drawShareCard, runGpx, routeGpx, usualPace, journal } from './journal.js';
 import { Account, AccountError, accountMessage } from './account.js';
-import { isNative, nativePlatform, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn, nativeShareLink, onNativeBack, nativeMinimize, watchNativeInsets, nativeBarIcons, nativeAskNotifications, nativeFetch, googleClientId } from './native.js';
+import { isNative, nativePlatform, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn, nativeShareLink, onNativeBack, nativeMinimize, watchNativeInsets, nativeBarIcons, nativeAskNotifications, nativeFetch, googleClientId, nativeHealthAvailable, nativeHealthAsk, nativeHealthSettings, nativeHealthGranted, onNativeRationale } from './native.js';
 import { glCreateMap, glMarker, glPolyline, glCircleMarker, glLayerGroup, glBounds, glDivIcon, glSnapshot } from './glmap.js';
 import { fallbackLinks, findStory } from './details.js';
 import { searchUrl, nominatimUrl, directSearchUrl, directNominatimUrl, firstAnswer, PROXY } from './services.js';
@@ -1458,6 +1458,8 @@ document.body.classList.toggle('native', isNative());
 // Which app: the rows that are Apple's alone (Health, the Lock Screen card, the Watch) show in the iPhone app only.
 document.body.classList.toggle('native-ios', nativePlatform() === 'ios');
 document.body.classList.toggle('native-android', nativePlatform() === 'android');
+// Android's health store, Health Connect, is part of Android 14 and later: its switch in Settings shows only where it is.
+if (nativePlatform() === 'android') nativeHealthAvailable().then((there) => document.body.classList.toggle('health-connect', there));
 const navLayer = glLayerGroup();
 const nav = { active: null }; // { navigator, source, route, color, demo, ... }
 const DEMO_RATES = [1, 6, 15];
@@ -1517,12 +1519,45 @@ function countdown(then) {
   box.onclick = go;
   tick();
 }
-$('startRunBtn').addEventListener('click', () => {
-  if (!state.routes[state.selected] || nav.active) return;
+// Android. Two things belong to the tap that asks for the run, before the count of three:
+// - The position service is started here, at once. Android lets an app start it only while the
+//   app itself is in front: with the screen switched off, or with Android's own question lying
+//   over the app, the start is refused and the run gets no positions (seen in the emulator on
+//   Dec 13, 2026: "Background started FGS: Disallowed"). So a watcher is held from the tap
+//   until the run's own watcher has joined the service, which may then happen in the pocket.
+// - Android 13 and later: the notice that a run is in progress needs the runner's leave. It is
+//   asked once, here, so that Android's question never comes up over a run already under way.
+// The run does not depend on either answer and waits for each a few seconds at most: a runner
+// who pockets the phone with a question unanswered still gets the count, the run and its
+// directions.
+const NOTICE_WAIT_MS = 8000;
+const HOLD_AFTER_START_MS = 15000;
+const runNotice = () => ({ title: tr('Run in progress'), message: tr('Directions keep coming with the screen locked. Tap to open your run.') });
+let startingRun = false;
+$('startRunBtn').addEventListener('click', async () => {
+  if (!state.routes[state.selected] || nav.active || startingRun) return;
   closeRouteAsk();
   voice.unlock();
   primeAudio();
-  countdown(() => startRun({ demo: false }));
+  let held = null;
+  if (nativePlatform() === 'android') {
+    startingRun = true;
+    try {
+      held = new NativeGps(runNotice());
+      await Promise.race([held.start(() => {}, () => {}), pause(NOTICE_WAIT_MS)]); // the phone's question about location, the first time, is answered here
+      let answered = false;
+      const asked = nativeAskNotifications().finally(() => { answered = true; });
+      await Promise.race([asked, pause(NOTICE_WAIT_MS)]);
+      // Allowed only after the run began: the notice is put up then (Android shows none that
+      // was posted before it was allowed).
+      if (!answered) asked.then((granted) => { if (granted) nav.active?.source?.notice?.(); });
+    } finally { startingRun = false; }
+    if (!state.routes[state.selected] || nav.active) { held.stop(); return; }
+  }
+  countdown(() => {
+    startRun({ demo: false });
+    if (held) setTimeout(() => held.stop(), HOLD_AFTER_START_MS); // by now the run's own watcher keeps the service
+  });
 });
 $('demoRunBtn').addEventListener('click', () => { closeRouteAsk(); startRun({ demo: true }); });
 $('reportRouteBtn').addEventListener('click', () => { closeRouteAsk(); openReport(state.routes[state.selected], null); });
@@ -1751,6 +1786,8 @@ function renderSettings() {
   $('setHeading').checked = settings.headingUp;
   $('setDark').checked = settings.darkMap;
   $('setHealth').checked = settings.health;
+  $('setHealthConnect').checked = settings.healthConnect;
+  healthConnectLine();
   $('setLockScreen').checked = settings.lockScreen;
   $('setWatch').checked = settings.watch;
   $('settingsBuild').textContent = $('buildTag')?.dataset.build || 'dev';
@@ -1795,6 +1832,42 @@ $('setWarn').addEventListener('click', (e) => {
   settings.warnM = Number(b.dataset.v);
   saveSettings(settings);
   setSegment('setWarn', settings.warnM);
+});
+// Android: saving runs to Health Connect. Switching it on is when Health Connect asks its own
+// question (which data, and that it is only written, never read); refused, the switch goes
+// back and nothing is saved there. A runner who refused before is asked no more by Android (the
+// request comes back at once, with no screen shown): the app then opens Health Connect itself,
+// the one place left to allow it, and reads the answer when the runner is back.
+// What happened is said in the row's own small line, under the thing it explains (a message
+// over the page would lie behind it, and be gone in six seconds): why the switch is off, and
+// after a visit to Health Connect that allowed nothing, where to tap there.
+const HEALTH_CONNECT_LINE = 'Every run you keep becomes an exercise in Health Connect: distance, time and the route';
+async function healthConnectLine(text, { say = false } = {}) {
+  if (nativePlatform() !== 'android') return;
+  const line = $('setHealthConnectLine');
+  if (text) { line.textContent = text; sayAloud(text); return; }
+  const off = !$('setHealthConnect').checked;
+  const refused = off && !(await nativeHealthGranted());
+  if (off !== !$('setHealthConnect').checked) return; // switched meanwhile: the later call writes the line
+  line.textContent = refused ? 'Not allowed yet. Turn this on to allow it in Health Connect.' : HEALTH_CONNECT_LINE;
+  if (refused && say) sayAloud('Not allowed yet. Turn this on to allow it in Health Connect.');
+}
+$('setHealthConnect').addEventListener('change', async (e) => {
+  const on = e.target.checked;
+  const began = Date.now();
+  let allowed = !on || (await nativeHealthAsk());
+  const unasked = !allowed && Date.now() - began < 800;
+  if (unasked) allowed = await nativeHealthSettings();
+  if (!allowed) {
+    e.target.checked = false;
+    settings.healthConnect = false;
+    saveSettings(settings);
+    healthConnectLine(unasked ? 'To save runs there, allow RunTheTown in Health Connect, under App permissions.' : '', { say: true });
+    return;
+  }
+  settings.healthConnect = on;
+  saveSettings(settings);
+  healthConnectLine();
 });
 for (const [id, key] of [['setSplits', 'splits'], ['setLandmarks', 'landmarks'], ['setLocals', 'locals'], ['setQuiet', 'quiet'], ['setFollow', 'follow'], ['setHeading', 'headingUp'], ['setDark', 'darkMap'], ['setHealth', 'health'], ['setLockScreen', 'lockScreen'], ['setWatch', 'watch']]) {
   $(id).addEventListener('change', (e) => {
@@ -2037,7 +2110,7 @@ async function startRun({ demo }) {
     // card had stopped the listening).
     n.listen = () => {
       // (Android shows a notice for as long as the run goes on: worded here, in the runner's language.)
-      n.source = isNative() ? new NativeGps({ title: tr('Run in progress'), message: tr('RunTheTown is guiding your run.') }) : new GpsSource();
+      n.source = isNative() ? new NativeGps(runNotice()) : new GpsSource();
       n.source.start(onFix, (err) => {
         if (nav.active !== n) return;
         if (err.code === 1) {
@@ -2048,10 +2121,10 @@ async function startRun({ demo }) {
         }
       });
     };
-    // Android 13 and later: the notice that a run is in progress needs the runner's leave,
-    // asked once, here, where it is first needed. The run starts whatever the answer.
-    if (nativePlatform() === 'android') nativeAskNotifications().finally(() => { if (nav.active === n) n.listen(); });
-    else n.listen();
+    // Listening starts at once, on every phone: nothing may stand between the start of a run
+    // and its positions (Android's questions are asked at the tap on Start, where its position
+    // service is started too).
+    n.listen();
   }
   n.timer = setInterval(() => {
     if (nav.active !== n) return;
@@ -2310,19 +2383,30 @@ function showFinish() {
   $('finishDone').hidden = !n.demo;
   $('navFinish').hidden = false;
 }
+// The finish card's one line about where the run was kept. On Android a run that also went to
+// Health Connect is said here, in the same line, not in a second message on top of the map
+// (Health Connect may answer after the card has said "Saved to My runs.": the line is then
+// written again).
+function finishSavedLine(n) {
+  if (!n.savedLine || nav.active !== n) return;
+  const line = !n.savedRun ? 'The run could not be saved.' : n.inHealthConnect ? 'Saved to My runs and to Health Connect.' : 'Saved to My runs.';
+  $('finishSub').textContent = line;
+  $('finishSub').hidden = false;
+  if (nativePlatform() === 'android') sayAloud(line); // here the card's line stands in for the message a screen reader used to hear
+}
 $('finishSave').addEventListener('click', async () => {
   const n = nav.active;
   if (!n) return;
   $('finishSave').disabled = true;
-  await saveRun(n, { finished: n.navigator.routeDone });
+  await saveRun(n, { finished: n.navigator.routeDone, onCard: true });
   // "Where locals run": handed in only by a logged-in runner who switched it on in Settings.
   if (n.savedRun && settings.locals && account.signedIn) addRunToLocals(account, n.track);
   $('finishSave').disabled = false;
   $('finishSave').hidden = true;
   $('finishHome').hidden = true;
   $('finishDelete').hidden = true;
-  $('finishSub').textContent = n.savedRun ? 'Saved to My runs.' : 'The run could not be saved.';
-  $('finishSub').hidden = false;
+  n.savedLine = true;
+  finishSavedLine(n);
   $('finishShare').hidden = !n.savedRun;
   $('finishDone').hidden = false;
 });
@@ -2395,7 +2479,7 @@ async function exportGpx(run) {
 // ---------- The run journal ----------
 // Every finished run, and every run stopped after 500 m, is kept on the phone with a
 // picture of the route over the map. Demo runs are not logged.
-async function saveRun(n, { finished }) {
+async function saveRun(n, { finished, onCard = false }) {
   if (!n || n.saved || n.demo) return;
   const nv = n.navigator;
   n.saved = true;
@@ -2416,13 +2500,29 @@ async function saveRun(n, { finished }) {
     account.runSaved(); // signed in: the run goes to the account too (now, or when next online)
     refreshRailUser();
     refreshPace();
-    toast(`Run saved to your journal${run.picture ? '' : ' (no map picture this time)'}.`);
+    // Android, saved from the finish card: the card's own line says where the run was kept
+    // ("Saved to My runs…"), so no second message is laid over the map.
+    if (!(onCard && nativePlatform() === 'android' && run.picture)) toast(`Run saved to your journal${run.picture ? '' : ' (no map picture this time)'}.`);
   } catch {
     toast('Could not save this run on the phone.', 'error');
   }
-  // iPhone: the run also goes to Apple Health as a workout (the first time iOS asks the runner).
-  if (isNative() && settings.health && run.distance >= 100) {
-    nativeHealthSave(run).then((saved) => { if (saved) toast('Saved to Apple Health too.'); }).catch(() => {});
+  // The run also goes to the phone's own health store as a workout: Apple Health on the
+  // iPhone (the first time, iOS asks the runner), Health Connect on Android (the first time,
+  // Health Connect asks; a runner who refuses finds the switch in Settings off, and turning
+  // it on there is the way to allow it later).
+  const store = nativePlatform() === 'ios' ? settings.health && 'apple' : nativePlatform() === 'android' ? settings.healthConnect && 'connect' : '';
+  if (store && run.distance >= 100) {
+    const refused = () => {
+      settings.healthConnect = false;
+      saveSettings(settings);
+      $('setHealthConnect').checked = false;
+    };
+    nativeHealthSave(run, store === 'connect' ? { refused } : {}).then((saved) => {
+      if (!saved) return;
+      if (store === 'apple') { toast('Saved to Apple Health too.'); return; }
+      n.inHealthConnect = true;
+      finishSavedLine(n);
+    }).catch(() => {});
   }
 }
 
@@ -3169,6 +3269,8 @@ function goBack() {
   return 'aside';
 }
 onNativeBack(goBack);
+// Health Connect's own screen links to why the app asks for health data: that opens the app, on its Terms & policy page.
+onNativeRationale(() => navigate('terms'));
 
 // Android 16 draws the app under its status bar and its gesture bar. The top is known to the
 // page already (env(safe-area-inset-top)); the foot is not, so the shell tells it and
@@ -3191,7 +3293,15 @@ function barIconsDark() {
 }
 if (nativePlatform() === 'android') {
   let shown = null;
-  const sync = () => { const d = barIconsDark(); if (d !== shown) { shown = d; nativeBarIcons(d); } };
+  // Where the map lies under the status bar (the planner, the run), the clock and the icons get
+  // a band of the page's own ground behind them (css: body.bar-on-map): DESIGN.md, the Map
+  // Legibility Rule. A page has its own bar, and the cover its darkened photograph.
+  const onMap = () => document.body.dataset.view === 'app' && ![...document.querySelectorAll('.page')].some((p) => !p.hidden && !p.classList.contains('first'));
+  const sync = () => {
+    document.body.classList.toggle('bar-on-map', onMap());
+    const d = barIconsDark();
+    if (d !== shown) { shown = d; nativeBarIcons(d); }
+  };
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class', 'data-view', 'data-theme'] });
   sync();
 }
