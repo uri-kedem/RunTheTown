@@ -8,7 +8,7 @@ import { Navigator, Voice, ScreenLock, GpsSource, SimulatedRun, paceShort, lenTe
 import { loadSettings, saveSettings, houseVoices } from './settings.js';
 import { loadProfile, saveProfile, makeRun, drawRunPicture, drawShareCard, runGpx, routeGpx, usualPace, journal } from './journal.js';
 import { Account, AccountError, accountMessage } from './account.js';
-import { isNative, nativePlatform, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn, nativeShareLink, onNativeBack, nativeMinimize, watchNativeInsets, nativeBarIcons, nativeAskNotifications, nativeFetch } from './native.js';
+import { isNative, nativePlatform, NativeVoice, NativeGps, NativeScreenLock, nativeShare, nativeHealthSave, nativeChime, NativeLiveActivity, NativeWatch, nativeLocateOnce, nativeAppleSignIn, nativeGoogleSignIn, nativeShareLink, onNativeBack, nativeMinimize, watchNativeInsets, nativeBarIcons, nativeAskNotifications, nativeFetch, googleClientId } from './native.js';
 import { glCreateMap, glMarker, glPolyline, glCircleMarker, glLayerGroup, glBounds, glDivIcon, glSnapshot } from './glmap.js';
 import { fallbackLinks, findStory } from './details.js';
 import { searchUrl, nominatimUrl, directSearchUrl, directNominatimUrl, firstAnswer, PROXY } from './services.js';
@@ -3381,9 +3381,10 @@ let signWays = { email: false, google: null, apple: null }; // what the server h
 // In the iPhone app Sign in with Apple is offered wherever Google is (Apple's rule for
 // apps with another company's sign-in), so Google waits for Apple there. On the website
 // Apple's sign-in is not built yet.
-// The Android app offers the e-mail code alone for now: its own Google sign-in is not built yet.
+// The Android app has Google's sheet and no Apple: Apple's rule binds the iPhone app alone
+// (native.js, googleClientId, says which client id each of the three uses).
 const appleWay = () => nativePlatform() === 'ios' && !!signWays.apple?.app;
-const googleWay = () => (nativePlatform() === 'ios' ? (appleWay() && signWays.google?.ios) || null : isNative() ? null : signWays.google?.web || null);
+const googleWay = () => googleClientId(signWays, { apple: appleWay() });
 const anyWay = () => !!(signWays.email || appleWay() || googleWay());
 let signEmailAddress = ''; // where the code was sent
 let welcomeFirst = false; // the first open of the app (a guest may go on) or from the profile page

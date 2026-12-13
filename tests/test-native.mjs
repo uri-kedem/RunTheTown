@@ -20,7 +20,9 @@ function bridge(platform, plugins) {
   return calls;
 }
 const native = await import('../js/native.js');
-const { isNative, nativePlatform, nativeChime, NativeVoice, NativeGps, nativeFetch, onNativeBack, watchNativeInsets, nativeAskNotifications, nativeHealthSave, NativeLiveActivity, NativeWatch } = native;
+const { isNative, nativePlatform, nativeChime, NativeVoice, NativeGps, nativeFetch, onNativeBack, watchNativeInsets, nativeAskNotifications, nativeHealthSave, NativeLiveActivity, NativeWatch, nativeGoogleSignIn, nativeSignInReady, googleClientId } = native;
+// What the server has switched on, as /account/ways answers.
+const WAYS = { email: true, google: { web: 'web-id.apps.googleusercontent.com', ios: 'ios-id.apps.googleusercontent.com' }, apple: { app: true, web: null } };
 const settle = () => new Promise((r) => setTimeout(r, 5));
 
 // The website.
@@ -28,6 +30,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   globalThis.Capacitor = undefined;
   check(!isNative() && nativePlatform() === '' && nativeChime('offroute') === false, 'the website is no app: the page plays its own chime');
   check(nativeFetch() === null && onNativeBack(() => {}) === false && watchNativeInsets(() => {}) === false && (await nativeAskNotifications()) === true, 'and it has no Back button, no system bars to make room for, nothing to ask about notices');
+  check(googleClientId(WAYS) === WAYS.google.web && googleClientId({ ...WAYS, google: null }) === null && googleClientId(null) === null, 'the website signs in to Google with its own client id, when the server has Google switched on');
 }
 
 // The iPhone app: as it was.
@@ -36,6 +39,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(nativePlatform() === 'ios' && nativeChime('offroute') === true && calls.includes('Chime.play'), 'the iPhone app plays the chime through its own plugin, asked for or not in the list');
   check(new NativeLiveActivity().available && new NativeWatch().available, 'and keeps its Lock Screen card and its Watch link');
   check(nativeFetch() === null && onNativeBack(() => {}) === false && (await nativeAskNotifications()) === true, 'it sends requests the web way and has no Back button');
+  check(googleClientId(WAYS, { apple: true }) === WAYS.google.ios && googleClientId(WAYS, { apple: false }) === null && googleClientId({ ...WAYS, google: { web: 'w', ios: null } }, { apple: true }) === null, 'the iPhone app offers Google with its iOS client id, and only beside Apple\'s sign-in (Apple\'s rule)');
 }
 
 // The Android app without a chime plugin: the fault of Dec 12.
@@ -43,6 +47,8 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   const calls = bridge('android', { TextToSpeech: { getSupportedVoices: () => ({ voices: [] }) } });
   check(nativePlatform() === 'android' && nativeChime('offroute') === false && !calls.includes('Chime.play'), 'Android with no chime plugin: the page plays its own chime (it used to be skipped, and nothing sounded)');
   check(!new NativeLiveActivity().available && !new NativeWatch().available && (await nativeHealthSave({ time: 1, distance: 1000, elapsed: 300 })) === false, 'Apple\'s Lock Screen card, Watch and Health are not there on Android, and nothing is sent to them');
+  const refused = await nativeGoogleSignIn('web-id.apps.googleusercontent.com').then(() => 'signed in', (e) => e.message);
+  check(!nativeSignInReady() && googleClientId(WAYS) === null && refused === 'not available' && !calls.includes('SignIn.google'), 'an Android app built without the sign-in plugin offers no Google button, and asks Google nothing');
 }
 
 // The Android app as built: its own plugins.
@@ -50,7 +56,10 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   const heard = [];
   const listeners = {};
   const sent = [];
+  const asked = [];
+  const google = { next: null }; // an error for the next call, when a test wants one
   const calls = bridge('android', {
+    SignIn: { google: (o) => { if (google.next) { const e = google.next; google.next = null; throw e; } asked.push(o.clientId); return { idToken: `note-for:${o.clientId}` }; } },
     Chime: { play: (o) => { heard.push(o.name); } },
     App: { addListener: (name, fn) => { listeners[name] = fn; }, minimizeApp: () => {} },
     Shell: {
@@ -75,6 +84,18 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
     },
   });
   check(nativeChime('offroute') === true && heard.join() === 'offroute', 'Android with its chime plugin: the chime goes through the phone\'s own audio');
+
+  // Continue with Google: the website's client id, no Apple needed; the sheet's three ends.
+  check(nativeSignInReady() && googleClientId(WAYS) === WAYS.google.web && googleClientId(WAYS, { apple: false }) === WAYS.google.web && googleClientId({ ...WAYS, google: null }) === null, 'the Android app offers Google with the website\'s client id (the server takes a note written for it), with or without Apple');
+  const signed = await nativeGoogleSignIn(WAYS.google.web);
+  check(signed?.idToken === 'note-for:web-id.apps.googleusercontent.com' && asked.join() === WAYS.google.web, 'the sheet\'s answer comes back as the signed note, asked for with that id');
+  google.next = Object.assign(new Error('cancelled'), { code: 'cancelled' });
+  check((await nativeGoogleSignIn(WAYS.google.web)) === null, 'a runner who closes Google\'s sheet is simply not signed in');
+  // Google's refusal of an app it has not been told of is NOT a cancel: the plugin hands it
+  // on as a failure (seen Dec 12, 2026: worded as a cancel, the button did nothing at all).
+  google.next = Object.assign(new Error('Google did not finish the sign-in'), { code: 'failed' });
+  const refusal = await nativeGoogleSignIn(WAYS.google.web).then(() => null, (e) => e.code);
+  check(refusal === 'failed', 'a refusal by Google is a failure the runner is told of, not a silent cancel');
 
   let backs = 0;
   check(onNativeBack(() => { backs++; }) === true && typeof listeners.backButton === 'function', 'Android\'s Back button is listened to');

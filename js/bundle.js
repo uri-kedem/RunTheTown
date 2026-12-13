@@ -14456,11 +14456,11 @@ class NativeWatch {
 }
 
 /**
- * Signing in with Apple or Google on the iPhone, through the app's own plugin (SignIn): the
+ * Signing in with Apple or Google in the apps, through each app's own plugin (SignIn): the
  * phone shows the system's sheet and hands back the signed note our server checks.
- * `nativeAppleSignIn()` resolves {identityToken, name}; `nativeGoogleSignIn(clientId)`
- * resolves {idToken}. Both resolve null when the runner closes the sheet, and throw when
- * the sign-in fails.
+ * `nativeAppleSignIn()` (the iPhone) resolves {identityToken, name};
+ * `nativeGoogleSignIn(clientId)` resolves {idToken}. Both resolve null when the runner
+ * closes the sheet, and throw when the sign-in fails.
  */
 async function nativeSignIn(method, options) {
   const p = plugin('SignIn');
@@ -14542,6 +14542,26 @@ function nativeFetch() {
     const text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data ?? '');
     return { ok: r.status >= 200 && r.status < 300, status: r.status, text: async () => text, json: async () => JSON.parse(text) };
   };
+}
+
+/** Has this app a sign-in plugin of its own? (The iPhone's is registered by hand; Android is asked.) */
+const nativeSignInReady = () => !!plugin('SignIn');
+/**
+ * The Google client id a sign-in here is made with, or null where Google is not offered.
+ * `ways` is what the server has switched on ({ google: { web, ios } | null, ... }).
+ *   - the website: its own client id;
+ *   - the iPhone app: its iOS client id, and only when Apple's sign-in is offered beside it
+ *     (`apple`: Apple's rule for apps with another company's sign-in);
+ *   - the Android app: the WEBSITE's id. Android asks Google for a note written for the
+ *     server, and the server takes one written for the website's id; what lets the app ask
+ *     is an Android client in Google's console, with no id of its own in the code.
+ */
+function googleClientId(ways, { platform = nativePlatform(), native = isNative(), apple = false, ready = nativeSignInReady() } = {}) {
+  const g = ways?.google;
+  if (!g) return null;
+  if (platform === 'ios') return (apple && g.ios) || null;
+  if (platform === 'android') return (ready && g.web) || null;
+  return native ? null : g.web || null;
 }
 
 // ---- glmap.js ----
@@ -18404,9 +18424,10 @@ let signWays = { email: false, google: null, apple: null }; // what the server h
 // In the iPhone app Sign in with Apple is offered wherever Google is (Apple's rule for
 // apps with another company's sign-in), so Google waits for Apple there. On the website
 // Apple's sign-in is not built yet.
-// The Android app offers the e-mail code alone for now: its own Google sign-in is not built yet.
+// The Android app has Google's sheet and no Apple: Apple's rule binds the iPhone app alone
+// (native.js, googleClientId, says which client id each of the three uses).
 const appleWay = () => nativePlatform() === 'ios' && !!signWays.apple?.app;
-const googleWay = () => (nativePlatform() === 'ios' ? (appleWay() && signWays.google?.ios) || null : isNative() ? null : signWays.google?.web || null);
+const googleWay = () => googleClientId(signWays, { apple: appleWay() });
 const anyWay = () => !!(signWays.email || appleWay() || googleWay());
 let signEmailAddress = ''; // where the code was sent
 let welcomeFirst = false; // the first open of the app (a guest may go on) or from the profile page

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Configures the Android project for RunTheTown's own pieces. Run after `npx cap add android`
 // or whenever the project is recreated; part of `npm run android`; safe to rerun.
-//   - the app's two plugins (native/android/*.java: the chime, and the shell's Back, bars and
-//     notification leave) and the activity that registers them;
+//   - the app's own plugins (native/android/*.java: the chime; the shell's Back, bars and
+//     notification leave; Continue with Google) and the activity that registers them, with
+//     the libraries Google's sign-in needs;
 //   - Android 16 as the target, which Google Play asks of a new app (Capacitor 7's own is 15);
 //   - the notice a run shows ("Run in progress"): its channel's name and its small icon;
 //   - the launcher icon's ground and the launch screen's colour (the pictures themselves are
@@ -26,10 +27,22 @@ const put = (file, text, what) => {
 // The plugins and the activity.
 const java = join(android, 'app/src/main/java/com/urikedem/runthetown');
 mkdirSync(java, { recursive: true });
-for (const name of ['ChimePlugin.java', 'ShellPlugin.java', 'MainActivity.java']) {
+for (const name of ['ChimePlugin.java', 'ShellPlugin.java', 'SignInPlugin.java', 'MainActivity.java']) {
   const from = join(root, 'native/android', name), to = join(java, name);
   if (!existsSync(to) || readFileSync(to, 'utf8') !== readFileSync(from, 'utf8')) { copyFileSync(from, to); say(`${name} copied`); }
 }
+
+// Google's own libraries for "Continue with Google" (SignInPlugin.java): the phone's account
+// sheet (Credential Manager), its link to Google Play services, and the Google ID token.
+const gradle = join(android, 'app/build.gradle');
+const SIGN_IN = `    // RunTheTown: Continue with Google (native/android/SignInPlugin.java)
+    implementation "androidx.credentials:credentials:1.6.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.2.0"
+`;
+let build = readFileSync(gradle, 'utf8');
+if (!build.includes('androidx.credentials:credentials:')) build = build.replace(/(\ndependencies \{\n)/, `$1${SIGN_IN}`);
+put(gradle, build, "Google's sign-in libraries added to the app's build");
 
 // The target.
 const variables = join(android, 'variables.gradle');
