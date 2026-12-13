@@ -210,6 +210,10 @@ check(offlineKind(`${OFM}/styles/liberty`) === 'style' && offlineKind(`${OFM}/pl
     check(/only writes: it reads nothing/.test(terms) && /until you delete it in Health Connect/.test(terms) && /not sold and not used for advertising/.test(terms) && /Other apps you allow in Health Connect can read it/.test(terms), 'and says what Google asks of it: what is written, that nothing is read, who else can read it, that it is not sold, how it is deleted');
     check(/body\.native-ios \.not-ios \{ display: none !important; \}/.test(css) && app.includes("$('termsHealthConnect').scrollIntoView"), 'the iPhone app does not show the Android paragraph, and Health Connect\'s link lands on it');
     check(read('support.html').includes('href="privacy.html#health-connect"'), 'the support page answers how to stop it and points to that paragraph');
+    // Google Play asks for a web address where an account's deletion can be asked for without
+    // the app: the support page's question, with an anchor, naming the app and offering an e-mail.
+    const del = read('support.html').match(/<li id="delete-account">(.*?)<\/li>/)?.[1] || '';
+    check(/RunTheTown account/.test(del) && /Delete my account/.test(del) && /<a href="mailto:[^"]+\?subject=Delete%20my%20RunTheTown%20account">write to us<\/a>/.test(del), 'the support page has an address (#delete-account) where deleting an account can be asked for without the app');
   }
   // Two quick taps: End run and Delete run are each tapped twice, and the iPhone app took a
   // quick pair for a double-tap and zoomed the page (Dec 12, 2026). Pinching stays allowed.

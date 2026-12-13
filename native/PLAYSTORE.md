@@ -247,11 +247,10 @@ and make the deletion path "prominently featured and easily discoverable".
 
 - **In the app:** Menu → your name → "Delete my account", tapped twice. The account and
   everything in it leave our server at once.
-- **The web link (proposed):** https://runthetown.app/support.html, at its question "How do I
-  delete my account?", which says the same and offers to do it by e-mail to the address on
-  that page. **To do before filing:** give that question an anchor (for example
-  `#delete-account`) and file the link with it, so the path is "prominently featured";
-  `support.html` was not edited for this.
+- **The web link:** https://runthetown.app/support.html#delete-account, the question "How do
+  I delete my RunTheTown account?" (anchor added Dec 13, 2026). It names the app, gives the
+  path in the app, and offers deletion without the app by a link that opens an e-mail to the
+  page's contact address, which Google accepts ("a customer service email").
 - **What is deleted** (`server/accounts.js`): the account itself with its e-mail address and
   profile, every run, every device's key, any run being shared live, and unused sign-in codes.
 - **What stays, and is not the account's:** the count of "where locals run" (a number per
@@ -306,7 +305,7 @@ test). Google: review "usually takes seven days or less".
 1. Uri's decisions still open: the contact address and the pictures. (The "shared" answers
    were decided on Dec 13, 2026.)
 2. The Play account, the upload key, the second OAuth client.
-3. The anchor on `support.html`. (The two unused permissions are gone.)
+3. Done on Dec 13, 2026: the anchor on `support.html`, and the two unused permissions removed.
 4. Try on a real Android phone, and on an Android older than 14 (the Health Connect switch
    must simply be absent there): neither has been done.
 5. Make and approve the icon file, the feature graphic and the screenshots; record the video.
