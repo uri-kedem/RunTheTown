@@ -69,6 +69,18 @@ const RATIONALE = `        <!-- RunTheTown: why the app asks for Health Connect 
 if (!xml.includes('android.intent.category.HEALTH_PERMISSIONS')) xml = xml.replace(/(\n\s*<provider\b)/, `\n${RATIONALE.replace(/\n$/, '')}$1`);
 put(manifest, xml, 'Health Connect: the three write permissions and the "why we ask" entry added to the manifest');
 
+// Two permissions the app never uses come in with a library: USE_BIOMETRIC and USE_FINGERPRINT,
+// declared by androidx.biometric, which androidx.credentials (the library behind "Continue with
+// Google") brings with it. The app has no fingerprint or face feature, and a store page that
+// lists them would say otherwise, so the manifest takes them out again when the app is built.
+{
+  let m = readFileSync(manifest, 'utf8');
+  if (!m.includes('xmlns:tools=')) m = m.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android"', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"');
+  const UNUSED = ['USE_BIOMETRIC', 'USE_FINGERPRINT'].filter((p) => !m.includes(`android.permission.${p}" tools:node="remove"`)).map((p) => `    <uses-permission android:name="android.permission.${p}" tools:node="remove" />\n`).join('');
+  if (UNUSED) m = m.replace('</manifest>', `${UNUSED}</manifest>`);
+  put(manifest, m, 'the two fingerprint permissions a library brings, which the app does not use, are taken out');
+}
+
 // The target.
 const variables = join(android, 'variables.gradle');
 const TARGET = 36;

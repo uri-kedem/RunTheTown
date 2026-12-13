@@ -187,5 +187,18 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(!body.includes('nativeAskNotifications') && /\n    n\.listen\(\);/.test(body), 'and listening for positions starts at once, behind no question');
 }
 
+// The Android manifest as it is committed: the fingerprint permissions that androidx.biometric
+// declares (it comes in with the library behind "Continue with Google") are taken out again,
+// since the app has no such feature and a store page lists what a manifest declares; and the
+// set-up script is what does it, so a project made afresh gets the same.
+{
+  const { readFileSync } = await import('node:fs');
+  const manifest = readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../native/configure-android.mjs', import.meta.url), 'utf8');
+  const removed = (p) => manifest.includes(`<uses-permission android:name="android.permission.${p}" tools:node="remove" />`);
+  check(manifest.includes('xmlns:tools="http://schemas.android.com/tools"') && removed('USE_BIOMETRIC') && removed('USE_FINGERPRINT') && script.includes("['USE_BIOMETRIC', 'USE_FINGERPRINT']"), 'the Android app does not declare the two fingerprint permissions a library brings with it');
+  check(!/android\.permission\.ACCESS_BACKGROUND_LOCATION/.test(manifest), 'and it asks for no location "in the background": a run is followed by a service with its notice');
+}
+
 console.log(failures ? `\n${failures} native test(s) FAILED` : '\nAll native tests passed');
 process.exit(failures ? 1 : 0);

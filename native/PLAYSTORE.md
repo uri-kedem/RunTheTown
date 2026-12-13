@@ -204,10 +204,12 @@ service "must be initiated as a continuation of an in-app, user-initiated action
 terminated immediately after the application completes the intended use case". Ours starts at
 the tap on "Start run with voice guidance" and stops when the run is ended.
 
-**Two more permissions come in with a library and are not used:** `USE_BIOMETRIC` and
-`USE_FINGERPRINT`, added by `androidx.biometric`, which comes in with `androidx.credentials`
-(the library behind "Continue with Google"). The app has no fingerprint or face feature. **To do before the first upload:** remove
-them from the manifest, or be ready to say this.
+**Two permissions a library brings were taken out (Dec 13, 2026):** `USE_BIOMETRIC` and
+`USE_FINGERPRINT`, declared by `androidx.biometric`, which comes in with `androidx.credentials`
+(the library behind "Continue with Google"). The app has no fingerprint or face feature, so
+`native/configure-android.mjs` removes them from the manifest and the built app no longer
+declares them. Seen in the emulator afterwards: "Sign up with Google" still opens Google's
+sheet. Not tried afterwards: a sign-in carried through to the end.
 
 **Foreground service declaration** (App content → Foreground service permissions), type
 **Location**:
@@ -304,7 +306,7 @@ test). Google: review "usually takes seven days or less".
 1. Uri's decisions still open: the contact address and the pictures. (The "shared" answers
    were decided on Dec 13, 2026.)
 2. The Play account, the upload key, the second OAuth client.
-3. The anchor on `support.html`; the two unused permissions.
+3. The anchor on `support.html`. (The two unused permissions are gone.)
 4. Try on a real Android phone, and on an Android older than 14 (the Health Connect switch
    must simply be absent there): neither has been done.
 5. Make and approve the icon file, the feature graphic and the screenshots; record the video.
