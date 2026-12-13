@@ -769,6 +769,8 @@ body.native-ios .set-row.ios-only { display: flex !important; }
 .health-connect-only { display: none !important; }
 body.health-connect .set-row.health-connect-only { display: flex !important; }
 body.health-connect h2.health-connect-only { display: block !important; }
+/* What is said of the Android app (Terms & policy): on the website and in the Android app, not in the iPhone app, where Apple asks an app not to speak of other phones. */
+body.native-ios .not-ios { display: none !important; }
 /* Android: where the map lies under the status bar (the planner, the run), the phone's clock and
    icons would be written straight onto the map. A band of the page's own ground lies behind
    them and fades out before the first control (DESIGN.md, the Map Legibility Rule). It lies just

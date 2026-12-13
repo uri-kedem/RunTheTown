@@ -3270,7 +3270,7 @@ function goBack() {
 }
 onNativeBack(goBack);
 // Health Connect's own screen links to why the app asks for health data: that opens the app, on its Terms & policy page.
-onNativeRationale(() => navigate('terms'));
+onNativeRationale(() => { navigate('terms'); requestAnimationFrame(() => $('termsHealthConnect').scrollIntoView({ block: 'center' })); });
 
 // Android 16 draws the app under its status bar and its gesture bar. The top is known to the
 // page already (env(safe-area-inset-top)); the foot is not, so the shell tells it and
