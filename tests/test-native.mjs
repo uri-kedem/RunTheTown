@@ -209,5 +209,39 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(!/android\.permission\.ACCESS_BACKGROUND_LOCATION/.test(manifest), 'and it asks for no location "in the background": a run is followed by a service with its notice');
 }
 
+// The small icon of the run notice (Uri's choice, Dec 14, 2026): the app's own mark, the R with
+// the runner, as a picture for each of Android's five screen densities. One name must mean one
+// picture: the arrow the set-up script used to write is gone, and the script takes it away
+// from an older project instead of writing it again.
+{
+  const { readFileSync, existsSync } = await import('node:fs');
+  const res = (p) => new URL(`../android/app/src/main/res/${p}`, import.meta.url);
+  const script = readFileSync(new URL('../native/configure-android.mjs', import.meta.url), 'utf8');
+  const art = readFileSync(new URL('../native/android-art.py', import.meta.url), 'utf8');
+  // A PNG says its width and height in bytes 16 to 23.
+  const size = (p) => { const b = readFileSync(res(p)); return [b.readUInt32BE(16), b.readUInt32BE(20)].join('x'); };
+  const sizes = { mdpi: 24, hdpi: 36, xhdpi: 48, xxhdpi: 72, xxxhdpi: 96 };
+  check(Object.entries(sizes).every(([d, n]) => existsSync(res(`drawable-${d}/ic_run_notice.png`)) && size(`drawable-${d}/ic_run_notice.png`) === `${n}x${n}`), 'the run notice has its icon as a picture at each of the five densities, 24 points square');
+  check(readFileSync(res('values/strings.xml'), 'utf8').includes('<string name="capacitor_background_geolocation_notification_icon">drawable/ic_run_notice</string>'), 'and the notice is told to use it');
+  check(!existsSync(res('drawable/ic_run_notice.xml')) && !script.includes('<vector') && /rmSync\(arrow\)/.test(script), 'the arrow it had before is gone, and the set-up script removes it instead of writing it');
+  check(art.includes("data('img/mark-white.png')") && art.includes("ic_run_notice.png"), 'the picture is made from the app\'s own mark, img/mark-white.png, only scaled');
+}
+
+// The launcher icon's one-colour layer (Uri's yes, Dec 14, 2026): the RTT logo's shape alone,
+// which a phone with "Themed icons" switched on paints in the wallpaper's tones. Both icon
+// files name it, the layer exists at the five densities at the size of the coloured layer
+// beside it, and the set-up script writes the entry, so a project made afresh gets it.
+{
+  const { readFileSync, existsSync } = await import('node:fs');
+  const res = (p) => new URL(`../android/app/src/main/res/${p}`, import.meta.url);
+  const script = readFileSync(new URL('../native/configure-android.mjs', import.meta.url), 'utf8');
+  const art = readFileSync(new URL('../native/android-art.py', import.meta.url), 'utf8');
+  const size = (p) => { const b = readFileSync(res(p)); return [b.readUInt32BE(16), b.readUInt32BE(20)].join('x'); };
+  const LAYER = '<monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>';
+  check(['ic_launcher.xml', 'ic_launcher_round.xml'].every((f) => readFileSync(res(`mipmap-anydpi-v26/${f}`), 'utf8').split(LAYER).length === 2) && script.includes(LAYER), 'the launcher icon, round and not, names a one-colour layer once, and the set-up script writes it');
+  check(['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'].every((d) => existsSync(res(`mipmap-${d}/ic_launcher_monochrome.png`)) && size(`mipmap-${d}/ic_launcher_monochrome.png`) === size(`mipmap-${d}/ic_launcher_foreground.png`)), 'the layer is there at each of the five densities, the size of the coloured layer');
+  check(/kind === 'monochrome'/.test(art) && /x\.drawImage\(L, inLogo/.test(art), 'and it is the white logo itself, img/logo-white.png, placed where the icon has the logo');
+}
+
 console.log(failures ? `\n${failures} native test(s) FAILED` : '\nAll native tests passed');
 process.exit(failures ? 1 : 0);

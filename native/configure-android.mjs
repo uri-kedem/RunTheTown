@@ -6,10 +6,13 @@
 //     registers them, with the libraries Google's sign-in needs and the manifest entries
 //     Health Connect needs;
 //   - Android 16 as the target, which Google Play asks of a new app (Capacitor 7's own is 15);
-//   - the notice a run shows ("Run in progress"): its channel's name and its small icon;
-//   - the launcher icon's ground and the launch screen's colour (the pictures themselves are
-//     made by native/android-art.py, by hand, and are committed).
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+//   - the notice a run shows ("Run in progress"): its channel's name and which picture is
+//     its small icon;
+//   - the launcher icon's one-colour layer, for phones with "Themed icons" switched on;
+//   - the launcher icon's ground and the launch screen's colour (the pictures themselves,
+//     the notice's icon among them, are made by native/android-art.py, by hand, and are
+//     committed).
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -88,7 +91,9 @@ put(variables, readFileSync(variables, 'utf8').replace(/compileSdkVersion = \d+/
 
 const res = join(android, 'app/src/main/res');
 // The notice of a run: what its channel is called in the phone's settings, and its small
-// icon (white on nothing, as Android wants one: the arrow of the app's own Re-center button).
+// icon (white on nothing, as Android wants one): the app's own mark, the R with the runner,
+// which Uri chose on Dec 14, 2026. native/android-art.py makes it from img/mark-white.png;
+// the arrow this script used to write is taken away, so that one name means one picture.
 const strings = join(res, 'values/strings.xml');
 const NOTICE = `    <string name="capacitor_background_geolocation_notification_channel_name">Run in progress</string>
     <string name="capacitor_background_geolocation_notification_icon">drawable/ic_run_notice</string>
@@ -96,11 +101,9 @@ const NOTICE = `    <string name="capacitor_background_geolocation_notification_
 let text = readFileSync(strings, 'utf8');
 if (!text.includes('capacitor_background_geolocation_notification_icon')) text = text.replace('</resources>', `${NOTICE}</resources>`);
 put(strings, text, 'the run notice named and given its icon');
-put(join(res, 'drawable/ic_run_notice.xml'), `<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M12,3 L4,21 L12,17 L20,21 Z" />
-</vector>
-`, 'the run notice icon written');
+const arrow = join(res, 'drawable/ic_run_notice.xml');
+if (existsSync(arrow)) { rmSync(arrow); say('the run notice\'s old arrow removed'); }
+if (!existsSync(join(res, 'drawable-mdpi/ic_run_notice.png'))) say('THE RUN NOTICE HAS NO ICON: run python3 native/android-art.py');
 
 // The icon's ground, and the launch screen: the icon on that ground (Android 12 and later
 // draw the launch screen themselves, from these two values).
@@ -110,6 +113,17 @@ put(join(res, 'values/ic_launcher_background.xml'), `<?xml version="1.0" encodin
     <color name="ic_launcher_background">${ground}</color>
 </resources>
 `, `the icon ground set to ${ground}`);
+// The launcher icon's third layer: the logo's shape alone. A phone whose owner switched
+// "Themed icons" on paints it in two tones of the wallpaper; without it RunTheTown stayed in
+// full colour among tinted icons, and newer phones work out a shape of their own. So there
+// the phone chooses the logo's colours, which Uri approved from a picture on Dec 14, 2026.
+// native/android-art.py makes the layer from img/logo-white.png.
+const MONOCHROME = '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>\n';
+for (const name of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
+  const file = join(res, 'mipmap-anydpi-v26', name), icon = readFileSync(file, 'utf8');
+  if (!icon.includes('<monochrome')) put(file, icon.replace('</adaptive-icon>', `${MONOCHROME}</adaptive-icon>`), `${name} given its one-colour layer`);
+}
+if (!existsSync(join(res, 'mipmap-mdpi/ic_launcher_monochrome.png'))) say('THE ICON HAS NO ONE-COLOUR LAYER: run python3 native/android-art.py');
 const styles = join(res, 'values/styles.xml');
 let style = readFileSync(styles, 'utf8');
 if (!style.includes('windowSplashScreenBackground')) {
