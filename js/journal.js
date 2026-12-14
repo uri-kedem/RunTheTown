@@ -8,7 +8,7 @@
 
 import { runStore } from './cache.js';
 import { tileXY } from './elevation.js';
-import { haversine } from './geo.js';
+import { haversine, makeProjection } from './geo.js';
 
 const PROFILE_KEY = 'rtt-profile';
 
@@ -176,15 +176,28 @@ export function usualPace(runs, fallback = 360) {
 }
 
 // How much of the track ran on the planned line: the share of track points within `tol` m of
-// it (brute force: the track is thinned to a few hundred points, the line to a few hundred vertices).
+// it. The distance is to the line itself, each stretch between two of its points, never to the
+// points alone: on a straight street the map gives a point only every hundred metres or two, and
+// measured to the points a run exactly on its route came out at 63% (found on Dec 14, 2026,
+// with a run fed along its own line). Brute force: a kept track has a few hundred points.
 export function matchShare(track, latlngs, tol = 30) {
   if (!track?.length || !latlngs?.length) return null;
-  const line = latlngs.length > 400 ? latlngs.filter((_, i) => i % Math.ceil(latlngs.length / 400) === 0) : latlngs;
+  // Metres on flat ground around the track's first point: exact enough across one run.
+  const { toXY } = makeProjection(track[0][0], track[0][1]);
+  const line = latlngs.map(([la, lo]) => toXY(la, lo));
+  const tol2 = tol * tol;
   let on = 0;
   for (const [la, lo] of track) {
-    let best = Infinity;
-    for (const [a, b] of line) { const d = haversine(la, lo, a, b); if (d < best) { best = d; if (best <= tol) break; } }
-    if (best <= tol) on++;
+    const [px, py] = toXY(la, lo);
+    let near = false;
+    for (let i = 0; i < line.length && !near; i++) {
+      const [ax, ay] = line[i], [bx, by] = line[i + 1] || line[i]; // the last point stands for itself (and a line of one point is that point)
+      const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+      const t = len2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+      const ex = ax + t * dx - px, ey = ay + t * dy - py;
+      near = ex * ex + ey * ey <= tol2;
+    }
+    if (near) on++;
   }
   return on / track.length;
 }

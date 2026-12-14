@@ -40,6 +40,19 @@ const line = pts.filter((_, i) => i % 20 === 0);
 const half = pts.map(([la, lo], i) => (i < 500 ? [la, lo] : [la, lo + 100 / 111320]));
 check(matchShare(pts, line) > 0.95 && Math.abs(matchShare(half, line) - 0.5) < 0.05 && matchShare([], line) === null, 'share of the track on the planned line');
 check(run.onPlan > 0.95, 'the run record carries it');
+{
+  // The fault of Dec 14, 2026: the share was measured to the route's points, and a straight
+  // street has one only at each end. A kilometre of street given by its two ends; a runner on
+  // it is on the line all the way, one 20 m beside it still is, one 100 m beside it is not.
+  const street = [pts[0], pts[1000]];
+  const beside = (m) => pts.map(([la, lo]) => [la, lo + m / (111320 * Math.cos((32.08 * Math.PI) / 180))]);
+  check(matchShare(pts, street) === 1 && matchShare(beside(20), street) === 1 && matchShare(beside(100), street) === 0, 'on the planned line is measured to the line, not to its points: a straight street given by its two ends');
+  // Past the end of the line the distance is to its last point: 20 m on is on it, 200 m on is not.
+  const past = [[32.08 - 20 / 110574, 34.78], [32.08 - 200 / 110574, 34.78]];
+  check(matchShare(past, street) === 0.5 && matchShare(pts, [pts[0]]) < 0.05, 'and a line ends at its ends: a point 200 m beyond is off it; a line of one point is that point');
+  const straight = makeRun({ route: { name: 'Loop', type: 'loop', distance: 1000, latlngs: street }, track: pts, odometer: 1000, elapsed: 300000, startedAt: '2026-12-14T06:00:00.000Z', start: null, settings: { units: 'km' } });
+  check(straight.onPlan === 1, 'a run kept after running exactly on such a route is all on its planned line');
+}
 
 // GPX: one track, every point with a timestamp. Fixes with a time (seconds since the start)
 // keep it; older fixes without one get the time of the distance covered at the average pace.
