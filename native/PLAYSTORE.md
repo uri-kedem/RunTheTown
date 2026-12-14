@@ -306,7 +306,7 @@ test). Google: review "usually takes seven days or less".
    were decided on Dec 13, 2026.)
 2. The Play account, the upload key, the second OAuth client.
 3. Done on Dec 13, 2026: the anchor on `support.html`, and the two unused permissions removed.
-4. Try on a real Android phone, and on an Android older than 14 (the Health Connect switch
-   must simply be absent there): neither has been done.
+4. Try on a real Android phone: not done. An Android older than 14 was tried on Dec 13, 2026
+   (Android 13, in an emulator): the app runs, and the Health Connect switch is simply absent.
 5. Make and approve the icon file, the feature graphic and the screenshots; record the video.
 6. Read this file against `privacy.html` once more: they must say the same.

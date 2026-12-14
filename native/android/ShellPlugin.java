@@ -2,6 +2,7 @@ package com.urikedem.runthetown;
 
 import android.Manifest;
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Build;
 import android.view.View;
 import android.view.Window;
@@ -27,7 +28,10 @@ import com.getcapacitor.annotation.PermissionCallback;
  *   (no method)         the page is kept clear of the keyboard: see load().
  *   event "rationale"   the app was opened from Health Connect's own screen, by its link to
  *                       why the app asks for health data: the page then shows its Terms & policy.
- *   bars({dark})        dark icons in the status and gesture bars (over a bright screen), or white.
+ *   bars({dark, color, footDark, footColor})
+ *                       dark icons in the status bar (over a bright screen), or white, and the same
+ *                       for the gesture bar at the foot; and, before Android 15, the colour of
+ *                       those bars (the page's own ground at its top and at its foot).
  *   askNotifications()  Android 13+: asks, once, for leave to show the "Run in progress" notice.
  */
 @CapacitorPlugin(
@@ -92,11 +96,28 @@ public class ShellPlugin extends Plugin {
     @PluginMethod
     public void bars(PluginCall call) {
         final boolean dark = Boolean.TRUE.equals(call.getBoolean("dark", false));
+        final String ground = call.getString("color");
+        // The foot of the screen can stand on another ground than its top (a white sheet under
+        // the night map): its icons and its colour are given apart, and follow the top's when
+        // they are not.
+        final boolean footDark = Boolean.TRUE.equals(call.getBoolean("footDark", dark));
+        final String footGround = call.getString("footColor", ground);
         getActivity().runOnUiThread(() -> {
             Window window = getActivity().getWindow();
             WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
             bars.setAppearanceLightStatusBars(dark);
-            bars.setAppearanceLightNavigationBars(dark);
+            bars.setAppearanceLightNavigationBars(footDark);
+            // Before Android 15 the page does not run under the system bars: they are strips of
+            // their own, and Android's default for them is a grey on which the clock is hard to
+            // read (seen on Android 13, Dec 13, 2026). They take the colour of the page's own
+            // ground, which the page sends with the icons. From Android 15 the page lies under
+            // transparent bars and this has no effect.
+            if (Build.VERSION.SDK_INT < 35 && ground != null) {
+                try {
+                    window.setStatusBarColor(Color.parseColor(ground));
+                    window.setNavigationBarColor(Color.parseColor(footGround != null ? footGround : ground));
+                } catch (IllegalArgumentException e) { /* not a colour: the bars stay as they are */ }
+            }
             call.resolve();
         });
     }

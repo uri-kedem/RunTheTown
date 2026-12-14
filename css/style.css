@@ -778,12 +778,16 @@ body.native-ios .not-ios { display: none !important; }
    with the rest. By night's dark map
    the band is the dark panel and the icons are white (barIconsDark in app.js). */
 body.native-android.bar-on-map::before {
-  content: ''; position: fixed; inset: 0 0 auto 0; height: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 1059; pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--canvas) 94%, transparent) 0%, color-mix(in srgb, var(--canvas) 94%, transparent) 70%, transparent 100%);
+  /* As high as the status bar and a little more; nothing at all where the page does not run
+     under the bar (an Android older than 15: the inset is 0, and so is the band). */
+  content: ''; position: fixed; inset: 0 0 auto 0; height: calc(env(safe-area-inset-top, 0px) * 1.15); z-index: 1059; pointer-events: none;
+  /* The ground at 94%, fading out over its last third. Drawn with a mask and not with
+     color-mix(), which Android's web view has only since version 111: an Android 13 phone
+     whose web view was not updated would have had no band at all (seen in an emulator). */
+  background: var(--canvas); opacity: 0.94;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
 }
-body.native-android.bar-on-map.map-dark::before {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--panel) 94%, transparent) 0%, color-mix(in srgb, var(--panel) 94%, transparent) 70%, transparent 100%);
-}
+body.native-android.bar-on-map.map-dark::before { background: var(--panel); }
 
 /* Settings */
 .settings h2 { margin-top: 32px; }

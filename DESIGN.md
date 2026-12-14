@@ -559,11 +559,19 @@ Three corners and a pill, each with one meaning.
   on the orange line. Start and finish pins keep their forms.
 - **Map buttons:** round, 44px, Paper with the Float shadow.
 - **The phone's own status bar over the map (Android):** where the map lies under Android's clock
-  and icons (the planner, the run), a band of Warm White at 94% lies behind them, the height of
-  the status bar plus 8px, fading out before the first control; by night's dark map it is Chrome
-  and the icons are white. It is the Map Legibility Rule applied to the one thing on the map the
-  app does not draw. Under a sheet's veil and the finish card it dims with the rest. (The iPhone
-  keeps its bar as approved.)
+  and icons (the planner, the run), a band of Warm White at 94% lies behind them, a little
+  higher than the status bar (its height times 1.15), fading out before the first control; by
+  night's dark map it is Chrome and the icons are white. It is the Map Legibility Rule applied
+  to the one thing on the map the app does not draw. Under a sheet's veil and the finish card it
+  dims with the rest. (The iPhone keeps its bar as approved.)
+- **The phone's own strips, before Android 15** (approved by Uri, Dec 13, 2026): an older
+  Android keeps a strip of its own at the top and at the foot of the screen, beside the page
+  and not over it. Each takes the ground it stands beside, never Android's default grey or
+  black. Top: Warm White (the theme's canvas) with dark icons over a bright page or map; Chrome
+  with white icons over the cover's photograph and the night map; the dark theme's canvas in
+  the dark theme. Foot: the theme's canvas, as the sheet or page above it, with a dark gesture
+  bar in the bright theme; Chrome under the cover. There is no band on these phones: the map
+  does not run under the bar.
 
 ### Navigation
 - The menu is Chrome with the white hand-drawn icons, a Control label beside each. The item

@@ -59,6 +59,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   const listeners = {};
   const sent = [];
   const removed = []; // the watchers taken away again
+  const barsSent = []; // what the shell was told about the system bars
   const asked = [];
   const google = { next: null }; // an error for the next call, when a test wants one
   const health = { there: true, allows: true, allowsThere: true, opened: 0, runs: [] }; // Health Connect: on this phone, and what the runner allows
@@ -76,7 +77,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
     Shell: {
       insets: () => ({ top: 50, bottom: 24, left: 0, right: 0 }),
       addListener: (name, fn) => { listeners[name] = fn; },
-      bars: () => {},
+      bars: (o) => { barsSent.push(o); },
       askNotifications: () => ({ granted: false }),
     },
     CapacitorHttp: { request: (o) => { sent.push(o); return { status: o.url.endsWith('/gone') ? 404 : 200, data: JSON.stringify({ ok: true, echo: o.data ?? null }) }; } },
@@ -161,6 +162,14 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   const watchers = sent.filter((o) => 'backgroundTitle' in o);
   check(watchers.length === 2 && watchers[1].backgroundTitle === 'Lauf läuft' && watchers[1].requestPermissions === false && removed.join() === 'w2' && gps.id === 'w1', 'a leave given after the run began puts the notice up again, and the run\'s own watcher stays');
   check(new NativeGps().message === 'Directions keep coming with the screen locked. Tap to open your run.', 'the notice says what the runner gains and what a tap does');
+
+  // The system bars: which icons, and (for an Android older than 15, whose bars are strips of
+  // their own) the page's ground colour for them.
+  native.nativeBarIcons(true, '#faf9f6');
+  native.nativeBarIcons(false);
+  native.nativeBarIcons(false, '#111315', { dark: true, color: '#faf9f6' });
+  await new Promise((r) => setTimeout(r, 0));
+  check(JSON.stringify(barsSent.slice(-3)) === '[{"dark":true,"color":"#faf9f6"},{"dark":false},{"dark":false,"color":"#111315","footDark":true,"footColor":"#faf9f6"}]', 'the shell is told the icons to show and the colour of the page\'s ground for the bars, the foot apart from the top when they differ');
 
   const f = nativeFetch();
   const res = await f('https://proxy.test/account/live/abc', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer t' }, body: JSON.stringify({ lat: 1, lon: 2 }) });

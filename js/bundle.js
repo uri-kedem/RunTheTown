@@ -14607,9 +14607,15 @@ function onNativeRationale(handler) {
   return true;
 }
 /** Android: dark icons in the status bar (over a bright screen) or white ones (over a dark one). */
-function nativeBarIcons(dark) {
+function nativeBarIcons(dark, color, foot) {
   if (nativePlatform() !== 'android') return;
-  plugin('Shell')?.bars({ dark: !!dark }).catch(() => {});
+  // `color`: the page's own ground, for an Android older than 15, whose system bars are strips
+  // of their own beside the page (from Android 15 the page lies under them and it is unused).
+  // `foot` ({ dark, color }): the same for the gesture bar at the foot of the screen, where it
+  // stands on another ground than the top (a white sheet under the night map).
+  const say = color ? { dark: !!dark, color } : { dark: !!dark };
+  if (foot) { say.footDark = !!foot.dark; if (foot.color) say.footColor = foot.color; }
+  plugin('Shell')?.bars(say).catch(() => {});
 }
 /**
  * Android 13 and later: asks, once, to be allowed the notice that a run is in progress.
@@ -15247,6 +15253,10 @@ function planPrefs() {
 const isNight = () => { const h = new Date().getHours(); return h >= 19 || h < 6; };
 const nightMap = () => settings.theme === 'dark' || (!!settings.darkMap && isNight());
 const map = glCreateMap('map', { zoomControl: isDesktop(), attributionControl: true, dark: nightMap() });
+// A map that starts dark (the app opened after 7 pm) is marked so from the start: the mark was
+// set only when the theme was next applied, up to ten minutes later, and until then the Android
+// app showed dark status-bar icons, and a bright band, over the night map (found on Dec 13, 2026).
+document.body.classList.toggle('map-dark', map.theme === 'dark');
 map.setView(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { animate: false });
 function applyMapTheme() {
   const was = map.theme;
@@ -18439,10 +18449,23 @@ if (nativePlatform() === 'android') {
   // a band of the page's own ground behind them (css: body.bar-on-map): DESIGN.md, the Map
   // Legibility Rule. A page has its own bar, and the cover its darkened photograph.
   const onMap = () => document.body.dataset.view === 'app' && ![...document.querySelectorAll('.page')].some((p) => !p.hidden && !p.classList.contains('first'));
+  // The ground the system bars stand on, for an Android older than 15 (there the bars are strips
+  // beside the page): the page's canvas where the icons are dark or the theme is dark, the dark
+  // panel over the cover's photograph and the night map.
+  const ground = (d) => getComputedStyle(document.documentElement).getPropertyValue(d || document.documentElement.dataset.theme === 'dark' ? '--canvas' : '--panel').trim();
+  // The foot of the screen: over the cover's photograph it is dark; everywhere else it is a
+  // sheet or a page of the theme's own ground, whatever the map above it looks like.
+  const foot = () => {
+    const page = [...document.querySelectorAll('.page')].some((p) => !p.hidden && !p.classList.contains('first'));
+    const cover = !page && document.body.dataset.view !== 'app';
+    const cs = getComputedStyle(document.documentElement);
+    return cover ? { dark: false, color: cs.getPropertyValue('--panel').trim() } : { dark: document.documentElement.dataset.theme !== 'dark', color: cs.getPropertyValue('--canvas').trim() };
+  };
   const sync = () => {
     document.body.classList.toggle('bar-on-map', onMap());
-    const d = barIconsDark();
-    if (d !== shown) { shown = d; nativeBarIcons(d); }
+    const d = barIconsDark(), f = foot();
+    const key = `${d} ${ground(d)} ${f.dark} ${f.color}`;
+    if (key !== shown) { shown = key; nativeBarIcons(d, ground(d), f); }
   };
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class', 'data-view', 'data-theme'] });
   sync();

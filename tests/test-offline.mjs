@@ -213,6 +213,14 @@ check(offlineKind(`${OFM}/styles/liberty`) === 'style' && offlineKind(`${OFM}/pl
     // Google's button says "Continue with Google" on both tabs, Sign up and Log in (Uri, Dec 13,
     // 2026): the app's own button, and the one Google draws on the website.
     check(page.includes('<span>Continue with Google</span>') && app.includes("$('signGoogle').querySelector('span').textContent = 'Continue with Google';") && app.includes("text: 'continue_with'") && !/Sign in with Google|Sign up with Google|signin_with|signup_with/.test(page + app), 'Google\'s button reads "Continue with Google" on both tabs, in the apps and on the website');
+    // A map that starts dark is marked dark at once (body.map-dark), not at the next ten-minute
+    // round: the Android app picks the status bar's icons and ground by that mark.
+    {
+      const made = app.indexOf("const map = glCreateMap('map'");
+      const marked = app.indexOf("document.body.classList.toggle('map-dark', map.theme === 'dark');", made);
+      check(made > 0 && marked > made && marked - made < 900, 'the page knows from the start that its map is the night map');
+      check(/height: calc\(env\(safe-area-inset-top, 0px\) \* 1\.15\)/.test(css) && /background: var\(--canvas\); opacity: 0\.94;\s*-webkit-mask-image: linear-gradient/.test(css), 'the band behind the status bar is drawn with a mask (no colour function old web views lack), and is nothing where the page is not under the bar');
+    }
     // Location on Android, said where the iPhone's is said: the run goes on with the phone locked
     // through a service with its notice, on "while using the app" alone (the manifest asks for
     // no location "all the time": tests/test-native.mjs).

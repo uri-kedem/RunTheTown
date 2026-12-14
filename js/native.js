@@ -434,9 +434,15 @@ export function onNativeRationale(handler) {
   return true;
 }
 /** Android: dark icons in the status bar (over a bright screen) or white ones (over a dark one). */
-export function nativeBarIcons(dark) {
+export function nativeBarIcons(dark, color, foot) {
   if (nativePlatform() !== 'android') return;
-  plugin('Shell')?.bars({ dark: !!dark }).catch(() => {});
+  // `color`: the page's own ground, for an Android older than 15, whose system bars are strips
+  // of their own beside the page (from Android 15 the page lies under them and it is unused).
+  // `foot` ({ dark, color }): the same for the gesture bar at the foot of the screen, where it
+  // stands on another ground than the top (a white sheet under the night map).
+  const say = color ? { dark: !!dark, color } : { dark: !!dark };
+  if (foot) { say.footDark = !!foot.dark; if (foot.color) say.footColor = foot.color; }
+  plugin('Shell')?.bars(say).catch(() => {});
 }
 /**
  * Android 13 and later: asks, once, to be allowed the notice that a run is in progress.
