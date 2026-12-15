@@ -108,6 +108,13 @@ for (const [km, prefs] of [[5, {}], [8, { sights: true }], [10, { water: true }]
     check(splits.slice(1).every((s) => /Last kilometer 5 minutes/.test(s.text)), 'split pace is ~5:33/km at 3 m/s');
     if (r.sights?.length) check(said.filter((s) => /^(On your|Just ahead)/.test(s.text)).length === r.sights.length, `all ${r.sights.length} sights called out`);
     if (r.type === 'outback') check(said.some((s) => /Turn around/.test(s.text)), 'turnaround announced');
+    // The turnaround may stand between two junctions (Dec 15, 2026): the voice says it just
+    // before that point, and the run goes on home without a "Turned around?".
+    if (r.type === 'outback' && !r.turns) {
+      const u = nav.cues.find((c) => c.type === 'uturn');
+      const told = said.find((s) => /^Turn around/.test(s.text));
+      check(u && told && u.at - told.at >= 0 && u.at - told.at < 60 && !said.some((s) => /^Turned around\?/.test(s.text)), `"Turn around" said just before the turnaround (${u && told ? Math.round(u.at - told.at) : '?'} m before)`);
+    }
     const heb = said.find((s) => s.langs.includes('he'));
     if (heb) check(heb.langs.includes('en'), `Hebrew street name spoken inside an English sentence: "${heb.text}"`);
   }

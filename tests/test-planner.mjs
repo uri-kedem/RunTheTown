@@ -858,5 +858,73 @@ for (const km of [4, 8, 12]) {
   check(checked > 0 && wrong.length === 0, `a fitted loop has at most one light more, and only when it is at the distance (${wrong.join('; ') || 'none wrong'})`);
 }
 
+// ---- Where a searched address's run starts (Uri, Dec 15, 2026) ----
+// On the street of the address, at its point nearest the building, even where another street
+// is nearer the pin (Shenkin 50: 26 m from Melchett behind it, 43 m from Shenkin). A pin 30 m
+// north of one street and 70 m south of the next: with no street it starts on the nearer one
+// as before; with the further one's name it starts there; with a name the map does not show
+// near, as before.
+{
+  const { streetKey, START_STREET_M } = await import('../js/planner.js');
+  const ky = 110574, kx = 111320 * Math.cos((CENTER[0] * Math.PI) / 180);
+  const pin = { lat: CENTER[0] + 30 / ky, lon: CENTER[1] + 250 / kx };
+  const ask = (street) => engine.plan({ ...pin, street, distanceKm: 5, prefs: {}, terrain: 'any' });
+  const yOf = (r) => (r.latlngs[0][0] - CENTER[0]) * ky;
+  const plain = await ask(null);
+  const g = engine.area.graph;
+  const proj = engine.area.proj;
+  // The street 70 m north of the pin, by its name on the map.
+  const [nx, ny] = proj.toXY(CENTER[0] + 100 / ky, CENTER[1] + 200 / kx);
+  const far = g.nearest(nx, ny, { maxDist: 20 });
+  let behind = null;
+  for (let k = g.adjStart[far]; k < g.adjStart[far + 1]; k++) {
+    const e = g.adjEdge[k];
+    if (Math.abs(g.y[g.other(e, far)] - g.y[far]) < 5 && g.edgeName[e] >= 0) behind = g.names[g.edgeName[e]].name;
+  }
+  const typed = await ask(behind);
+  const sloppy = await ask(`${behind} Street`.replace(/Street Street$/, 'Street'));
+  const nowhere = await ask('No Such Street');
+  console.log(`\nthe start of a searched address: no street y=${yOf(plain[0]).toFixed(0)} m; "${behind}" y=${yOf(typed[0]).toFixed(0)} m; unknown street y=${yOf(nowhere[0]).toFixed(0)} m`);
+  check(Math.abs(yOf(plain[0])) < 10, 'with no street the run starts on the nearest street, as before');
+  check(behind && Math.abs(yOf(typed[0]) - 100) < 10 && typed.every((r) => Math.abs(yOf(r) - 100) < 10), `with the address's street it starts on that street, though another is nearer (${behind})`);
+  check(Math.abs(yOf(sloppy[0]) - 100) < 10 && streetKey('Shenkin Street') === streetKey('Shenkin') && streetKey('רחוב שינקין') === streetKey('שינקין'), 'the name is matched loosely: "Street", "רחוב", capitals');
+  check(Math.abs(yOf(nowhere[0])) < 10 && START_STREET_M === 300, 'a street the map does not show near the address: the nearest street, as before');
+  check(typed.every((r) => Math.abs(r.distance / 1000 - 5) / 5 <= 0.08), 'the distances stay as asked');
+}
+
+// ---- An out-and-back turns around where the distance is (Uri, Dec 15, 2026) ----
+// "You can always turn around a bit earlier ... if the route after the turnaround point
+// continues, no reason not to continue a bit": the turnaround stands anywhere along a street,
+// back along the way out when the run is long, on along the same street when it is short.
+{
+  const { OUTBACK_FIT_M } = await import('../js/planner.js');
+  const flat = (a, b) => Math.hypot((a[0] - b[0]) * 110574, (a[1] - b[1]) * 111320 * Math.cos((a[0] * Math.PI) / 180));
+  const backs = [];
+  for (const prefs of [{}, { quiet: true }, { green: true }, { water: true }]) {
+    for (const km of [4, 5, 6, 8, 10, 12, 15]) {
+      const rs = await engine.plan({ lat: CENTER[0], lon: CENTER[1], distanceKm: km, prefs, terrain: 'any' });
+      for (const r of rs) if (r.type === 'outback' && !r.turns) backs.push({ km, r, off: r.distance - km * 1000 });
+    }
+  }
+  const exact = backs.filter((b) => Math.abs(b.off) <= OUTBACK_FIT_M);
+  const moved = backs.filter((b) => b.r._fitFrom);
+  const longer = moved.filter((b) => b.r.distance > b.r._fitFrom.distance);
+  console.log(`\nthe turnaround where the distance is: ${backs.length} out-and-backs, ${exact.length} within ${OUTBACK_FIT_M} m (worst ${Math.max(...backs.map((b) => Math.abs(b.off))).toFixed(0)} m); ${moved.length} moved, ${longer.length} of them on along the street`);
+  check(exact.length >= 0.9 * backs.length && backs.every((b) => Math.abs(b.off) <= 0.05 * b.km * 1000), `out-and-backs are the distance asked to within ${OUTBACK_FIT_M} m (${exact.length} of ${backs.length})`);
+  check(moved.length > 0 && moved.some((b) => b.r.distance < b.r._fitFrom.distance), 'a run that was long turns around earlier on its own way');
+  // The turnaround is on the line, the voice's "Turn around" is said there, at half the
+  // distance, and what the card says of the distance is the length of the line.
+  const lineLength = (r) => r.latlngs.slice(1).reduce((sum, p, i) => sum + flat(r.latlngs[i], p), 0);
+  const ok = backs.filter(({ r }) => {
+    const u = r.cues.filter((c) => c.type === 'uturn');
+    return u.length === 1 && flat(r.latlngs[u[0].idx], r.turnaround) < 1 && Math.abs(u[0].at - r.distance / 2) < 15 && Math.abs(lineLength(r) - r.distance) < 0.01 * r.distance
+      && r.cues.every((c, i, all) => i === 0 || c.at >= all[i - 1].at) && r.cues[r.cues.length - 1].idx === r.latlngs.length - 1;
+  });
+  check(ok.length === backs.length, `"Turn around" is said at the turnaround, half way, on the line; the cues keep their order (${ok.length} of ${backs.length})`);
+  // Between two junctions the turnaround is a point of its own on the line.
+  const between = backs.filter(({ r }) => r.latlngs.some((p, i) => i > 0 && i < r.latlngs.length - 1 && flat(p, r.turnaround) < 0.5 && flat(r.latlngs[i - 1], r.latlngs[i + 1]) < 0.5));
+  check(between.length > 0, `a turnaround between two junctions has its own point on the line (${between.length} cards)`);
+}
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

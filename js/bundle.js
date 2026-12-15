@@ -8603,15 +8603,45 @@ const sleep = () => new Promise((r) => setTimeout(r, 0));
  * @param g        Graph (preferences already applied with applyPreferences)
  * @param opts     { startXY: [x, y], distance: meters, prefs, terrain, count, bearings, onProgress }
  */
+// ---- Where a run starts ----
+// The run starts on the street of the address that was searched, at that street's point
+// nearest the building (Uri, Dec 15, 2026: "I want it to be on the same route that was typed
+// in the nearest point to the building itself"). The search service gives one point for an
+// address, often the middle of the building; the street nearest that point may be the one
+// behind it (Shenkin 50 lies 26 m from Melchett and 43 m from Shenkin), and a run from there
+// went round the block to reach Shenkin. Google and Waze know each building's entrance; the
+// open map rarely does, but the search names the street. A pin, a location or a link with no
+// street, or a street the map does not show within START_STREET_M of the address, starts on
+// the nearest street as before.
+const START_STREET_M = 300;
+// One street name as it can be compared: small letters, no accents or points, and no word
+// for "street" (the search writes "Shenkin", the map "Shenkin"; "Rue de Rivoli", "Rivoli").
+const STREET_WORDS = /\b(street|st|road|rd|avenue|ave|boulevard|blvd|lane|ln|rehov|rechov|rue|via|calle|strasse|straße)\b|רחוב|רח'|שד'|שדרות/g;
+function streetKey(name) {
+  return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(STREET_WORDS, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+function placeStart(g, startXY, { street = null, filter, scoreFn }) {
+  const nearest = g.nearest(startXY[0], startXY[1], { maxDist: 800, filter, scoreFn });
+  const key = streetKey(street);
+  if (!key || !g.edgeName || !g.names) return nearest;
+  const named = new Set();
+  g.names.forEach((n, id) => { if (n && (streetKey(n.name) === key || streetKey(n.local) === key)) named.add(id); });
+  if (!named.size) return nearest;
+  const onStreet = (i) => { for (let k = g.adjStart[i]; k < g.adjStart[i + 1]; k++) if (named.has(g.edgeName[g.adjEdge[k]])) return true; return false; };
+  const typed = g.nearest(startXY[0], startXY[1], { maxDist: START_STREET_M, filter: (i) => filter(i) && onStreet(i), scoreFn });
+  return typed >= 0 ? typed : nearest;
+}
+
 async function planLoops(g, opts) {
-  const { startXY, distance: D, prefs = {}, terrain = 'any', count = 3, bearings = 10, onProgress } = opts;
+  const { startXY, startStreet = null, distance: D, prefs = {}, terrain = 'any', count = 3, bearings = 10, onProgress } = opts;
   nodeAttrs(g);
 
   const maxComp = Math.max(...g.compSize);
-  // The start goes on the nearest street or made path; a bare path (unknown surface)
-  // is used only when nothing better lies within ~250 m more.
-  const start = g.nearest(startXY[0], startXY[1], {
-    maxDist: 800,
+  // The start goes on the street of the address searched (placeStart), else on the nearest
+  // street or made path; a bare path (unknown surface) is used only when nothing better lies
+  // within ~250 m more.
+  const start = placeStart(g, startXY, {
+    street: startStreet,
     filter: (i) => g.compSize[g.comp[i]] >= Math.min(300, maxComp * 0.5) && (g.allowCountry || !g.nodeCountryOnly?.[i]),
     scoreFn: (i, d) => d + (g.nodeRough[i] ? 250 : 0),
   });
@@ -8797,6 +8827,9 @@ async function planLoops(g, opts) {
 // does (Uri, Dec 15, 2026: "if and only if it is only one more that gives the exact
 // distance I permit it").
 const FIT_GOAL = 0.01;
+// An out-and-back's turnaround can stand anywhere along a street: it is moved when the run
+// is more than this off the distance (Uri, Dec 15, 2026).
+const OUTBACK_FIT_M = 10;
 // What the right distance may cost: this much of the run's share on the landscape, and
 // never the landscape run itself (a route with LANDSCAPE_SHARE of it keeps that).
 const FIT_LAND_COST = 0.05;
@@ -8806,16 +8839,21 @@ async function refitToDistance(g, chosen, { D, prefs, terrain }) {
     const r = chosen[at];
     // Several out-and-backs on a promenade are laid out to the metre, or run a promenade
     // end to end that is a little short: neither is for refitting.
-    if (r.stats.distErr <= FIT_GOAL || r.shuttle || !r.edges?.length) continue;
+    // An out-and-back is moved to the metre (OUTBACK_FIT_M): only its turnaround moves.
+    if (r.shuttle || !r.edges?.length) continue;
+    if (r.slide ? Math.abs(r.length - D) <= OUTBACK_FIT_M : r.stats.distErr <= FIT_GOAL) continue;
     await sleep(); // a card's fit is a hundred searches or more: the page breathes between cards
     const others = chosen.filter((o) => o !== r);
     const was = r.stats;
     const asked = ['green', 'water', 'quiet'].filter((k) => prefs[k]).map((k) => `${k}Frac`);
-    // `light`: one traffic light more than the card had is allowed (see take).
-    const asGood = (s, c, light = false) =>
-      landOf(s) >= landOf(was) - FIT_LAND_COST && (landOf(was) < LANDSCAPE_SHARE || landOf(s) >= LANDSCAPE_SHARE)
+    // `light`: one traffic light more than the card had is allowed (see take). `trimmed`: the
+    // same way, only turning back earlier: every metre of it was in the card, so its shares
+    // are not what is paid (a waterfront run shortened at its far end has a little less
+    // waterfront); only a landscape run stays one.
+    const asGood = (s, c, light = false, trimmed = false) =>
+      (trimmed || landOf(s) >= landOf(was) - FIT_LAND_COST) && (landOf(was) < LANDSCAPE_SHARE || landOf(s) >= LANDSCAPE_SHARE)
       // A landscape the runner picked is not what the distance is paid with; nor are busy streets.
-      && asked.every((k) => s[k] >= was[k] - 0.005) && s.busyFrac <= was.busyFrac + 0.03
+      && (trimmed || asked.every((k) => s[k] >= was[k] - 0.005)) && s.busyFrac <= was.busyFrac + 0.03
       && s.trunkFrac * s.distance <= was.trunkFrac * was.distance + 10
       && s.roughFrac <= Math.max(0.1, was.roughFrac) && s.repeatFrac <= was.repeatFrac + 0.03
       && (s.unlitFrac || 0) <= (was.unlitFrac || 0) + 0.02 && s.signals <= was.signals + (light ? 1 : 0) && s.crossings <= was.crossings + 2
@@ -8825,19 +8863,20 @@ async function refitToDistance(g, chosen, { D, prefs, terrain }) {
       && others.every((o) => overlap(g, c, o) < Math.max(0.7, overlap(g, r, o) + 0.05));
     let best = r;
     const tried = []; // every route the fit made, for the second look with one light more
-    const take = (made, light = false) => {
+    const take = (made, light = false, trimmed = false) => {
       if (!light) tried.push(made);
       const c = { ...r, ...made };
       c.stats = routeStats(g, c, D, prefs);
-      if (c.stats.distErr >= best.stats.distErr || !asGood(c.stats, c, light)) return false;
+      if (c.stats.distErr >= best.stats.distErr || !asGood(c.stats, c, light, trimmed)) return false;
       if (light && c.stats.distErr > FIT_GOAL) return false; // one light more only for the distance itself
       c.score = scoreRoute(r.type === 'outback' ? { ...c.stats, repeatFrac: 0 } : c.stats, prefs, terrain);
       best = c;
       return true;
     };
     if (r.slide) {
-      const made = r.slide(D / 2);
-      if (made) take(made);
+      // Each way tried; the nearest the distance that passes is kept (a straight-on one first
+      // where two reach it).
+      for (const made of r.slide(D / 2)) take(made, false, made.length < r.length);
     } else if (r.type !== 'outback') {
       for (let pass = 0; pass < 2 && best.stats.distErr > FIT_GOAL; pass++) {
         const from = best;
@@ -9148,11 +9187,15 @@ function outAndBacks(g, { start, D, prefs, terrain, count = 3 }) {
   const rank = (u) => S[u] / L[u] + seaBoost(Sea[u] / L[u]);
   cands.sort((a, b) => rank(b) - rank(a));
   const parent = (v) => g.other(g.adjEdge[prevArc[v]], v);
-  // Out to `u` the scenic way and back the same way.
-  const thereAndBack = (u) => {
+  const wayTo = (u) => {
     const out = [u];
     while (out[out.length - 1] !== start) out.push(parent(out[out.length - 1]));
-    out.reverse(); // start ... turnaround
+    return out.reverse(); // start ... u
+  };
+  // Out along `out` (start ... the last junction or bend before the turnaround) and back the
+  // same way. `part`: the turnaround stands `m` metres along the street from that last point
+  // (edge `e`, towards node `to`), between two junctions (see turnPart).
+  const thereAndBack = (out, part = null) => {
     const nodes = out.concat(out.slice(0, -1).reverse());
     const edges = [];
     let length = 0;
@@ -9161,7 +9204,9 @@ function outAndBacks(g, { start, D, prefs, terrain, count = 3 }) {
       edges.push(e);
       length += g.len[e];
     }
-    return { nodes, edges, length, type: 'outback', turnaround: u };
+    const route = { nodes, edges, length, type: 'outback', turnaround: out[out.length - 1], turnIdx: out.length - 1 };
+    if (part) { route.part = part; route.length += 2 * part.m; }
+    return route;
   };
 
   const picked = [];
@@ -9172,24 +9217,49 @@ function outAndBacks(g, { start, D, prefs, terrain, count = 3 }) {
       ((Math.atan2(g.x[u] - g.x[start], g.y[u] - g.y[start]) * 180) / Math.PI + 360) / 45,
     ) % 8;
     if (sectorsUsed.has(sector)) continue;
-    const route = thereAndBack(u);
-    // slide: the same way out with its turnaround `reach` metres from the start: back
-    // along it when the scenic point lies past that, on along the way that leads on
-    // through it when it lies short. For the last fit of a card (refitToDistance); null
-    // when no other point of the way is nearer.
+    const route = thereAndBack(wayTo(u));
+    // slide: the same way out with its turnaround exactly `reach` metres from the start
+    // (Uri, Dec 15, 2026: "you can always turn around a bit earlier ... if the route after
+    // the turnaround point continues, no reason not to continue a bit"): back along it when
+    // the scenic point lies past that, on along the same street when it lies short, the
+    // turnaround between two junctions where need be. For the last fit of a card
+    // (refitToDistance). The ways to try, best first: [] when the turnaround cannot move.
     route.slide = (reach) => {
-      let turn = u;
+      // Back along the way out to the point at `reach`, or on along the way the planner
+      // mapped beyond `u` (around a corner if need be) to it: within a metre of a junction
+      // the junction is the turnaround.
+      const at = (a, v) => {
+        const part = turnPart(g, a, v, reach - L[a]);
+        return part ? thereAndBack(wayTo(a), part) : thereAndBack(wayTo(reach - L[a] < 1 ? a : v));
+      };
       if (L[u] >= reach) {
-        for (let v = u; v !== start; v = parent(v)) if (Math.abs(L[v] - reach) < Math.abs(L[turn] - reach)) turn = v;
-      } else {
-        for (const w of cands) {
-          if (L[w] <= L[u] || Math.abs(L[w] - reach) >= Math.abs(L[turn] - reach)) continue;
-          let v = w;
-          while (v !== start && L[v] > L[u]) v = parent(v);
-          if (v === u) turn = w;
-        }
+        let v = u;
+        while (parent(v) !== start && L[parent(v)] > reach) v = parent(v);
+        return [at(parent(v), v)];
       }
-      return turn === u ? null : thereAndBack(turn);
+      const ways = [];
+      // Straight on along the same street first, as a runner would.
+      const on = streetOn(g, wayTo(u), reach - L[u]);
+      if (on) ways.push(thereAndBack(on.out, on.part));
+      // Then the planner's own way on past u: of the stretches it maps through the point at
+      // `reach`, the most scenic; where none reaches that far, its furthest point.
+      // What lies beyond u, in one pass: the tree's order puts every point after the one it
+      // is reached from.
+      const beyond = new Uint8Array(g.n);
+      beyond[u] = 1;
+      let best = null;
+      let furthest = null;
+      for (const w of order) {
+        if (w === start || w === u) continue;
+        const pw = parent(w);
+        if (!beyond[pw]) continue;
+        beyond[w] = 1;
+        if (L[pw] <= reach && L[w] >= reach) { if (!best || rank(w) > rank(best[1])) best = [pw, w]; }
+        else if (L[w] < reach && (!furthest || L[w] > L[furthest])) furthest = w;
+      }
+      if (best) ways.push(at(best[0], best[1]));
+      else if (furthest) ways.push(thereAndBack(wayTo(furthest)));
+      return ways;
     };
     if (picked.some((o) => overlap(g, route, o) > 0.5)) continue;
     route.stats = routeStats(g, route, D, prefs);
@@ -9199,6 +9269,52 @@ function outAndBacks(g, { start, D, prefs, terrain, count = 3 }) {
     picked.push(route);
   }
   return picked;
+}
+
+// A turnaround `m` metres along the street from node `from` towards node `to`: null when it
+// falls (within a metre) on one of the two, which are turnarounds as they are.
+function turnPart(g, from, to, m) {
+  const e = g.edgeBetween(from, to);
+  if (m < 1 || g.len[e] - m < 1) return null;
+  return { e, from, to, m };
+}
+
+// A way out that goes on `more` metres past its end, along the same street: at each junction
+// the way that carries the street's name on, else the straightest, never back, never onto a
+// way the planner may not use (a road with no sidewalk, a trail of unknown surface, a way
+// switched off), never round onto itself. { out, part }: the way out to the last junction or
+// bend, and the turnaround part-way along the next stretch; null when the street ends at once.
+function streetOn(g, out, more) {
+  const on = out.slice();
+  const used = new Set(on);
+  let left = more;
+  for (let steps = 0; steps < 60; steps++) {
+    const cur = on[on.length - 1];
+    const prev = on[on.length - 2];
+    const inE = g.edgeBetween(prev, cur);
+    const inName = g.edgeName?.[inE] ?? -1;
+    const hin = Math.atan2(g.x[cur] - g.x[prev], g.y[cur] - g.y[prev]);
+    let best = null;
+    for (let k = g.adjStart[cur]; k < g.adjStart[cur + 1]; k++) {
+      const e = g.adjEdge[k];
+      const w = g.adjNode[k];
+      if (e === inE || used.has(w) || g.arcCost(k) === Infinity || g.hw[e] === HW.TRUNK || g.rough[e]) continue;
+      let turn = Math.abs(Math.atan2(g.x[w] - g.x[cur], g.y[w] - g.y[cur]) - hin);
+      if (turn > Math.PI) turn = 2 * Math.PI - turn;
+      if (turn > (50 * Math.PI) / 180) continue; // a corner is not the street going on
+      const score = (inName >= 0 && g.edgeName[e] === inName ? 0 : 1) * 10 + turn;
+      if (!best || score < best.score) best = { w, e, score };
+    }
+    if (!best) break; // the street ends here
+    if (g.len[best.e] >= left) {
+      const part = turnPart(g, cur, best.w, left);
+      return part || g.len[best.e] - left >= 1 ? { out: on, part } : { out: [...on, best.w], part: null };
+    }
+    left -= g.len[best.e];
+    on.push(best.w);
+    used.add(best.w);
+  }
+  return on.length > out.length ? { out: on, part: null } : null;
 }
 
 // Loops made of a scenic leg out (the out-and-back tree) and a different way back:
@@ -9930,6 +10046,26 @@ function routeStats(g, route, D, prefs = {}) {
     if (dz > 0) gain += dz;
     else loss -= dz;
   }
+  // A turnaround between two junctions: the stretch to it from the last one, there and back.
+  if (route.part) {
+    const { e, m } = route.part;
+    const L = 2 * m;
+    total += L;
+    green += L * g.green[e];
+    water += L * g.water[e];
+    sea += L * g.sea[e];
+    scenic += L * scenicOf(g, e, prefs);
+    prom += L * g.prom[e];
+    if (!(prefs.dark && g.lit?.[e] === LIT.NO)) land += L * g.prom[e];
+    if (g.country?.[e]) country += L;
+    else if (g.rough[e]) rough += L;
+    if (g.hw[e] === HW.PATH || g.hw[e] === HW.LOCAL) quiet += L;
+    if (g.hw[e] >= HW.SECONDARY) busy += L;
+    if (g.hw[e] === HW.TRUNK) trunk += L;
+    if (g.lit?.[e] === LIT.NO) unlit += L;
+    if (g.locals?.[e]) locals += L;
+    repeated += seen.has(e) ? L : m; // the way back over it is run twice
+  }
   const sights = passedSights(g, route);
   const turns = buildCues(g, route).filter((c) => c.type !== 'depart' && c.type !== 'arrive').length;
   return {
@@ -10083,13 +10219,34 @@ function describe(g, route, start, prefs = {}) {
   const profile = [];
   let d = 0;
   const step = Math.max(1, Math.floor(route.nodes.length / 80));
+  const part = outback && route.part ? route.part : null;
   for (let i = 0; i < route.nodes.length; i++) {
-    if (i > 0) d += g.len[route.edges[i - 1]];
+    if (i > 0) d += g.len[route.edges[i - 1]] + (part && i === route.turnIdx + 1 ? 2 * part.m : 0);
     if (i % step === 0 || i === route.nodes.length - 1) profile.push([d, g.z[route.nodes[i]]]);
   }
 
   const cues = buildCues(g, route);
   if (oneway) cues[cues.length - 1].text = 'You have arrived at your destination';
+  let latlngs = route.nodes.map((v) => [g.lat[v], g.lon[v]]);
+  let turnPoint = outback ? [g.lat[route.turnaround], g.lon[route.turnaround]] : null;
+  if (part) {
+    // The turnaround between two junctions: a point of its own on the line, where the voice
+    // says "Turn around"; what comes after it is 2m further into the run.
+    const t = part.m / g.len[part.e];
+    turnPoint = [g.lat[part.from] + (g.lat[part.to] - g.lat[part.from]) * t, g.lon[part.from] + (g.lon[part.to] - g.lon[part.from]) * t];
+    // The line goes out to the last junction (i), on to the turnaround, and back to that
+    // junction: two points more, so everything after the turnaround moves two places on.
+    const i = route.turnIdx;
+    latlngs = [...latlngs.slice(0, i + 1), turnPoint, ...latlngs.slice(i)];
+    const turnAt = cues.find((c) => c.type === 'uturn' && c.idx === i);
+    for (const c of cues) {
+      if (c === turnAt) { c.idx = i + 1; c.at += part.m; [c.lat, c.lon] = turnPoint; }
+      else if (c.idx > i) { c.idx += 2; c.at += 2 * part.m; }
+    }
+    let alongTurn = 0;
+    for (let k = 0; k < i; k++) alongTurn += g.len[route.edges[k]];
+    for (const x of sights) if (x.at > alongTurn) x.at += 2 * part.m;
+  }
   return {
     name,
     theme,
@@ -10099,14 +10256,14 @@ function describe(g, route, start, prefs = {}) {
     score: route.score,
     highlights,
     profile,
-    latlngs: route.nodes.map((v) => [g.lat[v], g.lon[v]]),
+    latlngs,
     sights: sights.map(({ name, local, kind, lat, lon, at, side }) => ({ name, local, kind, lat, lon, at, side })),
     cues,
     hasElevation: g.hasElevation,
     ...(route._fitFrom ? { _fitFrom: route._fitFrom } : {}),
     type: oneway ? 'oneway' : outback ? 'outback' : 'loop',
     kind: oneway ? route.kind : undefined,
-    turnaround: outback ? [g.lat[route.turnaround], g.lon[route.turnaround]] : null,
+    turnaround: turnPoint,
     // Every turnaround of a run of several out-and-backs, in running order: where, and how far into the run.
     turns: turns ? turns.map((t) => ({ lat: g.lat[t.node], lon: g.lon[t.node], at: t.at })) : undefined,
     dest: oneway ? [g.lat[route.nodes[route.nodes.length - 1]], g.lon[route.nodes[route.nodes.length - 1]]] : null,
@@ -10330,14 +10487,14 @@ function fitTour(g, start, stopNodes, D) {
  * @param g     Graph (preferences already applied with applyPreferences)
  * @param opts  { startXY, destXY, distance: the wish in metres, prefs, terrain, destName }
  */
-async function planOneWay(g, { startXY, destXY, distance: D, prefs = {}, terrain = 'any', destName = null }) {
+async function planOneWay(g, { startXY, startStreet = null, destXY, distance: D, prefs = {}, terrain = 'any', destName = null }) {
   nodeAttrs(g);
   const maxComp = Math.max(...g.compSize);
   // Start and finish go on the nearest street or made path, like a loop's start; the finish
   // must be in the start's part of the network, or there is no way between them.
   const snapFilter = (i) => g.compSize[g.comp[i]] >= Math.min(300, maxComp * 0.5) && (g.allowCountry || !g.nodeCountryOnly?.[i]);
   const snapScore = (i, d) => d + (g.nodeRough[i] ? 250 : 0);
-  const start = g.nearest(startXY[0], startXY[1], { maxDist: 800, filter: snapFilter, scoreFn: snapScore });
+  const start = placeStart(g, startXY, { street: startStreet, filter: snapFilter, scoreFn: snapScore });
   if (start < 0) throw new Error('No runnable paths found near the start point. Try moving the pin onto a street.');
   const dest = g.nearest(destXY[0], destXY[1], { maxDist: 800, filter: (i) => snapFilter(i) && g.comp[i] === g.comp[start], scoreFn: snapScore });
   if (dest < 0) throw new Error('No runnable way reaches the finish from this start. Try moving the finish pin onto a street.');
@@ -11967,7 +12124,7 @@ class RouteEngine {
     }
   }
 
-  async plan({ lat, lon, distanceKm, prefs, terrain, onStatus = () => {}, turnWeight = 1 }) {
+  async plan({ lat, lon, street = null, distanceKm, prefs, terrain, onStatus = () => {}, turnWeight = 1 }) {
     const D = Math.min(MAX_DISTANCE_KM, distanceKm) * 1000;
     const unlit = prefs?.dark ? this.loadUnlit(lat, lon, radiusFor(D)).catch(() => null) : null;
     const locals = this.loadLocals(lat, lon, radiusFor(D));
@@ -11980,6 +12137,7 @@ class RouteEngine {
       onStatus('Designing routes…');
       return planLoops(g, {
         startXY: area.proj.toXY(lat, lon),
+        startStreet: street, // the street of the address searched: the run starts on it
         distance: D,
         prefs,
         terrain,
@@ -12004,7 +12162,7 @@ class RouteEngine {
    * shortest safe way, a longer way for the wished distance). Two points further apart
    * than the longest run are refused.
    */
-  async planOneWay({ lat, lon, toLat, toLon, destName = null, distanceKm = 0, prefs = {}, terrain = 'any', onStatus = () => {}, turnWeight = 1 }) {
+  async planOneWay({ lat, lon, street = null, toLat, toLon, destName = null, distanceKm = 0, prefs = {}, terrain = 'any', onStatus = () => {}, turnWeight = 1 }) {
     const apart = haversine(lat, lon, toLat, toLon);
     if (apart > MAX_DISTANCE_KM * 1000) throw new Error(`The finish is ${(apart / 1000).toFixed(0)} km away, further than the longest run (${MAX_DISTANCE_KM} km). Pick a nearer one.`);
     if (apart < 150) throw new Error('The finish is right at the start. Pick a place further away.');
@@ -12021,7 +12179,7 @@ class RouteEngine {
     g.turnWeight = turnWeight;
     const routes = await this.design(g, prefs, terrain, () => {
       onStatus('Designing the way there…');
-      return planOneWay(g, { startXY: area.proj.toXY(lat, lon), destXY: area.proj.toXY(toLat, toLon), distance: D, prefs, terrain, destName });
+      return planOneWay(g, { startXY: area.proj.toXY(lat, lon), startStreet: street, destXY: area.proj.toXY(toLat, toLon), distance: D, prefs, terrain, destName });
     });
     routes.country = routes.some((r) => r.stats?.countryFrac > 0.2);
     routes.village = !!g.village;
@@ -15838,8 +15996,10 @@ function noteTown() {
   s.town = null;
   engine.town(s.lat, s.lon).then((t) => { s.town = t; });
 }
-function setStart(lat, lon, label, { pan = true } = {}) {
-  state.start = { lat, lon, label };
+// `street`: the street of an address the runner searched, where the run then starts (see
+// placeStart in planner.js); none for a pin, a location or a link.
+function setStart(lat, lon, label, { pan = true, street = null } = {}) {
+  state.start = street ? { lat, lon, label, street } : { lat, lon, label };
   showSearch(false);
   if (!startMarker) {
     startMarker = glMarker([lat, lon], {
@@ -16048,7 +16208,9 @@ function photonToItem(f) {
     .filter((x, i, arr) => arr.indexOf(x) === i)
     .join(', ');
   const [lon, lat] = f.geometry.coordinates;
-  return { main, secondary, lat, lon, icon: iconFor(p) };
+  // The street the run starts on: an address's own street, or the street itself.
+  const street = p.street || (p.osm_key === 'highway' || p.type === 'street' ? p.name : '') || null;
+  return { main, secondary, lat, lon, street, icon: iconFor(p) };
 }
 
 // Bold the parts of the suggestion that match what was typed.
@@ -16097,7 +16259,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
   // name is a street in several towns: each row says which town, as the map names it.
   function streetsOnTheMap(q) {
     const near = state.start ? [state.start.lat, state.start.lon] : null;
-    return engine.streetsNamed(q, { near, limit: 3 }).map((s) => ({ main: isHebrew() ? s.local : s.name, secondary: (isHebrew() ? s.townLocal : s.town) || s.town || 'Street on your map', lat: s.lat, lon: s.lon, icon: ICONS.street, isLocal: true }));
+    return engine.streetsNamed(q, { near, limit: 3 }).map((s) => ({ main: isHebrew() ? s.local : s.name, secondary: (isHebrew() ? s.townLocal : s.town) || s.town || 'Street on your map', lat: s.lat, lon: s.lon, street: s.name, icon: ICONS.street, isLocal: true }));
   }
   // What the list can show before the service has answered for `q`: the streets of the
   // map, then the rows of its last answer that still fit (typing "Givat zeev" letter by
@@ -16388,7 +16550,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
 
 const startSearch = attachSearch({
   input: $('searchInput'), list: $('searchResults'), clearBtn: $('clearBtn'), offerLocation: true,
-  onPick: (it) => { showPrefs(); if (it.isLocation) return locate(); setStart(it.lat, it.lon, it.main); },
+  onPick: (it) => { showPrefs(); if (it.isLocation) return locate(); setStart(it.lat, it.lon, it.main, { street: it.street }); },
 });
 $('searchForm').addEventListener('submit', (e) => { e.preventDefault(); startSearch.submit(); });
 // The finish of a one-way run, searched from inside the sheet.
@@ -16631,6 +16793,7 @@ $('goBtn').addEventListener('click', async () => {
     const ask = {
       lat: state.start.lat,
       lon: state.start.lon,
+      street: state.start.street || null,
       distanceKm: state.distanceKm,
       prefs: planPrefs(),
       terrain: state.terrain,

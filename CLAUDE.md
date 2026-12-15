@@ -80,7 +80,7 @@ phone gets a new version only through `npx cap sync ios` and Run in Xcode.
 | File | What it holds |
 | --- | --- |
 | `js/app.js` | Every screen and button: map, search, planning sheet, results, the run screen, rerouting, the heading-up map, settings, profile, journal, cover page |
-| `js/planner.js` | Loops, out-and-backs, several out-and-backs on one promenade (`promenadeShuttles`: a route of type `outback` with `turns`, every turnaround in running order), sightseeing tours; the last fit of the chosen cards to the distance asked (`refitToDistance`: an out-and-back moves its turnaround along its own way, `slide`; a loop changes one stretch of itself, `reshaped`); scoring, naming (`describe` gives the theme and the compass name, `placeNameChoices` and `finish` the name by place), the route cards; live reroutes (`rejoinRoute`, `backRoute`, `outbackReroute`) |
+| `js/planner.js` | Loops, out-and-backs, several out-and-backs on one promenade (`promenadeShuttles`: a route of type `outback` with `turns`, every turnaround in running order), sightseeing tours; the last fit of the chosen cards to the distance asked (`refitToDistance`: an out-and-back moves its turnaround along its own way or on along the same street, `slide`, `streetOn`, and may turn between two junctions, `turnPart`, the card's line then carrying a point of its own there; a loop changes one stretch of itself, `reshaped`); where a run starts (`placeStart`: on the street of a searched address, `streetKey` compares the names); scoring, naming (`describe` gives the theme and the compass name, `placeNameChoices` and `finish` the name by place), the route cards; live reroutes (`rejoinRoute`, `backRoute`, `outbackReroute`) |
 | `js/graph.js` | The street graph, the cost tables that implement the running rules, Dijkstra with turn costs; traffic lights and crossings per arc (guessed at main junctions when none could be fetched), street lighting per stretch |
 | `js/navigation.js` | `Navigator` (follows GPS along a route, decides what to say), browser `Voice`, `GpsSource`, `SimulatedRun` |
 | `js/native.js` | The adapters of both apps: `NativeVoice`, `NativeGps` (background), `NativeScreenLock`, `nativeShare`. `nativePlatform()` says which app ('ios', 'android', '' on the website); in the code "native" alone no longer means the iPhone. On Android a plugin is used only if the shell really has it (`plugin()`: the iPhone's own plugins do not exist there). Android only, at the end of the file: Back (`onNativeBack`), the room of the system bars (`watchNativeInsets`), the status bar's icons (`nativeBarIcons`), leave for the run notice (`nativeAskNotifications`), which Google client id each of the three uses (`googleClientId`: the website its own, the iPhone its iOS one and only beside Apple, Android the website's), requests through the phone's own network layer (`nativeFetch`: after about 5 minutes locked Android stops the web view's requests and timers, so the account's requests, a shared run's reports among them, go this way) |
@@ -146,6 +146,21 @@ and `tour` (and "sightseeing"). Do not rename the code.
   permit it"). A card the fit cannot bring nearer stays as it is, even 5% or more off (Dec 15:
   "keep the four loops"). Measured over 32 cities: 41% of cards within 2% before, 92% after
   (`docs/mvp-status.md`, Dec 14). Do not change these limits without asking him.
+- Where a searched address's run starts (his request, Dec 15, 2026: "on the same route that
+  was typed in the nearest point to the building itself"): on the address's own street, at
+  that street's point nearest the address, when the street is within 300 m of it
+  (`START_STREET_M`); a pin on the map, the runner's location or a link has no street and
+  starts on the nearest street. Measured over 32 cities: for most address-like pins the
+  nearest street is another one; starting on the right street changes the routes both ways.
+- An out-and-back turns around where the distance is (his request, Dec 15, 2026: "you can
+  always turn around a bit earlier ... if the route after the turnaround point continues, no
+  reason not to continue a bit"): anywhere along a street, not only at a junction; earlier on
+  its own way when the run is long (the same way shortened keeps its card, a landscape run
+  stays at 60% or more); when short, straight on along the same street first, else the way the
+  planner mapped beyond, under the checks of the distance fit. Moved when more than 10 m off
+  (`OUTBACK_FIT_M`). Measured over 32 cities: out-and-backs within 10 m went from 55 to 137 of
+  153; the rest are named in `docs/mvp-status.md` (Dec 15: a way that ends, the 60% floor, a
+  trail of unknown surface).
 - After dark, lit streets first: a way the map says has no street lighting stops counting as
   landscape and a lit street is taken before it (Nov 15, 2026). By day, and where the map says
   nothing about lighting, landscape first stands as written.

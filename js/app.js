@@ -248,8 +248,10 @@ function noteTown() {
   s.town = null;
   engine.town(s.lat, s.lon).then((t) => { s.town = t; });
 }
-function setStart(lat, lon, label, { pan = true } = {}) {
-  state.start = { lat, lon, label };
+// `street`: the street of an address the runner searched, where the run then starts (see
+// placeStart in planner.js); none for a pin, a location or a link.
+function setStart(lat, lon, label, { pan = true, street = null } = {}) {
+  state.start = street ? { lat, lon, label, street } : { lat, lon, label };
   showSearch(false);
   if (!startMarker) {
     startMarker = glMarker([lat, lon], {
@@ -458,7 +460,9 @@ function photonToItem(f) {
     .filter((x, i, arr) => arr.indexOf(x) === i)
     .join(', ');
   const [lon, lat] = f.geometry.coordinates;
-  return { main, secondary, lat, lon, icon: iconFor(p) };
+  // The street the run starts on: an address's own street, or the street itself.
+  const street = p.street || (p.osm_key === 'highway' || p.type === 'street' ? p.name : '') || null;
+  return { main, secondary, lat, lon, street, icon: iconFor(p) };
 }
 
 // Bold the parts of the suggestion that match what was typed.
@@ -507,7 +511,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
   // name is a street in several towns: each row says which town, as the map names it.
   function streetsOnTheMap(q) {
     const near = state.start ? [state.start.lat, state.start.lon] : null;
-    return engine.streetsNamed(q, { near, limit: 3 }).map((s) => ({ main: isHebrew() ? s.local : s.name, secondary: (isHebrew() ? s.townLocal : s.town) || s.town || 'Street on your map', lat: s.lat, lon: s.lon, icon: ICONS.street, isLocal: true }));
+    return engine.streetsNamed(q, { near, limit: 3 }).map((s) => ({ main: isHebrew() ? s.local : s.name, secondary: (isHebrew() ? s.townLocal : s.town) || s.town || 'Street on your map', lat: s.lat, lon: s.lon, street: s.name, icon: ICONS.street, isLocal: true }));
   }
   // What the list can show before the service has answered for `q`: the streets of the
   // map, then the rows of its last answer that still fit (typing "Givat zeev" letter by
@@ -798,7 +802,7 @@ function attachSearch({ input, list, clearBtn, onPick, onClear = null, offerLoca
 
 const startSearch = attachSearch({
   input: $('searchInput'), list: $('searchResults'), clearBtn: $('clearBtn'), offerLocation: true,
-  onPick: (it) => { showPrefs(); if (it.isLocation) return locate(); setStart(it.lat, it.lon, it.main); },
+  onPick: (it) => { showPrefs(); if (it.isLocation) return locate(); setStart(it.lat, it.lon, it.main, { street: it.street }); },
 });
 $('searchForm').addEventListener('submit', (e) => { e.preventDefault(); startSearch.submit(); });
 // The finish of a one-way run, searched from inside the sheet.
@@ -1041,6 +1045,7 @@ $('goBtn').addEventListener('click', async () => {
     const ask = {
       lat: state.start.lat,
       lon: state.start.lon,
+      street: state.start.street || null,
       distanceKm: state.distanceKm,
       prefs: planPrefs(),
       terrain: state.terrain,

@@ -260,7 +260,7 @@ export class RouteEngine {
     }
   }
 
-  async plan({ lat, lon, distanceKm, prefs, terrain, onStatus = () => {}, turnWeight = 1 }) {
+  async plan({ lat, lon, street = null, distanceKm, prefs, terrain, onStatus = () => {}, turnWeight = 1 }) {
     const D = Math.min(MAX_DISTANCE_KM, distanceKm) * 1000;
     const unlit = prefs?.dark ? this.loadUnlit(lat, lon, radiusFor(D)).catch(() => null) : null;
     const locals = this.loadLocals(lat, lon, radiusFor(D));
@@ -273,6 +273,7 @@ export class RouteEngine {
       onStatus('Designing routes…');
       return planLoops(g, {
         startXY: area.proj.toXY(lat, lon),
+        startStreet: street, // the street of the address searched: the run starts on it
         distance: D,
         prefs,
         terrain,
@@ -297,7 +298,7 @@ export class RouteEngine {
    * shortest safe way, a longer way for the wished distance). Two points further apart
    * than the longest run are refused.
    */
-  async planOneWay({ lat, lon, toLat, toLon, destName = null, distanceKm = 0, prefs = {}, terrain = 'any', onStatus = () => {}, turnWeight = 1 }) {
+  async planOneWay({ lat, lon, street = null, toLat, toLon, destName = null, distanceKm = 0, prefs = {}, terrain = 'any', onStatus = () => {}, turnWeight = 1 }) {
     const apart = haversine(lat, lon, toLat, toLon);
     if (apart > MAX_DISTANCE_KM * 1000) throw new Error(`The finish is ${(apart / 1000).toFixed(0)} km away, further than the longest run (${MAX_DISTANCE_KM} km). Pick a nearer one.`);
     if (apart < 150) throw new Error('The finish is right at the start. Pick a place further away.');
@@ -314,7 +315,7 @@ export class RouteEngine {
     g.turnWeight = turnWeight;
     const routes = await this.design(g, prefs, terrain, () => {
       onStatus('Designing the way there…');
-      return planOneWay(g, { startXY: area.proj.toXY(lat, lon), destXY: area.proj.toXY(toLat, toLon), distance: D, prefs, terrain, destName });
+      return planOneWay(g, { startXY: area.proj.toXY(lat, lon), startStreet: street, destXY: area.proj.toXY(toLat, toLon), distance: D, prefs, terrain, destName });
     });
     routes.country = routes.some((r) => r.stats?.countryFrac > 0.2);
     routes.village = !!g.village;
