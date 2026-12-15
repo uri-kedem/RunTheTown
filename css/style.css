@@ -166,18 +166,77 @@ body.navigating .topbar ~ .map-back { display: none; } /* as strong as the rule 
 .field-head label { font-weight: 700; font-size: 15px; }
 .hint { font-size: 13px; color: var(--ink-3); }
 
-.distance-value {
-  display: flex; align-items: baseline; justify-content: center; gap: 8px; cursor: text;
-  background: var(--well); border-radius: var(--radius-m); padding: 8px 16px; border: 2px solid transparent;
+/* The wheel: the distance or the time is chosen by turning upright columns of numbers, as on
+   the phone's own timer. In the planner a row says the choice ("5 km", as large as the typed
+   number was) and opens the wheel under it; in the Laps dialog the wheel is always open. The
+   row under the band is the choice, in ink; the rows above and below are smaller and grey and
+   fade toward the ends. The columns read left to right in every language (5, then .3). */
+.wheel-field { background: var(--well); border-radius: var(--radius-m); overflow: hidden; }
+.wheel-row { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 64px; padding: 8px 48px; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.wheel-row:focus-visible { outline-offset: -3px; } /* inside the box: the box cuts off what lies outside it */
+.wheel-now { display: flex; align-items: baseline; justify-content: center; gap: 8px; direction: ltr; }
+.wheel-now b { font-family: var(--num); font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 44px; line-height: 1.05; letter-spacing: -0.02em; }
+.wheel-now span { font-size: 17px; font-weight: 600; color: var(--ink-2); }
+.wheel-about { font-size: 13px; line-height: 1.4; color: var(--ink-2); } /* a run by time: how far it is, said where the eye is */
+.wheel-arrow { position: absolute; inset-inline-end: 16px; top: 50%; width: 24px; height: 24px; margin-top: -12px; fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+.wheel-row[aria-expanded='true'] .wheel-arrow { transform: rotate(180deg); }
+.wheel { position: relative; display: flex; align-items: center; justify-content: center; height: 220px; direction: ltr; }
+.wheel-row + .wheel { border-top: 1px solid var(--line); }
+.wheel-band { position: absolute; inset-inline: 16px; top: 88px; height: 44px; border-radius: var(--radius-s); background: var(--seg-on); pointer-events: none; }
+/* A column's lane is its half of the box, so a thumb anywhere on that side turns it; the figures
+   stand at the seam between the two lanes. The seam lies a little left of the box's middle
+   (--seam), so that the figure with its unit word is centred. */
+.wheel { --seam: 24px; }
+.wheel[data-kind='pace'] { --seam: 40px; }
+.wheel[data-kind='time'] { --seam: 16px; }
+.wheel-col { position: relative; flex: 1 1 0; min-width: 0; height: 100%; }
+.wheel-band + .wheel-col { flex: 0 0 calc(50% - var(--seam)); }
+.wheel-col.focus { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: var(--radius-s); } /* the column the keyboard is on */
+.wheel-rows {
+  height: 100%; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; cursor: grab;
+  /* the rows fade toward the ends (a mask takes only how solid a colour is: ink is solid in both themes) */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--ink) 28%, var(--ink) 72%, transparent); mask-image: linear-gradient(to bottom, transparent, var(--ink) 28%, var(--ink) 72%, transparent);
 }
-.distance-value:focus-within { border-color: var(--ink); background: var(--surface); }
-.distance-value input {
-  width: 1.4ch; min-width: 1.4ch; max-width: 6ch; border: 0; outline: 0; background: transparent; text-align: center; /* the width follows the number (fitDistanceInput) */
-  color: var(--ink); padding: 0;
+.wheel-rows::-webkit-scrollbar { display: none; }
+.wheel-rows.dragging { scroll-snap-type: none; cursor: grabbing; }
+.wheel-pad { display: block; height: 88px; } /* two rows: the first and the last row can reach the band */
+.wheel-stop {
+  display: flex; align-items: center; justify-content: flex-end; height: 44px; scroll-snap-align: center; user-select: none; -webkit-user-select: none;
+  font-family: var(--num); font-style: italic; font-weight: 700; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink-3);
+  transition: color 0.12s ease;
 }
-.distance-value input::placeholder { color: var(--ink-3); }
-.distance-value span { font-weight: 600; font-size: 17px; color: var(--ink-2); }
-.distance-value.invalid { border-color: var(--danger); background: var(--surface); }
+.wheel-band + .wheel-col ~ .wheel-col .wheel-stop { justify-content: flex-start; }
+/* The figure is drawn smaller off the band; the row itself keeps its 44 points for the finger.
+   A distance and a pace are one figure under the band (5.0, 6:30); off the band the two columns
+   draw apart, each shrinking toward its own side, so the rows read as two wheels and not as
+   figures that are not on offer (6.1, 7:05). */
+.wheel-fig { display: block; transform: scale(0.8); transform-origin: left center; transition: transform 0.12s ease; }
+.wheel-band + .wheel-col ~ .wheel-col .wheel-fig { transform-origin: right center; }
+.wheel-stop.on { color: var(--ink); }
+.wheel-stop.on .wheel-fig { transform: none; }
+/* A time: each number has its unit word after it (1 h 30 min), so each keeps to its word. */
+.wheel[data-kind='time'] .wheel-band + .wheel-col .wheel-stop { padding-inline-end: 32px; }
+.wheel[data-kind='time'] .wheel-band + .wheel-col .wheel-fig { transform-origin: right center; }
+.wheel[data-kind='time'] .wheel-band + .wheel-col ~ .wheel-col .wheel-stop { padding-inline-start: 8px; }
+.wheel[data-kind='time'] .wheel-band + .wheel-col ~ .wheel-col .wheel-fig { transform-origin: left center; }
+/* The unit words lie over the band, beside their figures; a touch goes through them to the lane. */
+.wheel-word { position: absolute; top: 88px; height: 44px; display: flex; align-items: center; pointer-events: none; font-size: 17px; font-weight: 600; color: var(--ink-2); }
+.wheel-col + .wheel-word { left: calc(50% - var(--seam) - 24px); }
+.wheel-col + .wheel-word + .wheel-col + .wheel-word { left: calc(50% - var(--seam) + 40px); }
+.wheel[data-kind='pace'] .wheel-col + .wheel-word + .wheel-col + .wheel-word, .wheel[data-kind='time'] .wheel-col + .wheel-word + .wheel-col + .wheel-word { left: calc(50% - var(--seam) + 48px); }
+.wheel-word:empty { display: none; } /* a distance has one unit, after its tenths */
+/* The pace's box under the time's: the same box, a step below it. Until a pace is chosen it asks for one, in words. */
+.pace-field { margin-top: 12px; }
+.wheel-now .wheel-ask { font-size: 17px; font-weight: 600; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .wheel-stop, .wheel-fig, .wheel-arrow { transition: none; } }
+/* On a short screen the Laps dialog's wheel shows three rows, so the dialog and its button fit
+   without scrolling (an iPhone SE of 568 points). */
+@media (max-height: 640px) {
+  #lapsWheel { height: 132px; }
+  #lapsWheel .wheel-band { top: 44px; }
+  #lapsWheel .wheel-pad { height: 44px; }
+  #lapsWheel .wheel-word { top: 44px; }
+}
 .distance-msg { font-size: 13px; color: var(--ink-2); margin-top: 8px; min-height: 1em; }
 .distance-msg.error { color: var(--danger); }
 
@@ -191,10 +250,6 @@ input[type='range'] { width: 100%; accent-color: var(--ink); height: 28px; margi
 }
 .chips.quick button { padding: 4px 16px; min-height: 40px; font-size: 13px; }
 /* The pace choices under the minutes: a name with the pace range beneath it. */
-.pace-chips { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; }
-.pace-chips button { display: block; padding: 8px 12px; text-align: center; line-height: 1.25; }
-.pace-chips button:nth-child(5) { grid-column: 1 / -1; } /* the runner's own pace, once the journal has one, across the row */
-.pace-chips button small { display: block; font-size: 13px; font-weight: 500; opacity: 0.9; }
 .chips button.on, .chips button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
 /* Sightseeing is a mode of its own, not a landscape option: Running mode hides it; in the tour
    there is nothing to choose, so the choices are put away and a line says what the tour does. */
@@ -961,11 +1016,11 @@ html[data-theme='dark'] .maplibregl-ctrl-attrib a { color: #c7cbd2; }
    the cards. Words stay in the text face. Digits, the colon and the point are all it is
    asked for; a unit in Hebrew letters falls back to the text face by itself. */
 @font-face { font-family: 'Barlow Condensed'; font-style: italic; font-weight: 700; font-display: swap; src: url('../fonts/barlow-condensed-700-italic.woff2') format('woff2'); }
-.nav-hero b, .nav-stats b, .nav-dist, .card-dist, .finish-hero b, .finish-stats b, .countdown b, .runs-summary b, .profile-totals b, .field-head output, .distance-value input { font-family: var(--num); font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nav-hero b, .nav-stats b, .nav-dist, .card-dist, .finish-hero b, .finish-stats b, .countdown b, .runs-summary b, .profile-totals b, .field-head output { font-family: var(--num); font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Five sizes and no others. A narrow face reads smaller than the text face at the same size. */
 .nav-hero b { font-size: 88px; line-height: 0.92; letter-spacing: -0.03em; }
 .finish-hero b { font-size: 72px; line-height: 1; letter-spacing: -0.03em; }
-.nav-dist, .runs-summary b, .distance-value input { font-size: 44px; line-height: 1.05; letter-spacing: -0.02em; }
+.nav-dist, .runs-summary b { font-size: 44px; line-height: 1.05; letter-spacing: -0.02em; }
 .nav-stats b, .finish-stats b { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; }
 .card-dist, .profile-totals b, .field-head output { font-size: 28px; line-height: 1.1; letter-spacing: -0.01em; }
 /* The word under or beside a number, and the kind of a route: small spaced capitals in the

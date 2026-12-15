@@ -106,6 +106,12 @@ Object.defineProperty(navigator,'wakeLock',{value:{ request: async()=>{ window._
 '''
 logs=[]
 def spoken(pg): return pg.evaluate('window.__spoken')
+# The wheel of the distance and the time. turn() puts its two columns on the rows with these words, the way the
+# keyboard does (through each column's unseen slider); row() is what the box over the wheel says.
+TURN = "([box, a, b]) => { const cols = [...document.querySelectorAll(box + ' .wheel-col')]; [a, b].forEach((want, i) => { const rows = [...cols[i].querySelectorAll('.wheel-stop')].map((r) => r.textContent), k = rows.indexOf(want), sl = cols[i].querySelector('input'); if (k < 0) throw new Error('the wheel has no row ' + want + ' among ' + rows.join(' ')); sl.value = String(k); sl.dispatchEvent(new Event('input', { bubbles: true })); }); }"
+def turn(pg, a, b, box='#distanceWheel'): pg.evaluate(TURN, [box, a, b]); pg.wait_for_timeout(250)
+def row(pg): return pg.inner_text('#distanceNow').replace('\n', ' ').strip()
+def on_wheel(pg, box='#distanceWheel'): return pg.eval_on_selector_all(box + ' .wheel-col', "cs => cs.map(c => c.querySelector('.wheel-stop.on').textContent)")
 # Opens a route's pop-up: one tap when that route is the picked one (it shows "Choose this route"),
 # two when another was picked (the first tap picks it).
 def open_route(q, sel='.card:nth-child(1)'):
@@ -178,22 +184,114 @@ with sync_playwright() as p:
     tile_hits=[]
     pg.on('request', lambda rq: tile_hits.append(rq.url) if rq.url.endswith('.pbf') else None)
     # Run in laps: the spots list is the menu; one tap on a track opens the distance dialog.
-    print('streets style: spots list hidden:', pg.is_hidden('#spotsPrefs'), '| distance shown:', pg.is_visible('#distanceInput'))
+    print('streets style: spots list hidden:', pg.is_hidden('#spotsPrefs'), '| distance shown:', pg.is_visible('#distanceRow'))
     # Plan by time: minutes at the runner's usual pace (6:00 min/km before any run is logged).
-    pg.click('#planBy [data-v="min"]'); pg.fill('#distanceInput', '30'); pg.wait_for_timeout(100)
+    pg.click('#planBy [data-v="min"]'); pg.wait_for_timeout(100)
     # No pace is assumed: the search waits for the runner to pick one (no usual pace before the first logged run).
-    print('BY TIME: unit:', pg.text_content('#distanceUnit'), '| hint:', pg.text_content('#distanceHint'), '| msg:', pg.text_content('#distanceMsg'), '| go disabled without a pace:', pg.is_disabled('#goBtn'), '| chips:', pg.eval_on_selector_all('#paceChips button', 'e=>e.map(b=>b.innerText.replace(/\\n/g," "))'))
-    pg.click('#paceChips [data-pace="steady"]'); pg.wait_for_timeout(100)
-    print('pace picked: msg:', pg.text_content('#distanceMsg'), '| km:', pg.evaluate('window.__rtt.state.distanceKm'), '| go enabled:', not pg.is_disabled('#goBtn'), '| pressed:', pg.eval_on_selector_all('#paceChips [aria-pressed="true"]', 'e=>e.map(b=>b.dataset.pace)'))
-    pg.fill('#distanceInput', '5'); print('too short:', pg.text_content('#distanceMsg'))
+    print('BY TIME: unit:', pg.text_content('#distanceUnit'), '| hint:', pg.text_content('#distanceHint'), '| msg:', pg.text_content('#distanceMsg'), '| go disabled without a pace:', pg.is_disabled('#goBtn'))
+    # PACE: the pace has a wheel of its own under the time's (minutes and seconds in fives), and nothing else: the named paces
+    # (Easy, Steady, Brisk, Fast, My usual pace) are gone (Uri, Dec 15, 2026: "irrelevant"). Nothing is assumed: the box asks
+    # for a pace until the runner opens it, and opening it chooses the pace it stands on (Uri, Dec 14, 2026).
+    pace=lambda: pg.evaluate("({ box: document.getElementById('paceNow').innerText.replace(/\\s+/g, ' ').trim(), on: [...document.querySelectorAll('#paceWheel .wheel-col')].map((c) => c.querySelector('.wheel-stop.on').textContent), range: window.__rtt.state.paceRange, open: !document.getElementById('paceWheel').hidden, exp: document.getElementById('paceRow').getAttribute('aria-expanded'), msg: document.getElementById('distanceMsg').textContent, about: document.getElementById('distanceAbout').hidden ? '' : document.getElementById('distanceAbout').textContent, btn: document.getElementById('goBtn').textContent.trim(), red: document.getElementById('distanceMsg').classList.contains('error'), sheet: document.getElementById('sheet').dataset.pos, boxSeen: (() => { const c = document.getElementById('paceBox').getBoundingClientRect(), g = document.querySelector('.go-bar').getBoundingClientRect(); return c.bottom <= g.top + 1; })(), go: !document.getElementById('goBtn').disabled, said: document.getElementById('paceMin').getAttribute('aria-valuetext'), names: [...document.querySelectorAll('#paceWheel input')].map((i) => i.getAttribute('aria-label')), unit: document.getElementById('paceUnit').textContent, named: document.querySelectorAll('#paceChips, [data-pace]').length })")
+    p0=pace(); print('PACE before any pick:', p0)
+    assert p0['box']=='Pick a pace' and p0['range'] is None and not p0['go'] and not p0['open'] and pg.is_visible('#paceBox') and p0['named']==0, 'no pace is assumed: the box asks for one, the search waits, and no named paces are offered'
+    # The Time path (the design review of Dec 14, 2026): the grey button says what is missing, choosing Time lifts the
+    # sheet so the pace's box is in view above the button, and nothing is written in red.
+    assert p0['btn']=='Pick a pace first' and p0['sheet']=='full' and p0['boxSeen'] and p0['msg']=='' and not p0['red'] and p0['about']=='', 'by time with no pace the button says "Pick a pace first", the sheet has risen so the pace box is in view, and no red line is shown'
+    pg.click('#paceRow'); pg.wait_for_timeout(600); p1=pace(); print('PACE opened:', p1)
+    assert p1['open'] and p1['exp']=='true' and p1['box']=='6:00 min/km' and p1['on']==['6',':00'] and p1['range']==[360,360] and p1['go'] and p1['about']=='About 5.0 km' and p1['btn']=='Find my routes' and p1['msg']=='', 'opening the wheel chooses the pace it stands on (6:00 with no run logged); the time\'s box says how far that is, and the search can go'
+    assert p1['names']==['Minutes','Seconds'] and p1['unit']=='min/km' and p1['said']=='6:00 min/km', 'its columns are minutes and seconds, named for a screen reader, which is told the pace'
+    turn(pg,'5',':00','#paceWheel'); p2=pace()
+    assert p2['box']=='5:00 min/km' and p2['range']==[300,300], 'turned to 5:00 the pace is 5:00'
+    turn(pg,'10',':55','#paceWheel'); pg.wait_for_timeout(900); p3=pace(); print('PACE past its slow end:', p3['box'], p3['on'], p3['range'])
+    assert p3['box']=='10:00 min/km' and p3['on']==['10',':00'] and p3['range']==[600,600], 'slower than 10:00 cannot be chosen: the wheel rests at 10:00'
+    pg.click('#distanceRow'); pg.wait_for_timeout(500)
+    assert not pace()['open'] and pg.is_visible('#distanceWheel'), 'one wheel at a time: opening the time closes the pace'
+    pg.click('#paceRow'); pg.wait_for_timeout(500)
+    assert pace()['open'] and pg.is_hidden('#distanceWheel'), 'and opening the pace closes the time'
+    # Back on Distance the sheet Time lifted goes back to where it rested, so the map is seen again (the polish pass, Dec 15, 2026).
+    pg.click('#paceRow'); pg.wait_for_timeout(400)
+    pg.click('#planBy [data-v="km"]'); pg.wait_for_timeout(600)
+    assert pg.get_attribute('#sheet','data-pos')=='half', 'back on Distance the sheet Time lifted goes back to where it rested'
+    pg.click('#planBy [data-v="min"]'); pg.wait_for_timeout(700)
+    pg.click('#paceRow'); pg.wait_for_timeout(600); turn(pg,'6',':30','#paceWheel'); p4=pace()
+    assert p4['open'] and p4['box']=='6:30 min/km' and p4['range']==[390,390], 'the pace is kept across Distance and back, and turned to 6:30 it is 6:30'
+    # In miles the pace is the wheel's own, to the second (kept as whole seconds a kilometer, 5:00 a mile came back as 4:59:
+    # found on Dec 14, 2026, when Uri asked whether miles had been checked).
+    pg.evaluate("window.__rtt.navigate('settings')"); pg.wait_for_timeout(400); pg.click('#setUnits [data-v="mi"]'); pg.wait_for_timeout(200); pg.evaluate("window.__rtt.navigate('run')"); pg.wait_for_timeout(500)
+    mi0=pace(); off=[]
+    for m,sec in (('5',':00'),('5',':05'),('5',':45'),('8',':20'),('12',':35'),('16',':00')):
+        turn(pg,m,sec,'#paceWheel'); q=pace()
+        if q['box']!=f'{m}{sec} min/mi' or not q['about'].startswith('About ') or not q['about'].endswith(' mi'): off.append((m+sec, q['box'], q['about']))
+    turn(pg,'16',':30','#paceWheel'); pg.wait_for_timeout(900); slow=pace()
+    print('PACE in miles: 6:30 a km shows as', mi0['box'], mi0['on'], '| paces that came back changed:', off, '| past 16:00 rests at', slow['box'], slow['on'])
+    assert mi0['box']=='10:28 min/mi' and mi0['on']==['10',':28'] and mi0['unit']=='min/mi', 'in miles the same pace is shown a mile (6:30 a kilometer is 10:28), on a row of its own'
+    assert off==[] and slow['box']=='16:00 min/mi' and slow['on']==['16',':00'], 'a pace turned to in miles is that pace to the second; the wheel ends at 16:00'
+    pg.evaluate("window.__rtt.navigate('settings')"); pg.wait_for_timeout(400); pg.click('#setUnits [data-v="km"]'); pg.wait_for_timeout(200); pg.evaluate("window.__rtt.navigate('run')"); pg.wait_for_timeout(500)
+    turn(pg,'6',':30','#paceWheel'); pg.wait_for_timeout(300)
+    pg.click('#paceRow'); pg.wait_for_timeout(300)
+    assert not pace()['open'] and pace()['box']=='6:30 min/km', 'a second tap closes the pace wheel, the choice kept'
+    pg.evaluate("(() => { const s = document.getElementById('sheet'); s.dataset.pos = 'half'; s.scrollTop = 0; })()"); pg.wait_for_timeout(300)
+    print('pace picked: msg:', pg.text_content('#distanceMsg'), '| km:', pg.evaluate('window.__rtt.state.distanceKm'), '| go enabled:', not pg.is_disabled('#goBtn'))
+    turn(pg, '0', '00'); pg.wait_for_timeout(700); print('too short (0 h 00) rests at:', row(pg), on_wheel(pg)); assert row(pg)=='10 min' and on_wheel(pg)==['0','10'] and pg.evaluate('window.__rtt.state.minutes')==10, 'a time under ten minutes cannot be chosen: the wheel rests at 10'; turn(pg, '0', '30')
     pg.click('#planBy [data-v="km"]'); pg.wait_for_timeout(100)
-    print('back to distance:', pg.input_value('#distanceInput'), pg.text_content('#distanceUnit'), '| km:', pg.evaluate('window.__rtt.state.distanceKm'))
+    print('back to distance:', row(pg), pg.text_content('#distanceUnit'), '| km:', pg.evaluate('window.__rtt.state.distanceKm'))
+    # WHEEL: the distance and the time are chosen on a wheel that opens under its box (Uri, Dec 14, 2026: upright columns
+    # under a band, kilometers and tenths, hours and minutes in fives). Nothing is typed; the limits cannot be passed.
+    km=lambda: pg.evaluate('window.__rtt.state.distanceKm')
+    wheel=lambda: pg.evaluate("(() => { const w = document.getElementById('distanceWheel'), r = w.getBoundingClientRect(), go = document.querySelector('.go-bar').getBoundingClientRect(); return { open: !w.hidden, exp: document.getElementById('distanceRow').getAttribute('aria-expanded'), sheet: document.getElementById('sheet').dataset.pos, above: w.hidden || r.bottom <= go.top + 1, rows: w.hidden ? 0 : Math.round(r.height / 44), said: document.getElementById('distanceInput').getAttribute('aria-valuetext'), names: [...w.querySelectorAll('input')].map((i) => i.getAttribute('aria-label')), words: [...w.querySelectorAll('.wheel-word')].map((x) => x.textContent) }; })()")
+    col=lambda i, up=0: pg.evaluate("([i, up]) => { const r = document.querySelectorAll('#distanceWheel .wheel-col')[i].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2 - up * 44]; }", [i, up])
+    pg.evaluate("window.__rtt.setDistanceKm(5)"); pg.wait_for_timeout(200); w0=wheel()
+    assert row(pg)=='5 km' and not w0['open'] and w0['exp']=='false' and pg.eval_on_selector('#distanceBox', "e => e.querySelectorAll('input[type=text]').length")==0, 'as the planner opens the wheel is closed, its box says 5 km, and there is no box to type in'
+    pg.click('#distanceRow'); pg.wait_for_timeout(700); w1=wheel()
+    print('WHEEL opened:', w1, '| on:', on_wheel(pg))
+    assert w1['open'] and w1['exp']=='true' and w1['sheet']=='full' and w1['above'] and w1['rows']==5 and on_wheel(pg)==['5','.0'], 'a tap on the box opens five rows under it, lifts the sheet, and all of the wheel is above the button'
+    assert w1['names']==['Kilometers','Tenths of a kilometer'] and w1['words']==['','km'] and w1['said']=='5 km', 'the columns are kilometers and tenths, named for a screen reader, which is told the value'
+    pg.focus('#distanceInput'); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(500)
+    assert row(pg)=='6 km' and km()==6 and wheel()['said']=='6 km', 'the right arrow turns the kilometers one row, and the planner has the distance at once'
+    rings=pg.eval_on_selector_all('#distanceWheel .wheel-col', "cs => cs.map(c => getComputedStyle(c).outlineStyle !== 'none' && parseFloat(getComputedStyle(c).outlineWidth) >= 2)")
+    assert rings==[True, False], 'the column the keyboard is on shows a ring, and only that one'
+    # The keyboard meets the box and the two sliders and nothing else of the wheel; a row keeps 44 points for the finger
+    # although its figure is drawn smaller; Escape puts the wheel away (the design review of Dec 14, 2026).
+    stops=pg.evaluate("[...document.querySelectorAll('#distanceBox *')].filter((e) => e.tabIndex >= 0 && e.getClientRects().length).map((e) => e.id || e.className)")
+    rowbox=pg.evaluate("(() => { const rows = [...document.querySelector('#distanceWheel .wheel-col').querySelectorAll('.wheel-stop')], on = rows.findIndex((r) => r.classList.contains('on')), a = rows[on + 1].getBoundingClientRect(), b = rows[on + 2].getBoundingClientRect(); return { h: Math.round(a.height), gap: Math.round(b.top - a.bottom) }; })()")
+    print('WHEEL keyboard stops:', stops, '| a row off the band:', rowbox)
+    assert stops==['distanceRow','distanceInput','distanceInput2'] and rowbox=={'h':44,'gap':0}, 'the Tab key stops at the box and the two sliders only; a row off the band is still 44 points high, with no gap to the next'
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    assert pg.is_hidden('#distanceWheel') and pg.evaluate("document.activeElement.id")=='distanceRow', 'Escape puts the wheel away and the keyboard is back on its box'
+    pg.click('#distanceRow'); pg.wait_for_timeout(600)
+    x,y=col(1); pg.mouse.move(x,y); pg.mouse.wheel(0,88); pg.wait_for_timeout(900)
+    assert row(pg)=='6.2 km' and km()==6.2, 'the wheel of a mouse turns the column under it: two rows of tenths'
+    x,y=col(0,1); pg.mouse.click(x,y); pg.wait_for_timeout(900)
+    assert row(pg)=='5.2 km' and km()==5.2, 'a tap on the row above turns the wheel to it (no swipe needed)'
+    turn(pg,'42','.9'); at_once=km(); pg.wait_for_timeout(900)
+    print('WHEEL past the marathon: at once', at_once, '| at rest', on_wheel(pg), row(pg))
+    assert at_once==42.2 and km()==42.2 and on_wheel(pg)==['42','.2'] and row(pg)=='42.2 km', 'turned to 42 and .9 the planner never has more than 42.2, and the tenths spring back to .2'
+    pg.evaluate("window.__rtt.setDistanceKm(4.9)"); pg.wait_for_timeout(300)
+    assert row(pg)=='4.9 km' and km()==4.9 and on_wheel(pg)==['4','.9'] and wheel()['open'], 'a distance from elsewhere (4.9 km) is shown and kept exactly, and the wheel stays open'
+    pg.click('#planBy [data-v="min"]'); pg.wait_for_timeout(200); turn(pg,'1','30'); wt=wheel()
+    print('WHEEL time:', row(pg), wt['names'], wt['words'], wt['said'], pg.evaluate('window.__rtt.state.minutes'))
+    assert row(pg)=='1 h 30 min' and pg.evaluate('window.__rtt.state.minutes')==90 and wt['names']==['Hours','Minutes'] and wt['words']==['h','min'] and wt['said']=='1 h 30 min', 'by time the columns are hours and minutes; 1 and 30 is 90 minutes, written "1 h 30 min"'
+    turn(pg,'6','55'); pg.wait_for_timeout(900)
+    assert pg.evaluate('window.__rtt.state.minutes')==360 and on_wheel(pg)==['6','00'] and row(pg)=='6 h', 'past six hours the wheel rests at 6 h'
+    turn(pg,'0','30')
+    # A tap on the map lowers the sheet with the wheel still open; back on Distance the open wheel is lifted into view again,
+    # not left under the button (found on the iPhone's engine, Dec 15, 2026).
+    pg.evaluate("document.getElementById('sheet').dataset.pos='half'"); pg.wait_for_timeout(350)
+    pg.click('#planBy [data-v="km"]'); pg.wait_for_timeout(700); w3=wheel()
+    print('WHEEL back to distance from a lowered sheet:', w3['sheet'], '| above the button:', w3['above'])
+    assert w3['open'] and w3['sheet']=='full' and w3['above'], 'back on Distance with the wheel open, the sheet rises and all of the wheel is above the button'
+    pg.evaluate("window.__rtt.setDistanceKm(5)"); pg.wait_for_timeout(200)
+    pg.click('#distanceRow'); pg.wait_for_timeout(300); w2=wheel()
+    assert not w2['open'] and w2['exp']=='false' and row(pg)=='5 km', 'a second tap on the box closes the wheel, the choice kept'
+    assert w2['sheet']=='half', 'and the sheet the wheel lifted goes back to where it rested, so the map is seen again'
+    pg.evaluate("(() => { const s = document.getElementById('sheet'); s.dataset.pos = 'half'; s.scrollTop = 0; })()"); pg.wait_for_timeout(300)  # the sheet as the next steps expect it
     # Offline pack: the area around the start is saved on the phone, and the sheet says so.
     print('OFFLINE before: button:', pg.text_content('#offlineBtn'), '| note hidden:', pg.is_hidden('#offlineNote'))
     pg.click('#offlineBtn'); pg.wait_for_selector('#offlineNote:not([hidden])', timeout=60000); pg.wait_for_timeout(300)
     print('OFFLINE after: note:', pg.text_content('#offlineNote'), '| button:', pg.text_content('#offlineBtn'), '| toast:', pg.text_content('#toast')[:70], '| pack:', pg.evaluate('JSON.parse(localStorage.getItem("rtt-offline"))[0].tiles'))
     pg.click('#runStyle [data-style="laps"]'); pg.wait_for_timeout(100)
-    print('laps style: distance hidden:', pg.is_hidden('#distanceInput'), '| go hidden:', pg.is_hidden('#goBtn'))
+    print('laps style: distance hidden:', pg.is_hidden('#distanceRow'), '| go hidden:', pg.is_hidden('#goBtn'))
     pg.wait_for_selector('#spotsPrefs .place', timeout=30000)
     print('pins before tiles? tiles requested so far:', len(tile_hits), '| early list:', pg.eval_on_selector_all('#spotsPrefs .place', 'els=>els.map(e=>e.innerText.replace(/\\n+/g," | "))'))
     # No city-wide scan any more (Nominatim policy): the spots are the ones the loaded map covers.
@@ -201,11 +299,13 @@ with sync_playwright() as p:
     print('prefs spots:', pg.eval_on_selector_all('#spotsPrefs .place', 'els=>els.map(e=>e.innerText.replace(/\\n+/g," | "))'), '| hint:', pg.text_content('#spotsHint'), '| pins:', pg.eval_on_selector_all('.place-pin','e=>e.length'))
     pg.screenshot(path=f'{S}/nav-0a-spots.png')
     pg.click('#spotsPrefs .place.track'); pg.wait_for_timeout(200)
-    print('asks for distance:', pg.is_visible('#lapsAsk'), '| title:', pg.text_content('#lapsAskTitle'), '| go disabled:', pg.is_disabled('#lapsGo'), '| input empty:', pg.input_value('#lapsKm')=='')
+    print('asks for distance:', pg.is_visible('#lapsAsk'), '| title:', pg.text_content('#lapsAskTitle'), '| go ready:', not pg.is_disabled('#lapsGo'), '| wheel on:', on_wheel(pg, '#lapsWheel'))
+    plan_km=pg.evaluate('window.__rtt.state.distanceKm'); want=[str(int(plan_km)), '.'+str(round(plan_km*10)%10)]
+    assert on_wheel(pg, '#lapsWheel')==want and not pg.is_disabled('#lapsGo') and pg.text_content('#lapsUnit')=='km', 'the Laps wheel opens on the planner\'s distance, with its button ready'
     pg.screenshot(path=f'{S}/nav-0c-ask.png')
-    pg.fill('#lapsKm','6'); print('hint:', pg.text_content('#lapsMsg'), '| go enabled:', not pg.is_disabled('#lapsGo'))
+    turn(pg, '6', '.0', '#lapsWheel'); print('hint:', pg.text_content('#lapsMsg'), '| go enabled:', not pg.is_disabled('#lapsGo'))
     pg.click('#lapsGo'); pg.wait_for_timeout(400)
-    print('dialog closed:', pg.is_hidden('#lapsAsk'), '| distance field now:', pg.input_value('#distanceInput'))
+    print('dialog closed:', pg.is_hidden('#lapsAsk'), '| distance field now:', row(pg))
     print('laps result:', pg.eval_on_selector_all('.card','els=>els.map(e=>e.innerText.replace(/\\n+/g," | "))'), '| results visible:', pg.is_visible('#resultsView'), '| cards:', pg.eval_on_selector_all('.card','e=>e.length'))
     pg.screenshot(path=f'{S}/nav-0b-laps-first.png')
     # The route is picked when it arrives and says what a tap does: one tap opens the pop-up with the facts and the Start button
@@ -248,7 +348,7 @@ with sync_playwright() as p:
     # ---- One way: from the start to a place chosen in the sheet; the finish is searched like the start ----
     pg.click('#runStyle [data-style="oneway"]'); pg.wait_for_timeout(100)
     # No distance or time to choose: the run is as long as the way there (Uri, Dec 1, 2026).
-    print('ONE WAY: finish field shown:', pg.is_visible('#destInput'), '| distance hidden:', pg.is_hidden('#distanceInput'), '| plan-by hidden:', pg.is_hidden('#planBy'), '| go disabled without a finish:', pg.is_disabled('#goBtn'), '| spots hidden:', pg.is_hidden('#spotsPrefs'))
+    print('ONE WAY: finish field shown:', pg.is_visible('#destInput'), '| distance hidden:', pg.is_hidden('#distanceRow'), '| plan-by hidden:', pg.is_hidden('#planBy'), '| go disabled without a finish:', pg.is_disabled('#goBtn'), '| spots hidden:', pg.is_hidden('#spotsPrefs'))
     pg.fill('#destInput', 'Central Stadium'); pg.wait_for_selector('#destResults li[role=option]', timeout=5000)
     print('finish suggestions:', pg.eval_on_selector_all('#destResults li[role=option] .main', 'e=>e.map(x=>x.textContent)'))
     pg.click('#destResults li[role=option]'); pg.wait_for_timeout(300)
@@ -269,7 +369,7 @@ with sync_playwright() as p:
     pg.click('#finishDone'); pg.wait_for_timeout(300); pg.click('#backBtn'); pg.wait_for_timeout(200)
     pg.click('#runStyle [data-style="streets"]'); pg.wait_for_timeout(100)
     print('streets again: finish field hidden:', pg.is_hidden('#destInput'), '| finish pin gone:', pg.eval_on_selector_all('.dest-pin','e=>e.length')==0, '| finish kept:', pg.evaluate('window.__rtt.state.dest?.label'))
-    pg.fill('#distanceInput','8')
+    pg.click('#distanceRow'); pg.wait_for_timeout(400); turn(pg, '8', '.0'); wheel_open_before_search=pg.is_visible('#distanceWheel')
     vis = lambda: pg.eval_on_selector_all('#landscape [data-pref]', 'els=>els.filter(e=>getComputedStyle(e).display!=="none").map(e=>e.dataset.pref+(e.getAttribute("aria-pressed")==="true"?"*":""))')
     print('RUN MODE chips:', vis(), '| label:', pg.text_content('#landscapeLabel'), '| mode attr:', pg.evaluate('document.body.dataset.mode'))
     pg.click('[data-pref="green"]')
@@ -281,6 +381,7 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{S}/nav-0d-tour-prefs.png')
     print('search hidden after start set:', pg.is_hidden('#searchForm'), '| start-point button:', pg.is_visible('#mapBack'))
     pg.click('#goBtn'); pg.wait_for_selector('#resultsView:not([hidden]) .card', timeout=30000); pg.wait_for_timeout(500)
+    assert wheel_open_before_search and pg.evaluate("document.getElementById('distanceWheel').hidden && document.getElementById('distanceRow').getAttribute('aria-expanded') === 'false'"), 'pressing the button puts the open wheel away'
     pg.screenshot(path=f'{S}/nav-1-results.png')
     print('sheet pos after results:', pg.get_attribute('#sheet','data-pos'))
     pg.click('#sheetGrab'); pg.wait_for_timeout(400)
@@ -511,7 +612,7 @@ with sync_playwright() as p:
     # A link that carries the start (a hotel's QR code): straight to the planner with that start.
     pg.goto('http://127.0.0.1:8766/index.html?start=32.0812,34.7791&name=Test%20Hotel&km=7&mode=tour'); pg.wait_for_timeout(1500)
     if pg.is_visible('#profile'): pg.click('#profileBack'); pg.wait_for_timeout(300)
-    print('FROM LINK: view:', pg.evaluate('document.body.dataset.view'), '| mode:', pg.evaluate('window.__rtt.state.mode'), '| start:', pg.text_content('#startLine'), '| km:', pg.evaluate('window.__rtt.state.distanceKm'), '| input:', pg.input_value('#distanceInput'))
+    print('FROM LINK: view:', pg.evaluate('document.body.dataset.view'), '| mode:', pg.evaluate('window.__rtt.state.mode'), '| start:', pg.text_content('#startLine'), '| km:', pg.evaluate('window.__rtt.state.distanceKm'), '| input:', row(pg))
     LISTS=[]; pg.on('request', lambda rq: LISTS.append(rq.url) if '/data/' in rq.url else None)  # the lists of cities, for the SEARCH step
     # Hebrew: the page turns right to left, the texts and the spoken directions are Hebrew, and English comes back intact.
     pg.set_viewport_size({'width':390,'height':844}); pg.goto('http://127.0.0.1:8766/index.html'); pg.wait_for_timeout(1200)
@@ -1007,7 +1108,7 @@ with sync_playwright() as p:
     foot=a.evaluate("(() => { const sh = document.getElementById('sheet'), go = document.getElementById('goBtn'), inView = () => { const g = go.getBoundingClientRect(), s = sh.getBoundingClientRect(); return g.top >= s.top && g.bottom <= Math.min(s.bottom, innerHeight) + 1; }; sh.scrollTop = 0; const res = { scrolls: sh.scrollHeight > sh.clientHeight + 60, atTop: inView() }; sh.scrollTop = sh.scrollHeight / 2; res.midway = inView(); sh.scrollTop = sh.scrollHeight; res.atEnd = inView(); const off = document.getElementById('offlineBtn').getBoundingClientRect(), g = go.getBoundingClientRect(); res.offlineAbove = off.height === 0 || off.bottom <= g.top; sh.scrollTop = 0; return res; })()")
     print('DISTILL main button at the foot of the sheet:', foot)
     assert foot['scrolls'] and foot['atTop'] and foot['midway'] and foot['atEnd'] and foot['offlineAbove'], 'the main button must be in view wherever the sheet is scrolled, with the offline link above it at the end'
-    a.fill('#distanceInput','6'); a.click('#goBtn'); a.wait_for_selector('#resultsView:not([hidden]) .card', timeout=40000); a.wait_for_timeout(500)
+    turn(a, '6', '.0'); a.click('#goBtn'); a.wait_for_selector('#resultsView:not([hidden]) .card', timeout=40000); a.wait_for_timeout(500)
     tappable(['#backBtn'], 44, 'results')
     readable(['.card.on .card-go'], 'chosen route'); tappable(['.card.on .card-go'], 44, 'chosen route')
     open_route(a)

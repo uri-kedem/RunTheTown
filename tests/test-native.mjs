@@ -243,5 +243,25 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(/kind === 'monochrome'/.test(art) && /x\.drawImage\(L, inLogo/.test(art), 'and it is the white logo itself, img/logo-white.png, placed where the icon has the logo');
 }
 
+// The tick of the wheel (the planner's distance and time): felt on the two phones, nothing on the website.
+{
+  globalThis.Capacitor = undefined;
+  check(native.nativeTick() === false, 'the website has no tick: turning the wheel there calls nothing');
+  for (const platform of ['ios', 'android']) {
+    const calls = bridge(platform, { Haptics: { selectionStart: () => {}, selectionChanged: () => {}, selectionEnd: () => {} } });
+    native.nativeTick(); native.nativeTick(); native.nativeTick();
+    await settle();
+    check(calls.join() === 'Haptics.selectionStart,Haptics.selectionChanged,Haptics.selectionChanged,Haptics.selectionChanged', `${platform}: three rows passing are three ticks, the turn opened once before the first`);
+    await new Promise((r) => setTimeout(r, 700));
+    check(calls.at(-1) === 'Haptics.selectionEnd' && calls.filter((c) => c === 'Haptics.selectionEnd').length === 1, `${platform}: the turn is closed once, a moment after its last tick`);
+    native.nativeTick();
+    await settle();
+    check(calls.slice(-2).join() === 'Haptics.selectionStart,Haptics.selectionChanged', `${platform}: the next turn is opened afresh`);
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  const none = bridge('android', {});
+  check(native.nativeTick() === false && none.length === 0, 'an Android app built without the tick\'s piece is asked for nothing');
+}
+
 console.log(failures ? `\n${failures} native test(s) FAILED` : '\nAll native tests passed');
 process.exit(failures ? 1 : 0);

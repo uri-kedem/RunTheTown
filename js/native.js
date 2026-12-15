@@ -314,6 +314,21 @@ export async function nativeHealthSave(run, { refused } = {}) {
 }
 
 /** The chime through the phone's own audio (plays with the screen locked). False when not native. */
+// The tick under the finger as a row of the wheel passes its band (the planner's distance and
+// time): the phone's own "selection" tick, through Capacitor's Haptics piece. Felt, never
+// heard; the website has none. A turn is opened at its first tick and closed a moment after
+// its last, which is how the iPhone wants a run of ticks told.
+let tickClose = null;
+export function nativeTick() {
+  const haptics = plugin('Haptics');
+  if (!haptics) return false;
+  if (!tickClose) haptics.selectionStart().catch(() => {});
+  haptics.selectionChanged().catch(() => {});
+  clearTimeout(tickClose);
+  tickClose = setTimeout(() => { tickClose = null; haptics.selectionEnd().catch(() => {}); }, 600);
+  return true;
+}
+
 export function nativeChime(name) {
   const c = plugin('Chime');
   if (!c) return false;

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#111315" />
     <title>RunTheTown</title>
     <link rel="icon" type="image/png" href="img/favicon.e34a6874.png" />
-    <link rel="manifest" href="manifest.webmanifest?v=f0cfa7f7" />
+    <link rel="manifest" href="manifest.webmanifest?v=08faa237" />
     <!-- Installed-app (PWA) settings for iPhone: full screen, dark status bar, home-screen icon -->
     <link rel="apple-touch-icon" href="img/icon-180.1901e532.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RunTheTown" />
     <link rel="stylesheet" href="js/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="css/style.css?v=f0cfa7f7" />
+    <link rel="stylesheet" href="css/style.css?v=08faa237" />
   </head>
   <body data-view="home">
     <!-- Artwork lives in img/: logo.png / logo-white.png (the full logo), mark.png / mark-white.png (the R with the runner: Running mode),
@@ -45,7 +45,7 @@
       <button type="button" class="rail-item" data-nav="settings">
         <img class="ic mark" src="img/settings-outline.275165ab.png" alt="" /><span>Settings</span>
       </button>
-      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="f0cfa7f7">f0cfa7f7</span></div>
+      <div class="rail-foot">Map data &copy; OpenStreetMap<br />Version <span id="buildTag" data-build="08faa237">08faa237</span></div>
     </nav>
 
     <!-- Cover page -->
@@ -515,13 +515,41 @@
         <!-- Distance or time: not for a one-way run, which is as long as the way from the start to the finish. -->
         <div class="field streets-only not-oneway">
           <div class="field-head plan-head"><span></span><div class="segmented plan-by" id="planBy" role="radiogroup" aria-label="Plan by distance or by time"><button type="button" data-v="km" role="radio" aria-checked="true" class="on">Distance</button><button type="button" data-v="min" role="radio" aria-checked="false">Time</button></div><span class="hint" id="distanceHint" hidden>1–42.2 km</span></div>
-          <div class="distance-value" id="distanceBox">
-            <input id="distanceInput" type="text" inputmode="decimal" autocomplete="off" value="5" placeholder="10"
-              aria-label="Distance in kilometers" aria-describedby="distanceMsg" />
-            <span id="distanceUnit">km</span>
+          <!-- A wheel, not a box to type in. The row says the choice and opens the wheel under it: two
+               columns (kilometers and tenths, or hours and minutes), the row under the band being the
+               choice. The sliders are not seen: the keyboard and a screen reader turn the columns with them. -->
+          <div class="wheel-field" id="distanceBox">
+            <button type="button" class="wheel-row" id="distanceRow" aria-expanded="false" aria-controls="distanceWheel" aria-describedby="distanceMsg">
+              <span class="sr-only" id="distanceRowName">Distance</span>
+              <span class="wheel-now" id="distanceNow"><b data-no-i18n>5</b><span>km</span></span>
+              <span class="wheel-about" id="distanceAbout" hidden></span>
+              <svg class="wheel-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="wheel" id="distanceWheel" hidden>
+              <div class="wheel-band" aria-hidden="true"></div>
+              <div class="wheel-col"><input id="distanceInput" class="sr-only" type="range" dir="ltr" min="0" max="1" step="1" value="0" aria-label="Kilometers" /><div class="wheel-rows" aria-hidden="true"></div></div>
+              <span class="wheel-word" aria-hidden="true"></span>
+              <div class="wheel-col"><input id="distanceInput2" class="sr-only" type="range" dir="ltr" min="0" max="1" step="1" value="0" aria-label="Tenths of a kilometer" /><div class="wheel-rows" aria-hidden="true"></div></div>
+              <span class="wheel-word" id="distanceUnit" aria-hidden="true">km</span>
+            </div>
           </div>
-          <!-- Running by time: the pace the runner means to run at today (nothing is assumed) -->
-          <div class="chips pace-chips" id="paceChips" role="group" aria-label="Pace" hidden></div>
+          <!-- Running by time: the pace the runner means to run at today (nothing is assumed: the box
+               says "Pick a pace" until the runner opens it or taps one of the named paces under it).
+               The same wheel as the time's, on minutes and seconds. -->
+          <div class="wheel-field pace-field" id="paceBox" hidden>
+            <button type="button" class="wheel-row" id="paceRow" aria-expanded="false" aria-controls="paceWheel" aria-describedby="distanceMsg">
+              <span class="sr-only">Pace</span>
+              <span class="wheel-now" id="paceNow"><span class="wheel-ask">Pick a pace</span></span>
+              <svg class="wheel-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="wheel" id="paceWheel" hidden>
+              <div class="wheel-band" aria-hidden="true"></div>
+              <div class="wheel-col"><input id="paceMin" class="sr-only" type="range" dir="ltr" min="0" max="1" step="1" value="0" aria-label="Minutes" /><div class="wheel-rows" aria-hidden="true"></div></div>
+              <span class="wheel-word" aria-hidden="true"></span>
+              <div class="wheel-col"><input id="paceSec" class="sr-only" type="range" dir="ltr" min="0" max="1" step="1" value="0" aria-label="Seconds" /><div class="wheel-rows" aria-hidden="true"></div></div>
+              <span class="wheel-word" id="paceUnit" aria-hidden="true">min/km</span>
+            </div>
+          </div>
           <div class="distance-msg" id="distanceMsg" aria-live="polite"></div>
         </div>
 
@@ -699,10 +727,16 @@
     <div class="ask" id="lapsAsk" role="dialog" aria-modal="true" aria-labelledby="lapsAskTitle" tabindex="-1" hidden>
       <div class="ask-card">
         <div class="ask-title" id="lapsAskTitle">Laps</div>
-        <div class="ask-sub">How many kilometers do you want to run?</div>
-        <div class="distance-value" id="lapsBox">
-          <input id="lapsKm" type="text" inputmode="decimal" autocomplete="off" placeholder="–" aria-label="Distance in kilometers" />
-          <span id="lapsUnit">km</span>
+        <div class="ask-sub">How far do you want to run?</div>
+        <!-- The same wheel as the planner's, always open here: the dialog holds nothing else. -->
+        <div class="wheel-field" id="lapsBox">
+          <div class="wheel" id="lapsWheel">
+            <div class="wheel-band" aria-hidden="true"></div>
+            <div class="wheel-col"><input id="lapsKm" class="sr-only" type="range" dir="ltr" min="0" max="1" step="1" value="0" aria-label="Kilometers" /><div class="wheel-rows" aria-hidden="true"></div></div>
+            <span class="wheel-word" aria-hidden="true"></span>
+            <div class="wheel-col"><input id="lapsTenths" class="sr-only" type="range" dir="ltr" min="0" max="1" step="1" value="0" aria-label="Tenths of a kilometer" /><div class="wheel-rows" aria-hidden="true"></div></div>
+            <span class="wheel-word" id="lapsUnit" aria-hidden="true">km</span>
+          </div>
         </div>
         <div class="chips quick" id="lapsQuick">
           <button type="button" data-km="3" data-mi="2">3 km</button>
@@ -775,6 +809,6 @@
 
     <script src="js/vendor/maplibre-gl.js"></script>
     <script src="js/vendor/capacitor.js"></script>
-    <script src="js/bundle.js?v=f0cfa7f7"></script>
+    <script src="js/bundle.js?v=08faa237"></script>
   </body>
 </html>

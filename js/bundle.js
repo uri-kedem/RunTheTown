@@ -405,12 +405,20 @@ const ES_TEXT = {
   'Distance': 'Distancia',
   'Time': 'Tiempo',
   'Plan by distance or by time': 'Planificar por distancia o por tiempo',
-  'Distance in kilometers': 'Distancia en kilómetros',
-  'Distance in miles': 'Distancia en millas',
-  'Time in minutes': 'Tiempo en minutos',
   'km': 'km',
   'mi': 'mi',
   'min': 'min',
+  // The wheel of the distance and the time: its second unit, and the names of its columns for a screen reader.
+  'Pick a pace': 'Elige un ritmo',
+  'Pick a pace first': 'Primero elige un ritmo',
+  'About {d}': 'Aprox. {d}',
+  'How far do you want to run?': '¿Qué distancia quieres correr?',
+  'Seconds': 'Segundos',
+  'Hours': 'Horas',
+  'Minutes': 'Minutos',
+  'Tenths of a kilometer': 'Décimas de kilómetro',
+  'Tenths of a mile': 'Décimas de milla',
+  'h': 'h',
   'min/km': 'min/km',
   'min/mi': 'min/mi',
   '{n} km': '{n} km',
@@ -425,23 +433,8 @@ const ES_TEXT = {
   '{a}–{b} min/mi': '{a}–{b} min/mi',
   '{a} min/km': '{a} min/km',
   '{a} min/mi': '{a} min/mi',
-  'Type how many kilometers you want to run': 'Escribe cuántos kilómetros quieres correr',
-  'Type how many miles you want to run': 'Escribe cuántas millas quieres correr',
-  'Enter a distance between {a} and {b} {c}': 'Introduce una distancia entre {a} y {b} {c}',
   'Long run: the first map download for this area takes a few seconds longer.': 'Carrera larga: la primera descarga del mapa de esta zona tarda unos segundos más.',
-  'Type how many minutes you want to run': 'Escribe cuántos minutos quieres correr',
-  'Enter a time between {a} and {b} minutes': 'Introduce un tiempo entre {a} y {b} minutos',
-  'Pick the pace you want to run at': 'Elige el ritmo al que quieres correr',
-  'About {d} at {p} {u}': 'Aprox. {d} a {p} {u}',
-  'About {d} at {p} {u}. Long run: the first map download takes a few seconds longer': 'Aprox. {d} a {p} {u}. Carrera larga: la primera descarga del mapa tarda unos segundos más',
-  'About {a}–{b} at that pace; routes are planned for {d}': 'Aprox. {a}–{b} a ese ritmo; las rutas se planifican para {d}',
-  'About {a}–{b} at that pace; routes are planned for {d}. Long run: the first map download takes a few seconds longer': 'Aprox. {a}–{b} a ese ritmo; las rutas se planifican para {d}. Carrera larga: la primera descarga del mapa tarda unos segundos más',
   'Pace': 'Ritmo',
-  'Easy': 'Suave',
-  'Steady': 'Constante',
-  'Brisk': 'Vivo',
-  'Fast': 'Rápido',
-  'My usual pace': 'Mi ritmo habitual',
   'Landscape': 'Paisaje',
   'pick any': 'elige los que quieras',
   'Parks & green': 'Parques y zonas verdes',
@@ -668,7 +661,6 @@ const ES_TEXT = {
   '{a} · {b} · {d} in total': '{a} · {b} · {d} en total',
   'One lap is {d}': 'Una vuelta mide {d}',
   'One loop is {d}': 'El circuito mide {d}',
-  'How many kilometers do you want to run?': '¿Cuántos kilómetros quieres correr?',
   'How many miles do you want to run?': '¿Cuántas millas quieres correr?',
   'Plan laps': 'Planificar vueltas',
   'Loops in {a}': 'Circuitos en {a}',
@@ -1349,12 +1341,20 @@ const FR_TEXT = {
   'Distance': 'Distance',
   'Time': 'Durée',
   'Plan by distance or by time': 'Préparer par distance ou par durée',
-  'Distance in kilometers': 'Distance en kilomètres',
-  'Distance in miles': 'Distance en miles',
-  'Time in minutes': 'Durée en minutes',
   'km': 'km',
   'mi': 'mi',
   'min': 'min',
+  // The wheel of the distance and the time: its second unit, and the names of its columns for a screen reader.
+  'Pick a pace': 'Choisissez une allure',
+  'Pick a pace first': "Choisissez d'abord une allure",
+  'About {d}': 'Environ {d}',
+  'How far do you want to run?': 'Quelle distance voulez-vous courir ?',
+  'Seconds': 'Secondes',
+  'Hours': 'Heures',
+  'Minutes': 'Minutes',
+  'Tenths of a kilometer': 'Dixièmes de kilomètre',
+  'Tenths of a mile': 'Dixièmes de mile',
+  'h': 'h',
   'min/km': 'min/km',
   'min/mi': 'min/mi',
   '{n} km': '{n} km',
@@ -1369,23 +1369,8 @@ const FR_TEXT = {
   '{a}–{b} min/mi': '{a}–{b} min/mi',
   '{a} min/km': '{a} min/km',
   '{a} min/mi': '{a} min/mi',
-  'Type how many kilometers you want to run': 'Saisissez le nombre de kilomètres que vous voulez courir',
-  'Type how many miles you want to run': 'Saisissez le nombre de miles que vous voulez courir',
-  'Enter a distance between {a} and {b} {c}': 'Saisissez une distance entre {a} et {b} {c}',
   'Long run: the first map download for this area takes a few seconds longer.': 'Sortie longue : le premier téléchargement de la carte de cette zone prend quelques secondes de plus.',
-  'Type how many minutes you want to run': 'Saisissez le nombre de minutes que vous voulez courir',
-  'Enter a time between {a} and {b} minutes': 'Saisissez une durée entre {a} et {b} minutes',
-  'Pick the pace you want to run at': "Choisissez l'allure à laquelle vous voulez courir",
-  'About {d} at {p} {u}': 'Environ {d} à {p} {u}',
-  'About {d} at {p} {u}. Long run: the first map download takes a few seconds longer': 'Environ {d} à {p} {u}. Sortie longue : le premier téléchargement de la carte prend quelques secondes de plus',
-  'About {a}–{b} at that pace; routes are planned for {d}': 'Environ {a}–{b} à cette allure ; les itinéraires sont prévus pour {d}',
-  'About {a}–{b} at that pace; routes are planned for {d}. Long run: the first map download takes a few seconds longer': 'Environ {a}–{b} à cette allure ; les itinéraires sont prévus pour {d}. Sortie longue : le premier téléchargement de la carte prend quelques secondes de plus',
   'Pace': 'Allure',
-  'Easy': 'Facile',
-  'Steady': 'Régulière',
-  'Brisk': 'Soutenue',
-  'Fast': 'Rapide',
-  'My usual pace': 'Mon allure habituelle',
   'Landscape': 'Paysage',
   'pick any': 'au choix',
   'Parks & green': 'Parcs et verdure',
@@ -1614,7 +1599,6 @@ const FR_TEXT = {
   '{a} · {b} · {d} in total': '{a} · {b} · {d} au total',
   'One lap is {d}': 'Un tour fait {d}',
   'One loop is {d}': 'Une boucle fait {d}',
-  'How many kilometers do you want to run?': 'Combien de kilomètres voulez-vous courir ?',
   'How many miles do you want to run?': 'Combien de miles voulez-vous courir ?',
   'Plan laps': 'Préparer les tours',
   'Loops in {a}': 'Boucles : {a}',
@@ -2309,12 +2293,20 @@ const DE_TEXT = {
   'Distance': 'Distanz',
   'Time': 'Zeit',
   'Plan by distance or by time': 'Nach Distanz oder nach Zeit planen',
-  'Distance in kilometers': 'Distanz in Kilometern',
-  'Distance in miles': 'Distanz in Meilen',
-  'Time in minutes': 'Zeit in Minuten',
   'km': 'km',
   'mi': 'mi',
   'min': 'min',
+  // The wheel of the distance and the time: its second unit, and the names of its columns for a screen reader.
+  'Pick a pace': 'Tempo wählen',
+  'Pick a pace first': 'Erst Tempo wählen',
+  'About {d}': 'Etwa {d}',
+  'How far do you want to run?': 'Wie weit möchtest du laufen?',
+  'Seconds': 'Sekunden',
+  'Hours': 'Stunden',
+  'Minutes': 'Minuten',
+  'Tenths of a kilometer': 'Zehntelkilometer',
+  'Tenths of a mile': 'Zehntelmeilen',
+  'h': 'Std.',
   'min/km': 'min/km',
   'min/mi': 'min/mi',
   '{n} km': '{n} km',
@@ -2329,23 +2321,8 @@ const DE_TEXT = {
   '{a}–{b} min/mi': '{a}–{b} min/mi',
   '{a} min/km': '{a} min/km',
   '{a} min/mi': '{a} min/mi',
-  'Type how many kilometers you want to run': 'Gib ein, wie viele Kilometer du laufen möchtest',
-  'Type how many miles you want to run': 'Gib ein, wie viele Meilen du laufen möchtest',
-  'Enter a distance between {a} and {b} {c}': 'Gib eine Distanz zwischen {a} und {b} {c} ein',
   'Long run: the first map download for this area takes a few seconds longer.': 'Langer Lauf: Der erste Karten-Download für dieses Gebiet dauert ein paar Sekunden länger.',
-  'Type how many minutes you want to run': 'Gib ein, wie viele Minuten du laufen möchtest',
-  'Enter a time between {a} and {b} minutes': 'Gib eine Zeit zwischen {a} und {b} Minuten ein',
-  'Pick the pace you want to run at': 'Wähle das Tempo, in dem du laufen möchtest',
-  'About {d} at {p} {u}': 'Etwa {d} bei {p} {u}',
-  'About {d} at {p} {u}. Long run: the first map download takes a few seconds longer': 'Etwa {d} bei {p} {u}. Langer Lauf: Der erste Karten-Download dauert ein paar Sekunden länger',
-  'About {a}–{b} at that pace; routes are planned for {d}': 'Etwa {a}–{b} bei diesem Tempo; die Routen werden für {d} geplant',
-  'About {a}–{b} at that pace; routes are planned for {d}. Long run: the first map download takes a few seconds longer': 'Etwa {a}–{b} bei diesem Tempo; die Routen werden für {d} geplant. Langer Lauf: Der erste Karten-Download dauert ein paar Sekunden länger',
   'Pace': 'Tempo',
-  'Easy': 'Locker',
-  'Steady': 'Moderat',
-  'Brisk': 'Zügig',
-  'Fast': 'Schnell',
-  'My usual pace': 'Mein übliches Tempo',
   'Landscape': 'Landschaft',
   'pick any': 'frei wählbar',
   'Parks & green': 'Parks & Grün',
@@ -2579,7 +2556,6 @@ const DE_TEXT = {
   '{a} · {b} · {d} in total': '{a} · {b} · {d} insgesamt',
   'One lap is {d}': 'Eine Bahnrunde: {d}',
   'One loop is {d}': 'Eine Runde: {d}',
-  'How many kilometers do you want to run?': 'Wie viele Kilometer möchtest du laufen?',
   'How many miles do you want to run?': 'Wie viele Meilen möchtest du laufen?',
   'Plan laps': 'Runden planen',
   'Loops in {a}': 'Runden: {a}',
@@ -3272,12 +3248,20 @@ const PT_TEXT = {
   'Distance': 'Distância',
   'Time': 'Tempo',
   'Plan by distance or by time': 'Planejar por distância ou por tempo',
-  'Distance in kilometers': 'Distância em quilômetros',
-  'Distance in miles': 'Distância em milhas',
-  'Time in minutes': 'Tempo em minutos',
   'km': 'km',
   'mi': 'mi',
   'min': 'min',
+  // The wheel of the distance and the time: its second unit, and the names of its columns for a screen reader.
+  'Pick a pace': 'Escolha um ritmo',
+  'Pick a pace first': 'Escolha primeiro um ritmo',
+  'About {d}': 'Cerca de {d}',
+  'How far do you want to run?': 'Que distância você quer correr?',
+  'Seconds': 'Segundos',
+  'Hours': 'Horas',
+  'Minutes': 'Minutos',
+  'Tenths of a kilometer': 'Décimos de quilómetro',
+  'Tenths of a mile': 'Décimos de milha',
+  'h': 'h',
   'min/km': 'min/km',
   'min/mi': 'min/mi',
   '{n} km': '{n} km',
@@ -3292,23 +3276,8 @@ const PT_TEXT = {
   '{a}–{b} min/mi': '{a}–{b} min/mi',
   '{a} min/km': '{a} min/km',
   '{a} min/mi': '{a} min/mi',
-  'Type how many kilometers you want to run': 'Digite quantos quilômetros você quer correr',
-  'Type how many miles you want to run': 'Digite quantas milhas você quer correr',
-  'Enter a distance between {a} and {b} {c}': 'Informe uma distância entre {a} e {b} {c}',
   'Long run: the first map download for this area takes a few seconds longer.': 'Corrida longa: o primeiro download do mapa desta área leva alguns segundos a mais.',
-  'Type how many minutes you want to run': 'Digite quantos minutos você quer correr',
-  'Enter a time between {a} and {b} minutes': 'Informe um tempo entre {a} e {b} minutos',
-  'Pick the pace you want to run at': 'Escolha o ritmo em que você quer correr',
-  'About {d} at {p} {u}': 'Cerca de {d} a {p} {u}',
-  'About {d} at {p} {u}. Long run: the first map download takes a few seconds longer': 'Cerca de {d} a {p} {u}. Corrida longa: o primeiro download do mapa leva alguns segundos a mais',
-  'About {a}–{b} at that pace; routes are planned for {d}': 'Cerca de {a}–{b} nesse ritmo; as rotas são traçadas para {d}',
-  'About {a}–{b} at that pace; routes are planned for {d}. Long run: the first map download takes a few seconds longer': 'Cerca de {a}–{b} nesse ritmo; as rotas são traçadas para {d}. Corrida longa: o primeiro download do mapa leva alguns segundos a mais',
   'Pace': 'Ritmo',
-  'Easy': 'Leve',
-  'Steady': 'Moderado',
-  'Brisk': 'Acelerado',
-  'Fast': 'Rápido',
-  'My usual pace': 'Meu ritmo habitual',
   'Landscape': 'Paisagem',
   'pick any': 'escolha à vontade',
   'Parks & green': 'Parques e verde',
@@ -3536,7 +3505,6 @@ const PT_TEXT = {
   '{a} · {b} · {d} in total': '{a} · {b} · {d} no total',
   'One lap is {d}': 'Uma volta tem {d}',
   'One loop is {d}': 'Uma volta do circuito tem {d}',
-  'How many kilometers do you want to run?': 'Quantos quilômetros você quer correr?',
   'How many miles do you want to run?': 'Quantas milhas você quer correr?',
   'Plan laps': 'Planejar voltas',
   'Loops in {a}': 'Circuitos em {a}',
@@ -4244,12 +4212,20 @@ const HE_TEXT = {
   'Distance': 'מרחק',
   'Time': 'זמן',
   'Plan by distance or by time': 'תכנון לפי מרחק או לפי זמן',
-  'Distance in kilometers': 'מרחק בקילומטרים',
-  'Distance in miles': 'מרחק במיילים',
-  'Time in minutes': 'זמן בדקות',
   'km': 'ק"מ',
   'mi': 'מייל',
   'min': 'דק׳',
+  // The wheel of the distance and the time: its second unit, and the names of its columns for a screen reader.
+  'Pick a pace': 'בחר קצב',
+  'Pick a pace first': 'קודם בחר קצב',
+  'About {d}': 'בערך {d}',
+  'How far do you want to run?': 'כמה רחוק תרצה לרוץ?',
+  'Seconds': 'שניות',
+  'Hours': 'שעות',
+  'Minutes': 'דקות',
+  'Tenths of a kilometer': 'עשיריות קילומטר',
+  'Tenths of a mile': 'עשיריות מייל',
+  'h': 'ש׳',
   'min/km': 'דק׳/ק"מ',
   'min/mi': 'דק׳/מייל',
   '{n} km': '{n} ק"מ',
@@ -4264,23 +4240,8 @@ const HE_TEXT = {
   '{a}–{b} min/mi': '\u2066{a}–{b}\u2069 דק׳/מייל',
   '{a} min/km': '{a} דק׳/ק"מ',
   '{a} min/mi': '{a} דק׳/מייל',
-  'Type how many kilometers you want to run': 'הקלד כמה קילומטרים אתה רוצה לרוץ',
-  'Type how many miles you want to run': 'הקלד כמה מיילים אתה רוצה לרוץ',
-  'Enter a distance between {a} and {b} {c}': 'הזן מרחק בין {a} ל-{b} {c}',
   'Long run: the first map download for this area takes a few seconds longer.': 'ריצה ארוכה: הורדת המפה הראשונה לאזור הזה לוקחת כמה שניות יותר.',
-  'Type how many minutes you want to run': 'הקלד כמה דקות אתה רוצה לרוץ',
-  'Enter a time between {a} and {b} minutes': 'הזן זמן בין {a} ל-{b} דקות',
-  'Pick the pace you want to run at': 'בחר את הקצב שבו תרצה לרוץ',
-  'About {d} at {p} {u}': 'בערך {d} בקצב {p} {u}',
-  'About {d} at {p} {u}. Long run: the first map download takes a few seconds longer': 'בערך {d} בקצב {p} {u}. ריצה ארוכה: הורדת המפה הראשונה לוקחת כמה שניות יותר',
-  'About {a}–{b} at that pace; routes are planned for {d}': 'בערך \u2066{a}–{b}\u2069 בקצב הזה; המסלולים מתוכננים ל-{d}',
-  'About {a}–{b} at that pace; routes are planned for {d}. Long run: the first map download takes a few seconds longer': 'בערך \u2066{a}–{b}\u2069 בקצב הזה; המסלולים מתוכננים ל-{d}. ריצה ארוכה: הורדת המפה הראשונה לוקחת כמה שניות יותר',
   'Pace': 'קצב',
-  'Easy': 'קל',
-  'Steady': 'יציב',
-  'Brisk': 'נמרץ',
-  'Fast': 'מהיר',
-  'My usual pace': 'הקצב הרגיל שלי',
   'Landscape': 'נוף',
   'pick any': 'בחר כרצונך',
   'Parks & green': 'פארקים וירוק',
@@ -4507,7 +4468,6 @@ const HE_TEXT = {
   '{a} · {b} · {d} in total': '{a} · {b} · {d} בסך הכול',
   'One lap is {d}': 'הקפה אחת היא {d}',
   'One loop is {d}': 'סיבוב אחד הוא {d}',
-  'How many kilometers do you want to run?': 'כמה קילומטרים תרצה לרוץ?',
   'How many miles do you want to run?': 'כמה מיילים תרצה לרוץ?',
   'Plan laps': 'תכנן הקפות',
   'Loops in {a}': 'סיבובים: {a}',
@@ -14660,6 +14620,21 @@ async function nativeHealthSave(run, { refused } = {}) {
 }
 
 /** The chime through the phone's own audio (plays with the screen locked). False when not native. */
+// The tick under the finger as a row of the wheel passes its band (the planner's distance and
+// time): the phone's own "selection" tick, through Capacitor's Haptics piece. Felt, never
+// heard; the website has none. A turn is opened at its first tick and closed a moment after
+// its last, which is how the iPhone wants a run of ticks told.
+let tickClose = null;
+function nativeTick() {
+  const haptics = plugin('Haptics');
+  if (!haptics) return false;
+  if (!tickClose) haptics.selectionStart().catch(() => {});
+  haptics.selectionChanged().catch(() => {});
+  clearTimeout(tickClose);
+  tickClose = setTimeout(() => { tickClose = null; haptics.selectionEnd().catch(() => {}); }, 600);
+  return true;
+}
+
 function nativeChime(name) {
   const c = plugin('Chime');
   if (!c) return false;
@@ -15318,8 +15293,303 @@ function glSnapshot(pts, { width = 640, height = 400, pad = 36, dark = false, ti
   });
 }
 
+// ---- wheel.js ----
+// The wheel the runner turns to choose a distance or a time: upright columns of numbers under
+// a band, as on the phone's own timer. Each column is turned by itself (kilometers and tenths,
+// or hours and minutes); the row under the band is the choice. Nothing is typed.
+//
+// The scrolling is the browser's own (a scroll box that snaps to its rows), so a flick carries
+// on and settles the way every list on the phone does. Beside each column sits an ordinary
+// slider that is not seen: it is what the keyboard and a screen reader work, so the wheel can
+// be turned with the arrow keys or a screen reader's own gesture, without a swipe.
+
+const wheelRound1 = (v) => Math.round(v * 10) / 10;
+const wheelSeq = (from, to, step = 1) => Array.from({ length: Math.floor((to - from) / step + 1e-9) + 1 }, (_, i) => from + i * step);
+
+/**
+ * A distance on two columns: whole units and tenths, for any distance from `min` to `max` in
+ * the unit on screen (1 to 42.2 km, 0.6 to 26.2 miles). Every tenth can be chosen.
+ */
+function distanceWheel(min, max) {
+  return {
+    min, max, kind: 'distance',
+    cols: [wheelSeq(Math.floor(min), Math.floor(max)), wheelSeq(0, 9)],
+    text: [(v) => String(v), (v) => `.${v}`],
+    split: (value) => { const t = Math.round(value * 10); return [Math.floor(t / 10), t % 10]; },
+    join: (a, b) => wheelRound1(a + b / 10),
+  };
+}
+
+/** A time on two columns: hours, and minutes in steps of `step`, from `min` to `max` minutes. */
+function timeWheel(min, max, step = 5) {
+  return {
+    min, max, kind: 'time',
+    cols: [wheelSeq(0, Math.floor(max / 60)), wheelSeq(0, 59, step)],
+    text: [(v) => String(v), (v) => String(v).padStart(2, '0')],
+    split: (value) => [Math.floor(value / 60), value % 60],
+    join: (a, b) => a * 60 + b,
+  };
+}
+
+/**
+ * A pace on two columns: minutes and seconds in steps of `step`, from `min` to `max` seconds
+ * for the unit of distance on screen (3:00 to 10:00 a kilometer).
+ */
+function paceWheel(min, max, step = 5) {
+  return {
+    min, max, kind: 'pace',
+    cols: [wheelSeq(Math.floor(min / 60), Math.floor(max / 60)), wheelSeq(0, 59, step)],
+    text: [(v) => String(v), (v) => `:${String(v).padStart(2, '0')}`],
+    split: (value) => [Math.floor(value / 60), value % 60],
+    join: (a, b) => a * 60 + b,
+  };
+}
+
+/**
+ * What two columns standing on `a` and `b` mean: their value, held inside the limits. The
+ * columns can be turned past a limit (42 and .7, or 0 h 05); the value never is.
+ */
+function wheelValue(wheel, a, b) {
+  return Math.max(wheel.min, Math.min(wheel.max, wheel.join(a, b)));
+}
+
+// One column: a scroll box of rows, the row in its middle being the column's value.
+class WheelColumn {
+  constructor(el, { onTurn, onHold, onMove = () => {} }) {
+    this.rows = el.querySelector('.wheel-rows');
+    // The scroll box is for fingers and mice only: the keyboard has the slider. Left to itself a
+    // browser makes a scroll box a stop of the Tab key, one that says nothing and turns the other way.
+    this.rows.tabIndex = -1;
+    this.slider = el.querySelector('input');
+    this.values = [];
+    this.index = 0;
+    this.onTurn = onTurn;
+    const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+    this.glide = () => (still?.matches ? 'auto' : 'smooth');
+    const rows = this.rows;
+
+    // The row under the band is the value at every moment of the scroll, not only at its end.
+    let frame = 0;
+    rows.addEventListener('scroll', () => {
+      onMove();
+      if (frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; this._read(); });
+    }, { passive: true });
+
+    // A finger on the column: the wheel must not be put right under it (see Wheel._settle), and
+    // what the column does from now on is the runner's turn (see place()).
+    rows.addEventListener('touchstart', () => { this.touched = true; onHold(true); }, { passive: true });
+    for (const ev of ['touchend', 'touchcancel']) rows.addEventListener(ev, () => onHold(false), { passive: true });
+    for (const ev of ['wheel', 'pointerdown']) rows.addEventListener(ev, () => { this.touched = true; }, { passive: true });
+
+    // A tap on a row turns the column to it: the way without a swipe, for a finger or a mouse.
+    rows.addEventListener('click', (e) => {
+      const row = e.target.closest('.wheel-stop');
+      if (row && !this._dragged) this.turnTo(Number(row.dataset.i), true);
+    });
+
+    // A mouse has no flick: the column is dragged with the button held. (A finger scrolls the
+    // box itself; this is for the pointer of a computer only.)
+    let drag = null;
+    rows.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { at: e.clientY, from: rows.scrollTop, moved: false };
+      this._dragged = false;
+    });
+    globalThis.addEventListener?.('pointermove', (e) => {
+      if (!drag) return;
+      const d = e.clientY - drag.at;
+      if (!drag.moved && Math.abs(d) < 4) return;
+      if (!drag.moved) { drag.moved = true; rows.classList.add('dragging'); onHold(true); }
+      rows.scrollTo({ top: drag.from - d, behavior: 'auto' });
+    });
+    const drop = () => {
+      if (!drag) return;
+      const moved = drag.moved;
+      drag = null;
+      if (!moved) return;
+      this._dragged = true; // the click that follows a drag is not a tap on a row
+      setTimeout(() => { this._dragged = false; }, 0);
+      rows.classList.remove('dragging');
+      onHold(false);
+      this.turnTo(Math.round(rows.scrollTop / this._size()), true);
+    };
+    globalThis.addEventListener?.('pointerup', drop);
+    globalThis.addEventListener?.('pointercancel', drop);
+
+    // The keyboard and the screen reader move the unseen slider; the column follows it at once,
+    // with no glide: on a glide the rows passing under the band would each be read as the value
+    // (a screen reader would say every number on the way from 5 to 42).
+    this.slider.addEventListener('input', () => this.turnTo(Number(this.slider.value), false, true));
+    // The column the keyboard is on shows a ring (the slider itself is not seen). Only for the
+    // keyboard: a column that was given the focus by a tap, or by its dialog opening, shows none.
+    const ring = (on) => el.classList.toggle('focus', on);
+    this.slider.addEventListener('focus', () => ring(this.slider.matches(':focus-visible')));
+    this.slider.addEventListener('keydown', () => ring(true));
+    this.slider.addEventListener('blur', () => ring(false));
+
+    // A column that was not on the screen (the wheel closed, its dialog hidden) has no scroll
+    // position to keep: when it comes back, or changes size, it is put on its value again.
+    if (globalThis.ResizeObserver) new ResizeObserver(() => this.place()).observe(rows);
+  }
+
+  get value() { return this.values[this.index]; }
+
+  /** These rows, with the column on `value` (given a row of its own if it has none). No onTurn. */
+  show(values, value, text) {
+    this.values = values.includes(value) ? values : [...values, value].sort((a, b) => a - b);
+    this.index = this.values.indexOf(value);
+    const rows = this.rows;
+    // The same rows as before (the wheel is only set to another value): they are left standing.
+    // Rows are made again only when they change (kilometers to hours), because of what an
+    // iPhone does then (see place()).
+    const words = this.values.map(text).join('|');
+    if (words === this.words) { this._mark(); this.place(); return; }
+    this.words = words;
+    rows.textContent = '';
+    const pad = () => { const p = document.createElement('span'); p.className = 'wheel-pad'; return p; };
+    rows.appendChild(pad()); // the room above the first row and under the last, so each can reach the band
+    this.values.forEach((v, i) => {
+      const el = document.createElement('span');
+      el.className = 'wheel-stop';
+      el.dataset.i = String(i);
+      el.dataset.noI18n = ''; // a number, not a word
+      const fig = document.createElement('span'); // the figure: it is what grows and shrinks, the row keeps its size for the finger
+      fig.className = 'wheel-fig';
+      fig.textContent = text(v);
+      el.appendChild(fig);
+      rows.appendChild(el);
+    });
+    rows.appendChild(pad());
+    this.slider.min = '0';
+    this.slider.max = String(this.values.length - 1);
+    this.slider.step = '1';
+    this._mark();
+    this.place();
+  }
+
+  _size() { return this.rows.querySelector('.wheel-stop')?.offsetHeight || 0; }
+
+  /**
+   * The column put on its value at once (its rows were made, or it came back on screen).
+   * An iPhone remembers which row a snapping scroll box rested on by its number, and after the
+   * rows are made again it pulls the box back to that number (the minutes went to the third
+   * row, 10, because the tenths had been on .2: found in the Simulator on Dec 14, 2026). So for
+   * a moment after a placing, a row the box moves to by itself is not taken as a turn of the
+   * runner's: the column is put back on its value (see _read).
+   */
+  place() {
+    this.placed = performance.now();
+    this.touched = false;
+    if (this._size()) this.rows.scrollTo({ top: this.index * this._size(), behavior: 'auto' });
+  }
+
+  // Which row is under the band now; told to the wheel when it is another one.
+  _read() {
+    const size = this._size();
+    if (!size) return;
+    const i = Math.max(0, Math.min(this.values.length - 1, Math.round(this.rows.scrollTop / size)));
+    if (i === this.index) return;
+    // Moved right after a placing, with no finger on it: the browser's doing, not a turn.
+    if (performance.now() - (this.placed || -1e9) < 400 && !this.touched) { this.rows.scrollTo({ top: this.index * size, behavior: 'auto' }); return; }
+    this.index = i;
+    this._mark();
+    this.onTurn();
+  }
+
+  /** Turned to a row by a tap, a drag let go, the slider, or the wheel putting itself right. */
+  turnTo(i, glide, atOnce = false) {
+    i = Math.max(0, Math.min(this.values.length - 1, i));
+    const size = this._size();
+    this.touched = true;
+    if (size) this.rows.scrollTo({ top: i * size, behavior: glide ? this.glide() : 'auto' });
+    if (i === this.index) return;
+    // The scroll reports the rows on its way. The keyboard's step is taken at once, so a screen
+    // reader hears the new value; so is a turn of a column that is not on screen.
+    if (atOnce || !size) { this.index = i; this._mark(); this.onTurn(); }
+  }
+
+  _mark() {
+    this.rows.querySelectorAll('.wheel-stop').forEach((el, i) => el.classList.toggle('on', i === this.index));
+    this.slider.value = String(this.index);
+  }
+}
+
+class Wheel {
+  /**
+   * @param box the element that holds the columns (each a .wheel-col with its rows and slider)
+   * @param onChange called with the value when the runner turns the wheel to another one
+   * @param onTick called as each row passes under the band while the runner turns (the phone's tick)
+   */
+  constructor(box, { onChange = () => {}, onTick = () => {} } = {}) {
+    this.box = box;
+    this.onChange = onChange;
+    this.onTick = onTick;
+    this.say = (v) => String(v);
+    this.holding = 0;
+    this.lastInput = -1e9;
+    this.cols = [...box.querySelectorAll('.wheel-col')].map((el) => new WheelColumn(el, { onTurn: () => this._turned(), onHold: (h) => this._hold(h), onMove: () => this._settleSoon() }));
+    // When the runner last touched the wheel: a tick is for a turn of theirs, never for the
+    // wheel being set from elsewhere.
+    for (const ev of ['touchstart', 'touchmove', 'wheel', 'pointerdown', 'keydown', 'click']) box.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true });
+  }
+
+  /** The value the wheel stands on, always inside its limits. */
+  get value() { return wheelValue(this.wheel, this.cols[0].value, this.cols[1].value); }
+
+  /** Shows `wheel` (from distanceWheel or timeWheel) standing on `value`; `say(v)` is what a screen reader hears. Calls no onChange. */
+  show(wheel, value, say = (v) => String(v)) {
+    this.wheel = wheel;
+    this.say = say;
+    this.box.dataset.kind = wheel.kind;
+    const v = Math.max(wheel.min, Math.min(wheel.max, value));
+    const parts = wheel.split(v);
+    this.cols.forEach((c, i) => c.show(wheel.cols[i], parts[i], wheel.text[i]));
+    this.last = this.value;
+    this._label();
+  }
+
+  /** The columns put on their values again (the wheel was opened, or came back on screen). */
+  place() { this.cols.forEach((c) => c.place()); }
+
+  _hold(h) {
+    this.holding = Math.max(0, this.holding + (h ? 1 : -1));
+    if (!this.holding) this._settleSoon();
+  }
+
+  _turned() {
+    if (performance.now() - this.lastInput < 2500) this.onTick();
+    this._label();
+    const v = this.value;
+    if (v !== this.last) { this.last = v; this.onChange(v); }
+    this._settleSoon();
+  }
+
+  // Columns turned past a limit (42 and .7) are put back on the value they mean (42 and .2),
+  // once the wheel has come to rest and no finger is on it. A timer, not the browser's
+  // "scroll ended" event, which the iPhones this app still runs on do not have. The timer is
+  // set again by every movement of a column, not only by a change of row: after a slow drag
+  // let go past a limit the browser's own snapping runs on after the first putting-back and
+  // would leave the band on 42.3 (found by the design review, Dec 14, 2026).
+  _settleSoon() {
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => this._settle(), 180);
+  }
+  _settle() {
+    if (this.holding) return;
+    const parts = this.wheel.split(this.value);
+    this.cols.forEach((c, i) => { if (c.value !== parts[i]) c.turnTo(c.values.indexOf(parts[i]), true); });
+  }
+
+  _label() {
+    const text = this.say(this.value);
+    this.cols.forEach((c) => c.slider.setAttribute('aria-valuetext', text));
+  }
+}
+
 // ---- app.js ----
 // UI: map, start point, preferences and route results.
+
 
 
 
@@ -15395,7 +15665,7 @@ const state = {
   planBy: 'km', // 'km' (the distance typed) or 'min' (minutes, turned into a distance at the runner's usual pace)
   minutes: 30,
   pace: 360, // the runner's usual pace, s/km, from the journal (null until the journal has a run)
-  paceRange: null, // [slow, fast] s/km: the pace the runner picked for a run by time; nothing is assumed
+  paceRange: null, // [p, p] s/km: the pace the runner chose for a run by time, on its wheel; nothing is assumed
   prefs: { green: false, water: false, quiet: false, sights: false },
   terrain: 'any',
   routes: [],
@@ -15677,7 +15947,9 @@ function updateGoButton() {
   const oneWay = state.runStyle === 'oneway';
   $('goBtn').disabled = busy || !state.start || (oneWay ? !state.dest : !state.distanceValid);
   // With no start yet the button names what is missing, instead of fading with no reason.
-  $('goBtn').textContent = !state.start ? 'Set a start point first' : $('goBtn').classList.contains('working') ? 'Finding your routes…' : state.mode === 'tour' ? 'Find my tour routes' : 'Find my routes';
+  // By time with no pace chosen, the button says that too (a grey button with its usual words gave no reason).
+  const noPace = !oneWay && state.planBy === 'min' && !state.paceRange;
+  $('goBtn').textContent = !state.start ? 'Set a start point first' : noPace ? 'Pick a pace first' : $('goBtn').classList.contains('working') ? 'Finding your routes…' : state.mode === 'tour' ? 'Find my tour routes' : 'Find my routes';
   renderOffline();
 }
 
@@ -16131,124 +16403,202 @@ const MIN_KM = 1;
 const LONG_RUN_KM = 15;
 state.distanceValid = true;
 
-// The runner types the distance. Accepts "10", "7.5" or "7,5".
-// Limits in the unit on screen (the planner works in km).
+// The runner turns a wheel to the distance, or to the time: nothing is typed. The wheel
+// shows the unit on screen (the planner works in km); how it works is in js/wheel.js.
 const limits = () => ({ min: Math.round(U.fromKm(MIN_KM) * 10) / 10, max: Math.round(U.fromKm(MAX_DISTANCE_KM) * 10) / 10 });
 const MIN_MIN = 10, MAX_MIN = 360; // minutes, when the run is planned by time
-// The number box is as wide as what is in it, so the number and its unit sit together in
-// the middle of the row ("5 km"), not a four-digit box with the digit pushed to its right.
-function fitDistanceInput() {
-  const input = $('distanceInput');
-  input.style.width = `${(input.value.length || input.placeholder.length || 1) + 0.4}ch`;
+// The planner's distance as the wheel shows it: in the unit on screen, to one decimal.
+const shownDistance = () => Math.round(U.fromKm(state.distanceKm) * 10) / 10;
+// The tick under the finger as a row passes the band: the phones' own (the website has none).
+const wheelTick = () => { nativeTick(); };
+// A value as the row and a screen reader give it: "5.3 km", "45 min", "1 h 30 min" (pairs of a number and its unit).
+const wheelParts = (v, byTime) => (!byTime ? [[v, U.unit]] : v < 60 ? [[v, 'min']] : v % 60 ? [[Math.floor(v / 60), 'h'], [v % 60, 'min']] : [[v / 60, 'h']]);
+const wheelSaid = (byTime) => (v) => wheelParts(v, byTime).map(([n, u]) => `${n} ${tr(u)}`).join(' ');
+// The words on a wheel's sliders and beside its columns, for a distance or for a time.
+function wheelWords(box, byTime) {
+  const [a, b] = box.querySelectorAll('input');
+  const [w1, w2] = box.querySelectorAll('.wheel-word');
+  a.setAttribute('aria-label', byTime ? 'Hours' : U.mi ? 'Miles' : 'Kilometers');
+  b.setAttribute('aria-label', byTime ? 'Minutes' : U.mi ? 'Tenths of a mile' : 'Tenths of a kilometer');
+  w1.textContent = byTime ? 'h' : '';
+  w2.textContent = byTime ? 'min' : U.unit;
 }
+const planWheel = new Wheel($('distanceWheel'), { onChange: () => readDistance(), onTick: wheelTick });
+// The wheel set to what the planner holds: the minutes, or the distance (every tenth has its row).
+function showOnWheel() {
+  const byTime = state.planBy === 'min';
+  const { min, max } = limits();
+  planWheel.show(byTime ? timeWheel(MIN_MIN, MAX_MIN) : distanceWheel(min, max), byTime ? state.minutes : shownDistance(), wheelSaid(byTime));
+  wheelWords($('distanceWheel'), byTime);
+}
+// The row over the wheel says the choice, the number as large as it always was.
+function writeWheelRow() {
+  const byTime = state.planBy === 'min';
+  $('distanceRowName').textContent = byTime ? 'Time' : 'Distance';
+  $('distanceNow').innerHTML = wheelParts(planWheel.value, byTime).map(([n, u]) => `<b data-no-i18n>${n}</b><span>${u}</span>`).join('');
+}
+// An opened wheel is brought wholly into view: above the bar of the main button, which lies
+// over the foot of the sheet (on a small phone the wheel's last rows were under it), and under
+// the sheet's own top.
+function revealWheel(box) {
+  const sheet = $('sheet');
+  const r = box.getBoundingClientRect();
+  const foot = Math.min(sheet.getBoundingClientRect().bottom, $('goBtn').closest('.go-bar').getBoundingClientRect().top) - 8;
+  const head = sheet.getBoundingClientRect().top + 28; // under the handle
+  if (r.bottom > foot) sheet.scrollTop += Math.min(r.bottom - foot, r.top - head);
+  else if (r.top < head) sheet.scrollTop -= head - r.top;
+}
+let wheelLifted = null; // where the sheet rested before the distance's wheel lifted it
+let timeLifted = null; // where the sheet rested before a tap on Time lifted it
+// The wheel opens under its row and closes again. Opening lifts the sheet, so all of the wheel
+// is in view (a phone's sheet rests half open, with the wheel's foot under the button).
+function openWheel(open) {
+  const was = !$('distanceWheel').hidden;
+  $('distanceWheel').hidden = !open;
+  $('distanceRow').setAttribute('aria-expanded', String(open));
+  if (!open) {
+    // The sheet the wheel lifted goes back to where it rested, and the map is seen again. (Not
+    // by time: there the sheet stays up for the pace.)
+    if (was && wheelLifted && state.planBy === 'km') setSheet(wheelLifted);
+    wheelLifted = null;
+    return;
+  }
+  openPaceWheel(false); // one wheel at a time: two would fill the sheet
+  planWheel.place();
+  if (sheetPos() !== 'full') { wheelLifted = sheetPos(); setSheet('full'); }
+  setTimeout(() => revealWheel($('distanceBox')), 280); // once the sheet has risen
+}
+$('distanceRow').addEventListener('click', () => openWheel($('distanceWheel').hidden));
 function readDistance() {
-  fitDistanceInput();
-  const raw = $('distanceInput').value.trim().replace(',', '.');
-  const v = Number(raw);
+  const v = planWheel.value;
   const msg = $('distanceMsg');
-  let ok;
+  let ok = true;
+  writeWheelRow();
   if (state.planBy === 'min') {
-    // So many minutes at the pace the runner picked (a range: the routes are planned for its
-    // middle, the message gives both ends). No pace is assumed: without a pick, no search.
-    const timeOk = raw !== '' && Number.isFinite(v) && v >= MIN_MIN && v <= MAX_MIN;
+    // So many minutes at the pace the runner chose. No pace is assumed: without one, no search.
     const range = state.paceRange;
-    ok = timeOk && !!range;
-    if (timeOk) state.minutes = Math.round(v);
+    ok = !!range;
+    state.minutes = v;
     const km = (sPerKm) => Math.max(MIN_KM, Math.min(MAX_DISTANCE_KM, Math.round(((v * 60) / sPerKm) * 10) / 10));
     if (ok) state.distanceKm = km((range[0] + range[1]) / 2);
-    state.distanceValid = ok;
-    msg.classList.toggle('error', !ok);
-    if (!timeOk) msg.textContent = raw === '' ? 'Type how many minutes you want to run' : `Enter a time between ${MIN_MIN} and ${MAX_MIN} minutes`;
-    else if (!range) msg.textContent = 'Pick the pace you want to run at';
-    else if (range[0] === range[1]) msg.textContent = `About ${U.len(state.distanceKm * 1000)} at ${U.pace(range[0])} ${U.paceLabel()}${state.distanceKm > LONG_RUN_KM ? '. Long run: the first map download takes a few seconds longer' : ''}`;
-    else msg.textContent = `About ${U.num(km(range[0]) * 1000)}–${U.len(km(range[1]) * 1000)} at that pace; routes are planned for ${U.len(state.distanceKm * 1000)}${state.distanceKm > LONG_RUN_KM ? '. Long run: the first map download takes a few seconds longer' : ''}`;
+    // How far that is stands in the time's own box, where the eye is while the wheels turn. What
+    // is missing (a pace) is said by the pace's box and by the main button, not by a red line.
+    $('distanceAbout').textContent = ok ? `About ${U.len(state.distanceKm * 1000)}` : '';
+    $('distanceAbout').hidden = !ok;
+    msg.textContent = ok && state.distanceKm > LONG_RUN_KM ? 'Long run: the first map download for this area takes a few seconds longer.' : '';
   } else {
-    const { min, max } = limits();
-    ok = raw !== '' && Number.isFinite(v) && v >= min && v <= max;
-    state.distanceValid = ok;
-    if (ok) state.distanceKm = Math.round(U.toKm(v) * 10) / 10;
-    msg.classList.toggle('error', !ok);
-    if (!ok) msg.textContent = raw === '' ? `Type how many ${U.mi ? 'miles' : 'kilometers'} you want to run` : `Enter a distance between ${min} and ${max} ${U.unit}`;
-    else if (state.distanceKm > LONG_RUN_KM) msg.textContent = 'Long run: the first map download for this area takes a few seconds longer.';
-    else msg.textContent = '';
+    $('distanceAbout').hidden = true;
+    // The distance is taken from the wheel only when the runner turned it: a distance set from
+    // elsewhere stays exactly what it was (4.9 km shown as 3 miles is still planned as 4.9 km).
+    if (v !== shownDistance()) state.distanceKm = Math.round(U.toKm(v) * 10) / 10;
+    msg.textContent = state.distanceKm > LONG_RUN_KM ? 'Long run: the first map download for this area takes a few seconds longer.' : '';
   }
-  $('distanceBox').classList.toggle('invalid', !ok && raw !== '');
+  state.distanceValid = ok;
   updateGoButton();
 }
-// Distance or time in the field: the field keeps the value it had in the other unit.
+// Distance or time on the wheel: each keeps the value it had.
 function setPlanBy(by) {
   state.planBy = by;
   setSegment('planBy', by);
-  const input = $('distanceInput');
-  $('paceChips').hidden = by !== 'min';
-  if (by === 'min') {
-    input.value = String(state.minutes);
-    input.placeholder = '30';
-    input.setAttribute('aria-label', 'Time in minutes');
-    $('distanceUnit').textContent = 'min';
-    $('distanceHint').textContent = `${MIN_MIN}–${MAX_MIN} min`;
-  } else {
-    input.value = String(Math.round(U.fromKm(state.distanceKm) * 10) / 10); // the distance is always a valid one
-    input.placeholder = '10';
-    input.setAttribute('aria-label', `Distance in ${U.mi ? 'miles' : 'kilometers'}`);
-    $('distanceUnit').textContent = U.unit;
-    const { min, max } = limits();
-    $('distanceHint').textContent = `${min}–${max} ${U.unit}`;
-  }
+  $('paceBox').hidden = by !== 'min';
+  if (by !== 'min') openPaceWheel(false);
+  if (by === 'min') $('distanceHint').textContent = `${MIN_MIN}–${MAX_MIN} min`;
+  else { const { min, max } = limits(); $('distanceHint').textContent = `${min}–${max} ${U.unit}`; }
+  showOnWheel();
   readDistance();
 }
 $('planBy').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]');
-  if (b && b.dataset.v !== state.planBy) setPlanBy(b.dataset.v);
+  if (!b || b.dataset.v === state.planBy) return;
+  setPlanBy(b.dataset.v);
+  // By time the runner needs the pace next: the sheet rises so its box is in view, above the
+  // button (at its resting height it lay under it).
+  if (b.dataset.v === 'min') {
+    if (sheetPos() !== 'full') { timeLifted = sheetPos(); setSheet('full'); }
+    setTimeout(() => revealWheel($('paceBox')), 280);
+  } else if ($('distanceWheel').hidden) {
+    // Back to the distance, the sheet Time lifted goes back to where it rested, and the map is
+    // seen again (as when the distance's wheel closes).
+    if (timeLifted && sheetPos() === 'full') setSheet(timeLifted);
+    timeLifted = null;
+  } else {
+    // Back to the distance with its wheel open: the wheel is lifted into view as when it was
+    // opened (a tap on the map lowers the sheet and left the open wheel under the button).
+    timeLifted = null; // the wheel's closing decides where the sheet goes
+    if (sheetPos() !== 'full') { wheelLifted = sheetPos(); setSheet('full'); }
+    setTimeout(() => revealWheel($('distanceBox')), 280);
+  }
 });
-// A distance chosen elsewhere (a run from the journal, laps at a track) is a distance: the field shows it as one.
+// A distance chosen elsewhere (a run from the journal, laps at a track) is a distance: the wheel shows it as one, exactly.
 function setDistanceKm(km) {
-  state.planBy = 'km';
-  setSegment('planBy', 'km');
-  $('distanceUnit').textContent = U.unit;
-  $('distanceInput').value = String(Math.round(U.fromKm(km) * 10) / 10);
+  state.distanceKm = Math.round(km * 10) / 10;
+  setPlanBy('km');
+}
+// The pace of a run by time. It is chosen on a wheel of its own (minutes and seconds a
+// kilometer, or a mile), in a box under the time's. Nothing is picked in advance: the box says
+// "Pick a pace" until the runner opens it, and opening it chooses the pace it stands on, the
+// runner's usual pace once the journal has a run (Uri, Dec 14, 2026). There are no named paces:
+// Uri found them irrelevant (Dec 15, 2026).
+const paceKept = (shown) => shown / (U.mi ? MILE / 1000 : 1); // seconds for the unit on screen as s/km, exact
+// The wheel's ends, in seconds for the unit on screen: 3:00 to 10:00 a kilometer, 5:00 to 16:00 a mile.
+const paceLimits = () => (U.mi ? { min: 300, max: 960 } : { min: 180, max: 600 });
+const paceShown = (sPerKm) => Math.round(sPerKm * (U.mi ? MILE / 1000 : 1)); // s/km as seconds for the unit on screen
+const paceSaid = (v) => `${paceShort(v)} ${tr(U.paceLabel())}`;
+const paceOnWheel = new Wheel($('paceWheel'), { onChange: () => readPace(), onTick: wheelTick });
+// The wheel set to the chosen pace; with none chosen yet, to where it will open: the runner's
+// usual pace when the journal has one, else 6:00 a kilometer.
+function showPaceWheel() {
+  const { min, max } = paceLimits();
+  const p = state.paceRange ? state.paceRange[0] : state.pace || paceKept(U.mi ? 600 : 360); // 6:00 a kilometer, 10:00 a mile
+  paceOnWheel.show(paceWheel(min, max), Math.max(min, Math.min(max, paceShown(p))), paceSaid);
+  $('paceUnit').textContent = U.paceLabel();
+  writePaceRow();
+}
+// The box over the pace's wheel: the pace, or the words that ask for one.
+function writePaceRow() {
+  $('paceNow').innerHTML = state.paceRange ? `<b data-no-i18n>${paceShort(paceShown(state.paceRange[0]))}</b><span>${U.paceLabel()}</span>` : '<span class="wheel-ask">Pick a pace</span>';
+}
+function setPace(sPerKm) {
+  state.paceRange = [sPerKm, sPerKm];
+  writePaceRow();
   readDistance();
 }
-// The paces on offer for a run by time, s/km from the slow end to the fast end. Nothing is
-// picked in advance: the runner says how they mean to run today. Once the journal has a
-// run, their own usual pace (the median of the last ten) is offered as one more choice.
-const PACE_RANGES = [
-  { id: 'easy', name: 'Easy', slow: 480, fast: 420 },
-  { id: 'steady', name: 'Steady', slow: 420, fast: 360 },
-  { id: 'brisk', name: 'Brisk', slow: 360, fast: 300 },
-  { id: 'fast', name: 'Fast', slow: 300, fast: 240 },
-];
-function renderPaceChips() {
-  const box = $('paceChips');
-  const chosen = state.paceRange;
-  const chips = PACE_RANGES.map((p) => ({ ...p, label: `${U.pace(p.slow)}–${U.pace(p.fast)} ${U.paceLabel()}` }));
-  if (state.pace) chips.push({ id: 'usual', name: 'My usual pace', slow: state.pace, fast: state.pace, label: `${U.pace(state.pace)} ${U.paceLabel()}` });
-  box.innerHTML = '';
-  for (const p of chips) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.pace = p.id;
-    b.setAttribute('aria-pressed', String(!!chosen && chosen[0] === p.slow && chosen[1] === p.fast));
-    b.innerHTML = `${escapeHtml(p.name)}<small>${escapeHtml(p.label)}</small>`;
-    b.addEventListener('click', () => { state.paceRange = [p.slow, p.fast]; renderPaceChips(); readDistance(); });
-    box.appendChild(b);
-  }
+// The runner turned the pace's wheel. (The pace is taken from the wheel only when it was turned:
+// the usual pace from the journal stays exactly what it was, in miles too.)
+function readPace() {
+  const v = paceOnWheel.value;
+  if (state.paceRange && v === paceShown(state.paceRange[0])) return;
+  setPace(paceKept(v)); // exact: rounded to whole seconds a kilometer, 5:00 a mile came back as 4:59
 }
-// The runner's usual pace, offered as a choice for runs by time: from the journal, again
-// after every saved run; none before the first run is logged.
+// The pace's wheel opens under its box, like the time's. Opening it is choosing: the pace the
+// wheel stands on becomes the run's pace, shown in the box, and the runner turns it from there.
+function openPaceWheel(open) {
+  $('paceWheel').hidden = !open;
+  $('paceRow').setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  openWheel(false); // one wheel at a time: two would fill the sheet
+  if (!state.paceRange) setPace(paceKept(paceOnWheel.value));
+  paceOnWheel.place();
+  if (sheetPos() !== 'full') setSheet('full');
+  setTimeout(() => revealWheel($('paceBox')), 280);
+}
+$('paceRow').addEventListener('click', () => openPaceWheel($('paceWheel').hidden));
+// The runner's usual pace, where the pace's wheel opens for a run by time: from the journal,
+// again after every saved run; none before the first run is logged.
 function refreshPace() {
   journal.list().then((runs) => {
     state.pace = runs.some((r) => r.pace > 0 && r.distance >= 1000) ? usualPace(runs) : null;
-    renderPaceChips();
+    if (!state.paceRange) showPaceWheel(); // not chosen yet: the wheel will open on the usual pace
     if (state.planBy === 'min') readDistance();
   }).catch(() => {});
 }
-renderPaceChips();
+showPaceWheel();
 refreshPace();
-$('distanceInput').addEventListener('input', readDistance);
-$('distanceInput').addEventListener('keydown', (e) => e.key === 'Enter' && e.target.blur());
-$('distanceInput').addEventListener('focus', (e) => e.target.select());
-$('distanceBox').addEventListener('click', () => $('distanceInput').focus());
+// The wheel as the planner opens: closed, on the same distance every time (nothing is remembered).
+showOnWheel();
+writeWheelRow();
+// Pressing the button puts the wheel away: the choice is made.
+$('goBtn').addEventListener('click', () => { openWheel(false); openPaceWheel(false); });
 
 $('landscape').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -16483,30 +16833,30 @@ function runAtPlace(i) {
   map.closePopup?.();
   askedPlace = place;
   $('lapsAskTitle').textContent = place.kind === 'park' ? `Loops in ${place.name}` : `Laps at ${place.name}`;
-  $('lapsKm').value = '';
-  $('lapsMsg').textContent = place.lapM ? `One ${place.kind === 'park' ? 'loop' : 'lap'} is ${U.len(place.lapM)}` : '';
+  // The wheel opens on the planner's distance: a wheel has no empty state, and this is the
+  // distance the runner last said they want.
+  const { min, max } = limits();
+  lapsWheel.show(distanceWheel(min, max), shownDistance(), wheelSaid(false));
+  wheelWords($('lapsWheel'), false);
   $('lapsMsg').classList.remove('error');
-  $('lapsGo').disabled = true;
   $('lapsAsk').hidden = false;
+  lapsWheel.place();
+  readLapsKm();
   setTimeout(() => $('lapsKm').focus(), 50);
 }
+const lapsWheel = new Wheel($('lapsWheel'), { onChange: () => readLapsKm(), onTick: wheelTick });
 function readLapsKm() {
-  const raw = $('lapsKm').value.trim().replace(',', '.');
-  const v = Number(raw);
-  const { min, max } = limits();
-  const ok = raw !== '' && Number.isFinite(v) && v >= min && v <= max;
-  $('lapsGo').disabled = !ok;
-  $('lapsBox').classList.toggle('invalid', !ok && raw !== '');
+  const v = lapsWheel.value; // the wheel is always on a distance the planner takes
+  $('lapsGo').disabled = false;
   const msg = $('lapsMsg');
-  msg.classList.toggle('error', !ok && raw !== '');
-  if (!ok && raw !== '') msg.textContent = `Enter a distance between ${min} and ${max} ${U.unit}`;
-  else if (ok && askedPlace?.ring && state.start) {
+  msg.textContent = askedPlace?.lapM ? `One ${askedPlace.kind === 'park' ? 'loop' : 'lap'} is ${U.len(askedPlace.lapM)}` : '';
+  if (askedPlace?.ring && state.start) {
     // What that distance means here: the real plan (laps, plus the way there and back).
     const r = engine.routeAtPlace(askedPlace, { lat: state.start.lat, lon: state.start.lon, distanceKm: U.toKm(v), prefs: planPrefs() });
     // Before the map reaches the spot, the way there is not known yet: say so instead of a lap count that will change.
     msg.textContent = r ? (r.highlights[1]?.includes('there and back') ? `${inUnits(r.highlights[0])} · ${inUnits(r.highlights[1])} · ${U.len(r.distance)} in total` : `Laps plus the way there and back from your start`) : '';
   }
-  return ok ? Math.round(U.toKm(v) * 10) / 10 : null;
+  return Math.round(U.toKm(v) * 10) / 10;
 }
 function closeLapsAsk() {
   $('lapsAsk').hidden = true;
@@ -16545,13 +16895,12 @@ async function planLaps() {
   showRoutes(routes);
   selectRoute(0, { fit: true });
 }
-$('lapsKm').addEventListener('input', readLapsKm);
-$('lapsKm').addEventListener('keydown', (e) => { if (e.key === 'Enter') planLaps(); if (e.key === 'Escape') closeLapsAsk(); });
-$('lapsBox').addEventListener('click', () => $('lapsKm').focus());
+$('lapsBox').addEventListener('keydown', (e) => { if (e.key === 'Enter') planLaps(); });
 $('lapsQuick').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  $('lapsKm').value = U.mi ? b.dataset.mi : b.dataset.km;
+  const { min, max } = limits();
+  lapsWheel.show(distanceWheel(min, max), Number(U.mi ? b.dataset.mi : b.dataset.km), wheelSaid(false));
   readLapsKm();
 });
 $('lapsGo').addEventListener('click', planLaps);
@@ -17000,9 +17349,9 @@ function applyUnits() {
   $('statDistLabel').textContent = `${U.unit} run`;
   $('statPaceLabel').textContent = U.paceLabel();
   $('statLeftLabel').textContent = `${U.unit} to go`;
-  renderPaceChips(); // the pace choices in the new unit
-  // The typed distance keeps its meaning: shown in the new unit (minutes stay minutes).
-  if (state.planBy === 'min') readDistance(); else { if (state.distanceValid) $('distanceInput').value = String(Math.round(U.fromKm(state.distanceKm) * 10) / 10); $('distanceUnit').textContent = U.unit; readDistance(); }
+  showPaceWheel();
+  // The distance keeps its meaning: the wheel shows it in the new unit (minutes stay minutes).
+  setPlanBy(state.planBy);
   if (state.routes.length) showRoutes(state.routes, { keep: true });
   if (!$('routeAsk').hidden && state.routes[state.selected]) openRouteAsk(state.selected);
   if (state.spots.length && !state.routes.length) drawPlaces(state.spots, $('spotsPrefs'));
@@ -18561,7 +18910,7 @@ $('drawerBackdrop').addEventListener('click', () => openDrawer(false));
 $('termsBack').addEventListener('click', () => { $('terms').hidden = true; highlightNav(document.body.dataset.view === 'app' ? state.mode : null); });
 $('installBack').addEventListener('click', () => { $('install').hidden = true; highlightNav(document.body.dataset.view === 'app' ? state.mode : null); });
 installSetup();
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openDrawer(false); closeRouteAsk(); if (!$('lapsAsk').hidden) closeLapsAsk(); $('shareAsk').hidden = true; } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { for (const [wheel, row, close] of [['distanceWheel', 'distanceRow', openWheel], ['paceWheel', 'paceRow', openPaceWheel]]) if (!$(wheel).hidden) { const inside = $(wheel).contains(document.activeElement); close(false); if (inside) $(row).focus(); } openDrawer(false); closeRouteAsk(); if (!$('lapsAsk').hidden) closeLapsAsk(); $('shareAsk').hidden = true; } });
 
 // ---------- Android: the Back button, and the room the system bars take ----------
 // Back (the button, or the swipe from the edge) closes what is on top, one thing a press:
@@ -19219,7 +19568,7 @@ applyUnits();
 applyLanguage();
 watchLanguage();
 syncLayers(); // whatever opened first (the welcome page, the profile, the cover) is the only layer in reach
-window.__rtt = { goBack, barIconsDark, tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
+window.__rtt = { setDistanceKm, goBack, barIconsDark, tr, setLanguage, applyLanguage, state, engine, map, setStart, setDest, nav, voice, navigate, settings, journal, account, snapshot: glSnapshot, drawRunPicture, homeRoute, runMapPadding, cityCount };
 
 // Arriving somewhere new: try to find the runner right away.
 if (!state.linkStart && !watching && !forHotels && !hotelGuest) locate({ quiet: true }); // whoever follows a shared run is not asked where they are

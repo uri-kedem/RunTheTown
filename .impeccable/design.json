@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T19:36:52Z",
+  "generatedAt": "2026-12-15T12:52:13Z",
   "title": "Design System: RunTheTown",
   "extensions": {
     "colorMeta": {
@@ -815,6 +815,14 @@
       "description": "What to do next, floating over the map: dark chrome, the arrow in the route's orange, the distance in the number face. Its alert state fills red.",
       "html": "<div class=\"ds-banner\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 6 6v5\"/></svg><div><div class=\"ds-banner-dist\">250 m</div><div class=\"ds-banner-text\">Turn left</div><div class=\"ds-banner-street\">Ibn Gabirol Street</div></div></div>",
       "css": ".ds-banner { display: flex; align-items: center; gap: 16px; max-width: 360px; min-height: 92px; padding: 12px 16px; border-radius: var(--radius-l); background: var(--panel); color: var(--on-panel); box-shadow: var(--float); font-family: var(--text); box-sizing: border-box; } .ds-banner svg { flex: none; width: 56px; height: 56px; fill: none; stroke: var(--signal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .ds-banner-dist { font: italic 700 44px/1.05 var(--num); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-banner-text { font-size: 17px; font-weight: 700; line-height: 1.2; } .ds-banner-street { font-size: 13px; color: var(--on-panel-2); }"
+    },
+    {
+      "name": "Wheel",
+      "kind": "custom",
+      "refersTo": "wheel",
+      "description": "How a distance or a time is chosen: upright columns of numbers under a band, as on the phone's own timer. The row under the band is the choice; nothing is typed. The two columns share the whole width (a flick anywhere turns the one under the thumb) and meet a little left of the middle; off the band a row's figures part toward their own lane.",
+      "html": "<div class=\"ds-wheel\"><div class=\"ds-wheel-band\"></div><div class=\"ds-wheel-col\"><span>3</span><span>4</span><span class=\"ds-on\">5</span><span>6</span><span>7</span></div><div class=\"ds-wheel-col ds-tenths\"><span></span><span></span><span class=\"ds-on\">.0</span><span>.1</span><span>.2</span></div><span class=\"ds-wheel-word\">km</span></div>",
+      "css": ".ds-wheel { position: relative; display: flex; align-items: center; justify-content: center; max-width: 360px; height: 220px; border-radius: var(--radius-m); background: var(--well); } .ds-wheel-band { position: absolute; inset-inline: 16px; top: 88px; height: 44px; border-radius: var(--radius-s); background: var(--seg-on); } .ds-wheel-col { position: relative; flex: 1 1 0; min-width: 0; -webkit-mask-image: linear-gradient(to bottom, transparent, var(--ink) 28%, var(--ink) 72%, transparent); mask-image: linear-gradient(to bottom, transparent, var(--ink) 28%, var(--ink) 72%, transparent); } .ds-wheel-band + .ds-wheel-col { flex: 0 0 calc(50% - 24px); } .ds-wheel-col span { display: flex; align-items: center; justify-content: flex-end; height: 44px; padding-inline-end: 4px; font: italic 700 28px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--ink-3); transform: scale(0.8); transform-origin: left center; } .ds-wheel-col.ds-tenths span { justify-content: flex-start; padding-inline: 0; transform-origin: right center; } .ds-wheel-col .ds-on { color: var(--ink); transform: none; } .ds-wheel-word { position: absolute; top: 88px; height: 44px; display: flex; align-items: center; left: calc(50% + 16px); font: 600 17px/1.2 var(--text); color: var(--ink-2); }"
     },
     {
       "name": "Finish card",

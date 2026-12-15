@@ -191,6 +191,12 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.s}"
+  wheel:
+    backgroundColor: "{colors.well}"
+    textColor: "{colors.ink}"
+    typography: "{typography.telemetry-small}"
+    rounded: "{rounded.m}"
+    height: "220px"
   input:
     backgroundColor: "{colors.well}"
     textColor: "{colors.ink}"
@@ -256,6 +262,13 @@ Built on Dec 1, 2026 ("Do the finish card, the two-tap delete and the spacing sc
 padding, margin and gap of the stylesheet is on the spacing steps (a test keeps them there),
 the finish card names the route and its town under its heading, and "Delete run" on it takes
 two taps.
+Built on Dec 14, 2026 (Uri, with a picture of the wheel he wanted, and ten decisions settled
+with him): the distance and the time are chosen on a wheel, not typed (see "Wheel"). The pace of
+a run by time got the same wheel the same day ("I want to add the same wheel for pace selection").
+Built on Dec 15, 2026, after the design review of the wheel and Uri's yes to its pictures: the
+whole width of the wheel turns it, a run by time says what is missing on its button and lifts
+the pace into view. The named paces (Easy, Steady, Brisk, Fast, My usual pace) were removed the
+same day ("delete the ready pace rubics, it's irrelevant"): the pace is chosen on its wheel alone.
 The companion of this file is `.impeccable/design.json` (the components as live snippets). -->
 
 # Design System: RunTheTown
@@ -486,6 +499,50 @@ Three corners and a pill, each with one meaning.
 ### Segmented control
 - **Style:** a Stone trough with 12px corners; the chosen segment is Paper with 8px corners and
   the Float shadow's first layer. Each segment 44px high. The chosen one's explanation is written under the trough.
+
+### Wheel
+- **What it is for:** choosing the distance or the time in the planner, and the distance in the
+  Laps dialog. Nothing is typed. The form is the phone's own timer: upright columns of numbers
+  under a band (Uri's picture, Dec 14, 2026).
+- **Closed (the planner):** a Stone box 64px high with the choice in Telemetry medium and its
+  unit as a Control word ("5 km", "1 h 30 min"), and a small arrow at its far end. A tap opens
+  the wheel under it and lifts the sheet so all of it is in view, above the primary action's
+  bar; a second tap, Escape, or the primary action closes it, and the sheet goes back to where
+  it rested. In the Laps dialog the wheel is always open and has no box; the dialog asks "How
+  far do you want to run?" in either unit.
+- **Open:** five rows of 44px (220px) in the same Stone box, under a hairline. Two columns:
+  kilometers and tenths (or miles and tenths), hours and minutes in fives, or (the pace)
+  minutes and seconds in fives. The row under the
+  band is the choice: Ink, Telemetry small. The rows above and below are Slate Pencil at four
+  fifths of that size and fade toward the ends; each still takes a 44px tap. The band is the
+  chosen segment's colour (`seg-on`) with 8px corners, 16px in from the box's sides. The unit
+  is a Control word on the band; a distance has one, a time has one after each column.
+- **Two lanes:** the columns share the box's whole width, so a flick anywhere on it turns the
+  column under the thumb. The figures meet at the seam between the lanes, a little left of the
+  middle (`--seam`: 24px for a distance, 40px a pace, 16px a time) so the figure and its unit
+  are centred. Off the band the two figures of a row shrink toward their own lane, so they part
+  ("6 .1"), and a row does not read as a value that is not offered.
+- **Rules:** the columns read left to right in every language (5, then .3). The wheel has ends
+  (after .9 it stops). A column turned past a limit springs back once the wheel is at rest, and
+  the planner never sees a value outside the limits. Nothing is remembered: it opens on the same
+  value every time.
+- **Without a swipe:** a tap on a row turns the column to it; each column has an unseen slider
+  for the arrow keys and a screen reader, which is told the whole value ("8.3 km"). A mouse's
+  wheel turns the column under it; a mouse can drag it. Reduce Motion: nothing glides.
+- **The pace** (a run by time) has a box and a wheel of its own, a step (12px) under the
+  time's: 3:00 to 10:00 a kilometer, 5:00 to 16:00 a mile. Until a pace is chosen the box says
+  "Pick a pace" in Control words (nothing is assumed); opening the wheel chooses the pace it
+  stands on (the runner's usual pace when the journal has one, else 6:00 a kilometer or 10:00 a
+  mile). There are no named paces: the wheel is the only way to choose (Uri, Dec 15, 2026). One
+  wheel is open at a time.
+- **A run by time:** a tap on Time lifts the sheet so the pace's box is in view above the
+  primary action. Until a pace is chosen the primary action is disabled and says
+  "Pick a pace first"; no line in Stop Red is shown. Once it is, the distance it makes stands in
+  the time's own box, under the time, in Caption and Graphite ("About 4.6 km"). Back on Distance, the sheet Time lifted goes back to where it rested
+  and the map is seen again; a sheet the runner lifted stays up.
+- **On a short screen** (under 640px high) the Laps dialog's wheel shows three rows, so the
+  dialog fits.
+- **The phones** give a tick under the finger as each row passes the band; the website has none.
 
 ### Route card
 - **One layer.** Paper, 18px corners, a hairline border; the chosen card has a 2px Ink border.
