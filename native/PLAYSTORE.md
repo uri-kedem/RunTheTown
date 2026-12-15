@@ -87,13 +87,16 @@ Nov 29, 2026.
 English and Hebrew), route names by place (it quotes the older one-line reasons), and the
 website's address (it still gives uri-kedem.github.io). Not changed here: that file is Apple's.
 
-## Graphics (none made yet; each needs Uri's word, as every picture does)
+## Graphics (made on Dec 14, 2026; nothing uploaded)
 
-| What | Google's rule | Where it could come from |
+The files are on Uri's Mac, in `Claude outputs/play-store-pictures/` (not in git); `overview.png`
+there shows them all.
+
+| What | Google's rule | What there is |
 | --- | --- | --- |
-| App icon | 512 x 512, 32-bit PNG with alpha, 1024 KB at most | The app's own icon, `img/icon-512.png`, as it is; the RTT head logo is never altered |
-| Feature graphic | 1024 x 500, JPEG or 24-bit PNG, no alpha | To be designed. **Uri's:** which picture |
-| Phone screenshots | 2 to 8, PNG or JPEG, each side 320 to 3840 px, longer side at most 2.3 times the shorter; "must demonstrate the actual in-app … experience"; no fingers on a device. Four or more at 1080 px recommended | The emulator's are 1080 x 2400 (2.22 to 1: allowed). Candidates: the cover, the routes, a route card chosen, the run screen, the finish card, My runs |
+| App icon | 512 x 512, 32-bit PNG with alpha, 1024 KB at most | `icon-512.png`: the app's own icon, `img/icon-512.png`, copied unchanged (69 KB, opaque to the corners) |
+| Feature graphic | 1024 x 500, JPEG or 24-bit PNG, no alpha | `feature-graphic-chosen.jpg`. **Chosen by Uri on Dec 14, 2026:** the runner at sunset (the phone cover's picture, cropped, the runner at the right), the white logo and the cover's headline word for word. The two he did not choose are in `feature-graphic/` |
+| Phone screenshots | 2 to 8, PNG or JPEG, each side 320 to 3840 px, longer side at most 2.3 times the shorter; "must demonstrate the actual in-app … experience"; no fingers on a device. Four or more at 1080 px recommended | `screenshots/`, six at 1080 x 2400 (2.22 to 1), PNG with no alpha, in the order Uri set on Dec 14, 2026 ("the cover first and then all the rest"): the cover, the routes, the run screen, a route chosen, the run on the map, Run complete. The real app in the Android 16 emulator, a real run, nothing drawn on. Not seen: whether Play Console takes this size at upload |
 | Video | Optional | None |
 
 ## Data safety (the form)
@@ -195,7 +198,10 @@ that; the alternative is to open the policy page itself.
 
 **Permissions the app declares** (from the built app's merged manifest): fine and coarse
 location; foreground service, of type location; notifications (the run notice); the three
-Health Connect write permissions; internet. It does **not** declare
+Health Connect write permissions; internet; vibrate (added Dec 14, 2026 with the wheel the
+distance, time and pace are chosen on: a light tick as each row passes, from Capacitor's Haptics
+plugin; an ordinary permission that Android grants without asking and Play asks no form for;
+seen in the debug build's merged manifest of Dec 14). It does **not** declare
 `ACCESS_BACKGROUND_LOCATION`, so Google's background-location form is not expected: Google's
 page ties that form to this permission in the manifest. Google's caveat, not to be asserted away: "If an
 app's use of device location via foreground service is equivalent to `ACCESS_BACKGROUND_LOCATION`
@@ -308,5 +314,5 @@ test). Google: review "usually takes seven days or less".
 3. Done on Dec 13, 2026: the anchor on `support.html`, and the two unused permissions removed.
 4. Try on a real Android phone: not done. An Android older than 14 was tried on Dec 13, 2026
    (Android 13, in an emulator): the app runs, and the Health Connect switch is simply absent.
-5. Make and approve the icon file, the feature graphic and the screenshots; record the video.
+5. The icon file, the feature graphic and the six screenshots are made and chosen (see "Graphics"); record the video.
 6. Read this file against `privacy.html` once more: they must say the same.
