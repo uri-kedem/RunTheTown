@@ -80,7 +80,7 @@ phone gets a new version only through `npx cap sync ios` and Run in Xcode.
 | File | What it holds |
 | --- | --- |
 | `js/app.js` | Every screen and button: map, search, planning sheet, results, the run screen, rerouting, the heading-up map, settings, profile, journal, cover page |
-| `js/planner.js` | Loops, out-and-backs, several out-and-backs on one promenade (`promenadeShuttles`: a route of type `outback` with `turns`, every turnaround in running order), sightseeing tours; scoring, naming (`describe` gives the theme and the compass name, `placeNameChoices` and `finish` the name by place), the route cards; live reroutes (`rejoinRoute`, `backRoute`, `outbackReroute`) |
+| `js/planner.js` | Loops, out-and-backs, several out-and-backs on one promenade (`promenadeShuttles`: a route of type `outback` with `turns`, every turnaround in running order), sightseeing tours; the last fit of the chosen cards to the distance asked (`refitToDistance`: an out-and-back moves its turnaround along its own way, `slide`; a loop changes one stretch of itself, `reshaped`); scoring, naming (`describe` gives the theme and the compass name, `placeNameChoices` and `finish` the name by place), the route cards; live reroutes (`rejoinRoute`, `backRoute`, `outbackReroute`) |
 | `js/graph.js` | The street graph, the cost tables that implement the running rules, Dijkstra with turn costs; traffic lights and crossings per arc (guessed at main junctions when none could be fetched), street lighting per stretch |
 | `js/navigation.js` | `Navigator` (follows GPS along a route, decides what to say), browser `Voice`, `GpsSource`, `SimulatedRun` |
 | `js/native.js` | The adapters of both apps: `NativeVoice`, `NativeGps` (background), `NativeScreenLock`, `nativeShare`. `nativePlatform()` says which app ('ios', 'android', '' on the website); in the code "native" alone no longer means the iPhone. On Android a plugin is used only if the shell really has it (`plugin()`: the iPhone's own plugins do not exist there). Android only, at the end of the file: Back (`onNativeBack`), the room of the system bars (`watchNativeInsets`), the status bar's icons (`nativeBarIcons`), leave for the run notice (`nativeAskNotifications`), which Google client id each of the three uses (`googleClientId`: the website its own, the iPhone its iOS one and only beside Apple, Android the website's), requests through the phone's own network layer (`nativeFetch`: after about 5 minutes locked Android stops the web view's requests and timers, so the account's requests, a shared run's reports among them, go this way) |
@@ -136,6 +136,16 @@ and `tour` (and "sightseeing"). Do not rename the code.
   promenade; a loop that is itself 70% on the landscape and within eight points stays first;
   a promenade up to 5% too short for the distance is run end to end. Do not change the 5 km
   or the order of the cards without asking him.
+- The distance on the card (his request, Dec 14, 2026: "I want the distances more accurate"):
+  after the cards and their order are chosen, each is fitted to within 1% of the distance asked
+  (`FIT_GOAL`). A fit may cost at most 5 points of the share on paths (he approved the 5, Dec
+  14), never takes a run from 60% or more to under it, and takes nothing of a landscape the
+  runner picked; it adds no busy street, road without a sidewalk or repeated stretch. One
+  traffic light more only when no way without it reaches the distance and that way is within
+  1% (his rule, Dec 15: "if and only if it is only one more that gives the exact distance I
+  permit it"). A card the fit cannot bring nearer stays as it is, even 5% or more off (Dec 15:
+  "keep the four loops"). Measured over 32 cities: 41% of cards within 2% before, 92% after
+  (`docs/mvp-status.md`, Dec 14). Do not change these limits without asking him.
 - After dark, lit streets first: a way the map says has no street lighting stops counting as
   landscape and a lit street is taken before it (Nov 15, 2026). By day, and where the map says
   nothing about lighting, landscape first stands as written.
