@@ -8795,6 +8795,7 @@ async function planLoops(g, opts) {
         if (!chosen.includes(r) && chosen.every((o) => overlap(g, r, o) < limit)) chosen.push(r);
       }
     }
+    await refitToDistance(g, chosen, { D, prefs, terrain });
     return finish(g, chosen, start, prefs);
   }
   const promenade = pool.slice().sort((a, b) => promenadeOf(b) - promenadeOf(a))[0];
@@ -8814,7 +8815,145 @@ async function planLoops(g, opts) {
   if (!chosen.length) chosen.push(...outbacks.slice(0, count));
   // Order: the promenade run first, then by score.
   chosen.sort((a, b) => (chosen[0] === promenade && (a === promenade || b === promenade) ? (a === promenade ? -1 : 1) : b.score - a.score));
+  await refitToDistance(g, chosen, { D, prefs, terrain });
   return finish(g, chosen, start, prefs);
+}
+
+// ---- The last fit to the distance ----
+// The runner asked for a distance, and the card should say that distance (Uri, Dec 14,
+// 2026: "it sometimes shows too much kilometres or not enough"). The candidates are fitted
+// roughly, many of them and fast; the two or three that become cards are fitted again
+// here, to within FIT_GOAL of the distance. An out-and-back moves its turnaround along
+// its own way (`slide`). A loop changes one stretch of itself (reshaped): the whole loop
+// made larger or smaller would not do, as its far points snap to the most scenic street
+// for hundreds of metres around, so a size 3% up changes nothing or adds a kilometre.
+// Which routes are offered and in what order is settled before this, so the landscape
+// rules do not move; and a fitted route replaces its card only when it is as good a run:
+// nearly as much of it on the landscape (FIT_LAND_COST), all of the landscape the runner
+// picked (green, water, quiet streets; flat or hilly), no more busy street, road without
+// a sidewalk or traffic light, no more of it run twice, as different from the other
+// cards, and with every landmark of a tour. One traffic light more is allowed only when
+// that is what brings the run to the distance (FIT_GOAL), and when no way without it
+// does (Uri, Dec 15, 2026: "if and only if it is only one more that gives the exact
+// distance I permit it").
+const FIT_GOAL = 0.01;
+// What the right distance may cost: this much of the run's share on the landscape, and
+// never the landscape run itself (a route with LANDSCAPE_SHARE of it keeps that).
+const FIT_LAND_COST = 0.05;
+
+async function refitToDistance(g, chosen, { D, prefs, terrain }) {
+  for (let at = 0; at < chosen.length; at++) {
+    const r = chosen[at];
+    // Several out-and-backs on a promenade are laid out to the metre, or run a promenade
+    // end to end that is a little short: neither is for refitting.
+    if (r.stats.distErr <= FIT_GOAL || r.shuttle || !r.edges?.length) continue;
+    await sleep(); // a card's fit is a hundred searches or more: the page breathes between cards
+    const others = chosen.filter((o) => o !== r);
+    const was = r.stats;
+    const asked = ['green', 'water', 'quiet'].filter((k) => prefs[k]).map((k) => `${k}Frac`);
+    // `light`: one traffic light more than the card had is allowed (see take).
+    const asGood = (s, c, light = false) =>
+      landOf(s) >= landOf(was) - FIT_LAND_COST && (landOf(was) < LANDSCAPE_SHARE || landOf(s) >= LANDSCAPE_SHARE)
+      // A landscape the runner picked is not what the distance is paid with; nor are busy streets.
+      && asked.every((k) => s[k] >= was[k] - 0.005) && s.busyFrac <= was.busyFrac + 0.03
+      && s.trunkFrac * s.distance <= was.trunkFrac * was.distance + 10
+      && s.roughFrac <= Math.max(0.1, was.roughFrac) && s.repeatFrac <= was.repeatFrac + 0.03
+      && (s.unlitFrac || 0) <= (was.unlitFrac || 0) + 0.02 && s.signals <= was.signals + (light ? 1 : 0) && s.crossings <= was.crossings + 2
+      // A flat run asked for stays as flat, a hilly one as hilly.
+      && (terrain !== 'flat' || s.gainPerKm <= was.gainPerKm + 1) && (terrain !== 'hilly' || s.gainPerKm >= was.gainPerKm - 1)
+      && (!prefs.sights || s.sightsValue >= was.sightsValue)
+      && others.every((o) => overlap(g, c, o) < Math.max(0.7, overlap(g, r, o) + 0.05));
+    let best = r;
+    const tried = []; // every route the fit made, for the second look with one light more
+    const take = (made, light = false) => {
+      if (!light) tried.push(made);
+      const c = { ...r, ...made };
+      c.stats = routeStats(g, c, D, prefs);
+      if (c.stats.distErr >= best.stats.distErr || !asGood(c.stats, c, light)) return false;
+      if (light && c.stats.distErr > FIT_GOAL) return false; // one light more only for the distance itself
+      c.score = scoreRoute(r.type === 'outback' ? { ...c.stats, repeatFrac: 0 } : c.stats, prefs, terrain);
+      best = c;
+      return true;
+    };
+    if (r.slide) {
+      const made = r.slide(D / 2);
+      if (made) take(made);
+    } else if (r.type !== 'outback') {
+      for (let pass = 0; pass < 2 && best.stats.distErr > FIT_GOAL; pass++) {
+        const from = best;
+        for (const made of reshaped(g, from, D)) if (take(made)) break;
+        if (best === from) break;
+      }
+    }
+    // Not at the distance without a light more: the routes already made are looked at once
+    // more, and the nearest that reaches the distance with exactly one light more is taken.
+    if (best.stats.distErr > FIT_GOAL) {
+      tried.sort((p, q) => Math.abs(p.length - D) - Math.abs(q.length - D));
+      for (const made of tried) if (take(made, true)) break;
+    }
+    // What the card was before its fit, for the tests (a leading _ is not saved with a route).
+    if (best !== r) best._fitFrom = { signals: was.signals, distance: was.distance };
+    chosen[at] = best;
+  }
+}
+
+// A loop nearer the distance by one change: where it is too long, the short way between
+// two of its points instead of the stretch between them; where it is too short, another
+// way round a stretch. Every 2% along the loop, stretches of three lengths are tried; the
+// rest of the loop costs four times over while a way is searched, as when the loop was
+// made (routeThrough), so the new stretch does not run on it twice. Returns the routes
+// that come nearer the distance, nearest first, twelve at most; [] when no change does.
+function reshaped(g, r, D) {
+  const { nodes, edges } = r;
+  const n = nodes.length;
+  const along = new Float64Array(n);
+  for (let i = 1; i < n; i++) along[i] = along[i - 1] + g.len[edges[i - 1]];
+  const total = along[n - 1];
+  const longer = total < D; // the loop has to grow
+  const miss = Math.abs(D - total);
+  const spans = (longer ? [1.5, 3, 6] : [2, 4, 8]).map((f) => Math.min(total / 3, Math.max(300, f * miss)));
+  const price = new Map();
+  for (const e of edges) if (!price.has(e)) price.set(e, g.penalty[e]);
+  for (const [e, p] of price) g.penalty[e] = 4 * p;
+  const ways = [];
+  let i = 0;
+  for (let k = 0; k < 48; k++) {
+    while (i < n - 2 && along[i] < (k * total) / 48) i++;
+    let j = i;
+    for (const span of spans) {
+      while (j < n - 1 && along[j] - along[i] < span) j++;
+      if (along[j] - along[i] < span || nodes[i] === nodes[j]) break;
+      // The short way may use the stretch's own streets; another way round may not.
+      if (!longer) for (let m = i; m < j; m++) g.penalty[edges[m]] = price.get(edges[m]);
+      const way = g.shortestPath(nodes[i], nodes[j]);
+      if (!longer) for (let m = i; m < j; m++) g.penalty[edges[m]] = 4 * price.get(edges[m]);
+      if (way) ways.push({ i, j, way });
+    }
+  }
+  for (const [e, p] of price) g.penalty[e] = p;
+  // Each change joined up and measured as it would be run: a street run out and straight
+  // back again is taken out (... X Y X ... -> ... X ...), which can undo a good deal more
+  // than the stretch where the new way doubles back along the loop.
+  const routes = [];
+  const seen = new Set();
+  for (const { i: a, j: b, way } of ways) {
+    const stack = [];
+    for (const v of [...nodes.slice(0, a), ...way.nodes, ...nodes.slice(b + 1)]) {
+      if (stack.length >= 2 && stack[stack.length - 2] === v) stack.pop();
+      else if (stack[stack.length - 1] !== v) stack.push(v);
+    }
+    if (stack.length < 4 || stack[0] !== nodes[0] || stack[stack.length - 1] !== nodes[n - 1]) continue;
+    const made = { nodes: stack, edges: [], length: 0 };
+    for (let m = 0; m + 1 < stack.length; m++) {
+      const e = g.edgeBetween(stack[m], stack[m + 1]);
+      made.edges.push(e);
+      made.length += g.len[e];
+    }
+    if (Math.abs(made.length - D) > miss - 1 || seen.has(Math.round(made.length))) continue;
+    seen.add(Math.round(made.length));
+    routes.push(made);
+  }
+  return routes.sort((p, q) => Math.abs(p.length - D) - Math.abs(q.length - D)).slice(0, 12);
 }
 
 // A run is a landscape run when this share of it is park path, boardwalk or promenade.
@@ -9048,20 +9187,11 @@ function outAndBacks(g, { start, D, prefs, terrain, count = 3 }) {
   // Most scenic first; a turnaround on the seaside ranks above any river or park bank.
   const rank = (u) => S[u] / L[u] + seaBoost(Sea[u] / L[u]);
   cands.sort((a, b) => rank(b) - rank(a));
-
-  const picked = [];
-  const sectorsUsed = new Set();
-  for (const u of cands) {
-    if (picked.length >= count) break;
-    const sector = Math.round(
-      ((Math.atan2(g.x[u] - g.x[start], g.y[u] - g.y[start]) * 180) / Math.PI + 360) / 45,
-    ) % 8;
-    if (sectorsUsed.has(sector)) continue;
+  const parent = (v) => g.other(g.adjEdge[prevArc[v]], v);
+  // Out to `u` the scenic way and back the same way.
+  const thereAndBack = (u) => {
     const out = [u];
-    while (out[out.length - 1] !== start) {
-      const v = out[out.length - 1];
-      out.push(g.other(g.adjEdge[prevArc[v]], v));
-    }
+    while (out[out.length - 1] !== start) out.push(parent(out[out.length - 1]));
     out.reverse(); // start ... turnaround
     const nodes = out.concat(out.slice(0, -1).reverse());
     const edges = [];
@@ -9071,7 +9201,36 @@ function outAndBacks(g, { start, D, prefs, terrain, count = 3 }) {
       edges.push(e);
       length += g.len[e];
     }
-    const route = { nodes, edges, length, type: 'outback', turnaround: u };
+    return { nodes, edges, length, type: 'outback', turnaround: u };
+  };
+
+  const picked = [];
+  const sectorsUsed = new Set();
+  for (const u of cands) {
+    if (picked.length >= count) break;
+    const sector = Math.round(
+      ((Math.atan2(g.x[u] - g.x[start], g.y[u] - g.y[start]) * 180) / Math.PI + 360) / 45,
+    ) % 8;
+    if (sectorsUsed.has(sector)) continue;
+    const route = thereAndBack(u);
+    // slide: the same way out with its turnaround `reach` metres from the start: back
+    // along it when the scenic point lies past that, on along the way that leads on
+    // through it when it lies short. For the last fit of a card (refitToDistance); null
+    // when no other point of the way is nearer.
+    route.slide = (reach) => {
+      let turn = u;
+      if (L[u] >= reach) {
+        for (let v = u; v !== start; v = parent(v)) if (Math.abs(L[v] - reach) < Math.abs(L[turn] - reach)) turn = v;
+      } else {
+        for (const w of cands) {
+          if (L[w] <= L[u] || Math.abs(L[w] - reach) >= Math.abs(L[turn] - reach)) continue;
+          let v = w;
+          while (v !== start && L[v] > L[u]) v = parent(v);
+          if (v === u) turn = w;
+        }
+      }
+      return turn === u ? null : thereAndBack(turn);
+    };
     if (picked.some((o) => overlap(g, route, o) > 0.5)) continue;
     route.stats = routeStats(g, route, D, prefs);
     if (route.stats.roughFrac > 0.1 || route.stats.trunkFrac > 0.1) continue; // not a there-and-back on a trail of unknown surface or along an arterial
@@ -9984,6 +10143,7 @@ function describe(g, route, start, prefs = {}) {
     sights: sights.map(({ name, local, kind, lat, lon, at, side }) => ({ name, local, kind, lat, lon, at, side })),
     cues,
     hasElevation: g.hasElevation,
+    ...(route._fitFrom ? { _fitFrom: route._fitFrom } : {}),
     type: oneway ? 'oneway' : outback ? 'outback' : 'loop',
     kind: oneway ? route.kind : undefined,
     turnaround: outback ? [g.lat[route.turnaround], g.lon[route.turnaround]] : null,

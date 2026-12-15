@@ -801,5 +801,62 @@ for (const km of [4, 8, 12]) {
   check(rs.every((o) => !o.turns), 'a tour is not turned into out-and-backs');
 }
 
+// ---- The distance on the card (Uri, Dec 14, 2026) ----
+// The cards are fitted to the distance asked for after they are chosen: an out-and-back by
+// moving its turnaround along its own way, a loop by changing one stretch of it. Before
+// this, in these 28 plans, half the loops were more than 2% off (14 of 29 within it), six
+// of them 5% or more, and half the out-and-backs more than 1.2% off (9 of 20 within it).
+// Three in four of the plans pick a landscape, and a fit may take none of that away, so
+// not every loop can be fitted.
+{
+  const { FIT_GOAL } = await import('../js/planner.js');
+  const cards = [];
+  for (const prefs of [{}, { quiet: true }, { green: true }, { water: true }]) {
+    for (const km of [4, 5, 6, 8, 10, 12, 15]) {
+      const rs = await engine.plan({ lat: CENTER[0], lon: CENTER[1], distanceKm: km, prefs, terrain: 'any' });
+      rs.forEach((r) => cards.push({ km, r, off: Math.abs(r.distance / 1000 - km) / km }));
+    }
+  }
+  const loops = cards.filter((c) => c.r.type === 'loop');
+  const backs = cards.filter((c) => c.r.type === 'outback');
+  const within = (list, limit) => list.filter((c) => c.off <= limit).length;
+  const worst = (list) => `${(100 * Math.max(...list.map((c) => c.off))).toFixed(1)}%`;
+  console.log(`\nthe distance on the card: ${cards.length} cards of 28 plans; loops within 2%: ${within(loops, 0.02)} of ${loops.length} (worst ${worst(loops)}); out-and-backs within 1.2%: ${within(backs, 0.012)} of ${backs.length} (worst ${worst(backs)})`);
+  check(FIT_GOAL <= 0.01 && within(backs, 0.012) >= 0.85 * backs.length, `an out-and-back turns around at the distance asked for (${within(backs, 0.012)} of ${backs.length} within 1.2%)`);
+  check(within(loops, 0.02) >= 0.65 * loops.length, `most loops come within 2% of the distance (${within(loops, 0.02)} of ${loops.length})`);
+  check(loops.filter((c) => c.off >= 0.05).length <= 4 && cards.every((c) => c.off <= 0.08), `few cards are 5% off, none more than 8% (${loops.filter((c) => c.off >= 0.05).length} loops at 5% or more)`);
+  // A fitted card is still a whole route: it ends where it starts, its last instruction is
+  // the arrival, an out-and-back still has its turnaround on the line, and what the card
+  // says of the distance is the length of the line.
+  const flat = (a, b) => Math.hypot((a[0] - b[0]) * 110574, (a[1] - b[1]) * 111320 * Math.cos((a[0] * Math.PI) / 180));
+  const lineLength = (r) => r.latlngs.slice(1).reduce((sum, p, i) => sum + flat(r.latlngs[i], p), 0);
+  check(cards.every(({ r }) => flat(r.latlngs[0], r.latlngs[r.latlngs.length - 1]) < 1 && r.cues[r.cues.length - 1].type === 'arrive' && Math.abs(lineLength(r) - r.distance) < 0.01 * r.distance),
+    'every card ends where it starts, with an arrival, and its distance is the length of its line');
+  check(backs.every(({ r }) => r.turnaround && r.latlngs.some((p) => flat(p, r.turnaround) < 1) && r.cues.filter((c) => c.type === 'uturn').length === 1), 'an out-and-back keeps its one turnaround, on its line');
+}
+
+// One traffic light more, and only one, and only for the distance itself (Uri, Dec 15,
+// 2026). The test city: loops planned with the fit as it is, and again with the lights
+// the fit may add counted; a card that gained a light is at the distance, and gained one.
+{
+  const { FIT_GOAL } = await import('../js/planner.js');
+  const lightsOf = (r) => r.stats.signals;
+  let gained = 0, checked = 0, wrong = [];
+  for (const prefs of [{}, { quiet: true }, { green: true }, { water: true }]) {
+    for (const km of [5, 6, 8, 10, 12, 15]) {
+      const rs = await engine.plan({ lat: CENTER[0], lon: CENTER[1], distanceKm: km, prefs, terrain: 'any' });
+      for (const r of rs) {
+        if (r.type !== 'loop' || r._fitFrom == null) continue;
+        checked++;
+        const more = lightsOf(r) - r._fitFrom.signals;
+        if (more > 0) gained++;
+        if (more > 1 || (more === 1 && Math.abs(r.distance / 1000 - km) / km > FIT_GOAL)) wrong.push(`${km} km ${r.name}: ${more} more, ${(r.distance / 1000).toFixed(2)} km`);
+      }
+    }
+  }
+  console.log(`\nthe traffic lights a fit may add: ${checked} fitted loops, ${gained} with one light more`);
+  check(checked > 0 && wrong.length === 0, `a fitted loop has at most one light more, and only when it is at the distance (${wrong.join('; ') || 'none wrong'})`);
+}
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);
