@@ -225,7 +225,18 @@ check(offlineKind(`${OFM}/styles/liberty`) === 'style' && offlineKind(`${OFM}/pl
     // through a service with its notice, on "while using the app" alone (the manifest asks for
     // no location "all the time": tests/test-native.mjs).
     const policyText = read('privacy.html');
-    check(/In the Android app it continues the same way, through a service that shows the notice "Run in progress"/.test(policyText) && /never "all the time"/.test(policyText) && /The Android app keeps guiding too/.test(read('support.html')), 'the privacy and support pages say how the Android app follows a run with the phone locked');
+    check(/In the Android app it continues the same way, through a service that shows the notice "Run in progress"/.test(policyText) && /never "all the time"/.test(policyText), 'the privacy page says how the Android app follows a run with the phone locked');
+    // The support page speaks of no app that is in no store yet (Uri's decision W-16, Dec 24,
+    // 2026), so its answer about the locked phone ends at the website's limit. The sentences about
+    // the App Store version and the Android app come back, and this check changes with them, when
+    // each app is in its store.
+    const support = read('support.html');
+    check(/On the website version this is a limit of web pages on iPhone\.<\/li>/.test(support) && !/App Store version|The Android app keeps guiding/.test(support), 'the support page says why the website goes silent when the phone is locked, and promises no app that is in no store yet');
+    // A runner looks for the button the support page names, so each name is compared with the
+    // button itself: the same words also stand in comments and other texts of the code, where
+    // they would hide that a button was renamed.
+    const buttons = { 'Laps': /<b>Laps<\/b>/.test(page), 'Choose this route': app.includes('<span class="card-go">Choose this route</span>'), 'Start run with voice guidance': /<\/svg>Start run with voice guidance\s*<\/button>/.test(page) };
+    check(Object.entries(buttons).every(([name, shown]) => shown && support.includes(`"${name}"`)), 'the buttons the support page names (Laps, Choose this route, Start run with voice guidance) are the ones the interface shows');
     // Google Play asks for a web address where an account's deletion can be asked for without
     // the app: the support page's question, with an anchor, naming the app and offering an e-mail.
     const del = read('support.html').match(/<li id="delete-account">(.*?)<\/li>/)?.[1] || '';
