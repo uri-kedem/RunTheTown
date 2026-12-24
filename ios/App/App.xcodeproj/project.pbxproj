@@ -22,6 +22,7 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		5F3C4C062E5E922D66F5F13D /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1E66AD44EA6D47BE01709FC /* InfoPlist.strings */; };
 		62BF4EDE206FD470E64F0EB7 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B281CB97086E4D783A57E2DF /* WidgetKit.framework */; };
 		7324987DB09312A0311A7100 /* RunTheTownWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FDC7B3FE4C38897DEDFCFB8 /* RunTheTownWatchApp.swift */; };
 		738033CEA53DE8B5B1D7A388 /* RunActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79122385025A786F30F4B6AC /* RunActivityAttributes.swift */; };
@@ -96,6 +97,7 @@
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		544F3CD5245D9543760A374C /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
+		6BB7FD5E281AE50C81C2A782 /* he */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		6E9B93F3136269855BF6A10A /* RunSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RunSession.swift; sourceTree = "<group>"; };
 		79122385025A786F30F4B6AC /* RunActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RunActivityAttributes.swift; sourceTree = "<group>"; };
 		7C1E5A902EC3F10000A1B2C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -111,6 +113,7 @@
 		BBF51E1CFBBBA6E69CF867D5 /* RunActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RunActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C3B92DDBFC3F39540E4FDDDA /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		CB001BDB94700CEA980F601C /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D88C25FAF8B0E5CDB60ACDEE /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D8E9306B0A19D24F748D1334 /* RunTheTownWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RunTheTownWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E9B1DD2AE2222F0DD03E8447 /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		F96E1ED6B669597A324179B9 /* SignInPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SignInPlugin.swift; sourceTree = "<group>"; };
@@ -196,6 +199,7 @@
 				2D4F0B74877777A3628E7973 /* RTTViewController.swift */,
 				07AF5103B8D422BF32058C76 /* App.entitlements */,
 				E9B1DD2AE2222F0DD03E8447 /* SceneDelegate.swift */,
+				A1E66AD44EA6D47BE01709FC /* InfoPlist.strings */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -359,6 +363,7 @@
 			knownRegions = (
 				en,
 				Base,
+				he,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			productRefGroup = 504EC3051FED79650016851F /* Products */;
@@ -384,6 +389,7 @@
 				7C1E5A912EC3F10000A1B2C3 /* PrivacyInfo.xcprivacy in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				5F3C4C062E5E922D66F5F13D /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -508,6 +514,15 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		A1E66AD44EA6D47BE01709FC /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				D88C25FAF8B0E5CDB60ACDEE /* en */,
+				6BB7FD5E281AE50C81C2A782 /* he */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

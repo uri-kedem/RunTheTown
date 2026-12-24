@@ -1,0 +1,9 @@
+/* Written by native/configure-ios.mjs from native/ios-permission-texts.json. Change a text there. */
+"NSLocationWhenInUseUsageDescription" = "\U200FRunTheTown משתמשת במיקום כדי לקבוע את נקודת ההתחלה של הריצה, ועוקבת אחריו לאורך המסלול כדי להקריא את ההנחיות ולמדוד את המרחק.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "\U200FRunTheTown ממשיכה לתת הנחיות בזמן הריצה גם כשהטלפון נעול או בכיס.";
+"NSLocationAlwaysUsageDescription" = "\U200FRunTheTown ממשיכה לתת הנחיות בזמן הריצה גם כשהטלפון נעול או בכיס.";
+"NSHealthUpdateUsageDescription" = "כל ריצה שנשמרת הופכת לאימון ב״בריאות״: מרחק, זמן והמסלול.";
+"NSHealthShareUsageDescription" = "\U200FRunTheTown רק כותבת ריצות ל״בריאות״, ואינה קוראת משם דבר.";
+"NSPhotoLibraryUsageDescription" = "\U200FRunTheTown פותחת את ספריית התמונות לבחירת תמונת פרופיל.";
+"NSCameraUsageDescription" = "\U200FRunTheTown משתמשת במצלמה רק כדי לצלם תמונת פרופיל.";
+"NSPhotoLibraryAddUsageDescription" = "\U200FRunTheTown שומרת את תמונת הריצה בספריית התמונות רק אחרי בחירה ב״שמירת התמונה״ בזמן השיתוף.";

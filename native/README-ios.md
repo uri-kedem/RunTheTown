@@ -13,7 +13,13 @@ Files in the repo:
   switched on automatically when the page runs inside the app (`Capacitor.isNativePlatform()`).
 - `build.mjs` — also writes `dist/` (the page, bundle, styles, artwork), which `npx cap sync ios`
   copies into the Xcode project.
-- `native/Info.plist.additions.xml` — the permission texts and background modes the app needs
+- `native/ios-permission-texts.json` — every sentence iOS shows when it asks for a permission, in
+  English and in Hebrew. Change a text there and nowhere else, then run
+  `node native/configure-ios.mjs`, which writes it into the Xcode project (`Info.plist`,
+  `en.lproj/InfoPlist.strings`, `he.lproj/InfoPlist.strings`). iOS chooses the language by the
+  phone's own list of languages, not by RunTheTown's Settings. The Watch app's Hebrew waits in
+  the table: only its English is written.
+- `native/Info.plist.additions.xml` — the background modes and the other entries the app needs
   (`npx cap add ios` creates `ios/App/App/Info.plist`; these entries are merged into it).
 
 ## One-time setup on the Mac (needs Xcode and an Apple ID)
@@ -23,6 +29,7 @@ Run in Terminal, one line at a time, from the project folder:
     npm install
     node build.mjs
     npx cap add ios --packagemanager SPM
+    node native/configure-ios.mjs
     npx cap sync ios
 
 `--packagemanager SPM` uses Swift Package Manager, so CocoaPods is not needed. Then tell
