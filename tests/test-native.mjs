@@ -263,6 +263,27 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(native.nativeTick() === false && none.length === 0, 'an Android app built without the tick\'s piece is asked for nothing');
 }
 
+// Now that the app says it speaks Hebrew, an iPhone in Hebrew hands over the names of its voices in
+// Hebrew too, in another order (seen in the Simulator on Dec 24, 2026, iOS 27.0; the voices below are
+// from its list). The app ranks the English voices by name, so without care the runner's directions
+// would change from Samantha to Daniel by themselves.
+{
+  bridge('ios', { TextToSpeech: { getSupportedVoices: () => ({ voices: [
+    { voiceURI: 'com.apple.voice.super-compact.he-IL.Carmit', name: 'כרמית', lang: 'he-IL' },
+    { voiceURI: 'com.apple.voice.super-compact.en-GB.Daniel', name: 'דניאל', lang: 'en-GB' },
+    { voiceURI: 'com.apple.voice.super-compact.en-AU.Karen', name: 'קארן', lang: 'en-AU' },
+    { voiceURI: 'com.apple.voice.super-compact.en-US.Samantha', name: 'סמנתה', lang: 'en-US' },
+    { voiceURI: 'com.apple.speech.synthesis.voice.BadNews', name: 'חדשות רעות', lang: 'en-US' },
+    { voiceURI: 'com.apple.speech.synthesis.voice.Princess', name: 'סופרסטאר', lang: 'en-US' },
+    { voiceURI: 'com.apple.speech.personalvoice.4F2A', name: 'הקול שלי', lang: 'en-US' },
+    { voiceURI: 'com.apple.voice.super-compact.hu-HU.Mariska', name: 'Tünde', lang: 'hu-HU' },
+  ] }) } });
+  const voice = new NativeVoice();
+  await voice.ready;
+  check(voice.voices.en.name === 'Samantha' && voice.options(3).map((o) => o.name).join() === 'Samantha,Daniel,Karen', `an iPhone in Hebrew keeps the English voice it had, and the order of the voices offered (${voice.options(3).map((o) => o.name).join()})`);
+  check(voice.voices.he.name === 'Carmit' && voice.list.map((v) => v.name).slice(4).join() === 'Bad News,Superstar,הקול שלי,Tünde', 'voices go by the names they have on an iPhone in English; one whose id holds no name keeps what iOS calls it');
+}
+
 // The sentences iOS shows when it asks for a permission (Uri's yes, Dec 24, 2026), in English
 // and in Hebrew. They have one home, native/ios-permission-texts.json, and everything the
 // iPhone reads is written from it by native/configure-ios.mjs: a text changed in one place only,
