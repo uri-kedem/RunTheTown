@@ -155,6 +155,8 @@ end
 # there until the watch's screen has its own words in Hebrew too.
 watch_texts = JSON.parse(File.read(File.join(__dir__, 'ios-permission-texts.json'), encoding: 'UTF-8'))['watch']
 watch.build_configurations.each do |c|
+  left = c.build_settings.keys.grep(/^INFOPLIST_KEY_NS\w+UsageDescription$/).map { |k| k.sub('INFOPLIST_KEY_', '') } - watch_texts.keys
+  abort "The Watch app explains #{left.join(', ')}, which native/ios-permission-texts.json does not hold: add it there, or take it out of the Watch app's build settings" if left.any?
   watch_texts.each { |key, text| c.build_settings["INFOPLIST_KEY_#{key}"] = text['en'] }
   c.build_settings['INFOPLIST_FILE'] = 'RunTheTownWatch/Info.plist'
   c.build_settings.delete('INFOPLIST_KEY_WKBackgroundModes')

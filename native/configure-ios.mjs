@@ -13,7 +13,14 @@ const plist = join(root, 'ios/App/App/Info.plist');
 // The sentences iOS shows when it asks for a permission live in one table, in every language.
 // They are written out again at every run, so that a corrected sentence reaches the project; the
 // Watch app's are written by configure-ios.rb, because Xcode makes that app's Info.plist itself.
-const texts = JSON.parse(readFileSync(join(root, 'native/ios-permission-texts.json'), 'utf8')).app;
+const table = JSON.parse(readFileSync(join(root, 'native/ios-permission-texts.json'), 'utf8'));
+const texts = table.app;
+
+// Looked at before anything is written: a text left out would reach the runner as an empty question.
+const LANGUAGES = ['en', 'he'];
+const missing = ['app', 'watch'].flatMap((part) => Object.entries(table[part]).flatMap(([key, text]) => LANGUAGES.filter((language) => !text[language]?.trim()).map((language) => `${part} ${key} (${language})`)));
+if (missing.length) throw new Error(`native/ios-permission-texts.json has no text for ${missing.join(', ')}`);
+
 const inPlist = JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-', plist], { encoding: 'utf8' }));
 
 // A permission added in Xcode and not in the table would have no Hebrew. It is not deleted here,
@@ -36,7 +43,7 @@ if (inPlist.NSSupportsLiveActivities !== true) {
 // Info.plist already says it: that makes English plainly a language of the app, and not only the
 // one to fall back on. The right-to-left mark is written as a code so that it can be seen.
 const quoted = (text) => `"${text.replace(/["\\]/g, '\\$&').replace(/\u200F/g, '\\U200F')}"`;
-for (const language of ['en', 'he']) {
+for (const language of LANGUAGES) {
   const folder = join(root, `ios/App/App/${language}.lproj`);
   const file = join(folder, 'InfoPlist.strings');
   const lines = Object.entries(texts).map(([key, text]) => `"${key}" = ${quoted(text[language])};\n`);

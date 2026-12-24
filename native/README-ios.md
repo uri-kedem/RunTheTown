@@ -32,7 +32,9 @@ Run in Terminal, one line at a time, from the project folder:
     node native/configure-ios.mjs
     npx cap sync ios
 
-`--packagemanager SPM` uses Swift Package Manager, so CocoaPods is not needed. Then tell
+`--packagemanager SPM` uses Swift Package Manager, so the build itself does not need CocoaPods.
+`configure-ios.mjs` does need a part of it, the Ruby gem `xcodeproj`: if it stops with "cannot
+load such file -- xcodeproj", `brew install cocoapods` brings it. Then tell
 Claude the project exists: the Info.plist entries get merged, and `npx cap open ios` opens
 Xcode. In Xcode: select the App target → Signing & Capabilities → Team = your Apple ID
 (personal team is fine for your own phone) → plug in the iPhone → Run. The first run asks
