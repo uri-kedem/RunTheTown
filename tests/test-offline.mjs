@@ -226,10 +226,10 @@ check(offlineKind(`${OFM}/styles/liberty`) === 'style' && offlineKind(`${OFM}/pl
     // no location "all the time": tests/test-native.mjs).
     const policyText = read('privacy.html');
     check(/In the Android app it continues the same way, through a service that shows the notice "Run in progress"/.test(policyText) && /never "all the time"/.test(policyText), 'the privacy page says how the Android app follows a run with the phone locked');
-    // The support page speaks of no app that is in no store yet (Uri's decision W-16, Dec 24,
-    // 2026), so its answer about the locked phone ends at the website's limit. The sentences about
-    // the App Store version and the Android app come back, and this check changes with them, when
-    // each app is in its store.
+    // The support page promises nothing of an app that is in no store yet (Uri, Dec 24, 2026: W-16
+    // and the Android sentence); its Health Connect answer for Android stays. Its answer about the
+    // locked phone ends at the website's limit. The sentences about the App Store version and the
+    // Android app come back, and this check changes with them, when each app is in its store.
     const support = read('support.html');
     check(/On the website version this is a limit of web pages on iPhone\.<\/li>/.test(support) && !/App Store version|The Android app keeps guiding/.test(support), 'the support page says why the website goes silent when the phone is locked, and promises no app that is in no store yet');
     // A runner looks for the button the support page names, so each name is compared with the
