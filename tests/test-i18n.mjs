@@ -100,6 +100,9 @@ check(fillText('{a} of {b}', { a: 1, b: 2 }) === '1 of 2', 'fillText puts values
   const button = html.match(/<span class="mode-cta">([^<]+)<\/span>/)?.[1];
   const perks = [...(html.match(/<ul class="perks">([\s\S]*?)<\/ul>/)?.[1] || '').matchAll(/<\/svg>([^<]+)<\/li>/g)].map((m) => m[1]);
   check(button === 'Plan my run' && perks[1] === 'Cities worldwide', `the cover's button and second line, in English (${button} / ${perks[1]})`);
+  // What a phone or a computer shows for the installed website: the same promise (Uri, Dec 25, 2026).
+  const { description } = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+  check(description.startsWith('Running routes in cities worldwide: ') && !/(any|every) city/i.test(description), `the installed website's description promises the same ("${description.slice(0, 34)}…")`);
   check(tr('Plan my run') === 'תכננו לי ריצה' && tr('Cities worldwide') === 'בערים בכל העולם', 'and in Hebrew');
   const english = [], old = [];
   for (const l of LANGUAGES.filter((x) => x !== 'en')) {

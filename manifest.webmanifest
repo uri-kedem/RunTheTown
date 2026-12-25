@@ -1,7 +1,7 @@
 {
   "name": "RunTheTown",
   "short_name": "RunTheTown",
-  "description": "Running routes in any city: pick a distance and a landscape, get loops, and run them with voice guidance.",
+  "description": "Running routes in cities worldwide: pick a distance and a landscape, get loops, and run them with voice guidance.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
