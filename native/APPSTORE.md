@@ -163,7 +163,7 @@ uses the whole app.
 > "Delete my account" (tap twice). It removes the account and everything in it from the
 > server at once.
 >
-> To test the planner: on the cover page tap "Start Run". Type a start address (for example
+> To test the planner: on the cover page tap "Plan my run". Type a start address (for example
 > "Habima Square, Tel Aviv") and pick it from the list, or allow location. Enter a distance
 > such as 5 km and tap "Find my routes". Three routes appear; tap one to open its card.
 >
