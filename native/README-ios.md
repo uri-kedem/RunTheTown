@@ -16,9 +16,12 @@ Files in the repo:
 - `native/ios-permission-texts.json` — every sentence iOS shows when it asks for a permission, in
   English and in Hebrew. Change a text there and nowhere else, then run
   `node native/configure-ios.mjs`, which writes it into the Xcode project (`Info.plist`,
-  `en.lproj/InfoPlist.strings`, `he.lproj/InfoPlist.strings`). iOS chooses the language by the
-  phone's own list of languages, not by RunTheTown's Settings. The Watch app's Hebrew waits in
-  the table: only its English is written.
+  `en.lproj/InfoPlist.strings`, `he.lproj/InfoPlist.strings`). iOS takes the first language in the
+  phone's own list that the app has, so a phone in Russian with Hebrew second shows our sentence
+  in Hebrew; RunTheTown's Settings change nothing here. One exception was seen (Simulator, iOS
+  27.0): after Hebrew was chosen for RunTheTown in the iPhone's own Settings, the sentence on
+  Health's sheet followed that choice, while location and Save Image kept to the phone's list.
+  The Watch app's Hebrew waits in the table: only its English is written.
 - `native/Info.plist.additions.xml` — the background modes and the other entries the app needs
   (`npx cap add ios` creates `ios/App/App/Info.plist`; these entries are merged into it).
 

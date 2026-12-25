@@ -283,7 +283,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   const voice = new NativeVoice();
   await voice.ready;
   check(voice.voices.en.name === 'Samantha' && voice.options(3).map((o) => o.name).join() === 'Samantha,Daniel,Karen', `an iPhone in Hebrew keeps the English voice it had, and the order of the voices offered (${voice.options(3).map((o) => o.name).join()})`);
-  check(voice.voices.he.name === 'Carmit' && voice.list.map((v) => v.name).slice(4).join() === 'Bad News,Superstar,Eddy,Nicky,הקול שלי,Tünde', 'voices go by the names they have on an iPhone in English; one whose id holds no name keeps what iOS calls it');
+  check(voice.voices.he.name === 'Carmit' && voice.list.map((v) => v.name).slice(4).join() === 'Bad News,Superstar,Eddy,Nicky,הקול שלי,Tünde', 'a voice named in Hebrew gets the English name its id holds, and a renamed one the name iOS gives it in English; one whose id holds no name, or whose name is not in Hebrew, keeps what iOS calls it');
 }
 
 // The sentences iOS shows when it asks for a permission (Uri's yes, Dec 24, 2026), in English

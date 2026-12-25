@@ -2,8 +2,9 @@
 # the in-app plugins (Health, Chime, Live Activity) and the view controller that registers
 # them, the HealthKit entitlement, the files with the texts iOS shows when it asks permission
 # (one per language), the RunActivity widget extension that draws the run on the Lock Screen,
-# and the Apple Watch app. Safe to run again: everything is added only when missing, except the
-# Watch app's permission texts, which are written each time from their table. Run through
+# and the Apple Watch app. Safe to run again: files and targets are added only when missing, and
+# a few settings are written at every run: the app's entitlement path and HealthKit capability,
+# the Watch app's Info.plist path and its permission texts, which come from their table. Run through
 # `node native/configure-ios.mjs` (which also knows where CocoaPods' Ruby keeps xcodeproj).
 require 'json'
 require 'xcodeproj'

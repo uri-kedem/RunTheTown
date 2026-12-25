@@ -2,7 +2,7 @@
   "about": [
     "Every sentence iOS shows when it asks the runner for a permission, in each language, and the one place to change it.",
     "native/configure-ios.mjs writes the rest from here: Info.plist, the InfoPlist.strings files and the Watch app's build settings. A test (tests/test-native.mjs) holds them together.",
-    "iOS picks the language by the phone's own list of languages, not by RunTheTown's Settings, and shows one text to every runner: so the Hebrew addresses nobody.",
+    "iOS takes the first language in the phone's own list that is here, whatever RunTheTown's Settings say (Health's sentence also followed a language chosen for the app in the iPhone's Settings), and shows one text to every runner: so the Hebrew addresses nobody.",
     "\\u200F is an invisible mark that keeps a Hebrew sentence beginning with a Latin word right to left, with its full stop on the left.",
     "The Hebrew under \"watch\" waits: the Watch app gets it together with the rest of its words, and until then only its English is used."
   ],
