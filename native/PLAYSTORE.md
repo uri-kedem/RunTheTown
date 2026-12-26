@@ -234,7 +234,7 @@ sheet. Not tried afterwards: a sign-in carried through to the end.
   run's distance and route would not be recorded.
 - **Video** (Google asks only for "a link to a video"; Uri records it, on the emulator or a
   phone, about 40 seconds):
-  1. Open RunTheTown, tap Start Run, then Find my routes.
+  1. Open RunTheTown, tap Plan my run, then Find my routes.
   2. Tap "Choose this route", then "Start run with voice guidance".
   3. Android asks to allow notifications: tap Allow. The count of three runs, and the run
      screen appears with the next turn.

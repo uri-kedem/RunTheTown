@@ -638,7 +638,7 @@ Three corners and a pill, each with one meaning.
 - The photograph, the headline and the words stay; the headline keeps its own heavy weight
   (900), the one place heavier than 700. The veil on the photograph carries the headline's
   contrast (no text shadow); the mode card is solid Chrome at 88% with a hairline (no
-  blur behind it); "Start Run" is the primary action as everywhere else (no glow).
+  blur behind it); "Plan my run" is the primary action as everywhere else (no glow).
 
 ## Do's and Don'ts
 

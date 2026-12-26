@@ -1,7 +1,7 @@
 // The Hebrew interface: the table, the templates, and that the page has no text left behind.
 // Run: node tests/test-i18n.mjs
 import { readFileSync } from 'node:fs';
-import { tr, setLanguage, currentLanguage, fillText, HE_TEXT, teachLocalForm } from '../js/i18n.js';
+import { tr, setLanguage, currentLanguage, fillText, HE_TEXT, LANGUAGES, teachLocalForm } from '../js/i18n.js';
 import { cueAction, distText, paceText } from '../js/navigation.js';
 
 let failures = 0;
@@ -90,6 +90,30 @@ check(fillText('{a} of {b}', { a: 1, b: 2 }) === '1 of 2', 'fillText puts values
   const missing = [...texts].filter((t) => !AS_IS.test(t) && !HEBREW.test(tr(t)));
   for (const t of missing) console.log(`    no Hebrew for: ${JSON.stringify(t.slice(0, 100))}`);
   check(texts.size > 150 && missing.length === 0, `all ${texts.size} texts of the page have Hebrew (${missing.length} missing)`);
+}
+
+// The cover's button and its second line are Uri's words (Dec 24, 2026): the button opens the
+// planner and starts no run, and the line must not promise every city. A text is looked up by
+// its English, so one changed on the page alone would quietly show English in five languages.
+{
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const button = html.match(/<span class="mode-cta">([^<]+)<\/span>/)?.[1];
+  const perks = [...(html.match(/<ul class="perks">([\s\S]*?)<\/ul>/)?.[1] || '').matchAll(/<\/svg>([^<]+)<\/li>/g)].map((m) => m[1]);
+  check(button === 'Plan my run' && perks[1] === 'Cities worldwide', `the cover's button and second line, in English (${button} / ${perks[1]})`);
+  // What a phone or a computer shows for the installed website: the same promise (Uri, Dec 25, 2026).
+  const { description } = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+  check(description.startsWith('Running routes in cities worldwide: ') && !/(any|every) city/i.test(description), `the installed website's description promises the same ("${description.slice(0, 34)}…")`);
+  // The Hebrew button is a noun and addresses nobody (Uri, Dec 26, 2026).
+  check(tr('Plan my run') === 'תכנון ריצה' && tr('Cities worldwide') === 'בערים בכל העולם', 'and in Hebrew');
+  const english = [], old = [];
+  for (const l of LANGUAGES.filter((x) => x !== 'en')) {
+    setLanguage(l);
+    for (const t of ['Plan my run', 'Cities worldwide']) if (tr(t) === t) english.push(`${l}: ${t}`);
+    for (const t of ['Start Run', 'Any city worldwide']) if (tr(t) !== t) old.push(`${l}: ${t}`);
+  }
+  setLanguage('he');
+  check(english.length === 0, `both have words of their own in every language (${english.join(', ') || 'all'})`);
+  check(old.length === 0, `and the two texts they replaced are in no table (${old.join(', ') || 'none'})`);
 }
 
 // The table itself: Hebrew on the right-hand side, placeholders carried over.
