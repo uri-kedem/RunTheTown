@@ -32,6 +32,16 @@ const plugin = (name) => {
 
 const NATIVE_HEBREW = /[֐-׿]/;
 
+// The English name of one of Apple's voices, from its id ("com.apple.voice.compact.en-US.Samantha").
+// iOS names its voices in the language it runs the app in, Hebrew on an iPhone in Hebrew, while the
+// app knows and ranks them by their English names. A few of the playful ones are called otherwise
+// than their id says. A runner's own recorded voice has no name in its id: there is nothing to find.
+const RENAMED_VOICES = { Deranged: 'Wobble', Hysterical: 'Jester', Princess: 'Superstar' };
+function appleVoiceName(id) {
+  const name = /^com\.apple\.(?:voice|eloquence|ttsbundle|speech\.synthesis\.voice)\.(?:.*\.)?(?:siri_)?([A-Za-z]+)/.exec(id || '')?.[1];
+  return name ? RENAMED_VOICES[name] || name.replace(/([a-z])([A-Z])/g, '$1 $2') : '';
+}
+
 /** Same surface as navigation.js Voice, on the phone's own speech engine. */
 export class NativeVoice {
   constructor() {
@@ -53,7 +63,7 @@ export class NativeVoice {
   async loadVoices() {
     try {
       const { voices } = await this.tts.getSupportedVoices();
-      this.list = (voices || []).map((v, i) => ({ voiceURI: v.voiceURI || `native-${i}`, name: v.name || v.voiceURI || `Voice ${i}`, lang: v.lang || '', localService: v.localService !== false, index: i }));
+      this.list = (voices || []).map((v, i) => ({ voiceURI: v.voiceURI || `native-${i}`, name: (NATIVE_HEBREW.test(v.name) && appleVoiceName(v.voiceURI)) || v.name || v.voiceURI || `Voice ${i}`, lang: v.lang || '', localService: v.localService !== false, index: i }));
     } catch {
       this.list = [];
     }

@@ -263,5 +263,81 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
   check(native.nativeTick() === false && none.length === 0, 'an Android app built without the tick\'s piece is asked for nothing');
 }
 
+// Now that the app says it speaks Hebrew, an iPhone in Hebrew hands over the names of its voices in
+// Hebrew too (seen in the Simulator on Dec 24, 2026, iOS 27.0; the first six voices below
+// are from its list). The app ranks the English voices by name, so without care the runner's directions
+// would change from Samantha to Daniel by themselves.
+{
+  bridge('ios', { TextToSpeech: { getSupportedVoices: () => ({ voices: [
+    { voiceURI: 'com.apple.voice.super-compact.he-IL.Carmit', name: 'כרמית', lang: 'he-IL' },
+    { voiceURI: 'com.apple.voice.super-compact.en-GB.Daniel', name: 'דניאל', lang: 'en-GB' },
+    { voiceURI: 'com.apple.voice.super-compact.en-AU.Karen', name: 'קארן', lang: 'en-AU' },
+    { voiceURI: 'com.apple.voice.super-compact.en-US.Samantha', name: 'סמנתה', lang: 'en-US' },
+    { voiceURI: 'com.apple.speech.synthesis.voice.BadNews', name: 'חדשות רעות', lang: 'en-US' },
+    { voiceURI: 'com.apple.speech.synthesis.voice.Princess', name: 'סופרסטאר', lang: 'en-US' },
+    { voiceURI: 'com.apple.eloquence.en-US.Eddy', name: 'אדי', lang: 'en-US' },
+    { voiceURI: 'com.apple.ttsbundle.siri_Nicky_en-US_compact', name: 'ניקי', lang: 'en-US' },
+    { voiceURI: 'com.apple.speech.personalvoice.4F2A', name: 'הקול שלי', lang: 'en-US' },
+    { voiceURI: 'com.apple.voice.super-compact.hu-HU.Mariska', name: 'Tünde', lang: 'hu-HU' },
+  ] }) } });
+  const voice = new NativeVoice();
+  await voice.ready;
+  check(voice.voices.en.name === 'Samantha' && voice.options(3).map((o) => o.name).join() === 'Samantha,Daniel,Karen', `an iPhone in Hebrew keeps the English voice it had, and the order of the voices offered (${voice.options(3).map((o) => o.name).join()})`);
+  check(voice.voices.he.name === 'Carmit' && voice.list.map((v) => v.name).slice(4).join() === 'Bad News,Superstar,Eddy,Nicky,הקול שלי,Tünde', 'a voice named in Hebrew gets the English name its id holds, and a renamed one the name iOS gives it in English; one whose id holds no name, or whose name is not in Hebrew, keeps what iOS calls it');
+}
+
+// The sentences iOS shows when it asks for a permission (Uri's yes, Dec 24, 2026), in English
+// and in Hebrew. They have one home, native/ios-permission-texts.json, and everything the
+// iPhone reads is written from it by native/configure-ios.mjs: a text changed in one place only,
+// or a permission added in Xcode without its Hebrew, is caught here. Files only; what iOS then
+// shows on a phone is not something this suite can see.
+{
+  const { readFileSync, existsSync } = await import('node:fs');
+  const at = (p) => new URL(`../${p}`, import.meta.url);
+  const read = (p) => (existsSync(at(p)) ? readFileSync(at(p), 'utf8') : '');
+  const texts = JSON.parse(read('native/ios-permission-texts.json') || '{"app":{},"watch":{}}');
+  const plist = read('ios/App/App/Info.plist');
+  const project = read('ios/App/App.xcodeproj/project.pbxproj');
+  const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+  const column = (part, language) => Object.fromEntries(Object.entries(texts[part]).map(([key, text]) => [key, text[language]]));
+  const xml = (t) => t.replace(/&(amp|lt|gt|quot|apos);/g, (_, n) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[n]);
+  // The two kinds of quoted text Apple's files use differ only in the invisible mark, written \U200F.
+  const plain = (t) => t.replace(/\\U([0-9A-Fa-f]{4})|\\(.)/g, (_, code, c) => (code ? String.fromCharCode(parseInt(code, 16)) : c));
+
+  const inPlist = Object.fromEntries([...plist.matchAll(/<key>(NS\w+UsageDescription)<\/key>\s*<string>([^<]*)<\/string>/g)].map((m) => [m[1], xml(m[2])]));
+  check(Object.keys(texts.app).length === 8 && Object.keys(texts.watch).length === 2, 'the table holds the eight permission texts of the iPhone app and the two of the Watch app');
+  check([...Object.values(texts.app), ...Object.values(texts.watch)].every((t) => Object.keys(t).join() === 'en,he' && t.en.trim() && t.he.trim()), 'each of them in English and in Hebrew');
+  check(same(inPlist, column('app', 'en')), 'Info.plist asks for the same permissions as the table, in the table\'s English, and for no other');
+  check(!/NSMotionUsageDescription/.test(plist + JSON.stringify(texts) + read('native/Info.plist.additions.xml')), 'nothing asks about motion, which the app does not use');
+
+  for (const language of ['en', 'he']) {
+    const file = read(`ios/App/App/${language}.lproj/InfoPlist.strings`);
+    const lines = Object.fromEntries([...file.matchAll(/^"(\w+)" = "((?:[^"\\]|\\.)*)";$/gm)].map((m) => [m[1], plain(m[2])]));
+    check(file && same(lines, column('app', language)), `the iPhone's own ${language} file says what the table says`);
+  }
+  // iOS lays a sentence that opens with "RunTheTown" out left to right, its full stop on the wrong
+  // side, unless an invisible mark goes first. A sentence that opens with a Hebrew letter needs none.
+  const hebrew = [...Object.values(texts.app), ...Object.values(texts.watch)].map((t) => t.he);
+  check(hebrew.length === 10 && hebrew.every((t) => (/^\u200F[A-Za-z]/.test(t) || /^[\u05D0-\u05EA]/.test(t)) && !/[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/.test(t.slice(1))), 'a Hebrew text that opens with a Latin word has the right-to-left mark in front, and no text holds any other');
+
+  const section = (id) => project.match(new RegExp(`\\t\\t${id} [^\\n]*= \\{\\n[\\s\\S]*?\\n\\t\\t\\};`))?.[0] || '';
+  const group = project.match(/\t\t(\w{24}) \/\* InfoPlist\.strings \*\/ = \{\n\t\t\tisa = PBXVariantGroup;/)?.[1];
+  const file = group && project.match(new RegExp(`(\\w{24}) /\\* InfoPlist\\.strings in Resources \\*/ = \\{isa = PBXBuildFile; fileRef = ${group} `))?.[1];
+  const app = project.match(/\t\t\w{24} \/\* App \*\/ = \{\n\t\t\tisa = PBXNativeTarget;[\s\S]*?\n\t\t\};/)?.[0] || '';
+  const resources = section(app.match(/(\w{24}) \/\* Resources \*\//)?.[1]);
+  check(group && ['en', 'he'].every((l) => section(group).includes(`/* ${l} */`) && project.includes(`path = ${l}.lproj/InfoPlist.strings;`)) && file && resources.includes(file), 'Xcode puts both files into the iPhone app');
+  check(/knownRegions = \(([^)]*)\)/.exec(project)?.[1].split(',').map((r) => r.trim()).includes('he'), 'Hebrew is among the languages of the Xcode project');
+
+  // The Watch app: its Hebrew waits in the table until its screen's own words are translated too
+  // (Uri's decision, Dec 24, 2026), so today it gets the English, in Debug and in Release, and no language file.
+  const onWatch = Object.keys(texts.watch).map((key) => [...project.matchAll(new RegExp(`INFOPLIST_KEY_${key} = "((?:[^"\\\\]|\\\\.)*)";`, 'g'))].map((m) => plain(m[1])));
+  check(onWatch.length === 2 && Object.values(texts.watch).every((t, i) => onWatch[i].length === 2 && onWatch[i].every((said) => said === t.en)) && (project.match(/INFOPLIST_KEY_NS\w+UsageDescription/g) || []).length === 4, 'the Watch app has the table\'s English, in both builds, and asks for nothing else');
+  check(!existsSync(at('ios/App/RunTheTownWatch/he.lproj')) && !existsSync(at('ios/App/RunTheTownWatch/en.lproj')), 'and it does not say yet that it speaks Hebrew');
+
+  // The scripts hold no text of their own, or the two would drift apart again.
+  const scripts = read('native/configure-ios.mjs') + read('native/configure-ios.rb');
+  check(scripts.includes('ios-permission-texts.json') && ![...Object.values(texts.app), ...Object.values(texts.watch)].some((t) => scripts.includes(t.en)) && !/UsageDescription<\/key>/.test(read('native/Info.plist.additions.xml')), 'the set-up scripts take the texts from the table and hold none themselves');
+}
+
 console.log(failures ? `\n${failures} native test(s) FAILED` : '\nAll native tests passed');
 process.exit(failures ? 1 : 0);

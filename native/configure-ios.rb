@@ -1,9 +1,12 @@
 # Adds RunTheTown's own native pieces to the Xcode project (ios/App/App.xcodeproj):
 # the in-app plugins (Health, Chime, Live Activity) and the view controller that registers
-# them, the HealthKit entitlement, the Info.plist texts iOS shows when it asks permission,
-# and the RunActivity widget extension that draws the run on the Lock Screen.
-# Safe to run again: everything is added only when missing. Run through
+# them, the HealthKit entitlement, the files with the texts iOS shows when it asks permission
+# (one per language), the RunActivity widget extension that draws the run on the Lock Screen,
+# and the Apple Watch app. Safe to run again: files and targets are added only when missing, and
+# a few settings are written at every run: the app's entitlement path and HealthKit capability,
+# the Watch app's Info.plist path and its permission texts, which come from their table. Run through
 # `node native/configure-ios.mjs` (which also knows where CocoaPods' Ruby keeps xcodeproj).
+require 'json'
 require 'xcodeproj'
 
 root = File.expand_path('../ios/App', __dir__)
@@ -29,6 +32,20 @@ add_file(app_group, app, File.join(root, 'App/SceneDelegate.swift'), root)
 %w[HealthPlugin ChimePlugin LiveActivityPlugin RunActivityAttributes WatchPlugin SignInPlugin].each do |name|
   add_file(plugins, app, File.join(root, "App/Plugins/#{name}.swift"), root)
 end
+
+# ---- the permission texts, one file per language (written by configure-ios.mjs) ----
+# iOS sees them as one file in two languages, so they go in as one entry with two children:
+# added singly, both would be copied to the same place and the build would stop.
+strings = app_group.children.find { |c| c.isa == 'PBXVariantGroup' && c.name == 'InfoPlist.strings' } ||
+          app_group.new_variant_group('InfoPlist.strings')
+%w[en he].each do |language|
+  path = "#{language}.lproj/InfoPlist.strings"
+  next if strings.files.any? { |f| f.path == path }
+  strings.new_reference(path).name = language
+  puts "added #{path} to App"
+end
+app.resources_build_phase.add_file_reference(strings) unless app.resources_build_phase.files_references.include?(strings)
+project.root_object.known_regions |= %w[en he]
 
 # ---- HealthKit entitlement ----
 ent_path = File.join(root, 'App/App.entitlements')
@@ -113,8 +130,6 @@ unless watch
     s['INFOPLIST_KEY_WKApplication'] = 'YES'
     s['INFOPLIST_KEY_WKCompanionAppBundleIdentifier'] = 'com.urikedem.runthetown'
     s['INFOPLIST_KEY_WKBackgroundModes'] = 'workout-processing'
-    s['INFOPLIST_KEY_NSHealthShareUsageDescription'] = 'RunTheTown reads nothing from Health; a workout session keeps the run on your wrist.'
-    s['INFOPLIST_KEY_NSHealthUpdateUsageDescription'] = 'To keep the run on your wrist and tap you at turns while your arm is down.'
     s['CODE_SIGN_ENTITLEMENTS'] = 'RunTheTownWatch/RunTheTownWatch.entitlements'
     s['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'
     s['MARKETING_VERSION'] = '1.0'
@@ -137,7 +152,13 @@ end
 
 # The watch app may keep running during a workout session: a key the generated Info.plist
 # cannot carry, so it comes from a small file that Xcode merges in.
+# Its two permission texts come from the table of all of them, in English only: the Hebrew waits
+# there until the watch's screen has its own words in Hebrew too.
+watch_texts = JSON.parse(File.read(File.join(__dir__, 'ios-permission-texts.json'), encoding: 'UTF-8'))['watch']
 watch.build_configurations.each do |c|
+  left = c.build_settings.keys.grep(/^INFOPLIST_KEY_NS\w+UsageDescription$/).map { |k| k.sub('INFOPLIST_KEY_', '') } - watch_texts.keys
+  abort "The Watch app explains #{left.join(', ')}, which native/ios-permission-texts.json does not hold: add it there, or take it out of the Watch app's build settings" if left.any?
+  watch_texts.each { |key, text| c.build_settings["INFOPLIST_KEY_#{key}"] = text['en'] }
   c.build_settings['INFOPLIST_FILE'] = 'RunTheTownWatch/Info.plist'
   c.build_settings.delete('INFOPLIST_KEY_WKBackgroundModes')
 end

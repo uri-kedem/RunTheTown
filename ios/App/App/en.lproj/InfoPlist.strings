@@ -1,0 +1,9 @@
+/* Written by native/configure-ios.mjs from native/ios-permission-texts.json. Change a text there. */
+"NSLocationWhenInUseUsageDescription" = "RunTheTown uses your position to set the start of a run, and follows it along the route to read the turns and count your distance.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "RunTheTown keeps guiding your run while the phone is locked or in your pocket.";
+"NSLocationAlwaysUsageDescription" = "RunTheTown keeps guiding your run while the phone is locked or in your pocket.";
+"NSHealthUpdateUsageDescription" = "RunTheTown saves the runs you keep as workouts in Health: distance, time and the route.";
+"NSHealthShareUsageDescription" = "RunTheTown only writes your runs to Health; it reads nothing.";
+"NSPhotoLibraryUsageDescription" = "RunTheTown opens your photos so that you can pick a profile photo.";
+"NSCameraUsageDescription" = "RunTheTown uses the camera only when you choose to take your profile photo with it.";
+"NSPhotoLibraryAddUsageDescription" = "RunTheTown saves the picture of a run to your photos when you choose Save Image while sharing it.";

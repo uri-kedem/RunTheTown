@@ -1,0 +1,53 @@
+{
+  "about": [
+    "Every sentence iOS shows when it asks the runner for a permission, in each language, and the one place to change it.",
+    "native/configure-ios.mjs writes the rest from here: Info.plist, the InfoPlist.strings files and the Watch app's build settings. A test (tests/test-native.mjs) holds them together.",
+    "iOS takes the first language in the phone's own list that is here, whatever RunTheTown's Settings say (Health's sentence also followed a language chosen for the app in the iPhone's Settings), and shows one text to every runner: so the Hebrew addresses nobody.",
+    "\\u200F is an invisible mark that keeps a Hebrew sentence beginning with a Latin word right to left, with its full stop on the left.",
+    "The Hebrew under \"watch\" waits: the Watch app gets it together with the rest of its words, and until then only its English is used."
+  ],
+  "app": {
+    "NSLocationWhenInUseUsageDescription": {
+      "en": "RunTheTown uses your position to set the start of a run, and follows it along the route to read the turns and count your distance.",
+      "he": "\u200FRunTheTown משתמשת במיקום כדי לקבוע את נקודת ההתחלה של הריצה, ועוקבת אחריו לאורך המסלול כדי להקריא את ההנחיות ולמדוד את המרחק."
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "en": "RunTheTown keeps guiding your run while the phone is locked or in your pocket.",
+      "he": "\u200FRunTheTown ממשיכה לתת הנחיות בזמן הריצה גם כשהטלפון נעול או בכיס."
+    },
+    "NSLocationAlwaysUsageDescription": {
+      "en": "RunTheTown keeps guiding your run while the phone is locked or in your pocket.",
+      "he": "\u200FRunTheTown ממשיכה לתת הנחיות בזמן הריצה גם כשהטלפון נעול או בכיס."
+    },
+    "NSHealthUpdateUsageDescription": {
+      "en": "RunTheTown saves the runs you keep as workouts in Health: distance, time and the route.",
+      "he": "כל ריצה שנשמרת הופכת לאימון ב״בריאות״: מרחק, זמן והמסלול."
+    },
+    "NSHealthShareUsageDescription": {
+      "en": "RunTheTown only writes your runs to Health; it reads nothing.",
+      "he": "\u200FRunTheTown רק כותבת ריצות ל״בריאות״, ואינה קוראת משם דבר."
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "en": "RunTheTown opens your photos so that you can pick a profile photo.",
+      "he": "\u200FRunTheTown פותחת את ספריית התמונות לבחירת תמונת פרופיל."
+    },
+    "NSCameraUsageDescription": {
+      "en": "RunTheTown uses the camera only when you choose to take your profile photo with it.",
+      "he": "\u200FRunTheTown משתמשת במצלמה רק כדי לצלם תמונת פרופיל."
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "en": "RunTheTown saves the picture of a run to your photos when you choose Save Image while sharing it.",
+      "he": "\u200FRunTheTown שומרת את תמונת הריצה בספריית התמונות רק אחרי בחירה ב״שמירת התמונה״ בזמן השיתוף."
+    }
+  },
+  "watch": {
+    "NSHealthShareUsageDescription": {
+      "en": "RunTheTown reads nothing from Health; a workout session keeps the run on your wrist.",
+      "he": "\u200FRunTheTown אינה קוראת דבר מ״בריאות״. בזכות האימון שנפתח בשעון, הריצה נשארת מוצגת בו."
+    },
+    "NSHealthUpdateUsageDescription": {
+      "en": "To keep the run on your wrist and tap you at turns while your arm is down.",
+      "he": "הריצה נשארת מוצגת בשעון, וכל פנייה מורגשת בנקישה על פרק היד גם כשהיד למטה."
+    }
+  }
+}
