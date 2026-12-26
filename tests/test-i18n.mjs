@@ -103,7 +103,8 @@ check(fillText('{a} of {b}', { a: 1, b: 2 }) === '1 of 2', 'fillText puts values
   // What a phone or a computer shows for the installed website: the same promise (Uri, Dec 25, 2026).
   const { description } = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
   check(description.startsWith('Running routes in cities worldwide: ') && !/(any|every) city/i.test(description), `the installed website's description promises the same ("${description.slice(0, 34)}…")`);
-  check(tr('Plan my run') === 'תכננו לי ריצה' && tr('Cities worldwide') === 'בערים בכל העולם', 'and in Hebrew');
+  // The Hebrew button is a noun and addresses nobody (Uri, Dec 26, 2026).
+  check(tr('Plan my run') === 'תכנון ריצה' && tr('Cities worldwide') === 'בערים בכל העולם', 'and in Hebrew');
   const english = [], old = [];
   for (const l of LANGUAGES.filter((x) => x !== 'en')) {
     setLanguage(l);

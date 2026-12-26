@@ -50,7 +50,7 @@ export const HE_TEXT = {
   'Set your distance, we’ll map the perfect run through parks, waterfronts, and hidden gems.': 'בחרו מרחק, ואנחנו נתכנן את הריצה המושלמת דרך פארקים, טיילות ופינות חמד נסתרות.',
   'Custom routes on pedestrian-friendly paths, parks, and natural urban routes with turn-by-turn voice guidance': 'מסלולים מותאמים בשבילים ידידותיים להולכי רגל, פארקים ונתיבים עירוניים טבעיים, עם הנחיה קולית פנייה אחר פנייה',
   'A scenic journey through iconic landmarks, historical spots, and viewpoint, each called out by voice as you pass': 'מסע נופי בין ציוני דרך, אתרים היסטוריים ותצפיות, כשכל אחד מהם מוכרז בקול כשעוברים לידו',
-  'Plan my run': 'תכננו לי ריצה',
+  'Plan my run': 'תכנון ריצה',
   'Plan Tour': 'תכנן סיור',
   'No sign-up required': 'ללא הרשמה',
   'Cities worldwide': 'בערים בכל העולם',
